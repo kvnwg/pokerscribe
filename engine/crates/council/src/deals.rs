@@ -17,7 +17,8 @@ use crate::cards::{mask, Starts, HANDS};
 use crate::dice::{mix, Dice};
 use crate::models::{Drawer, Held, Model};
 use crate::people::Moods;
-use crate::playout::{counted, lost, BY_FILE, PLANS};
+use crate::again::Again;
+use crate::playout::{counted, lost, ANEW, BY_FILE, PLANS};
 use crate::spot::{Facts, SEATS};
 use crate::File;
 
@@ -31,7 +32,7 @@ pub struct Dealt<'a> {
     cards: u64,
     seed: u64,
     /// What each player's hand is to them, by seat and street, once looked at.
-    held: Box<[[Option<Held>; 4]; SEATS]>,
+    held: Vec<((usize, usize), Held)>,
     /// What each player has been through at the table, by seat; 0 if nobody knows.
     moods: [Moods; SEATS],
 }
@@ -44,6 +45,23 @@ impl Dealt<'_> {
 
     pub fn clashes(&self, hand: u64) -> bool {
         self.cards & hand != 0
+    }
+
+    /// The dice of seat `p` for its `turn`-th move after the spot.
+    pub(crate) fn dice(&self, p: usize, turn: u8) -> Dice {
+        Dice::new(mix(self.seed, (p as u64) << 8 | turn as u64))
+    }
+
+    /// What the model in seat `p` does at `s`, this hand as it went on.
+    pub(crate) fn acts(&mut self, s: &State, p: usize, dice: &mut Dice) -> Action {
+        let model = self.them[p].expect("everybody still in has a model");
+        let (street, seed) = (s.street().index(), self.seed);
+        let at = self.held.iter().position(|x| x.0 == (p, street)).unwrap_or_else(|| {
+            let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
+            self.held.push(((p, street), model.hold(s.hole_cards(p), s.board(), &mut dice)));
+            self.held.len() - 1
+        });
+        model.act_feeling(s, &self.held[at].1, &self.moods[p], dice)
     }
 }
 
@@ -94,7 +112,7 @@ pub fn dealt<'a, 'd>(
         them,
         cards: used,
         seed: mix(seed, 0xABCD),
-        held: Box::default(),
+        held: vec![],
         moods: Default::default(),
     }
 }
@@ -104,7 +122,7 @@ pub fn dealt<'a, 'd>(
 pub struct Way {
     /// Which of the hands asked about.
     pub hand: u32,
-    /// How we play on, one of [`PLANS`] or [`BY_FILE`].
+    /// How we play on, one of [`PLANS`], [`BY_FILE`] or [`ANEW`].
     pub plan: u8,
     /// Where the result goes.
     pub to: u32,
@@ -115,6 +133,8 @@ pub struct Way {
 /// Our hands on the boards of the deal being played.
 pub struct Ours<'a> {
     hands: &'a [[Card; 2]],
+    /// [`crate::fixed::Weighing::real_draws`].
+    real_draws: bool,
     /// What a hand is to the plans, by street. Not a number until it is asked for.
     worth: [Vec<f64>; 4],
     /// At the showdown; 0 until it is asked for.
@@ -122,9 +142,10 @@ pub struct Ours<'a> {
 }
 
 impl<'a> Ours<'a> {
-    pub fn new(hands: &'a [[Card; 2]]) -> Ours<'a> {
+    pub fn new(hands: &'a [[Card; 2]], real_draws: bool) -> Ours<'a> {
         Ours {
             hands,
+            real_draws,
             worth: std::array::from_fn(|_| vec![f64::NAN; hands.len()]),
             rank: vec![0; hands.len()],
         }
@@ -141,7 +162,7 @@ impl<'a> Ours<'a> {
         if x.is_nan() {
             let starts = Starts::get();
             let cards = self.hands[hand];
-            *x = if s.board().is_empty() { starts.place[starts.at(cards)] } else { counted(cards, s.board()) };
+            *x = if s.board().is_empty() { starts.place[starts.at(cards)] } else { counted(self.real_draws, cards, s.board()) };
         }
         *x
     }
@@ -177,6 +198,8 @@ pub struct Round<'t, 'a> {
     pub file: Option<&'t dyn File>,
     /// Our file for the ways with the plan [`BY_FILE`], where the others are models.
     pub own: Option<&'t dyn File>,
+    /// Who is asked at each later decision of ours, for the ways with the plan [`ANEW`].
+    pub anew: Option<&'t Again<'t>>,
     /// Who plays the seats without a model where the others have one ([`crate::fixed::Others::with_guests`]).
     pub guests: Option<&'t dyn File>,
     /// Our chips at the end, by [`Way::to`].
@@ -222,7 +245,7 @@ impl Round<'_, '_> {
     fn follow(&mut self, mut s: State, ways: &mut [Way], mut turns: [u8; SEATS]) {
         while let Some(p) = s.current_player() {
             turns[p] += 1;
-            let mut dice = Dice::new(mix(self.deal.seed, (p as u64) << 8 | turns[p] as u64));
+            let mut dice = self.deal.dice(p, turns[p]);
             let action = if p != self.us {
                 self.theirs(&s, p, &mut dice)
             } else {
@@ -248,14 +271,7 @@ impl Round<'_, '_> {
             file.chances(&PublicState::new(s), hand, self.probs);
             return self.probs.sample(dice.unit()).expect("the file has a move");
         }
-        let model = self.deal.them[p].expect("everybody still in has a model");
-        let street = s.street().index();
-        let seed = self.deal.seed;
-        let held = self.deal.held[p][street].get_or_insert_with(|| {
-            let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
-            model.hold(hand, s.board(), &mut dice)
-        });
-        model.act_feeling(s, held, &self.deal.moods[p], dice)
+        self.deal.acts(s, p, dice)
     }
 
     /// Fills in what each of `ways` does at `s`.
@@ -278,9 +294,15 @@ impl Round<'_, '_> {
             own.chances_of_each(&PublicState::new(s), &hands, self.probs, &mut |i, probs| {
                 by_it[i].next = probs.sample(luck.0).expect("the file has a move");
             });
-            if ways.iter().all(|w| w.plan == BY_FILE) {
-                return;
-            }
+        }
+        if ways.iter().any(|w| w.plan == ANEW) {
+            let anew = self.anew.expect("somebody to ask, for the ways that ask again");
+            let mut again: Vec<&mut Way> = ways.iter_mut().filter(|w| w.plan == ANEW).collect();
+            let hands: Vec<usize> = again.iter().map(|w| w.hand as usize).collect();
+            again.iter_mut().zip(anew.moves(s, &hands)).for_each(|(w, action)| w.next = action);
+        }
+        if ways.iter().all(|w| w.plan >= BY_FILE) {
+            return;
         }
         let f = Facts::of(s);
         if let [w] = ways {
@@ -288,7 +310,7 @@ impl Round<'_, '_> {
             return;
         }
         let moves = PLANS.each_ref().map(|plan| plan.moves(s, &f, luck));
-        for w in ways.iter_mut().filter(|w| w.plan != BY_FILE) {
+        for w in ways.iter_mut().filter(|w| w.plan < BY_FILE) {
             w.next = moves[w.plan as usize].with(self.ours.worth(s, w.hand as usize));
         }
     }
@@ -335,7 +357,7 @@ mod tests {
     impl Strategy for Ladder {
         fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
             let (legal, starts) = (public.legal_actions(), Starts::get());
-            let x = if public.board().is_empty() { 1.0 - starts.place[starts.at(hand)] } else { counted(hand, public.board()) };
+            let x = if public.board().is_empty() { 1.0 - starts.place[starts.at(hand)] } else { counted(false, hand, public.board()) };
             let raise = if legal.raise.is_some() { x * x * 0.6 } else { 0.0 };
             if legal.check {
                 out.push(Action::Check, 1.0 - raise);
@@ -409,8 +431,8 @@ mod tests {
                 let play = |mut ways: Vec<Way>, own: Option<&dyn File>| {
                     let mut deal = deal();
                     let mut results = vec![i32::MIN; all.len()];
-                    let (mut ours, mut probs) = (Ours::new(&hands), ActionProbs::new());
-                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
+                    let (mut ours, mut probs) = (Ours::new(&hands, false), ActionProbs::new());
+                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, anew: None, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
                     results
                 };
                 let five = play(all.clone(), Some(&Ladder));

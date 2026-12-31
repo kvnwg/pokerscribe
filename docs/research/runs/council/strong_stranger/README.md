@@ -1,6 +1,6 @@
 # A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
 
-**Status, 30 December 2026, 05:57 UTC: yes for the third answer, if it is another strong file.** With our other full-size files as guesses at "strong, but not one of us", and never the stranger's own, the notes call a strong stranger weak a quarter as often as with `rise=0.02` (0.17 to 0.33; at most half was asked), and weak players 1.1 points less often. The cheap form, our own file made flatter, does nothing (0.97 times). Now step 2 plays: what that is worth in chips, told that the bot sits alone and untold. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+**Status, 30 December 2026, 08:22 UTC: a third answer from other strong files cuts the wrong "he is weak" to a quarter, but in chips B told that it sits alone passes neither table yet.** At the strong tables it loses 0.53 ± 0.26 bb/100 (lower end -1.04, the line was -0.75). With two weak players of five it wins 3.1 ± 1.9 more than today's bot, and two errors were asked for. **Untold it is safe at the strong tables** (-0.05 ± 0.06) **and wins nothing more than today's bot with two weak ones** (-1.6 ± 1.4). The cheap form, our own file made flatter, did nothing (0.97 times). The weak tables are playing, then a cheat. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
 
 **Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
 
@@ -93,7 +93,7 @@ At the weak tables all three files are guesses, as it would be fielded.
 - **Told beside it, deciding nothing** (`results/others_counted.txt`): with a slip of 0.02 0.7% and 82.0%. **One file alone does much of it:** `second` against the outside bot 3.5% instead of 6.8%, the outside bot against `second` 2.0% instead of 6.3%. `big-tree`, a relative of ours, helps least (4.8% and 6.1%).
 - **Why it works:** strong files trained apart make more of the same odd moves than our weak kinds do. So what is odd to our file, but not to another strong one, no longer counts as weak.
 
-**The late hands** (looked at afterwards, 06:09 UTC; it decides nothing). `../alone/SITS_ALONE.md`, "Who opens the gate late there", found that what the word "alone" costs at strong tables is lost in hands 101 to 300, against one strong player whom the notes put far above the line, so that no steeper rise mends it. On the same counted rows:
+**The late hands** (looked at afterwards, 06:08 UTC; it decides nothing). `../alone/SITS_ALONE.md`, "Who opens the gate late there", found that what the word "alone" costs at strong tables is lost in hands 101 to 300, against one strong player whom the notes put far above the line, so that no steeper rise mends it. On the same counted rows:
 
 | Hands | Strangers, `rise=0.02` | Strangers, third answer | Weak ones, `rise=0.02` | Weak ones, third answer |
 | --- | ---: | ---: | ---: | ---: |
@@ -108,6 +108,8 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 ## Step 2, only if step 1b passes: what it wins and loses at the table (written 30 December, 05:46 UTC, before the counted figures of step 1b and before any hand of this step)
 
 **The word** (`Council::with_strangers` in `engine/crates/council/src/agent.rs`): `stranger=FILE@CARDS[@RULES]`, once for each file. Off unless asked for, and in `NOT_IN_AN_EXAM`. Tests in `engine/crates/council/tests/strangers.rs`: our own file once more as the stranger changes no move and no note; somebody whose file we have is never called weak; a player who calls everything still is.
+
+**At other stacks than 100 blinds, and beside a shelf of files** (added from `../../stack_sizes/README.md`, "The third answer and a shelf", 30 December, 07:45 UTC). A guess whose file is lost at a table it wasn't made for is no guess there: our own file answers in its place, so that hand speaks neither for nor against him (`engine/crates/council/src/strange.rs`). The outside bot's file is asked at its own table alone; before, it stopped the program as soon as two players had different stacks. **At exactly 100 blinds with six players nothing is touched, so every figure on this page stands as it was counted.** Our own 100-file is hardly ever lost at 50 blinds (0 to 0.3% of the spots), and as a guess it still does its work there: strong strangers called weak before 0.1% of the hands instead of 0.4%, weak ones 1.7 points less often (lab files, notes alone).
 
 **On the real files,** not on the lab's: `five` with its mend, `second` and the outside bot as strangers, and as guesses always the full-size files that don't sit there (`play.sh`). So the figures stand beside each other on this page, but not beside those of `SITS_ALONE.md`, which are the lab's. The old forms are therefore played anew on the same cards.
 
@@ -127,6 +129,50 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 4. A3 is told beside it and decides nothing.
 
 **Order:** strong, two weak, weak; first today's bot and B in its four forms, then A and A3 on the same cards.
+
+(06:16 UTC, before any row was looked at: A and A3, which decide nothing, are played after the next question, [`../carried_files/README.md`](../carried_files/README.md), because the next exam waits for that one.)
+
+## Step 2, the strong tables (read once, 07:13 UTC)
+
+240 sessions of 300 hands, 120 with five of `second` and 120 with five of the outside bot, the same cards for all. bb/100 more than our plain file in the same seat, priced by 60 play-outs a changed move (`results/strong_tables.txt`):
+
+| | Over the plain file | Lower 97.5% bound (must stay above -0.75) | Hands open | `second` | Outside bot |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Today's bot, untold | -0.02 ± 0.27 | -0.55 | 1.2% | +0.08 ± 0.52 | -0.13 ± 0.15 |
+| B with its rise, untold | -0.12 ± 0.15 | -0.42 | 0.1% | +0.11 ± 0.12 | -0.36 ± 0.27 |
+| **B with the third answer, untold** | **-0.05 ± 0.06** | **-0.16: holds** | 0.04% | -0.12 ± 0.11 | +0.02 ± 0.03 |
+| B with its rise, told | -0.82 ± 0.43 | -1.66 | 1.5% | -0.48 ± 0.62 | -1.16 ± 0.59 |
+| **B with the third answer, told** | **-0.53 ± 0.26** | **-1.04: doesn't hold** | 0.5% | -0.27 ± 0.20 | -0.79 ± 0.48 |
+
+- **The question of the day is answered with no.** Told, the third answer closes two of three open hands and takes a third off the loss (+0.29 ± 0.45 against B told, so even that isn't clear). By the rule that isn't enough.
+- **The hands that are left are the dear ones:** an open hand costs about 1.1 blinds with the third answer and 0.5 without it.
+- **Untold, both forms of B hold,** and the third answer costs nothing there.
+
+**Looked at afterwards, deciding nothing:**
+
+- **Nearly all of it is one evening and its like.** One session (outside bot, 82) gives 158 of the 380 blinds lost. 60 of 240 sessions have a changed move at all.
+- **The manager's second cure can't help here.** It was: no push against the last player if the third answer doesn't call them surely weak. But then the gate is shut to them anyway. All 145 moves that are left are against somebody whom the notes call surely weak even beside two other strong files.
+- **What changed is how sure the notes are.** B told moved at log odds of 8.6 in the middle, far above any line. With the third answer it is 5.5, and three quarters of the moves lie below 6.7. The rise asks for 5 at hand 100 and 9 at hand 300, so **the third answer and the rise together** would now shut 84 of the 145, and what stays lost 0.09 ± 0.10 on these same rows (chosen after seeing them, so it flatters). Of B told's 499 moves the rise shuts next to none. In step 1b that pair was open against strangers in 0.5% of the hands instead of 1.1%, and against weak ones in 80.4% instead of 83.5%. It is one more arm for the chips of [`../carried_files/README.md`](../carried_files/README.md), on fresh cards, and nothing is claimed for it here.
+
+## Step 2, two weak of five (read once, 08:22 UTC)
+
+40 sessions of 300 hands for each of the five kinds, beside three of `second`; the guesses are `big-tree` and the outside bot. bb/100 over the plain file, priced (`results/two_weak.txt`):
+
+| | All five kinds | Hands open | folk | formula | amateur | learned | gut |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's bot, untold | +5.5 ± 1.2 | 8.7% | +1.7 | +4.7 | +0.3 | +4.1 | +16.8 |
+| B with its rise, untold | +4.3 ± 1.6 | 2.0% | +2.6 | +0.7 | 0.0 | +0.9 | +17.5 |
+| B with the third answer, untold | +3.9 ± 1.5 | 1.4% | +0.8 | +1.1 | 0.0 | +0.2 | +17.6 |
+| B with its rise, told | +10.0 ± 2.3 | 12.3% | +4.5 | +4.6 | +1.0 | +5.0 | +34.8 |
+| **B with the third answer, told** | **+8.7 ± 2.3** | 10.9% | +2.3 | +2.8 | +2.7 | +2.6 | +33.0 |
+
+- **B told with the third answer doesn't hold by the rule.** It had to be ahead of today's bot by more than two errors: it is ahead by +3.1 ± 1.9, 1.7 errors. The other half it meets: it isn't clearly below B told with its rise (-1.3 ± 1.0). That one is ahead of today's by +4.4 ± 2.1.
+- **What the word brings, it brings with the third answer too:** +4.7 ± 1.7 more told than untold (with the rise +5.7 ± 1.7).
+- **Untold, neither form of B beats today's bot here** (-1.2 ± 1.5 and -1.6 ± 1.4). B asks a price for every council that may sit there, and untold every strong stranger may be one.
+
+**Looked at afterwards, deciding nothing: the gain over today's bot is one kind of player.** Against `gut` B told with the third answer wins 16.1 ± 6.2 more than today's bot. The mean of the four other kinds is -0.1: +2.4, +0.5, -1.9 and -1.5, each with an error of 3 to 4. So nobody should read the +3 as "at a table with two weak ones". 
+
+**The real file wins less with the word than the lab did.** In the lab ([`../alone/SITS_ALONE.md`](../alone/SITS_ALONE.md), part 1) B told was +9.9 ± 2.0 ahead of today's bot at two weak of five: +31.0 at `gut`, +4.6 in the mean of the four others. Here it is +4.4 ± 2.1: +17.9 at `gut`, +1.1 in the mean of the four others. The strangers and the cards differ, so the two aren't a clean pair. But whoever weighs what the word costs at strong tables against what it brings at mixed ones should take the real file's figures.
 
 ## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 

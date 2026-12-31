@@ -36,6 +36,8 @@ pub mod ledger;
 pub mod models;
 pub mod notes;
 pub mod people;
+pub mod again;
+pub mod planning;
 pub mod playout;
 pub mod population;
 pub mod practice;
@@ -45,6 +47,7 @@ pub mod seated;
 pub mod second;
 pub mod shy;
 pub mod spot;
+mod strange;
 pub mod strategy;
 pub mod surprise;
 pub mod unlike;
@@ -95,6 +98,12 @@ pub trait File: Strategy + Send + Sync {
     fn unstored(&self, _public: &PublicState<'_>, _hands: &[[Card; 2]], out: &mut [bool]) {
         out.fill(false);
     }
+
+    /// Whether this is another table than the file was made for and it doesn't know where it is there, so that its answers mean nothing (`strange.rs`). Never
+    /// at its own table.
+    fn is_lost(&self, _public: &PublicState<'_>) -> bool {
+        false
+    }
 }
 
 impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprint<B> {
@@ -104,5 +113,10 @@ impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprin
 
     fn chances_of_each(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut ActionProbs, each: &mut dyn FnMut(usize, &ActionProbs)) {
         self.probs_of_each(public, hands, out, each)
+    }
+
+    fn is_lost(&self, public: &PublicState<'_>) -> bool {
+        let at_home = self.trained_for(public) && public.num_players() == self.game().players();
+        !at_home && self.decision_point(public).is_none()
     }
 }

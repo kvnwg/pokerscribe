@@ -39,6 +39,8 @@ pub struct SessionConfig {
     /// Each seat's own stack instead of [`SessionConfig::stack`]: fixed, or drawn anew for every hand from its cards' seed, the same
     /// for every arm (`docs/research/runs/stack_sizes/README.md`). Off unless asked for: [`Stacks::Equal`].
     pub stacks: Stacks,
+    /// What the arm itself sits down with, in chips, wherever it sits and whatever the others have (`stack_sizes/README.md`, "How much to bring"). Off unless asked for.
+    pub own: Option<Chips>,
     pub small_blind: Chips,
     pub big_blind: Chips,
     /// 0: every core.
@@ -55,6 +57,7 @@ impl SessionConfig {
             hands: 300,
             stack: 10_000,
             stacks: Stacks::Equal,
+            own: None,
             small_blind: 50,
             big_blind: 100,
             threads: 0,
@@ -113,8 +116,14 @@ fn session(
 ) -> Result<SessionRow, ConfigError> {
     let others = table(s);
     let n = others.len() + 1;
-    let table = |deal_seed| Config::new(&config.stacks.of(config.stack, n, deal_seed), config.small_blind, config.big_blind, 0, 0);
-    let equal = table(0)?;
+    let table = |deal_seed, arm: usize| {
+        let mut stacks = config.stacks.of(config.stack, n, deal_seed);
+        if let Some(own) = config.own {
+            stacks[arm] = own;
+        }
+        Config::new(&stacks, config.small_blind, config.big_blind, 0, 0)
+    };
+    let equal = table(0, 0)?;
     let scorer = AllInEquity {
         max_runouts: Some(DEFAULT_MAX_RUNOUTS),
     };
@@ -139,7 +148,8 @@ fn session(
                 seeds[seat] = mix(mix(deal_seed, 1), 100 + id as u64);
             }
             let deal = Deal::from_seed(deal_seed, n, 0);
-            let own = if config.stacks.is_equal() { None } else { Some(table(deal_seed)?) };
+            let arm_sits = ids.iter().position(|&id| id == 0).expect("the arm sits somewhere");
+            let own = if config.stacks.is_equal() && config.own.is_none() { None } else { Some(table(deal_seed, arm_sits)?) };
             let game = own.as_ref().unwrap_or(&equal);
             let hand = play_hand_known(game, &Rake::NONE, deal, &mut players, &seeds[..n], &ids, &mut decisions)
                 .expect("a seeded deal is valid");
@@ -158,7 +168,7 @@ fn session(
                 rake: Rake::NONE,
             };
             scorer.score(&record, &mut scores[..n]);
-            let won = scores[ids.iter().position(|&id| id == 0).expect("the arm sits somewhere")];
+            let won = scores[arm_sits];
             chips += won;
             illegal += hand.illegal.iter().map(|&x| x as u64).sum::<u64>();
             seen(SessionSeen {

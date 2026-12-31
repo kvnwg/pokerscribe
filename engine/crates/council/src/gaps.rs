@@ -54,6 +54,11 @@ impl File for Reader {
     fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
         Reader::unstored(self, public, hands, out)
     }
+
+    /// It can't even read a hand in which somebody has another stack than the others, so it is asked at its own table alone.
+    fn is_lost(&self, public: &PublicState<'_>) -> bool {
+        !Reader::made_for(public)
+    }
 }
 
 /// A file that doesn't tell of its gaps (`quiet=off`).
@@ -76,5 +81,9 @@ impl File for Untold {
 
     fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
         self.0.draw(view, probs)
+    }
+
+    fn is_lost(&self, public: &PublicState<'_>) -> bool {
+        self.0.is_lost(public)
     }
 }

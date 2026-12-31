@@ -1,0 +1,250 @@
+{
+ "threads": 4,
+ "menu": "six-mwi",
+ "commit": "d7ef47268b887f7dd7654b9ac3b98e21cec68935",
+ "machine_1": {
+  "seconds": 144.68867421150208,
+  "saved_at": 211008
+ },
+ "outage": {
+  "seconds": 20.695760488510132,
+  "file": "stack-50-700000.bps"
+ },
+ "small_form": {
+  "bytes": 31636028,
+  "different": 0,
+  "file": "small-stack-50-700000.bps",
+  "numbers": 172009979,
+  "of": "stack-50-700000.bps",
+  "of_sha256": "288ab9b1a7bd036c2831cb7a95bc4e29acc02b2675927d71c6be1746a0c03485",
+  "seconds": 16.736866235733032,
+  "sha256": "6932cb2c2d3f6cb9aabd636b47d4dc8c1e28972734e02d11bbbf97639dc75122"
+ },
+ "stack": 50,
+ "groups": 5,
+ "places": 172009979,
+ "written_first_bytes": [
+  2023751680,
+  2023751680,
+  2023751680,
+  2023751680,
+  2023751680,
+  2023751680,
+  2023751680
+ ],
+ "machine_2": {
+  "seconds": 425.0490381717682,
+  "resumed_at": [
+   120172,
+   200000,
+   211008,
+   400000
+  ]
+ },
+ "room": 1000.0,
+ "cap": 0.0,
+ "same_disk": false,
+ "points": {
+  "at": [
+   200000,
+   400000,
+   700000
+  ],
+  "cut": [],
+  "speeds": [
+   9725.242626307598,
+   5180.209982243221,
+   4875.45219966939
+  ]
+ },
+ "outcome": {
+  "end": "trained",
+  "exam": "stack-50-700000.bps"
+ },
+ "exports": [
+  {
+   "file": "stack-50-200000.bps",
+   "bytes": 344021727,
+   "sha256": "d71815bcf6d40dc9cce6f16fc937fed174eef9b5af9ddf6d8e221a73fd19fcf8",
+   "fingerprint": "9086613f2ee672d6"
+  },
+  {
+   "file": "stack-50-400000.bps",
+   "bytes": 344021733,
+   "sha256": "b657d314cb7f537ec2b8d214bb882569e554331162852232c62f4b33fd6df365",
+   "fingerprint": "22affe657b8fc9fe"
+  },
+  {
+   "file": "stack-50-700000.bps",
+   "bytes": 344021734,
+   "sha256": "288ab9b1a7bd036c2831cb7a95bc4e29acc02b2675927d71c6be1746a0c03485",
+   "fingerprint": "10087eebc5a8219a"
+  }
+ ],
+ "sessions": 8,
+ "training": {
+  "cores": 4,
+  "files": [
+   {
+    "bytes": 344021727,
+    "core_hours": 0.042898303926666666,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 33,
+     "highest": 0.003519715277254449,
+     "slots": 22258458
+    },
+    "file": "stack-50-200000.bps",
+    "fingerprint": "9086613f2ee672d6",
+    "iterations": 200000,
+    "label": "p1",
+    "sha256": "d71815bcf6d40dc9cce6f16fc937fed174eef9b5af9ddf6d8e221a73fd19fcf8",
+    "train_seconds": 38.608473534,
+    "visited": 9462148
+   },
+   {
+    "bytes": 344021733,
+    "core_hours": 0.08847812157666665,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 409,
+     "highest": 0.006295951551895567,
+     "slots": 26135310
+    },
+    "file": "stack-50-400000.bps",
+    "fingerprint": "22affe657b8fc9fe",
+    "iterations": 400000,
+    "label": "p2",
+    "sha256": "b657d314cb7f537ec2b8d214bb882569e554331162852232c62f4b33fd6df365",
+    "train_seconds": 79.63030941899999,
+    "visited": 11176245
+   },
+   {
+    "bytes": 344021734,
+    "core_hours": 0.1670020125544444,
+    "edges": {
+     "above_half": 0.0,
+     "above_quarter": 0.0,
+     "at_ceiling": 0,
+     "at_floor": 2727,
+     "highest": 0.00829327246560402,
+     "slots": 29251307
+    },
+    "file": "stack-50-700000.bps",
+    "fingerprint": "10087eebc5a8219a",
+    "iterations": 700000,
+    "label": "p3",
+    "sha256": "288ab9b1a7bd036c2831cb7a95bc4e29acc02b2675927d71c6be1746a0c03485",
+    "train_seconds": 150.30181129899998,
+    "visited": 12568410
+   }
+  ],
+  "log_misses": null,
+  "peak_resident_bytes": 3516329984
+ },
+ "curve": [
+  {
+   "chair": {
+    "file": {
+     "bb100": -0.2181109313063047,
+     "se": 5.396517874018311
+    },
+    "more": {
+     "bb100": -2.3746565053803814,
+     "se": 6.241312873772324
+    },
+    "plain": {
+     "bb100": 2.1565455740740753,
+     "se": 6.307217090180691
+    }
+   },
+   "core_hours": 0.042898303926666666,
+   "iterations": 200000,
+   "label": "p1"
+  },
+  {
+   "chair": {
+    "file": {
+     "bb100": 9.300139852652652,
+     "se": 6.537912519082123
+    },
+    "more": {
+     "bb100": 7.143594278578577,
+     "se": 5.899320840159225
+    },
+    "plain": {
+     "bb100": 2.1565455740740753,
+     "se": 6.307217090180691
+    }
+   },
+   "core_hours": 0.08847812157666665,
+   "iterations": 400000,
+   "label": "p2"
+  },
+  {
+   "amateur": {
+    "file": {
+     "bb100": 1.9224072080830843,
+     "se": 6.144911072981889
+    },
+    "more": {
+     "bb100": 17.136573004179176,
+     "se": 6.58568648899432
+    },
+    "plain": {
+     "bb100": -15.214165796096092,
+     "se": 5.738573470104925
+    }
+   },
+   "chair": {
+    "file": {
+     "bb100": 11.163923610335335,
+     "se": 6.434444119797452
+    },
+    "more": {
+     "bb100": 9.007378036261262,
+     "se": 6.344389339679868
+    },
+    "plain": {
+     "bb100": 2.1565455740740753,
+     "se": 6.307217090180691
+    }
+   },
+   "core_hours": 0.1670020125544444,
+   "formula": {
+    "file": {
+     "bb100": 23.82722070447948,
+     "se": 5.820359285851485
+    },
+    "more": {
+     "bb100": 5.828459039039039,
+     "se": 6.8779812878724425
+    },
+    "plain": {
+     "bb100": 17.998761665440433,
+     "se": 7.3413188631625905
+    }
+   },
+   "iterations": 700000,
+   "label": "p3",
+   "learned": {
+    "file": {
+     "bb100": 30.201346170320324,
+     "se": 6.127535187225823
+    },
+    "more": {
+     "bb100": 24.67715201516517,
+     "se": 5.965283142927597
+    },
+    "plain": {
+     "bb100": 5.524194155155156,
+     "se": 6.052056237998685
+    }
+   }
+  }
+ ]
+}

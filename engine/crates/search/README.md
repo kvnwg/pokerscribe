@@ -1135,12 +1135,12 @@ compares with the first.
   itself starts from. Pots of two: the same solver, run on until it is within 0.1% of the pot (river)
   or 0.25% (turn, flop). Rivers of three: `quality/vector.rs`, a solver that updates every hand at
   once. The bar: less than the plain file gives up, by 2 standard errors, and at most 5% of the pot.
-  There is no cheap reference for rivers of four or more and for turns and flops of three or more, and
-  the page says so.
+  The same solver judges rivers of four, only when they are named (`--kinds river4`). There is no cheap reference for rivers of
+  five or more and for turns and flops of three or more, and the page says so. `--passes N` lets that solver learn longer than its 128 passes.
 - **B, how well it guesses the others' cards** (`quality/reading.rs`). The weight on the real hand
   against a blind guess, in bits, at the start of the flop, the turn and the river.
 - **C, thin rows and all-ins** (`quality/decisions.rs`). Over its own decisions: the share of rows with
-  under 50 updates, and how often it goes all in, against the file.
+  under 50 updates (also by the number of players), and how often it goes all in, against the file.
 
 `--checks`, `--kinds`, `--spots`, `--hands F/T/R` and `--decisions` choose what to check and how much of
 it. `--table NAME` takes check A's spots from one table, every one its hands have from the first deal on, so that a street's
@@ -1204,6 +1204,15 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
   mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
 - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
+
+### Empty chairs (`chairs.rs`)
+
+A strategy file only follows hands with as many players as it was trained with. With fewer it was lost from the first card
+and checked or called with everything, and so was all that stands on it. Now every agent and strategy that is opened by its name
+(`agents::agent`, `agents::strategy`) is shown a hand of three to five players as one of its own table in which the empty chairs
+have folded first (`nlhe::Chairs`; for a player at the table `arena::filled`). A full table isn't touched. Two players aren't
+laid out, nor is a table with an ante. What a program opens another way (`council_named`, `both_named`, `over_reader`) sees the
+table as it is. `docs/research/runs/empty_chair/README.md` has the figures.
 
 ### L3's X, opponent adaptation (`adapt.rs`)
 
@@ -1947,6 +1956,7 @@ method.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/both.rs`: the council with a searcher under it, by name `both:COUNCIL|SEARCHER`, and two words that are off unless named: `rest=` (where the searcher
   isn't asked) and `hands=posterior:` (the council tells the searcher what the others hold; `posterior@river`: on the last card only).
+  Both words go with a shelf of books too (`src/shelf.rs`): each book has a searcher of its own, and every one of them hears the council.
 - `src/council_river.rs`: rivers of two under the council, worked out once for each way to guess the other's hands; the word behind `hands=`
   (`docs/research/runs/council_guess/README.md`).
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to

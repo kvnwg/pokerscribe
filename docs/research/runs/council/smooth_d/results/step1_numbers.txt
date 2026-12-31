@@ -1,0 +1,60 @@
+== large, 55 figures, 2000 crowds from seed 1321585
+                                    rows   drawn   middle 95%
+nearest other of the 16             1.54    1.60   1.48 to 1.74
+nobody farther from them than       1.35    1.39   1.29 to 1.52
+the 16: spread of number 1          0.69    0.74   0.53 to 0.86
+the 16: spread of number 2          0.64    0.50   0.52 to 0.83   THE DRAWN CROWD IS OUTSIDE
+the 16: spread of number 3          0.79    0.89   0.70 to 0.97
+the 16: spread of number 4          0.75    0.71   0.56 to 0.84
+the 16: spread of number 5          1.22    1.15   1.02 to 1.57
+the 16: spread of number 6          0.34    0.13   0.07 to 0.19   the rows are outside
+the 16: middle of number 1          0.10    0.13   -0.07 to 0.36
+the 16: middle of number 2          0.10    0.12   0.06 to 0.46
+the 16: middle of number 3         -0.02    0.04   -0.05 to 0.39
+the 16: middle of number 4         -0.15    0.16   -0.14 to 0.28   the rows are outside
+the 16: middle of number 5          0.38    0.38   0.21 to 0.95
+the 16: middle of number 6          0.15    0.04   -0.02 to 0.10   the rows are outside
+all: spread of number 1             0.39    0.43   0.36 to 0.47
+all: spread of number 2             0.41    0.37   0.36 to 0.45
+all: spread of number 3             0.57    0.56   0.52 to 0.61
+all: spread of number 4             0.49    0.49   0.44 to 0.52
+all: spread of number 5             0.78    0.73   0.68 to 0.86
+all: spread of number 6             0.12    0.12   0.09 to 0.12
+all: middle of number 1            -0.22   -0.22   -0.27 to -0.17
+all: middle of number 2             0.06    0.05   0.01 to 0.10
+all: middle of number 3             0.08    0.05   0.02 to 0.15
+all: middle of number 4             0.17    0.16   0.11 to 0.23
+all: middle of number 5             0.10    0.07   -0.01 to 0.17
+all: middle of number 6             0.04    0.03   0.02 to 0.05
+inside: the rows 23 of 26, the drawn crowd 25 of 26
+
+== small, 21 figures, 2000 crowds from seed 1321585
+                                    rows   drawn   middle 95%
+nearest other of the 16             1.54    1.64   1.43 to 1.67
+nobody farther from them than       1.35    1.36   1.25 to 1.47
+the 16: spread of number 1          0.69    0.62   0.41 to 0.68   the rows are outside
+the 16: spread of number 2          0.64    0.52   0.44 to 0.66
+the 16: spread of number 3          0.79    0.90   0.71 to 0.97
+the 16: spread of number 4          0.75    0.72   0.59 to 0.85
+the 16: spread of number 5          1.22    1.43   1.02 to 1.58
+the 16: spread of number 6          0.34    0.11   0.06 to 0.13   the rows are outside
+the 16: middle of number 1          0.10   -0.10   -0.24 to 0.10   the rows are outside
+the 16: middle of number 2          0.10    0.02   -0.00 to 0.32
+the 16: middle of number 3         -0.02    0.04   -0.09 to 0.34
+the 16: middle of number 4         -0.15    0.27   -0.05 to 0.34   the rows are outside
+the 16: middle of number 5          0.38    0.79   0.30 to 1.04
+the 16: middle of number 6          0.15    0.03   -0.02 to 0.08   the rows are outside
+all: spread of number 1             0.39    0.39   0.34 to 0.41
+all: spread of number 2             0.41    0.39   0.37 to 0.43
+all: spread of number 3             0.57    0.57   0.51 to 0.61
+all: spread of number 4             0.49    0.47   0.45 to 0.53
+all: spread of number 5             0.78    0.84   0.70 to 0.89
+all: spread of number 6             0.12    0.11   0.09 to 0.11   the rows are outside   THE DRAWN CROWD IS OUTSIDE
+all: middle of number 1            -0.22   -0.22   -0.27 to -0.18
+all: middle of number 2             0.06    0.07   0.01 to 0.11
+all: middle of number 3             0.08    0.01   0.02 to 0.15   THE DRAWN CROWD IS OUTSIDE
+all: middle of number 4             0.17    0.18   0.11 to 0.23
+all: middle of number 5             0.10    0.17   0.00 to 0.19
+all: middle of number 6             0.04    0.03   0.02 to 0.05
+inside: the rows 20 of 26, the drawn crowd 24 of 26
+

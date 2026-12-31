@@ -2,9 +2,11 @@
 //! that say how a player plays, and answers how likely that player folds, stays in and raises
 //! (`data/README.md`).
 
+use std::sync::OnceLock;
+
 use nlhe::{Action, Card, State, Street};
 
-use crate::cards::{kind, made, mask, OnBoard, Starts, HANDS, KINDS, STARTS};
+use crate::cards::{kind, mask, Laid, OnBoard, Starts, KINDS, STARTS};
 use crate::dice::Dice;
 use crate::invented::LEAST;
 use crate::learned::Reader;
@@ -18,8 +20,37 @@ const SECOND: usize = 48;
 
 /// What everybody can see, for the network.
 pub type Situation = [f32; SPOT];
-pub(crate) type Holding = [f32; HOLDING];
 type Style = [f32; STYLE];
+
+/// Before the flop this many of the network's numbers about a hand say something, after it fewer.
+const SAID: usize = 10;
+
+/// A hand as the network sees it: those of its [`HOLDING`] numbers that aren't 0, in their order.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Holding {
+    len: u8,
+    which: [u8; SAID],
+    said: [f32; SAID],
+}
+
+impl Holding {
+    fn of<const N: usize>(all: [(usize, f32); N]) -> Holding {
+        let mut hand = Holding { len: 0, which: [0; SAID], said: [0.0; SAID] };
+        for (k, x) in all.into_iter().filter(|x| x.1 != 0.0) {
+            let at = hand.len as usize;
+            (hand.which[at], hand.said[at]) = (k as u8, x);
+            hand.len += 1;
+        }
+        hand
+    }
+
+    /// Which numbers, and what they are.
+    #[inline(always)]
+    #[cfg_attr(not(target_arch = "x86_64"), expect(dead_code, reason = "only what is written out by hand asks for it"))]
+    fn said(&self) -> (&[u8], &[f32]) {
+        (&self.which[..self.len as usize], &self.said[..self.len as usize])
+    }
+}
 
 /// The bet sizes people used, [`Sizes::EACH`] of each kind.
 #[derive(Clone, Debug)]
@@ -33,13 +64,38 @@ impl Sizes {
         (0..Sizes::KINDS).map(|_| r.floats(Sizes::EACH)).collect::<Result<_, _>>().map(Sizes)
     }
 
-    /// A bet or raise of one of these sizes.
-    pub fn raise(&self, s: &State, f: &Facts, dice: &mut Dice) -> Action {
-        let kind = match (f.preflop, f.bet) {
+    /// The sizes that were seen, by [`Sizes::kind`], each kind as [`Sizes::EACH`] of its usual ones. A kind that never came up is `other`'s.
+    pub fn of(mut seen: [Vec<f32>; 6], other: &Sizes) -> Sizes {
+        let of = |(k, x): (usize, &mut Vec<f32>)| {
+            x.sort_by(f32::total_cmp);
+            if x.is_empty() { other.0[k].clone() } else { (0..Sizes::EACH).map(|i| x[(2 * i + 1) * x.len() / (2 * Sizes::EACH)]).collect() }
+        };
+        Sizes(seen.iter_mut().enumerate().map(of).collect())
+    }
+
+    /// Which kind of bet somebody would make here.
+    fn kind(s: &State, f: &Facts) -> usize {
+        match (f.preflop, f.bet) {
             (true, _) => !f.unraised() as usize,
             (false, 0.0) => 1 + s.street().index(),
             _ => 5,
+        }
+    }
+
+    /// Which kind of bet a raise to `to` is, and its size.
+    pub fn size(s: &State, f: &Facts, to: f64) -> (usize, f32) {
+        let kind = Sizes::kind(s, f);
+        let size = match kind {
+            0 => to / f.bb - calls(s),
+            1 | 5 => to / f.bet,
+            _ => to / f.pot,
         };
+        (kind, size as f32)
+    }
+
+    /// A bet or raise of one of these sizes.
+    pub fn raise(&self, s: &State, f: &Facts, dice: &mut Dice) -> Action {
+        let kind = Sizes::kind(s, f);
         let size = self.0[kind][dice.below(Sizes::EACH)] as f64;
         let to = match kind {
             0 => (size + calls(s)) * f.bb,
@@ -53,14 +109,15 @@ impl Sizes {
 /// The network's weights, layer by layer.
 #[derive(Clone, Debug)]
 struct Net {
-    spot: Vec<f32>,
-    holding: Vec<f32>,
-    style: Vec<f32>,
+    spot: Vec<[f32; FIRST]>,
+    holding: Vec<[f32; FIRST]>,
+    style: Vec<[f32; FIRST]>,
     first: Vec<f32>,
-    to_second: Vec<f32>,
+    to_second: Vec<[f32; SECOND]>,
     second: Vec<f32>,
-    to_last: Vec<f32>,
-    last: Vec<f32>,
+    /// Three numbers each, and a 0.
+    to_last: Vec<[f32; 4]>,
+    last: [f32; 4],
 }
 
 /// The network and the people it can copy.
@@ -72,6 +129,7 @@ pub struct Doubles {
     pub sizes: Sizes,
 }
 
+#[inline(always)]
 fn bent(x: f32) -> f32 {
     if x > 0.0 {
         x
@@ -81,22 +139,188 @@ fn bent(x: f32) -> f32 {
 }
 
 /// `out[j] += x * weights[j]`.
-fn add(out: &mut [f32], x: f32, weights: &[f32]) {
+#[inline(always)]
+fn add<const N: usize>(out: &mut [f32; N], x: f32, weights: &[f32; N]) {
     out.iter_mut().zip(weights).for_each(|(o, w)| *o += x * w);
+}
+
+/// Hands that go through the network side by side: the processor adds up one while it waits for the others.
+const BESIDE: usize = 4;
+
+/// The network's three answers as chances, of what the table allows.
+fn made_chances(mut z: [f32; 3], can_fold: bool, can_raise: bool) -> [f32; 3] {
+    const NEVER: f32 = -1e9;
+    if !can_fold {
+        z[0] = NEVER;
+    }
+    if !can_raise {
+        z[2] = NEVER;
+    }
+    let top = z.iter().copied().fold(f32::MIN, f32::max);
+    let p = z.map(|x| if x == NEVER { 0.0 } else { (x - top).exp() });
+    let all = p[0] + p[1] + p[2];
+    p.map(|x| x / all)
+}
+
+/// [`Net::add_up`] and [`Net::answers`] with sixteen or eight numbers at a time where the processor can. The results are the same bit for bit: every sum is added up in
+/// the same order, and nothing is multiplied and added in one step. Written out by hand, because the sums have to stay in the processor's registers and the compiler puts
+/// them back into memory after every step.
+#[cfg(target_arch = "x86_64")]
+macro_rules! at_once {
+    ($name:ident, $feature:literal, $wide:literal, $together:literal, $load:ident, $store:ident, $all:ident, $times:ident, $plus:ident, $bent:expr) => {
+        mod $name {
+            use std::arch::x86_64::*;
+
+            use super::{Holding, Net, FIRST, SECOND};
+
+            const WIDE: usize = $wide;
+
+            #[target_feature(enable = $feature)]
+            pub(super) fn add_up(start: &[f32; FIRST], rows: &[[f32; FIRST]], (which, said): (&[u8], &[f32]), bend: bool) -> [f32; FIRST] {
+                let mut out = [0f32; FIRST];
+                for ((out, from), at) in out.as_chunks_mut::<WIDE>().0.iter_mut().zip(start.as_chunks::<WIDE>().0).zip((0..).step_by(WIDE)) {
+                    // SAFETY: as many numbers as are read or written, here and below.
+                    let mut sum = unsafe { $load(from.as_ptr()) };
+                    for (&k, &x) in which.iter().zip(said) {
+                        let w = unsafe { $load(rows[k as usize][at..at + WIDE].as_ptr()) };
+                        sum = $plus(sum, $times($all(x), w));
+                    }
+                    unsafe { $store(out.as_mut_ptr(), if bend { $bent(sum) } else { sum }) };
+                }
+                out
+            }
+
+            /// The second layer's sums, bent.
+            #[inline]
+            #[target_feature(enable = $feature)]
+            fn second<const N: usize>(net: &Net, a: &[[f32; FIRST]; N]) -> [[f32; SECOND]; N] {
+                let start: &[f32; SECOND] = net.second.first_chunk().expect("the second layer");
+                let mut sums = [[$all(0.0); SECOND / WIDE]; N];
+                for sums in &mut sums {
+                    for (sum, from) in sums.iter_mut().zip(start.as_chunks::<WIDE>().0) {
+                        *sum = unsafe { $load(from.as_ptr()) };
+                    }
+                }
+                for (i, w) in net.to_second.iter().enumerate() {
+                    let w = w.as_chunks::<WIDE>().0;
+                    for (sums, a) in sums.iter_mut().zip(a) {
+                        let x = $all(a[i]);
+                        for (sum, w) in sums.iter_mut().zip(w) {
+                            *sum = $plus(*sum, $times(x, unsafe { $load(w.as_ptr()) }));
+                        }
+                    }
+                }
+                let mut out = [[0f32; SECOND]; N];
+                for (out, sums) in out.iter_mut().zip(&sums) {
+                    for (out, sum) in out.as_chunks_mut::<WIDE>().0.iter_mut().zip(sums) {
+                        unsafe { $store(out.as_mut_ptr(), $bent(*sum)) };
+                    }
+                }
+                out
+            }
+
+            #[target_feature(enable = $feature)]
+            pub(super) fn answers<const N: usize>(net: &Net, spot_part: &[f32; FIRST], hands: &[Holding; N]) -> [[f32; 3]; N] {
+                let mut a = [[0f32; FIRST]; N];
+                for (a, hand) in a.iter_mut().zip(hands) {
+                    *a = add_up(spot_part, &net.holding, hand.said(), true);
+                }
+                let mut b = [[0f32; SECOND]; N];
+                let ((some, one), (from, from_one)) = (b.as_chunks_mut::<$together>(), a.as_chunks::<$together>());
+                for (b, a) in some.iter_mut().zip(from) {
+                    *b = second(net, a);
+                }
+                for (b, a) in one.iter_mut().zip(from_one) {
+                    [*b] = second(net, &[*a]);
+                }
+                let mut sums = [unsafe { _mm_loadu_ps(net.last.as_ptr()) }; N];
+                for (j, w) in net.to_last.iter().enumerate() {
+                    let w = unsafe { _mm_loadu_ps(w.as_ptr()) };
+                    for (sum, b) in sums.iter_mut().zip(&b) {
+                        *sum = _mm_add_ps(*sum, _mm_mul_ps(_mm_set1_ps(b[j]), w));
+                    }
+                }
+                sums.map(|sum| {
+                    let mut four = [0f32; 4];
+                    unsafe { _mm_storeu_ps(four.as_mut_ptr(), sum) };
+                    [four[0], four[1], four[2]]
+                })
+            }
+        }
+    };
+}
+
+#[cfg(target_arch = "x86_64")]
+at_once!(by_sixteen, "avx512f", 16, 4, _mm512_loadu_ps, _mm512_storeu_ps, _mm512_set1_ps, _mm512_mul_ps, _mm512_add_ps, |x| {
+    _mm512_mask_blend_ps(_mm512_cmp_ps_mask::<_CMP_GT_OQ>(x, _mm512_setzero_ps()), _mm512_mul_ps(_mm512_set1_ps(0.05), x), x)
+});
+#[cfg(target_arch = "x86_64")]
+at_once!(by_eight, "avx2", 8, 2, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps, _mm256_mul_ps, _mm256_add_ps, |x| {
+    _mm256_blendv_ps(_mm256_mul_ps(_mm256_set1_ps(0.05), x), x, _mm256_cmp_ps::<_CMP_GT_OQ>(x, _mm256_setzero_ps()))
+});
+
+/// The best way this processor has.
+#[cfg(target_arch = "x86_64")]
+macro_rules! best {
+    ($what:ident($($x:expr),*), $else:expr) => {
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            // SAFETY: the processor has AVX-512, asked for one line above.
+            unsafe { by_sixteen::$what($($x),*) }
+        } else if std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: the same for AVX2.
+            unsafe { by_eight::$what($($x),*) }
+        } else {
+            $else
+        }
+    };
+}
+#[cfg(not(target_arch = "x86_64"))]
+macro_rules! best {
+    ($what:ident($($x:expr),*), $else:expr) => {
+        $else
+    };
+}
+
+impl Net {
+    /// `start`, and each of the rows that are named times its number, one after the other.
+    fn add_up(start: &[f32; FIRST], rows: &[[f32; FIRST]], said: (&[u8], &[f32])) -> [f32; FIRST] {
+        best!(add_up(start, rows, said, false), {
+            let mut out = *start;
+            said.0.iter().zip(said.1).for_each(|(&k, &x)| add(&mut out, x, &rows[k as usize]));
+            out
+        })
+    }
+
+    /// The network's three answers with each of these hands, before they are made chances.
+    fn answers<const N: usize>(&self, spot_part: &[f32; FIRST], hands: &[Holding; N]) -> [[f32; 3]; N] {
+        best!(answers(self, spot_part, hands), hands.each_ref().map(|h| self.answers_anywhere(spot_part, h)))
+    }
+
+    /// The same for one hand, by any processor.
+    fn answers_anywhere(&self, spot_part: &[f32; FIRST], hand: &Holding) -> [f32; 3] {
+        let mut a = *spot_part;
+        hand.which.iter().zip(hand.said).take(hand.len as usize).for_each(|(&k, x)| add(&mut a, x, &self.holding[k as usize]));
+        let mut b: [f32; SECOND] = *self.second.first_chunk().expect("the second layer");
+        a.iter().zip(&self.to_second).for_each(|(&x, w)| add(&mut b, bent(x), w));
+        let mut z = self.last;
+        b.iter().zip(&self.to_last).for_each(|(&x, w)| add(&mut z, bent(x), w));
+        [z[0], z[1], z[2]]
+    }
 }
 
 impl Doubles {
     pub fn from_bytes(bytes: &[u8]) -> Result<Doubles, String> {
+        let filled = |&[a, b, c]: &[f32; 3]| [a, b, c, 0.0];
         let mut r = Reader(bytes);
         let net = Net {
-            spot: r.floats(SPOT * FIRST)?,
-            holding: r.floats(HOLDING * FIRST)?,
-            style: r.floats(STYLE * FIRST)?,
+            spot: r.floats(SPOT * FIRST)?.as_chunks().0.to_vec(),
+            holding: r.floats(HOLDING * FIRST)?.as_chunks().0.to_vec(),
+            style: r.floats(STYLE * FIRST)?.as_chunks().0.to_vec(),
             first: r.floats(FIRST)?,
-            to_second: r.floats(FIRST * SECOND)?,
+            to_second: r.floats(FIRST * SECOND)?.as_chunks().0.to_vec(),
             second: r.floats(SECOND)?,
-            to_last: r.floats(SECOND * 3)?,
-            last: r.floats(3)?,
+            to_last: r.floats(SECOND * 3)?.as_chunks().0.iter().map(filled).collect(),
+            last: filled(r.floats(3)?.first_chunk().expect("three numbers")),
         };
         let sizes = Sizes::read(&mut r)?;
         let count = r.count()?;
@@ -134,130 +358,82 @@ impl Doubles {
     }
 
     /// The first layer's sum without the cards: the same for every hand.
-    fn spot_part(&self, spot: &Situation, person: usize) -> [f32; FIRST] {
-        let mut out = [0.0; FIRST];
-        out.copy_from_slice(&self.net.first);
-        for (&x, w) in spot.iter().zip(self.net.spot.chunks_exact(FIRST)).filter(|(x, _)| **x != 0.0) {
-            add(&mut out, x, w);
+    pub(crate) fn spot_part(&self, spot: &Situation, person: usize) -> [f32; FIRST] {
+        let first: &[f32; FIRST] = self.net.first.first_chunk().expect("the first layer");
+        let (mut which, mut said, mut n) = ([0; SPOT], [0.0; SPOT], 0);
+        for (k, &x) in spot.iter().enumerate().filter(|x| *x.1 != 0.0) {
+            (which[n], said[n]) = (k as u8, x);
+            n += 1;
         }
-        for (&x, w) in self.people[person].0.iter().zip(self.net.style.chunks_exact(FIRST)) {
-            add(&mut out, x, w);
-        }
-        out
+        let out = Net::add_up(first, &self.net.spot, (&which[..n], &said[..n]));
+        Net::add_up(&out, &self.net.style, (&std::array::from_fn::<u8, STYLE, _>(|k| k as u8), &self.people[person].0))
     }
 
-    /// The network's three answers before they are made chances.
-    #[inline(always)]
-    fn answers(&self, spot_part: &[f32; FIRST], h: &Holding) -> [f32; 3] {
-        let mut a = *spot_part;
-        for (&x, w) in h.iter().zip(self.net.holding.chunks_exact(FIRST)).filter(|(x, _)| **x != 0.0) {
-            add(&mut a, x, w);
-        }
-        let mut b = [0.0; SECOND];
-        b.copy_from_slice(&self.net.second);
-        for (&x, w) in a.iter().zip(self.net.to_second.chunks_exact(SECOND)) {
-            add(&mut b, bent(x), w);
-        }
-        let mut z = [self.net.last[0], self.net.last[1], self.net.last[2]];
-        for (&x, w) in b.iter().zip(self.net.to_last.chunks_exact(3)) {
-            add(&mut z, bent(x), w);
-        }
-        z
-    }
-
-    /// The same sums, eight numbers at a time where the processor can. The results are the same bit
-    /// for bit: nothing is multiplied and added in one step.
-    #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2")]
-    fn answers_by_eight(&self, spot_part: &[f32; FIRST], h: &Holding) -> [f32; 3] {
-        self.answers(spot_part, h)
+    /// The chances of folding, staying in and raising with each of these hands.
+    pub(crate) fn chances_of_each(&self, spot_part: &[f32; FIRST], hands: &[Holding], can_fold: bool, can_raise: bool) -> Vec<[f32; 3]> {
+        let mut all = Vec::with_capacity(hands.len());
+        let (many, rest) = hands.as_chunks::<BESIDE>();
+        many.iter().for_each(|some| all.extend(self.net.answers(spot_part, some).map(|z| made_chances(z, can_fold, can_raise))));
+        rest.iter().for_each(|h| all.push(self.chances(spot_part, h, can_fold, can_raise)));
+        all
     }
 
     /// The chances of folding, staying in and raising.
-    fn chances(&self, spot_part: &[f32; FIRST], h: &Holding, can_fold: bool, can_raise: bool) -> [f32; 3] {
-        #[cfg(target_arch = "x86_64")]
-        let mut z = if std::arch::is_x86_feature_detected!("avx2") {
-            // SAFETY: the processor has AVX2, asked for one line above.
-            unsafe { self.answers_by_eight(spot_part, h) }
-        } else {
-            self.answers(spot_part, h)
-        };
-        #[cfg(not(target_arch = "x86_64"))]
-        let mut z = self.answers(spot_part, h);
-        if !can_fold {
-            z[0] = -1e9;
-        }
-        if !can_raise {
-            z[2] = -1e9;
-        }
-        let top = z.iter().copied().fold(f32::MIN, f32::max);
-        let p = z.map(|x| (x - top).exp());
-        let all = p[0] + p[1] + p[2];
-        p.map(|x| x / all)
+    pub(crate) fn chances(&self, spot_part: &[f32; FIRST], h: &Holding, can_fold: bool, can_raise: bool) -> [f32; 3] {
+        let [z] = self.net.answers(spot_part, &[*h]);
+        made_chances(z, can_fold, can_raise)
     }
 
-    /// The chance that this person does `o` with a hand.
-    fn chance_of(&self, spot_part: &[f32; FIRST], o: &Seen, h: &Holding) -> f64 {
-        let which = match o.did {
+    /// Which of [`Doubles::chances`] is that of `did`.
+    fn which(did: Did) -> usize {
+        match did {
             Did::Fold => 0,
             Did::Raise => 2,
             _ => 1,
-        };
-        let p = self.chances(spot_part, h, !o.facts.free(), o.facts.can_raise);
-        (p[which] as f64).max(LEAST)
+        }
     }
 
-    /// The same for hand `i`, whose place and kind on the board are `on_board` (nothing before the flop).
+    /// The chance that this person does `o` with hand `i`, whose place and kind on the board are `on_board` (nothing before the flop).
     pub fn chance(&self, person: usize, o: &Seen, i: usize, on_board: Option<(f32, u8)>) -> f64 {
         let h = on_board.map_or_else(|| before(Starts::get().hands[i]), |(place, kind)| after(place, kind));
-        self.chance_of(&self.spot_part(&o.situation, person), o, &h)
+        self.does(person, o, &[h])[0]
     }
 
     /// The chance that this person does `o`, a move before the flop, by starting hand.
     pub fn before(&self, person: usize, o: &Seen) -> [f64; STARTS] {
-        let spot = self.spot_part(&o.situation, person);
-        let mut chances = [f64::NAN; STARTS];
-        for (hand, &start) in Starts::get().hands.iter().zip(&Starts::get().start) {
-            let x = &mut chances[start as usize];
-            if x.is_nan() {
-                *x = self.chance_of(&spot, o, &before(*hand));
-            }
-        }
-        chances
+        self.does(person, o, starts()).try_into().expect("a number for each start")
+    }
+
+    /// The chance that this person does `o` with each of these hands.
+    fn does(&self, person: usize, o: &Seen, hands: &[Holding]) -> Vec<f64> {
+        let (which, spot) = (Doubles::which(o.did), self.spot_part(&o.situation, person));
+        self.chances_of_each(&spot, hands, !o.facts.free(), o.facts.can_raise).iter().map(|p| (p[which] as f64).max(LEAST)).collect()
+    }
+
+    /// The chance that this person does `o`, a move on board `b`, by [`OnBoard::alike`].
+    pub fn alike(&self, person: usize, o: &Seen, b: &OnBoard) -> Vec<f64> {
+        self.does(person, o, b.holdings(after))
+    }
+
+    /// The chances of folding and of raising, by [`OnBoard::alike`].
+    pub(crate) fn alike_both(&self, person: usize, o: &Seen, b: &OnBoard) -> [Vec<f64>; 2] {
+        self.both(person, o, b.holdings(after))
+    }
+
+    /// The chances of folding and of raising with each of these hands.
+    fn both(&self, person: usize, o: &Seen, hands: &[Holding]) -> [Vec<f64>; 2] {
+        let all = self.chances_of_each(&self.spot_part(&o.situation, person), hands, !o.facts.free(), o.facts.can_raise);
+        [0, 2].map(|which: usize| all.iter().map(|p| (p[which] as f64).max(LEAST)).collect())
+    }
+
+    /// The chances of folding and of raising before the flop, by starting hand.
+    pub(crate) fn both_before(&self, person: usize, o: &Seen) -> [Vec<f64>; 2] {
+        self.both(person, o, starts())
     }
 
     /// Multiplies each hand's weight by the chance that this person does `o` with it on board `b`.
     pub fn weigh(&self, person: usize, o: &Seen, b: &OnBoard, weights: &mut [f64]) {
-        let spot = self.spot_part(&o.situation, person);
-        // Hands that look the same to the network are asked once.
-        let mut asked = vec![f64::NAN; b.alikes];
-        for (i, w) in weights.iter_mut().enumerate().filter(|(_, w)| **w != 0.0) {
-            let x = &mut asked[b.alike[i] as usize];
-            if x.is_nan() {
-                *x = self.chance_of(&spot, o, &after(b.place[i], b.kind[i]));
-            }
-            *w *= *x;
-        }
-    }
-
-    /// The chances of folding and of raising, by starting hand before the flop and by hand after it, wherever `asked` says so.
-    pub(crate) fn by_hand(&self, person: usize, o: &Seen, on_board: Option<&OnBoard>, asked: impl Fn(usize) -> bool) -> [Vec<f64>; 2] {
-        let spot = self.spot_part(&o.situation, person);
-        let of = |h: &Holding| {
-            let [fold, _, raise] = self.chances(&spot, h, !o.facts.free(), o.facts.can_raise);
-            [fold, raise].map(|x| (x as f64).max(LEAST))
-        };
-        let (n, alikes) = on_board.map_or((STARTS, STARTS), |b| (HANDS, b.alikes));
-        let mut known = vec![[f64::NAN; 2]; alikes];
-        let mut out = [vec![0.0; n], vec![0.0; n]];
-        for i in (0..n).filter(|&i| asked(i)) {
-            let x = &mut known[on_board.map_or(i, |b| b.alike[i] as usize)];
-            if x[0].is_nan() {
-                *x = of(&on_board.map_or_else(|| before(Starts::get().stands[i]), |b| after(b.place[i], b.kind[i])));
-            }
-            (out[0][i], out[1][i]) = (x[0], x[1]);
-        }
-        out
+        b.spread(&self.alike(person, o, b), weights);
     }
 
     /// The chances of the four actions with a hand ([`holding`]).
@@ -289,19 +465,7 @@ const GUESSES: usize = 80;
 
 /// The share of other hands beaten, from a few random ones.
 fn guess(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f32 {
-    let used = mask(&hand) | mask(board);
-    let mine = made(hand, board);
-    let points = (0..GUESSES).map(|_| {
-        let other = made(dice.hand(used), board);
-        if other < mine {
-            1.0
-        } else if other == mine {
-            0.5
-        } else {
-            0.0
-        }
-    });
-    points.sum::<f32>() / GUESSES as f32
+    Laid::out(board).beaten::<GUESSES>(hand, mask(&hand) | mask(board), dice) as f32 / GUESSES as f32
 }
 
 /// A hand as the network sees it. After the flop its place is guessed from [`GUESSES`] random hands.
@@ -315,30 +479,31 @@ pub(crate) fn holding(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Holdi
 
 pub(crate) fn before(hand: [Card; 2]) -> Holding {
     let starts = Starts::get();
-    let mut x = [0.0; HOLDING];
     let (a, b) = ((hand[0] / 4) as f32, (hand[1] / 4) as f32);
     let (high, low) = (a.max(b), a.min(b));
     let place = 1.0 - starts.place[starts.at(hand)] as f32;
-    x[0] = 1.0;
-    x[1] = one(high == low);
-    x[2] = one(hand[0] % 4 == hand[1] % 4);
-    x[3] = high / 12.0;
-    x[4] = low / 12.0;
-    x[5] = (high - low) / 12.0;
-    x[6] = place;
-    x[7] = place * place * place;
-    x[8] = one(high - low <= 2.0 && high != low);
-    x[9] = if high == low { high / 12.0 } else { 0.0 };
-    x
+    Holding::of([
+        (0, 1.0),
+        (1, one(high == low)),
+        (2, one(hand[0] % 4 == hand[1] % 4)),
+        (3, high / 12.0),
+        (4, low / 12.0),
+        (5, (high - low) / 12.0),
+        (6, place),
+        (7, place * place * place),
+        (8, one(high - low <= 2.0 && high != low)),
+        (9, if high == low { high / 12.0 } else { 0.0 }),
+    ])
 }
 
 pub(crate) fn after(place: f32, kind: u8) -> Holding {
-    let mut x = [0.0; HOLDING];
-    x[10] = place;
-    x[11] = place * place * place;
-    x[12] = (place - 0.5).abs() * 2.0;
-    x[13 + kind as usize] = 1.0;
-    x
+    Holding::of([(10, place), (11, place * place * place), (12, (place - 0.5).abs() * 2.0), (13 + kind as usize, 1.0)])
+}
+
+/// By starting hand, a hand that stands for it.
+fn starts() -> &'static [Holding] {
+    static ALL: OnceLock<Vec<Holding>> = OnceLock::new();
+    ALL.get_or_init(|| Starts::get().stands.iter().map(|h| before(*h)).collect())
 }
 
 fn one(yes: bool) -> f32 {
@@ -448,4 +613,44 @@ pub fn situation(s: &State) -> Situation {
         }
     }
     x
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// However many hands go through at once, and however wide the processor counts: the same answers, bit for bit.
+    #[test]
+    fn hands_side_by_side_get_the_answers_they_get_alone() {
+        let doubles = Doubles::from_bytes(include_bytes!("../data/doubles.bin")).expect("the file in the repo is whole");
+        let mut dice = Dice::new(1_320_325);
+        let bits = |z: [f32; 3]| z.map(f32::to_bits);
+        for n in 0..300 {
+            let spot: Situation = std::array::from_fn(|_| if dice.below(3) == 0 { 2.0 * dice.unit() as f32 - 0.5 } else { 0.0 });
+            let part = doubles.spot_part(&spot, n % doubles.len());
+            let mut slow: [f32; FIRST] = *doubles.net.first.first_chunk().unwrap();
+            spot.iter().zip(&doubles.net.spot).for_each(|(&x, w)| add(&mut slow, x, w));
+            doubles.people[n % doubles.len()].0.iter().zip(&doubles.net.style).for_each(|(&x, w)| add(&mut slow, x, w));
+            assert_eq!(part.map(f32::to_bits), slow.map(f32::to_bits));
+            let hands: Vec<Holding> = match n % 2 {
+                0 => (0..7).map(|_| before(dice.hand(0))).collect(),
+                _ => (0..7).map(|k| after(if k == 0 { 0.0 } else { dice.unit() as f32 }, dice.below(KINDS) as u8)).collect(),
+            };
+            let alone: Vec<[f32; 3]> = hands.iter().map(|h| doubles.net.answers_anywhere(&part, h)).collect();
+            assert_eq!(doubles.net.answers(&part, hands.first_chunk::<4>().unwrap()).map(bits), std::array::from_fn(|k| bits(alone[k])));
+            #[cfg(target_arch = "x86_64")]
+            if std::arch::is_x86_feature_detected!("avx2") {
+                // SAFETY: the processor has AVX2, asked for one line above.
+                let by_eight = unsafe { by_eight::answers(&doubles.net, &part, hands.first_chunk::<7>().unwrap()) };
+                assert_eq!(by_eight.map(bits), std::array::from_fn(|k| bits(alone[k])));
+            }
+            for (can_fold, can_raise) in [(true, true), (false, true), (true, false)] {
+                let all = doubles.chances_of_each(&part, &hands, can_fold, can_raise);
+                for (h, p) in hands.iter().zip(all) {
+                    assert_eq!(bits(p), bits(doubles.chances(&part, h, can_fold, can_raise)));
+                    assert!((p[0] == 0.0) == !can_fold && (p[2] == 0.0) == !can_raise && (p.iter().sum::<f32>() - 1.0).abs() < 1e-5);
+                }
+            }
+        }
+    }
 }

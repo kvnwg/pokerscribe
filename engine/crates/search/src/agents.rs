@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use abstract_game::Bucketer;
 use arena::{bots, names, simbots, Agent, Player, View};
@@ -63,8 +63,10 @@ fn agent_as_it_is(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, S
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
         .or_else(|| both_agent(name, ante))
+        .or_else(|| ask_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
         .or_else(|| outside_agent(name, ante))
+        .or_else(|| shelf_agent(name, ante))
         .or_else(|| over_agent(name, ante))
         .or_else(|| borrow_agent(name, ante))
         .or_else(|| nearer_agent(name, ante))
@@ -179,6 +181,14 @@ fn strategy_as_it_is(name: &str) -> Result<Opened, String> {
     if let Some(both) = both_named(name, 0) {
         return both.map(|both| opened(Arc::new(crate::both::Read::new(both)), 0));
     }
+    if let Some(rest) = name.strip_prefix(crate::ask::PREFIX) {
+        let (words, under) = crate::ask::split(rest)?;
+        let under = strategy_as_it_is(under)?;
+        return Ok(opened(Arc::new(crate::ask::Laid::to_strangers(words, under.strategy)), under.ante));
+    }
+    if let Some(shelf) = shelf_reader(name) {
+        return shelf.map(|(shelf, ante)| opened(shelf, ante));
+    }
     if let Some(over) = over_reader(name) {
         return over.map(|(agent, ante)| opened(agent, ante));
     }
@@ -282,6 +292,9 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
 pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
     let rest = name.strip_prefix(crate::over::PREFIX)?;
     let open = || {
+        if crate::shelf::under(name).is_some() {
+            return Err("a shelf has a searcher for each book, not one: it can't be opened as a single one".into());
+        }
         let named = crate::over::Named::parse(rest)?;
         let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
         let base = strategy_as_it_is(&named.base)?;
@@ -294,7 +307,20 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).offering(named.more);
+        let crowd = named.many.map(|rounds| {
+            let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
+            let near = named.near.expect("the name was checked");
+            let crowd = crate::yardstick::Yardstick::new(Arc::clone(file), crate::yardstick::Settings::crowd(rounds, near.floor, near.rule.unless_lost));
+            Ok::<_, String>(match &base.patched {
+                Some((patched, file)) => crowd.reading(Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ })),
+                None => crowd,
+            })
+        });
+        let over = match crowd {
+            Some(crowd) => over.with_a_crowd(Arc::new(crowd?)),
+            None => over,
+        };
         let over = match (base.table, base.patched, base.borrowed) {
             (Some(file), ..) => over.read_by(file),
             (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
@@ -321,6 +347,15 @@ pub fn over_without_rest(name: &str) -> Option<String> {
     let (options, base) = name.strip_prefix(crate::over::PREFIX)?.split_once('@')?;
     let left: Vec<&str> = options.split('&').filter(|o| *o != "unless=odd").collect();
     (left.len() < options.split('&').count()).then(|| format!("{}{}@{base}", crate::over::PREFIX, left.join("&")))
+}
+
+/// The name of the searcher that `name` is but for its `more-turn=` and `more-river=`, and those, if it has them: [`crate::over::Over::weighing`] makes the one of
+/// the other, and the two think only once on the streets before.
+pub fn over_without_sizes(name: &str) -> Option<Result<(String, [crate::sizes::Sizes; 2]), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let (options, base) = rest.split_once('@')?;
+    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("more-turn=") && !o.starts_with("more-river=")).collect();
+    (left.len() < options.split('&').count()).then(|| Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), crate::over::Named::parse(rest)?.more)))
 }
 
 /// [`over_reader`]'s searcher at the table, at this ante.
@@ -432,6 +467,39 @@ pub fn depth_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     })
 }
 
+/// The books of the list `path`, each opened by its name, and the ante they were trained with.
+fn shelved<F: ?Sized>(path: &str, open: impl Fn(&str) -> Result<Arc<F>, String>) -> Result<(crate::depth::Depths<F>, Chips), String> {
+    let books = crate::shelf::read(path)?;
+    let ante = books[0].ante;
+    let books = books.iter().map(|b| Ok((b.table, open(&b.name)?))).collect::<Result<Vec<_>, String>>()?;
+    Ok((crate::depth::Depths::at_tables(books), ante))
+}
+
+/// The strategy a name `shelf:FILE` or `over:WORDS@shelf:FILE` asks for ([`crate::shelf`]), a searcher for each book there, and the ante the books were
+/// trained with. `None` for any other name.
+pub fn shelf_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chips), String>> {
+    let (words, path) = match name.strip_prefix(crate::shelf::PREFIX) {
+        Some(path) => (None, path),
+        None => crate::shelf::under(name).map(|(words, path)| (Some(words), path))?,
+    };
+    let named = |book: &str| words.map_or(book.to_string(), |words| crate::shelf::searcher(words, book));
+    let shelf = shelved(path, |book| strategy_as_it_is(&named(book)).map(|x| x.strategy));
+    Some(shelf.map(|(shelf, ante)| (Arc::new(shelf), ante)).map_err(|e| format!("{name}: {e}")))
+}
+
+/// [`shelf_reader`]'s agent at the table, at this ante.
+pub fn shelf_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    shelf_reader(name).map(|r| {
+        let (shelf, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(match crate::shelf::under(name) {
+            // As a searcher sits: nobody asks it what it would do elsewhere.
+            Some(_) => crate::play::strategy_agent(name, shelf),
+            None => shared_agent(name, shelf, true),
+        })
+    })
+}
+
 /// The agent a name `patched:FILE|PATCH[?from=1.6]` asks for ([`crate::patch`]), and the ante its file was trained with. `None` for any other name.
 pub fn patched_reader(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Chips), String>> {
     patched_file(name).map(|r| r.map(|(patched, _, ante)| (patched, ante)))
@@ -468,9 +536,21 @@ pub fn yardstick_reader(name: &str) -> Option<Result<(Arc<crate::yardstick::Yard
     let open = || {
         let (options, base) = rest.split_once('@').ok_or("yardstick:OPTIONS@blueprint:FILE")?;
         let settings = crate::yardstick::Settings::parse(options)?;
+        // Names that differ only in the brake think each round through once.
+        static KEPT: Mutex<Vec<(String, std::sync::Weak<crate::yardstick::Kept>)>> = Mutex::new(Vec::new());
+        let same = format!("{base} {:?}", crate::yardstick::Settings { known: 0.0, ..settings.clone() });
+        let kept = {
+            let mut all = KEPT.lock().expect("no panics");
+            all.retain(|k| k.1.strong_count() > 0);
+            all.iter().find(|k| k.0 == same).and_then(|k| k.1.upgrade()).unwrap_or_else(|| {
+                let new = Arc::new(crate::yardstick::Kept::default());
+                all.push((same, Arc::downgrade(&new)));
+                new
+            })
+        };
         let base = strategy_as_it_is(base)?;
         let file = base.table.ok_or("it thinks on a table strategy file, blueprint:FILE")?;
-        Ok((Arc::new(crate::yardstick::Yardstick::new(file, settings)), base.ante))
+        Ok((Arc::new(crate::yardstick::Yardstick::sharing(file, settings, kept)), base.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
@@ -676,7 +756,7 @@ pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, C
     both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
 }
 
-/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
+/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`). On a shelf it is asked for each book's.
 pub fn both_over(
     name: &str,
     ante: Chips,
@@ -688,6 +768,11 @@ pub fn both_over(
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         if let Some(how) = words.hands {
+            if let Some((words, shelf)) = crate::shelf::under(searcher) {
+                let (searchers, trained) = shelved(shelf, |book| over(&crate::shelf::searcher(words, book)).map(|x| x.0))?;
+                check_ante(name, trained, ante)?;
+                return Ok(Arc::new(crate::both::Both::telling_each(council, searchers, how)?));
+            }
             let (over, trained) = over(searcher)?;
             check_ante(name, trained, ante)?;
             return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
@@ -704,6 +789,41 @@ pub fn both_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     Some(both_named(name, ante)?.map(|both| crate::both::agent(name, both)))
 }
 
+/// What a name `ask:WORDS:NAME` asks for ([`crate::ask`]): how it asks, and the bot underneath, NAME. `None` for any other name.
+pub fn ask_named(name: &str, ante: Chips) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
+    let on = |searcher: &str| strategy_as_it_is(searcher).map(|x| (x.strategy, x.ante));
+    ask_over(name, ante, on, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+}
+
+/// [`ask_named`] with a file or a searcher that `open` gives, and `over` as for [`both_over`].
+pub fn ask_over(
+    name: &str,
+    ante: Chips,
+    open: impl Fn(&str) -> Result<(Shared, Chips), String>,
+    over: impl Fn(&str) -> Result<(Arc<crate::both::Searcher>, Chips), String>,
+) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
+    use crate::ask::Under;
+    let rest = name.strip_prefix(crate::ask::PREFIX)?;
+    let made = || {
+        let (words, under) = crate::ask::split(rest)?;
+        if let Some(both) = both_over(under, ante, &open, over) {
+            return Ok((words, Under::Both(both?)));
+        }
+        if let Some(council) = council_named(under, ante) {
+            return Ok((words, Under::Council(council?)));
+        }
+        let (file, trained) = open(under)?;
+        check_ante(under, trained, ante)?;
+        Ok((words, Under::File(file)))
+    };
+    Some(made().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`ask_named`]'s bot at the table.
+pub fn ask_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    Some(ask_named(name, ante)?.map(|(words, under)| crate::ask::agent(name, words, under)))
+}
+
 /// What follows `council:` without its option `patch=`, and what that said.
 pub(crate) fn without_patch(rest: &str) -> (String, Option<&str>) {
     let Some((file, options)) = rest.split_once('?') else { return (rest.into(), None) };
@@ -711,19 +831,46 @@ pub(crate) fn without_patch(rest: &str) -> (String, Option<&str>) {
     (format!("{file}?{}", others.join("&")), patch.first().map(|x| &x["patch=".len()..]))
 }
 
-/// The council that is named, on its file or on its file with a patch.
+/// The list of books behind the name of a council's file, if that is a shelf ([`crate::shelf`]).
+fn shelf_of(file: &Path) -> Option<&str> {
+    file.to_str()?.strip_prefix(crate::shelf::PREFIX)
+}
+
+/// The council that is named, on its file, on its file with a patch, or on a shelf of them.
 fn council_on(named: &council::agent::Named<'_>, patch: Option<&str>) -> Result<council::agent::Council, String> {
-    let Some(patch) = patch else { return named.open() };
+    let Some(shelf) = shelf_of(named.file) else { return named.open_on(patched_by(patch, named.file, named.open_file()?)?) };
+    if patch.is_some() || named.tables.is_some() || named.read != blueprint::ReadRules::default() || named.load != blueprint::Load::Read {
+        return Err("tables=, read=, map= and patch= stand beside each book of a shelf, not here".into());
+    }
+    if named.second.is_some() {
+        return Err("second= is a file for one table, and doesn't go with a shelf".into());
+    }
+    let book = |name: &str| {
+        let (file, patch) = crate::shelf::parts(name)?;
+        let book = council::agent::Named::parse(file)?;
+        patched_by(patch, book.file, book.open_book()?)
+    };
+    named.open_on(Arc::new(shelved(shelf, book)?.0))
+}
+
+/// A council's file at `path` with this patch over it, if there is one.
+fn patched_by(patch: Option<&str>, path: &Path, file: Arc<dyn council::File>) -> Result<Arc<dyn council::File>, String> {
+    let Some(patch) = patch else { return Ok(file) };
     let patch = crate::patch::Patch::open(patch)?;
     // The outside bot's file has no such header.
-    if let Some(spec) = blueprint::TableBlueprint::spec_of(named.file).ok().flatten() {
+    if let Some(spec) = blueprint::TableBlueprint::spec_of(path).ok().flatten() {
         patch.fits(&spec.menus()?)?;
     }
-    named.open_on(Arc::new(crate::patch::Patched::<dyn council::File> { file: named.open_file()?, patch }))
+    Ok(Arc::new(crate::patch::Patched::<dyn council::File> { file, patch }))
 }
 
 /// Whether the file under a council may play at a table with this ante.
 fn check_council_ante(name: &str, file: &Path, table: Chips) -> Result<(), String> {
+    if let Some(shelf) = shelf_of(file) {
+        // The books of a shelf were all trained with the same one.
+        let books = crate::shelf::read(shelf).map_err(|e| format!("{name}: {e}"))?;
+        return check_ante(name, books[0].ante, table);
+    }
     if file.to_str().is_some_and(|f| f.starts_with(council::gaps::PLCP)) {
         return check_outside_ante(name, table);
     }

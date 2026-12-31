@@ -1,0 +1,38 @@
+sessions: m2 amateur 24, m2 folk 24, m2 formula 24, m2 gut 24, m2 learned 24, m3 amateur 24, m3 folk 24, m3 formula 24, m3 gut 24, m3 learned 24; moves without a decision in the book: 0
+the council's own moves with a purse that never runs dry: +18.3 ± 2.0; m2 amateur +11.4, m2 folk +8.4, m2 formula +23.9, m2 gut +21.7, m2 learned +17.8, m3 amateur +12.4, m3 folk +26.7, m3 formula +14.4, m3 gut +35.5, m3 learned +10.6
+purse: price, credit, debts | what it costs us; two weak; three weak | shut for want of money, of the hands that the line leaves open
+0.19  60       | +0.2 ± 0.3; -0.2 ± 0.3; +0.6 ± 0.4 | 2 amateur 3%, 2 folk 4%, 2 formula 1%, 2 gut 4%, 2 learned 3%, 3 amateur 3%, 3 folk 4%, 3 formula 0%, 3 gut 1%, 3 learned 4%
+0.19  40       | +0.7 ± 0.4; +0.3 ± 0.6; +1.0 ± 0.6 | 2 amateur 8%, 2 folk 9%, 2 formula 5%, 2 gut 8%, 2 learned 9%, 3 amateur 8%, 3 folk 10%, 3 formula 8%, 3 gut 7%, 3 learned 8%
+0.19  30       | +1.9 ± 0.6; +0.8 ± 0.7; +3.0 ± 1.0 | 2 amateur 16%, 2 folk 14%, 2 formula 12%, 2 gut 13%, 2 learned 16%, 3 amateur 13%, 3 folk 14%, 3 formula 18%, 3 gut 12%, 3 learned 14%
+0.19  20       | +2.9 ± 0.7; +1.8 ± 0.9; +4.0 ± 1.2 | 2 amateur 26%, 2 folk 19%, 2 formula 23%, 2 gut 19%, 2 learned 26%, 3 amateur 21%, 3 folk 19%, 3 formula 29%, 3 gut 19%, 3 learned 23%
+0.19  10       | +4.2 ± 0.9; +3.0 ± 1.0; +5.3 ± 1.5 | 2 amateur 40%, 2 folk 27%, 2 formula 37%, 2 gut 27%, 2 learned 40%, 3 amateur 30%, 3 folk 26%, 3 formula 44%, 3 gut 27%, 3 learned 36%
+0.19   5       | +5.2 ± 0.9; +3.3 ± 1.1; +7.1 ± 1.6 | 2 amateur 48%, 2 folk 32%, 2 formula 45%, 2 gut 32%, 2 learned 47%, 3 amateur 36%, 3 folk 31%, 3 formula 53%, 3 gut 31%, 3 learned 44%
+0.19   0       | +6.1 ± 1.0; +4.9 ± 1.2; +7.3 ± 1.7 | 2 amateur 56%, 2 folk 39%, 2 formula 54%, 2 gut 38%, 2 learned 55%, 3 amateur 43%, 3 folk 36%, 3 formula 61%, 3 gut 37%, 3 learned 52%
+0.19  60 debts | +0.1 ± 0.3; -0.2 ± 0.4; +0.4 ± 0.4 | 2 amateur 3%, 2 folk 6%, 2 formula 1%, 2 gut 5%, 2 learned 4%, 3 amateur 4%, 3 folk 4%, 3 formula 0%, 3 gut 1%, 3 learned 4%
+0.19  40 debts | +0.6 ± 0.5; +0.5 ± 0.6; +0.6 ± 0.7 | 2 amateur 10%, 2 folk 12%, 2 formula 5%, 2 gut 10%, 2 learned 10%, 3 amateur 9%, 3 folk 13%, 3 formula 8%, 3 gut 8%, 3 learned 8%
+0.19  30 debts | +2.0 ± 0.7; +0.9 ± 0.7; +3.0 ± 1.2 | 2 amateur 17%, 2 folk 17%, 2 formula 12%, 2 gut 16%, 2 learned 17%, 3 amateur 14%, 3 folk 18%, 3 formula 19%, 3 gut 14%, 3 learned 15%
+0.19  20 debts | +3.4 ± 0.9; +2.4 ± 0.9; +4.5 ± 1.5 | 2 amateur 28%, 2 folk 23%, 2 formula 23%, 2 gut 23%, 2 learned 29%, 3 amateur 23%, 3 folk 24%, 3 formula 31%, 3 gut 23%, 3 learned 25%
+0.19  10 debts | +5.1 ± 1.0; +4.2 ± 1.1; +6.0 ± 1.8 | 2 amateur 43%, 2 folk 32%, 2 formula 39%, 2 gut 32%, 2 learned 44%, 3 amateur 34%, 3 folk 33%, 3 formula 47%, 3 gut 33%, 3 learned 39%
+0.19   5 debts | +6.4 ± 1.1; +4.9 ± 1.2; +7.8 ± 2.0 | 2 amateur 52%, 2 folk 38%, 2 formula 48%, 2 gut 37%, 2 learned 52%, 3 amateur 41%, 3 folk 39%, 3 formula 56%, 3 gut 38%, 3 learned 47%
+0.19   0 debts | +7.3 ± 1.3; +6.4 ± 1.3; +8.1 ± 2.1 | 2 amateur 62%, 2 folk 45%, 2 formula 57%, 2 gut 45%, 2 learned 61%, 3 amateur 50%, 3 folk 45%, 3 formula 66%, 3 gut 45%, 3 learned 56%
+0.38  60       | +1.3 ± 0.6; +0.9 ± 0.8; +1.7 ± 1.0 | 2 amateur 20%, 2 folk 15%, 2 formula 17%, 2 gut 16%, 2 learned 19%, 3 amateur 16%, 3 folk 17%, 3 formula 24%, 3 gut 14%, 3 learned 18%
+0.38  30       | +5.1 ± 1.0; +3.4 ± 1.1; +6.7 ± 1.7 | 2 amateur 41%, 2 folk 29%, 2 formula 39%, 2 gut 29%, 2 learned 43%, 3 amateur 36%, 3 folk 31%, 3 formula 49%, 3 gut 29%, 3 learned 40%
+0.38  10       | +8.1 ± 1.2; +7.3 ± 1.4; +8.8 ± 2.0 | 2 amateur 59%, 2 folk 42%, 2 formula 58%, 2 gut 42%, 2 learned 61%, 3 amateur 51%, 3 folk 43%, 3 formula 67%, 3 gut 41%, 3 learned 58%
+0.38  60 debts | +1.3 ± 0.6; +1.0 ± 0.8; +1.6 ± 1.0 | 2 amateur 21%, 2 folk 16%, 2 formula 17%, 2 gut 17%, 2 learned 20%, 3 amateur 17%, 3 folk 18%, 3 formula 24%, 3 gut 16%, 3 learned 19%
+0.38  30 debts | +5.8 ± 1.1; +4.3 ± 1.1; +7.3 ± 1.8 | 2 amateur 43%, 2 folk 32%, 2 formula 40%, 2 gut 33%, 2 learned 44%, 3 amateur 38%, 3 folk 34%, 3 formula 50%, 3 gut 33%, 3 learned 41%
+0.38  10 debts | +9.2 ± 1.3; +8.6 ± 1.5; +9.9 ± 2.2 | 2 amateur 62%, 2 folk 46%, 2 formula 60%, 2 gut 47%, 2 learned 64%, 3 amateur 55%, 3 folk 49%, 3 formula 70%, 3 gut 46%, 3 learned 60%
+0.57  60       | +5.2 ± 1.0; +4.7 ± 1.2; +5.8 ± 1.6 | 2 amateur 38%, 2 folk 28%, 2 formula 36%, 2 gut 28%, 2 learned 39%, 3 amateur 35%, 3 folk 30%, 3 formula 46%, 3 gut 27%, 3 learned 37%
+0.57  30       | +8.0 ± 1.2; +7.5 ± 1.5; +8.6 ± 2.0 | 2 amateur 56%, 2 folk 42%, 2 formula 54%, 2 gut 41%, 2 learned 59%, 3 amateur 52%, 3 folk 44%, 3 formula 64%, 3 gut 40%, 3 learned 55%
+0.57  10       | +10.1 ± 1.4; +9.4 ± 1.6; +10.7 ± 2.3 | 2 amateur 69%, 2 folk 54%, 2 formula 68%, 2 gut 51%, 2 learned 72%, 3 amateur 63%, 3 folk 55%, 3 formula 77%, 3 gut 49%, 3 learned 69%
+0.57  60 debts | +5.5 ± 1.1; +4.8 ± 1.2; +6.3 ± 1.8 | 2 amateur 40%, 2 folk 30%, 2 formula 36%, 2 gut 30%, 2 learned 40%, 3 amateur 36%, 3 folk 32%, 3 formula 47%, 3 gut 30%, 3 learned 37%
+0.57  30 debts | +8.6 ± 1.3; +7.9 ± 1.5; +9.3 ± 2.1 | 2 amateur 58%, 2 folk 45%, 2 formula 55%, 2 gut 45%, 2 learned 60%, 3 amateur 54%, 3 folk 47%, 3 formula 66%, 3 gut 43%, 3 learned 56%
+0.57  10 debts | +11.1 ± 1.5; +10.5 ± 1.7; +11.7 ± 2.5 | 2 amateur 71%, 2 folk 58%, 2 formula 69%, 2 gut 56%, 2 learned 75%, 3 amateur 66%, 3 folk 60%, 3 formula 79%, 3 gut 53%, 3 learned 71%
+0.76  60       | +6.8 ± 1.2; +6.4 ± 1.4; +7.2 ± 1.9 | 2 amateur 51%, 2 folk 40%, 2 formula 49%, 2 gut 38%, 2 learned 52%, 3 amateur 48%, 3 folk 41%, 3 formula 58%, 3 gut 36%, 3 learned 49%
+0.76  30       | +9.6 ± 1.4; +9.2 ± 1.6; +10.0 ± 2.3 | 2 amateur 65%, 2 folk 53%, 2 formula 64%, 2 gut 49%, 2 learned 68%, 3 amateur 61%, 3 folk 54%, 3 formula 73%, 3 gut 46%, 3 learned 65%
+0.76  10       | +11.0 ± 1.5; +11.3 ± 1.8; +10.8 ± 2.5 | 2 amateur 76%, 2 folk 63%, 2 formula 75%, 2 gut 58%, 2 learned 79%, 3 amateur 70%, 3 folk 64%, 3 formula 82%, 3 gut 54%, 3 learned 76%
+0.76  60 debts | +7.1 ± 1.2; +6.6 ± 1.4; +7.5 ± 2.1 | 2 amateur 52%, 2 folk 42%, 2 formula 50%, 2 gut 41%, 2 learned 53%, 3 amateur 49%, 3 folk 44%, 3 formula 59%, 3 gut 39%, 3 learned 50%
+0.76  30 debts | +10.3 ± 1.5; +9.7 ± 1.7; +11.0 ± 2.4 | 2 amateur 66%, 2 folk 56%, 2 formula 65%, 2 gut 53%, 2 learned 70%, 3 amateur 63%, 3 folk 58%, 3 formula 74%, 3 gut 50%, 3 learned 66%
+0.76  10 debts | +12.2 ± 1.6; +12.1 ± 1.8; +12.4 ± 2.7 | 2 amateur 77%, 2 folk 67%, 2 formula 76%, 2 gut 62%, 2 learned 81%, 3 amateur 73%, 3 folk 68%, 3 formula 84%, 3 gut 58%, 3 learned 77%
+check, credit 20: really played it costs +3.3 ± 1.2, which is +0.4 ± 0.9 more than this sum says
+check, credit 20 with debts: really played it costs +4.0 ± 1.2, which is +0.6 ± 0.9 more than this sum says
+check, credit 5: really played it costs +5.6 ± 1.3, which is +0.4 ± 0.9 more than this sum says

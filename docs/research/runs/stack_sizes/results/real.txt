@@ -1,0 +1,21 @@
+# Do real loose players go on paying when there is more behind? (programs/real.py; 18:38 UTC on 30 December, read once; recorded hands of July 2009, only sums)
+
+1924083 hands, 103 that couldn't be followed; 461 of 6669 tables tell for every hand who won what, and only they count for the money
+loose people facing a bet after the flop: 5621 people, 118912 answers at 71 to 122 blinds, 27567 at 141 or more
+  stay in at 71 to 122, the same cells: 50.77 in 100; deep minus that -1.36 ± 0.43  z -3.2
+  the same person with themselves (2444 people): -1.78 ± 0.40
+    by street: flop -0.7 (17128), turn -2.3 (7133), river -2.7 (3306)
+    by pot before the bet: under 10 -0.6 (12869), 10 to 20 -1.1 (8410), 20 to 40 -2.5 (4540), 40 to 80 -5.0 (1748)
+    by price: to 0.6 pots -3.0 (9858), to 1 -0.3 (16989), to 1.5 -4.1 (491), above -0.4 (229)
+loose people, playing for 71 to 122 blinds: 103710 hands, -33.9 ± 4.6 bb/100
+loose people, playing for 141 or more blinds: 43987 hands, -66.1 ± 7.4 bb/100
+  the same person with themselves (696 people): deep minus middle -60.3 ± 10.9
+tight people facing a bet after the flop: 4439 people, 332328 answers at 71 to 122 blinds, 64741 at 141 or more
+  stay in at 71 to 122, the same cells: 41.62 in 100; deep minus that -2.54 ± 0.30  z -8.6
+  the same person with themselves (2656 people): -1.53 ± 0.25
+    by street: flop -2.7 (39362), turn -2.7 (17037), river -1.5 (8342)
+    by pot before the bet: under 10 -1.8 (28693), 10 to 20 -2.5 (19344), 20 to 40 -3.9 (11501), 40 to 80 -3.5 (5203)
+    by price: to 0.6 pots -3.0 (26570), to 1 -2.2 (35848), to 1.5 -1.4 (1526), above -3.3 (797)
+tight people, playing for 71 to 122 blinds: 1420830 hands, +1.4 ± 0.8 bb/100
+tight people, playing for 141 or more blinds: 507844 hands, +3.6 ± 1.5 bb/100
+  the same person with themselves (803 people): deep minus middle +0.6 ± 1.8

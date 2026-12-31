@@ -183,13 +183,17 @@ def test_the_tables_code_reaches_for_no_network_and_no_other_window():
 
 # ----- who sits there -----
 
-def test_the_council_is_the_frozen_one():
-    """The council itself is the one of 24 December; since the 26th its file reads tiny bets as the owner decided."""
+# The council of our best bot from 24 to 30 December 2026: `pays first`, as its frozen pages and the exams of those days hold it.
+SAFER = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+
+
+def test_the_council_of_the_days_before_is_the_frozen_one():
+    """The council itself is the one of 24 December; since the 26th its file reads tiny bets as the owner decided, and there is a mend for big raises."""
     page = lambda name: (ROOT / "docs/research/runs/council" / name).read_text(encoding="utf-8")
-    ours = f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n"
+    ours = f"council:FILE?tables=DIR&{bots.READ}&map=1&{SAFER}\n"
     assert ours in page("FROZEN_TINY_FIRST.md")
     assert "+tiny-first" in ours and ours.replace("+tiny-first", "") in page("FROZEN_PAYS.md")
-    mended = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").council + "\n"
+    mended = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").council.replace(bots.COUNCIL, SAFER) + "\n"
     assert mended in page("FROZEN_BIG_RAISES.md") and mended.replace(f"&patch=MEND?{bots.MEND_FROM}", "") == ours
 
 
@@ -230,17 +234,17 @@ def test_the_mend_for_big_raises_is_played_when_it_lies_beside_the_file(tmp_path
     assert bots.Strategy.of(f"plcp:{tmp_path / 'o.plcp'}").mend is None
 
 
-def test_our_best_bot_is_the_one_that_passed_the_exam():
+def test_our_best_bot_of_the_26th_passed_the_exam():
     """The candidate of the exam for bots that think: the same council, the same reading and the same thinking; and the frozen page."""
     kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-D.json").read_text(encoding="utf-8"))
     passed = kit["searchers"][kit["candidate"]]
-    assert (kit["file"], kit["council"], f"read={kit['read']}", passed["search"]) == ("big-tree", bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    assert (kit["file"], kit["council"], f"read={kit['read']}", passed["search"]) == ("big-tree", SAFER, bots.READ, bots.SEARCH) and "rest" not in passed
     page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md").read_text(encoding="utf-8")
     ours = f"{bots.READ}&map=1"
-    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
-    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
+    assert f"both:council:FILE?tables=DIR&{ours}&{SAFER}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both.replace(bots.COUNCIL, SAFER) + "\n" in page
     s = bots.Strategy.of("/x/s.bps?tables=/t")
-    assert s.best == s.both and bots.LINEUPS[0].key == "both" == Prefs().lineup and bots.adviser("learned", s) == s.both
+    assert s.best == s.both and bots.LINEUPS[0].key == "both" == Prefs().lineup and bots.adviser("learned", s) == s.told
     assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
     assert {c.name for c in bots.table("both", s, random.Random(1))} == {s.both} and bots.adviser("both", s) == s.both
     whole = "both:council:/x/s.bps?read=exact&salt=1|over:streets=river&iters=100@blueprint:/x/s.bps?read=exact"
@@ -253,16 +257,46 @@ def test_our_best_bot_is_the_one_that_passed_the_exam():
         bots.table("both", outside, random.Random(1))
 
 
-def test_our_best_bot_since_the_27th_is_the_new_file_with_the_same_council_and_thinking():
+def test_our_best_bot_of_the_27th_was_the_new_file_with_the_same_council_and_thinking():
     """The exam it passed, its frozen page and the app hold the same bot; the mend is in the page's first name and wasn't in the exam."""
     kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-FIVE.json").read_text(encoding="utf-8"))
     passed = kit["searchers"][kit["candidate"]]
-    assert (kit["file"], kit["patch"], kit["council"], f"read={kit['read']}", passed["search"]) == ("five", None, bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    assert (kit["file"], kit["patch"], kit["council"], f"read={kit['read']}", passed["search"]) == ("five", None, SAFER, bots.READ, bots.SEARCH) and "rest" not in passed
     page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_FIVE.md").read_text(encoding="utf-8")
     ours = f"{bots.READ}&map=1"
-    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
-    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
+    assert f"both:council:FILE?tables=DIR&{ours}&{SAFER}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both.replace(bots.COUNCIL, SAFER) + "\n" in page
     assert kit["files"]["five"]["sha256"] in page and kit["files"]["five"]["made from"] in page
+
+
+def test_our_best_bot_since_the_30th_is_the_same_bot_with_the_braver_council():
+    """The exam it passed, its frozen page and the app hold the same bot, the mend included; and the exam held it against the one before."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/braver/settings.json").read_text(encoding="utf-8"))
+    passed = kit["searchers"][kit["candidate"]]
+    assert (kit["file"], f"{kit['council']}&{kit['words B']}", f"read={kit['read']}", passed["search"]) == ("five", bots.COUNCIL, bots.READ, bots.SEARCH)
+    assert (kit["patch"], f"from={kit['patch from']}", kit["council"]) == ("everybody", bots.MEND_FROM, SAFER.partition("&pays=")[0])
+    page = (ROOT / "docs/research/runs/exam/braver/FROZEN_BRAVER.md").read_text(encoding="utf-8")
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
+    assert kit["files"]["five"]["sha256"] in page and kit["files"]["patch"]["sha256"] in page
+
+
+def test_where_it_is_the_only_one_of_ours_our_best_bot_is_told_so():
+    """The exam it passed, its frozen page and the app hold the same bot. Only the adviser at a table of weak players is told: no chair at any table is, because there it wouldn't be the only one."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/told/settings.json").read_text(encoding="utf-8"))
+    assert kit["who sits"] == ["next"] and kit["file"] == "five" and kit["patch"] == "everybody"
+    s = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}")
+    ours = f"FILE?tables=DIR&read={kit['read']}&map=1"
+    name = kit["typed"]["next"]["name"].replace("&{COUNCIL}", "&" + kit["council"]).replace("{SEARCH}", kit["searchers"][kit["candidate"]]["search"])
+    name = name.replace("|{MEND}", "|MEND?" + bots.MEND_FROM).replace("&patch={MEND}", f"&patch=MEND?{bots.MEND_FROM}").replace("{FILE}", ours)
+    assert s.told == name
+    page = (ROOT / "docs/research/runs/exam/told/FROZEN_NEXT.md").read_text(encoding="utf-8")
+    assert s.told + "\n" in page and kit["files"]["five"]["sha256"] in page and kit["files"]["patch"]["sha256"] in page
+    assert "shared=off" in s.told and "shared=off" not in s.both + s.council + s.alone
+    for key in bots.BY_KEY:
+        assert not any("shared=off" in c.name for k in range(20) for c in bots.table(key, s, random.Random(k)))
+        assert (bots.adviser(key, s) == s.told) == (key in bots.WEAK)
+    for text in (s.both, s.council, "plcp:/x/o.plcp?tables=/t"):
+        assert bots.Strategy.of(text).told == ""
 
 
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):

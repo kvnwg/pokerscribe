@@ -1,0 +1,4 @@
+30400 hands, table numbers 0 to 1519; odd 0; 6.5 core hours
+as it is                         +0.36 ± 0.10 (two errors off +0.16, on +0.56); flop +0.17 ± 0.05, turn +0.19 ± 0.09; halves +0.34 +0.37; chips less forks -1.83 ± 1.37; 7.3 forks in 100 hands; 0.73 s a hand; a hand spreads 0.18 bb
+brake                            +0.36 ± 0.09 (two errors off +0.18, on +0.53); flop +0.26 ± 0.03, turn +0.10 ± 0.08; halves +0.37 +0.34; chips less forks -2.25 ± 1.05; 7.7 forks in 100 hands; 0.03 s a hand; a hand spreads 0.15 bb
+  brake less as it is: -0.00 ± 0.08

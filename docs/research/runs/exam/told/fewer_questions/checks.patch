@@ -1,0 +1,87 @@
+diff --git a/engine/crates/exam/src/forks.rs b/engine/crates/exam/src/forks.rs
+index d0e5dc49d..481c06e9e 100644
+--- a/engine/crates/exam/src/forks.rs
++++ b/engine/crates/exam/src/forks.rs
+@@ -513,6 +513,7 @@ impl Two {
+ /// In which of `parts` parts a hand lies ([`Job::own_parts`]). The 169 starting hands stand in a row, pairs, suited and not suited, each from the highest down, and are
+ /// given out one by one like cards: so every part has as many good ones as bad ones, and every suit of each.
+ fn part_of(hand: [Card; 2], parts: usize) -> usize {
++    if parts > 169 { return combo_index(hand[0], hand[1]) % parts; }
+     let [a, b] = hand.map(|c| c as usize / 4);
+     let (high, low) = (12 - a.max(b), 12 - a.min(b));
+     // The hands with a higher high card: 12 with an ace, 11 with a king, ...
+@@ -1228,6 +1229,16 @@ impl Job {
+                 continue;
+             }
+             let moves = self.moves(&two.bots[k], state, &has);
++            if std::env::var("DUMP").is_ok() {
++                use std::fmt::Write;
++                let mut t = String::new();
++                for &h in &has {
++                    let mut r: Vec<(String, i64)> = moves.rows[h].iter().flat_map(|r| moves.actions.iter().zip(r)).filter(|x| (x.1[0] - x.1[1]).abs() > 1e-7).map(|(a, x)| (format!("{a:?}"), ((x[0] - x[1]) * 1e6).round() as i64)).collect();
++                    r.sort();
++                    writeln!(t, "M {:x} {} {k} {h} {:.6e} {r:?}", mix(mix(state.hole_cards(0)[0] as u64 * 64 + state.hole_cards(0)[1] as u64, state.hole_cards(1)[0] as u64 * 64 + state.hole_cards(1)[1] as u64), state.hole_cards(2)[0] as u64 * 64 + state.hole_cards(2)[1] as u64), state.history().len(), two.weights[k][h]).unwrap();
++                }
++                eprint!("{t}");
++            }
+             agree &= k != leads || moves.agree(said, dealt);
+             let columns: Vec<usize> = moves.actions.iter().map(|&a| out.column(a)).collect();
+             for &h in &has {
+@@ -1295,6 +1306,22 @@ impl Job {
+             let gain = |k: usize| work(&[&file, &bots[k]], &mine[k]).map_or(0.0, |x| (x[1] - x[0]) * often(&mine[k]) / all);
+             gain(0) - gain(1)
+         };
++        if std::env::var("RARE_CHECK").is_ok() {
++            let value_of = |ok: &dyn Fn(usize) -> bool, rare: f64| -> (f64, f64) {
++                let cut = |m: &Vec<f64>| -> Vec<f64> { m.iter().zip(&hands.combos).map(|(&x, &c)| if ok(c) { x } else { 0.0 }).collect() };
++                let m = [cut(&mine[0]), cut(&mine[1])];
++                let al = 0.5 * (often(&m[0]) + often(&m[1]));
++                if al <= 0.0 { return (0.0, 0.0); }
++                let work = |ways: &[&dyn rest::Moves], x: &[f64]| Rest { hands: &hands, me, ways, them, pairs: &[], rare }.work(state, x, &theirs).map(|x| x.values);
++                let v = if m[0] == m[1] { work(&[&file, &bots[0], &bots[1]], &m[0]).map_or(0.0, |x| x[1] - x[2]) } else {
++                    let gain = |k: usize| work(&[&file, &bots[k]], &m[k]).map_or(0.0, |x| (x[1] - x[0]) * often(&m[k]) / al);
++                    gain(0) - gain(1)
++                };
++                (v, al)
++            };
++            let hole = state.hole_cards(me); let d = combo_index(hole[0], hole[1]);
++            eprintln!("RIVER {} {} {} {} {} {}", state.pot(), weight, value, value_of(&|_| true, 0.0).0, value_of(&|c| c == d, how.rare).0, value_of(&|c| c == d, 0.0).0);
++        }
+         for (w, way) in Hands::WAYS.iter().enumerate() {
+             if self.ways.contains(way) {
+                 sums.ways[w] += weight * value;
+diff --git a/engine/crates/exam/tests/forks.rs b/engine/crates/exam/tests/forks.rs
+index 454237a4d..adcfacafe 100644
+--- a/engine/crates/exam/tests/forks.rs
++++ b/engine/crates/exam/tests/forks.rs
+@@ -1530,3 +1530,30 @@ fn the_old_tables_stay_as_they_were() {
+     ];
+     assert_eq!(out, was);
+ }
++
++#[test]
++fn zz_more_hands_for_the_parts() {
++    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
++    for (name, five, rivers, wf) in [("strong forks", Five::Strong(Arc::new(PLAIN)), None, 0.0), ("strong rivers", Five::Strong(Arc::new(PLAIN)), WHOLE, 10.0), ("formula rivers", Five::Weak(Kind::Formula), WHOLE, 10.0), ("amateur forks", Five::Weak(Kind::Amateur), None, 10.0)] {
++        let from = std::time::Instant::now();
++        let mut d: [Vec<f64>; 2] = Default::default();
++        let (mut block, mut off) = (0u64, vec![]);
++        while from.elapsed().as_secs() < 70 {
++            let played = |own_parts: usize| {
++                let bots = [OTHER, PLAIN].map(|c| new(Arc::new(c)));
++                let mut table = job(vec![Arm { plays: Plays::Apart(bots), same_before_flop: false }], five.clone(), false);
++                (table.pairs, table.ways, table.rivers, table.whole_from, table.own_parts, table.seed) = (4, vec![Hands::Own], rivers, wf, own_parts, 7_000_000 + block);
++                many(&table, 200)
++            };
++            let all = played(1);
++            for (k, p) in [4, 1326].into_iter().enumerate() {
++                let some = played(p);
++                d[k].extend(all.iter().zip(&some).map(|(a, b)| b[0].ways[1] - a[0].ways[1]));
++                if p == 1326 { off.extend(some.iter().map(|b| b[0].ways[1] - b[0].chips)); }
++            }
++            block += 1;
++        }
++        let m = |x: &Vec<f64>| { let n = x.len() as f64; let m = x.iter().sum::<f64>() / n; (m, (x.iter().map(|y| (y - m).powi(2)).sum::<f64>() / n / (n - 1.0)).sqrt()) };
++        println!("ZZ {name}: {} sessions; 4 parts less all {:.1?}; DEALT less all {:.1?}; DEALT less chips {:.1?}", d[0].len(), m(&d[0]), m(&d[1]), m(&off));
++    }
++}

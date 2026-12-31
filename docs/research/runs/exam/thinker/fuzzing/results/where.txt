@@ -1,0 +1,52 @@
+the same hands as in round 2, to the last digit
+
+120 table numbers of 500 hands
+
+**080**: +5.17 ± 0.30 (37.1); two +5.04 ± 0.29 (32.6), three or more +0.13 ± 0.05 (4.5); bets +5.17 ± 0.30 (37.1), raises -
+
+| | Two, bet | Two, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| flop | -0.73 ± 0.06 (14.5) | - | -0.04 ± 0.04 (3.5) | - |
+| turn | +1.91 ± 0.12 (11.0) | - | +0.10 ± 0.02 (0.7) | - |
+| river | +3.86 ± 0.25 (7.2) | - | +0.07 ± 0.02 (0.3) | - |
+
+**047**: +2.17 ± 0.09 (5.2); two +2.17 ± 0.09 (5.2), three or more -; bets -, raises +2.17 ± 0.09 (5.2)
+
+| | Two, bet | Two, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| flop | - | +2.17 ± 0.09 (5.2) | - | - |
+| turn | - | - | - | - |
+| river | - | - | - | - |
+
+**005**: +1.25 ± 0.12 (1.6); two -, three or more +1.25 ± 0.12 (1.6); bets -, raises +1.25 ± 0.12 (1.6)
+
+| | Two, bet | Two, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| flop | - | - | - | +1.11 ± 0.11 (1.2) |
+| turn | - | - | - | +0.00 ± 0.08 (0.3) |
+| river | - | - | - | +0.14 ± 0.03 (0.1) |
+
+**100**: +1.02 ± 0.07 (3.2); two -, three or more +1.02 ± 0.07 (3.2); bets +1.02 ± 0.07 (3.2), raises -
+
+| | Two, bet | Two, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| flop | - | - | +1.02 ± 0.07 (3.2) | - |
+| turn | - | - | - | - |
+| river | - | - | - | - |
+
+**124**: +1.84 ± 0.44 (2.8); two +1.75 ± 0.44 (2.7), three or more +0.09 ± 0.03 (0.1); bets -, raises +1.84 ± 0.44 (2.8)
+
+| | Two, bet | Two, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| flop | - | - | - | - |
+| turn | - | - | - | - |
+| river | - | +1.75 ± 0.44 (2.7) | - | +0.09 ± 0.03 (0.1) |
+
+**t-ours**: +10.38 ± 0.42 (39.0); two +8.33 ± 0.38 (34.1), three or more +2.06 ± 0.15 (4.9); bets +9.25 ± 0.40 (37.1), raises +1.13 ± 0.11 (1.9)
+
+| | Two, bet | Two, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| flop | -0.73 ± 0.06 (14.5) | +0.47 ± 0.05 (1.2) | +1.19 ± 0.10 (3.5) | +0.62 ± 0.09 (0.6) |
+| turn | +1.81 ± 0.13 (10.9) | - | +0.11 ± 0.02 (0.5) | -0.00 ± 0.05 (0.1) |
+| river | +6.77 ± 0.34 (7.6) | - | +0.10 ± 0.05 (0.2) | +0.04 ± 0.02 (0.0) |
+

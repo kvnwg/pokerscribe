@@ -12,6 +12,9 @@
 //!
 //! By name: `both:COUNCIL|SEARCHER`, COUNCIL a whole `council:` name with `salt=N` and SEARCHER any name that says its chances (`over:...`).
 //!
+//! Both may stand on a shelf of books instead of one file, the same one ([`crate::shelf`]): `both:council:shelf:LIST?...|over:...@shelf:LIST`. The notes, the
+//! accounts and the gate are one set over all hands. `hands=` goes with a shelf too: the searcher of the book that answers at a decision is told.
+//!
 //! **When the searcher rests** ([`Rests`]), one word before the two names, off unless named:
 //!
 //! - `both:rest=open:COUNCIL|SEARCHER`: the searcher is asked only where the council is shut. Where the council is open it has judged the moves against
@@ -39,7 +42,8 @@ use nlhe::{Action, Card, Street};
 
 use crate::agents::{visible_state, Shared};
 use crate::council_river::{Telling, Word};
-use crate::over::Over;
+use crate::depth::Depths;
+use crate::over::{Helper, Over};
 
 pub const PREFIX: &str = "both:";
 
@@ -99,6 +103,10 @@ pub fn split(rest: &str) -> Result<(Words, &str, &str), String> {
         Some(rest) => rest.rsplit_once('|').map(|(file, patch)| (file, Some(patch))).ok_or("patched:FILE|PATCH")?,
         None => (base, None),
     };
+    let shelf = council.strip_prefix(council::agent::PREFIX).and_then(|a| a.split('?').next()?.strip_prefix(crate::shelf::PREFIX));
+    if shelf != searcher.split_once('@').and_then(|x| x.1.strip_prefix(crate::shelf::PREFIX)) {
+        return Err("the council and the searcher stand on one and the same shelf, or neither on any".into());
+    }
     if let (Some(a), Some(b)) = (council.strip_prefix(council::agent::PREFIX), base.strip_prefix("blueprint:")) {
         let (a, patch) = crate::agents::without_patch(a);
         let a = council::agent::Named::parse(&a)?;
@@ -138,8 +146,8 @@ pub struct Both {
     council: Arc<Council>,
     searcher: Shared,
     rests: Rests,
-    /// The searcher again, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
-    told: Option<(Arc<Searcher>, Telling)>,
+    /// The searcher again, on a shelf the one of each book, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
+    told: Option<(Arc<Depths<Searcher>>, Telling)>,
 }
 
 /// A searcher over any strategy.
@@ -156,13 +164,24 @@ impl Both {
 
     /// The bot whose council tells `searcher` what the others hold wherever it is open, by `how`.
     pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
-        Ok(Both { told: Some((Arc::clone(&searcher), how.into())), ..Both::new(council, searcher)? })
+        // A list of one: it answers everywhere.
+        let one = Arc::new(Depths::new(vec![(1, Arc::clone(&searcher))]));
+        Ok(Both { told: Some((one, how.into())), ..Both::new(council, searcher)? })
+    }
+
+    /// The same on a shelf of books, which has a searcher for each ([`crate::shelf`]). Which one answers is the shelf's rule, and each hears the same word.
+    pub fn telling_each(council: Arc<Council>, searchers: Depths<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
+        let searchers = Arc::new(searchers);
+        Ok(Both { told: Some((Arc::clone(&searchers), how.into())), ..Both::new(council, searchers)? })
     }
 
     /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council.
     fn for_a_hand(&self, notes: Option<Frozen>) -> Shared {
         match (&self.told, notes) {
-            (Some((over, how)), Some(notes)) => Arc::new(over.helped_by(Arc::new(Word::told(Arc::clone(&self.council), notes, *how)))),
+            (Some((searchers, how)), Some(notes)) => {
+                let word: Arc<dyn Helper> = Arc::new(Word::told(Arc::clone(&self.council), notes, *how));
+                Arc::new(searchers.each(|over| over.helped_by(Arc::clone(&word))))
+            }
             _ => Arc::clone(&self.searcher),
         }
     }
