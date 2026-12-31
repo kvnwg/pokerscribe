@@ -1,0 +1,15 @@
+sessions: formula 40, amateur 40, learned 40, folk 40, gut 40. Bits a decision, by the pot
+
+== the average of the four kinds: bits lost with the rows, and how many more with
+                             formula           amateur           learned              folk               gut         all alike
+the rows lose                 0.5009            0.4320            0.1314            0.1959            1.1035
+large               +0.0028 ± 0.0010  +0.0010 ± 0.0008  -0.0007 ± 0.0010  -0.0007 ± 0.0011  -0.0002 ± 0.0015  +0.0004 ± 0.0005
+small               +0.0011 ± 0.0012  +0.0012 ± 0.0009  +0.0002 ± 0.0010  +0.0013 ± 0.0011  -0.0012 ± 0.0013  +0.0005 ± 0.0005
+
+== the doubles alone: bits lost with the rows, and how many more with
+                             formula           amateur           learned              folk               gut         all alike
+the rows lose                 0.6302            0.6561            0.1587            0.1840            1.1759
+large               +0.0203 ± 0.0036  -0.0032 ± 0.0036  +0.0028 ± 0.0025  -0.0015 ± 0.0028  -0.0051 ± 0.0050  +0.0027 ± 0.0016
+small               +0.0064 ± 0.0037  +0.0046 ± 0.0035  +0.0017 ± 0.0034  +0.0014 ± 0.0024  +0.0001 ± 0.0039  +0.0028 ± 0.0015
+
+the small shape loses +0.0001 ± 0.0004 more than the large one: THE SMALL ONE GOES ON

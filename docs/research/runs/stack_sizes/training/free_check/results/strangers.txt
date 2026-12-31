@@ -1,0 +1,17 @@
+
+strangers
+  free50 minus five, ALL TABLES                                    +3.79 ± 0.17   (+22.9 errors)
+    mwi50                                                          +3.34 ± 0.24   (+13.9 errors)
+    odd50                                                          +4.25 ± 0.23   (+18.6 errors)
+  half minus five, ALL TABLES                                      +3.67 ± 0.17   (+22.1 errors)
+    mwi50                                                          +3.10 ± 0.24   (+12.9 errors)
+    odd50                                                          +4.24 ± 0.23   (+18.5 errors)
+  quarter minus five, ALL TABLES                                   +3.55 ± 0.17   (+21.3 errors)
+    mwi50                                                          +2.84 ± 0.24   (+11.7 errors)
+    odd50                                                          +4.26 ± 0.23   (+18.6 errors)
+
+strangers, one stage of `free50` against another (the same rows)
+  free50 minus quarter    +0.24 ± 0.11   (mwi50 +0.49 ± 0.16, odd50 -0.01 ± 0.15)
+  free50 minus half       +0.12 ± 0.08   (mwi50 +0.23 ± 0.12, odd50 +0.01 ± 0.12)
+  half minus quarter    +0.12 ± 0.10   (mwi50 +0.26 ± 0.14, odd50 -0.02 ± 0.13)
+illegal [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]

@@ -1,4 +1,4 @@
-You are one of {N} free machines that play the told exam, for $0: our best bot in a new form, told that nobody else at the table is one of ours. CLAUDE.md holds. Your number is **NUMBER** of {N}.
+You are one of {N} free machines that play the told exam, for $0: new forms of our best bot (the careful council B is in it since 30 December) against our best bot as it is. One of them is told that nobody else at the table is one of ours. CLAUDE.md holds. Your number is **NUMBER** of {N}.
 
 **Your job:** play your share, push its rows unread, and then help the others until nothing is missing. Nobody reads a row, a figure or a mean before every machine is done: don't look into them. Push only to your own branch. No pull request, no messages, nothing paid. Times from `date -u`. Save tokens: short outputs, never rows on the screen.
 

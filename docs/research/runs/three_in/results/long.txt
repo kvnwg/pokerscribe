@@ -1,0 +1,15 @@
+all: 185 decisions, a long solve takes 39 s
+  the long solve itself    +5.26 ± 0.85 % of the pot, +0.410 ± 0.057 bb a decision; less than the file by +1.91 ± 0.69 % of the pot
+  the file                 +7.18 ± 0.78 % of the pot, +0.560 ± 0.101 bb a decision; less than the file by +0.00 ± 0.00 % of the pot
+  a shorter solve, 1       +8.40 ± 1.18 % of the pot, +0.655 ± 0.060 bb a decision; less than the file by -1.23 ± 1.15 % of the pot
+  a shorter solve, 2       +5.84 ± 0.91 % of the pot, +0.456 ± 0.057 bb a decision; less than the file by +1.34 ± 0.79 % of the pot
+flop: 141 decisions, a long solve takes 48 s
+  the long solve itself    +3.33 ± 0.63 % of the pot, +0.243 ± 0.044 bb a decision; less than the file by +2.14 ± 0.89 % of the pot
+  the file                 +5.46 ± 0.84 % of the pot, +0.399 ± 0.118 bb a decision; less than the file by +0.00 ± 0.00 % of the pot
+  a shorter solve, 1       +6.59 ± 1.12 % of the pot, +0.481 ± 0.047 bb a decision; less than the file by -1.12 ± 1.56 % of the pot
+  a shorter solve, 2       +3.80 ± 0.69 % of the pot, +0.277 ± 0.042 bb a decision; less than the file by +1.66 ± 1.02 % of the pot
+turn: 44 decisions, a long solve takes 12 s
+  the long solve itself    +10.08 ± 2.06 % of the pot, +0.948 ± 0.171 bb a decision; less than the file by +1.36 ± 0.68 % of the pot
+  the file                 +11.44 ± 2.13 % of the pot, +1.076 ± 0.174 bb a decision; less than the file by +0.00 ± 0.00 % of the pot
+  a shorter solve, 1       +12.93 ± 2.22 % of the pot, +1.215 ± 0.182 bb a decision; less than the file by -1.49 ± 0.75 % of the pot
+  a shorter solve, 2       +10.92 ± 2.10 % of the pot, +1.026 ± 0.173 bb a decision; less than the file by +0.52 ± 0.63 % of the pot

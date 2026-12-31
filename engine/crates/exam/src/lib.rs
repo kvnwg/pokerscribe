@@ -6,6 +6,7 @@
 //! - [`learn`]: fits the learned players to recorded hands.
 //! - [`play`]: one table of the exam, for the test job (`tools/exam`).
 //! - [`cli`]: the program's commands, which `trainer exam` has too.
+//! - [`bait`]: somebody who folds to the one-blind question on purpose, to be asked again and raise.
 //! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
 //! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
 //! - [`reads`]: the same with only some of the others' moves read truly, to see where the guess is wrong.
@@ -21,11 +22,13 @@
 
 pub mod amateur;
 pub mod b0;
+pub mod bait;
 pub mod cli;
 pub mod doubt;
 pub mod forks;
 pub mod habits;
 pub mod holes;
+pub mod late;
 pub mod learn;
 pub mod minds;
 pub mod moods;

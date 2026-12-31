@@ -1,0 +1,22 @@
+practice: players {'strong-second': 120, 'strong-small': 120, 'copies': 40, 'folk': 60, 'formula': 60, 'amateur': 60, 'learned': 60, 'gut': 60}. Open hands of 100, hands 2 to 300.
+today, flat line       second  9.81 small 23.78 mean 16.79 | weak  85.9 (folk 93, formula 94, amateur 93, learned 54, gut 96) | copies 0.000
+today, rise 0.02 (B)   second  5.65 small 15.64 mean 10.64 | weak  83.0 (folk 91, formula 93, amateur 93, learned 43, gut 95) | copies 0.000
+-- off:1e-3; at B's line of 0.02 a hand: second  5.65 small 15.64 mean 10.64 | weak  83.0 (folk 91, formula 93, amateur 93, learned 43, gut 95) | copies 0.000
+   flat: A, line 2.6276: weak ones -1.8 points (-2.3 to -1.1). B, line 2.7466: strangers 0.97 times (0.91 to 1.03), weak ones -2.0
+   rise: A, line 0.0200: weak ones -0.0 points (-0.0 to +0.0). B, line 0.0343: strangers 0.76 times (0.67 to 0.83), weak ones -2.0
+-- on:1e-3; at B's line of 0.02 a hand: second  2.70 small  9.02 mean  5.86 | weak  79.6 (folk 90, formula 91, amateur 92, learned 30, gut 95) | copies 0.000
+   flat: A, line 2.94 (open less often already): weak ones -0.2 points (-0.7 to +0.2). B, line 0.8006: strangers 0.75 times (0.64 to 0.83), weak ones -2.0
+   rise: A, line 2.94 (open less often already): weak ones -0.2 points (-0.7 to +0.2). B, line 0.0100: strangers 0.69 times (0.59 to 0.79), weak ones -2.0
+-- off:1e-4; at B's line of 0.02 a hand: second 10.00 small 24.05 mean 17.02 | weak  87.2 (folk 93, formula 94, amateur 93, learned 60, gut 96) | copies 0.000
+   flat: A, line 5.5926: weak ones -1.4 points (-2.7 to -0.2). B, line 6.1366: strangers 0.93 times (0.81 to 1.10), weak ones -2.0
+   rise: A, line 0.0430: weak ones +1.5 points (+0.5 to +2.6). B, line 0.0752: strangers 0.52 times (0.38 to 0.66), weak ones -2.0
+-- off:1e-5; at B's line of 0.02 a hand: second 13.50 small 28.53 mean 21.02 | weak  89.0 (folk 93, formula 94, amateur 93, learned 68, gut 96) | copies 0.000
+   flat: A, line 7.8516: weak ones -1.5 points (-3.1 to +0.1). B, line 8.3536: strangers 0.94 times (0.73 to 1.16), weak ones -2.0
+   rise: A, line 0.0564: weak ones +2.5 points (+1.2 to +3.9). B, line 0.1027: strangers 0.40 times (0.25 to 0.56), weak ones -2.0
+-- on:1e-4; at B's line of 0.02 a hand: second  3.30 small 11.63 mean  7.47 | weak  83.2 (folk 91, formula 92, amateur 93, learned 44, gut 96) | copies 0.000
+   flat: A, line 0.7176: weak ones +1.4 points (+0.1 to +2.6). B, line 2.8816: strangers 0.64 times (0.49 to 0.77), weak ones -2.0
+   rise: A, line 0.0059: weak ones +1.9 points (+0.9 to +2.9). B, line 0.0349: strangers 0.45 times (0.31 to 0.60), weak ones -2.0
+-- on:1e-5; at B's line of 0.02 a hand: second  3.53 small 12.85 mean  8.19 | weak  84.2 (folk 91, formula 93, amateur 93, learned 49, gut 96) | copies 0.000
+   flat: A, line 1.0066: weak ones +1.7 points (+0.3 to +3.2). B, line 3.6236: strangers 0.62 times (0.43 to 0.75), weak ones -2.0
+   rise: A, line 0.0086: weak ones +2.4 points (+1.0 to +3.5). B, line 0.0466: strangers 0.35 times (0.22 to 0.51), weak ones -2.0
+PASSED: on:1e-5 rise 0.0466 by B; off:1e-5 rise 0.1027 by B; on:1e-4 rise 0.0349 by B
