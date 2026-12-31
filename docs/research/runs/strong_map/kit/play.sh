@@ -16,7 +16,7 @@ say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "strong_map/kit/play.sh run"; }
 if [ "${1:-}" = look ]; then
-  tail -n 4 "$W/steps.txt"; echo "whole rounds at each table: $(for t in second small think bot; do echo -n "$t $(ls "$OUT" | grep -c "^$t-[0-9]*.jsonl$"), "; done)now $(date -u +%H:%M) UTC"; runs && echo "It runs." || echo "IT DOESN'T RUN. If the last line above isn't its end: the start line again."; exit 0
+  tail -n 4 "$W/steps.txt"; echo "blocks at each table: $(for t in second small think bot; do echo -n "$t $(ls "$OUT" | grep -c "^$t-[0-9]*.jsonl$"), "; done)now $(date -u +%H:%M) UTC"; runs && echo "It runs." || echo "IT DOESN'T RUN. If the last line above isn't its end: the start line again."; exit 0
 fi
 if [ "${1:-}" = stop ]; then
   runs || { echo "It doesn't run."; exit 0; }
@@ -118,19 +118,20 @@ clock() {
     more=; for i in "${!NAMES[@]}"; do [ "${NAMES[i]}" != $w ] || more=${MORE[i]}; done
     "$BIN/examples/think_clock" play "over:$more$THINK" "$W/spots.jsonl" - $((n * (M - 1))) "$n" 1 > "$f-$w.part" 2>> "$W/clock.txt" && mv "$f-$w.part" "$f-$w.jsonl" || return 1
   done; }
-# The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT, every table once a round.
+# The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT. The two noisy tables every round, the quiet ones (the outside bot, and the thinkers, who take the longest) every other round.
 blocks() {
   local r x=${SIZE:-4} s=1321982; [ -z "${PRACTICE:-}" ] || s=1322002
   for ((r = 0; r < ${ROUNDS:-60}; r++)); do
     if [ "${ONLY:-}" = outside ]; then echo "bot:$s:$((61000 + x * r)):$x"; continue; fi
-    echo "bot:$s:$((1000 + x * r)):$x"; echo "second:$((s + 1)):$((1000 + x * r)):$x"; echo "think:$((s + 3)):$((1000 + x * r)):$x"; echo "small:$((s + 2)):$((1000 + x * r)):$x"
+    echo "second:$((s + 1)):$((1000 + x * r)):$x"; echo "small:$((s + 2)):$((1000 + x * r)):$x"
+    if ((r % 2)); then echo "think:$((s + 3)):$((1000 + x * r)):$x"; else echo "bot:$s:$((1000 + x * r)):$x"; fi
   done
 }
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 wrong=; clock || { wrong="the clock"; say "THE CLOCK DIDN'T RUN: $(tail -c 150 "$W/clock.txt" | tr '\n' ' ')"; }
 i=0 have=0 due=0 longest=0; say "it plays until $(date -u -d "@$end" +%FT%H:%MZ) at the latest"
 while IFS=: read -r what seed first count; do
-  mine=$(((i + i / 4) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # shifted by one each round, so that no table hangs on one machine
+  mine=$(((i + i / 3) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # shifted by one each round, so that no table hangs on one machine
   f=$OUT/$what-$first
   case $what in
     think) table="minds:over:$THINK";;       # our own bot with its council shut, which among five of its kind it is
