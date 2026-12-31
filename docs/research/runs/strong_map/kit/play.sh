@@ -1,12 +1,13 @@
 #!/bin/bash
-# Moves that two files agree on, on the real files (README.md here): what our whole bot wins more with the word `adviser=` than without it. One of N free machines (4 cores, 15 GB of memory), $0.
+# Moves that two files agree on, on the real files (README.md here): what our whole bot wins more with the word `adviser=` than without it, once with four-flopturn as the second file and once
+# with SECOND_ADVISER (a file by ../near.sh; ~/bots/near/near.bps with ~/abstraction/k60n if it isn't named, and left out if there is none). One of N free machines (4 cores, 15 GB of memory), $0.
 #   COMMIT=... MACHINE=1/1 BRANCH=claude/my-own MINUTES=600 bash docs/research/runs/strong_map/kit/play.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/strong_map/kit/play.sh look                                                          what it is doing
 #   bash docs/research/runs/strong_map/kit/play.sh stop                                                          stops it: at most the block in play is lost
 # It runs from a tree of its own that holds COMMIT to the letter (README.md, "For the free machines"), and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
 # It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share of ROUNDS (48) and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
 # A machine without one of the strangers leaves out his tables and says so. The outside bot's tables alone, if too few machines hold it: ONLY=outside MACHINE=K/N.
-# The try: PRACTICE=1 with FIVE, FIVE_CARDS, ADVISER, ADVISER_CARDS, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
+# The try: PRACTICE=1 with FIVE, FIVE_CARDS, ADVISER, ADVISER_CARDS, SECOND_ADVISER and SECOND_ADVISER_CARDS or neither, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 J=docs/research/runs/strong_map/kit; ROWS=$J/rows
@@ -69,7 +70,7 @@ fi
 echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-600} * 60))}; NAME="TWO FILES AGREE, ${ONLY:+$ONLY, }${PRACTICE:+PRACTICE, }MACHINE $M OF $N"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 if [ -z "${PRACTICE:-}" ]; then
-  unset SIZE HANDS CLOCK BOT SMALL SECOND PARTS ROUNDS
+  unset SIZE HANDS CLOCK BOT SMALL SECOND PARTS LAST ROUNDS
   FIVE=$(place "five in its small form" 8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d ~/bots/five/strategy.bps ~/bots/five/small.bps ~/bots/five/*.bps) || stop "five is missing"
   PATCH=$(place "the mend of five" 53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b ~/bots/five/big.patch ~/bots/five/*.patch) || stop "the mend is missing"
   FIVE_CARDS=$(cards k200 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 --buckets 200) || stop "the cards of five are missing"
@@ -77,6 +78,9 @@ if [ -z "${PRACTICE:-}" ]; then
   ADVISER_CARDS=$(cards k200-flopturn flop:bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545 --flop 1000 --turn 550 --streets turn,flop --over "$FIVE_CARDS") || stop "the cards of four-flopturn are missing"
   BOT=$(place "the outside bot" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 ~/braver-exam/B/B-small.plcp ~/thinker-exam/B/B-small.plcp ~/bots/outside/*.plcp) && BOT_CARDS=${BOT%/*}/buckets-200 && [ -d "$BOT_CARDS" ] || { BOT=; say "WITHOUT the outside bot: its tables are left out"; }
   [ -n "$BOT" ] || [ -z "${ONLY:-}" ] || stop "the outside bot is missing"
+  # An hour's practice never gives the same file twice, so there is no sha256 to check it against: it goes into the rows.
+  SECOND_ADVISER=${SECOND_ADVISER:-$HOME/bots/near/near.bps} SECOND_ADVISER_CARDS=${SECOND_ADVISER_CARDS:-$HOME/abstraction/k60n}
+  [ -s "$SECOND_ADVISER" ] && [ -s "$SECOND_ADVISER_CARDS/river.abs" ] && [ -s "$SECOND_ADVISER_CARDS/turn.abs" ] && [ -s "$SECOND_ADVISER_CARDS/flop.abs" ] || { SECOND_ADVISER=; say "WITHOUT near: that arm is left out"; }
   SMALL= SECOND=
   if [ -z "${ONLY:-}" ]; then
     SMALL=$(place small ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd ~/bots/stranger/strategy.bps ~/bots/stranger/*.bps) &&
@@ -93,17 +97,26 @@ FILE="blueprint:$FIVE?tables=$FIVE_CARDS&$T"; [ -z "$P" ] || FILE="patched:$FILE
 COUNCIL="council:$FIVE?tables=$FIVE_CARDS&$T${P:+&patch=$P}&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
 # The thinking, today's and with the second file asked: they differ in the one word alone.
 THINK="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@$FILE"
-MORE="adviser=$ADVISER?tables=$ADVISER_CARDS&"
+# Each arm is today's bot with a second file, less today's bot; all arms on the same cards.
+NAMES=(four-flopturn) FILES=("$ADVISER") MORE=("adviser=$ADVISER?tables=$ADVISER_CARDS&")
+[ -z "${SECOND_ADVISER:-}" ] || { NAMES+=(near); FILES+=("$SECOND_ADVISER"); MORE+=("adviser=$SECOND_ADVISER?tables=$SECOND_ADVISER_CARDS&"); }
+ARMS=; for more in "${MORE[@]}"; do ARMS+="${ARMS:+,}more:both:$COUNCIL|over:$more$THINK than both:$COUNCIL|over:$THINK"; done
+# Who the second files are goes into the rows; a machine that has other ones than the rows from before doesn't play on.
+who=$(for i in "${!NAMES[@]}"; do echo "{\"arm\":$i,\"name\":\"${NAMES[i]}\",\"sha256\":\"$(sha256sum "${FILES[i]}" | cut -d ' ' -f 1)\"}"; done)
+[ ! -s "$OUT/advisers.jsonl" ] || [ "$(cat "$OUT/advisers.jsonl")" = "$who" ] || stop "the rows from before have other second files"
+echo "$who" > "$OUT/advisers.jsonl"
 declare -A HIS=([bot]="${BOT:+plcp:$BOT?tables=${BOT_CARDS:-}}" [small]="${SMALL:+blueprint:$SMALL?tables=${SMALL_CARDS:-}&$O}" [second]="${SECOND:+blueprint:$SECOND?tables=${SECOND_CARDS:-}&$O}")
 [[ "${BOT:-}" != blueprint:* ]] || HIS[bot]=$BOT      # of the try alone: any file of ours in its place
 
 # The clock first: this machine's own hands, one move after the other, with nothing else running.
 clock() {
-  local s=1321981 n=${CLOCK:-30} f=$OUT/clock w; [ -z "${PRACTICE:-}" ] || s=1322001
-  [ -z "${ONLY:-}" ] && [ ! -s "$f-more.jsonl" ] || return 0
+  local s=1321981 n=${CLOCK:-30} f=$OUT/clock w i more; [ -z "${PRACTICE:-}" ] || s=1322001
+  [ -z "${ONLY:-}" ] && [ ! -s "$f-${NAMES[-1]}.jsonl" ] || return 0
   "$BIN/examples/think_clock" spots "over:$THINK" "$s" $((n * N)) "$W/spots.jsonl" 2>> "$W/clock.txt" || return 1
-  for w in today more; do
-    "$BIN/examples/think_clock" play "over:$([ $w = today ] || echo "$MORE")$THINK" "$W/spots.jsonl" - $((n * (M - 1))) "$n" 1 > "$f-$w.part" 2>> "$W/clock.txt" && mv "$f-$w.part" "$f-$w.jsonl" || return 1
+  for w in today "${NAMES[@]}"; do
+    [ -s "$f-$w.jsonl" ] && continue
+    more=; for i in "${!NAMES[@]}"; do [ "${NAMES[i]}" != $w ] || more=${MORE[i]}; done
+    "$BIN/examples/think_clock" play "over:$more$THINK" "$W/spots.jsonl" - $((n * (M - 1))) "$n" 1 > "$f-$w.part" 2>> "$W/clock.txt" && mv "$f-$w.part" "$f-$w.jsonl" || return 1
   done; }
 # The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT, every table once a round.
 blocks() {
@@ -127,7 +140,7 @@ while IFS=: read -r what seed first count; do
   [ ! -s "$f.jsonl" ] || { have=$((have + 1)); continue; }
   at=$(date +%s); [ $((at + longest)) -lt "$end" ] || continue
   for again in 1 2; do
-    "$BIN/examples/forks" --plain "$FILE" --arms "more:both:$COUNCIL|over:$MORE$THINK than both:$COUNCIL|over:$THINK" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 250 --ways all --own-parts "${PARTS:-20}" --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
+    "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 250 --ways all --own-parts "${PARTS:-20}" --last-cards "${LAST:-8}" --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
     [ $? = 0 ] && [ -s "$f.part" ] && mv "$f.part" "$f.jsonl" && break
   done
   if [ -s "$f.jsonl" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f") $(($(date +%s) - at)) s" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; mv "$f.txt" "$f.part.txt"; rm -f "$f.part"; fi

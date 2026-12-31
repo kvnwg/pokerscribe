@@ -8,7 +8,13 @@ In the lab they win: +6.2 ± 1.2 bb/100 on fresh hands over our thinking bot at 
 
 **Our whole best bot of today** ([`../../exam/braver/FROZEN_BRAVER.md`](../../exam/braver/FROZEN_BRAVER.md), to the letter: file, mend, council, thinking) **with the word `adviser=`, less the same bot without it.** Both sit in one chair on the same hands and share each solve (`forks`, `more:A than B`), so the difference is the agreed moves alone.
 
-- **The second file is `four-flopturn`:** our file's tree, four times the practice, finer card groups on the flop and the turn, the same ones on the river. It sits at none of the tables.
+**Two second files, each less today's bot, on the same cards:**
+
+- **`four-flopturn`:** our file's tree, four times the practice, finer card groups on the flop and the turn, **the same ones on the river**.
+- **`near`:** our file's tree, 60 card groups of another making on every street, one hour of practice ([`../near.sh`](../near.sh)). Coarse, but other on the river too, which is where the lab's gain was. An hour's practice never gives the same file twice, so there is no sha256 to ask for: the kit writes the one it played with into its rows.
+
+Neither sits at any of the tables.
+
 - The word's numbers are its defaults: a move that both files put ahead by more than one error, by 1,000 play-outs each; never an all-in; no brake.
 
 | Table: five of | Why |
@@ -22,11 +28,16 @@ In the lab they win: +6.2 ± 1.2 bb/100 on fresh hands over our thinking bot at 
 
 It is read once, by `read.py`, when all four tables are whole. The clock, never a figure, says when a machine stops. **Before that nobody looks at a figure,** and `read.py` shows none: only how many evenings there are, and the errors.
 
-- **YES, into the next exam:** all four tables together, each counted alike, are at least 2.5 errors over nothing, and no single one is 2 errors behind.
-- **NO** otherwise.
-- **NOT YET** if the error of all four together is over 0.5 bb/100, a table has fewer than 8 evenings, or the outside bot's has fewer than the others. Then more evenings are played, on fresh ones, and still no figure is shown.
+**For each of the two second files by itself:**
 
-The four tables count alike, each with as many evenings: as many as the one of `second`, `small` and our own that has the fewest, always the first ones by their number.
+- **YES** if all four tables together, each counted alike, are at least **2.8 errors** over nothing, and no single one is 2 errors behind. (The manager asked for 2.5 for one file. With two there are two chances: 2.8 for each keeps the chance that either passes by luck at 1 in 200, where one file at 2.5 has 1 in 160.)
+- **NO** otherwise.
+
+**If both hold,** `four-flopturn` goes into the next exam, unless `near` is ahead of it by 2.5 errors, hand by hand. If one holds, that one. Never both.
+
+**NOT YET** as long as the error of all four together is over 0.5 bb/100 for either of them, or a table has fewer than 8 evenings. Then more evenings are played, and still no figure is shown.
+
+**The errors may be looked at any time** (the manager's word, 04:45 UTC: once after the first rounds, to know how long it takes): `read.py` shows them, how many evenings there are, and how many more hours of one machine it needs, and no figure.
 
 **What a YES doesn't say:** nothing about weak tables, where the word works too when the council leaves the file's move alone, and nothing about an enemy who holds both files ([`../README.md`](../README.md), "What a clever enemy makes of it"). Both belong into the exam.
 

@@ -280,6 +280,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         own_parts: 1,
+        last_cards: 1,
         whole_from: 0.0,
         awake: false,
         until: Street::River,
@@ -1520,6 +1521,29 @@ fn a_part_of_our_own_hands_says_the_same_with_fewer_questions() {
             assert!(value.abs() > 4.0 * by, "there is something to see: {value} ± {by}");
         }
     }
+}
+
+/// A river of two played with several last cards: every chip and pot stays, the mean stays, on the flop and the turn to the last digit, and the river's figure gets calmer.
+#[test]
+fn more_last_cards_say_the_same_with_less_noise() {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    let table = |last_cards: usize, five: Five| {
+        let mut table = job(vec![Arm { plays: Plays::Versus([OTHER, PLAIN].map(|c| new(Arc::new(c)))), same_before_flop: false }], five, false);
+        (table.pairs, table.ways, table.own_parts, table.last_cards) = (10, vec![Hands::All], 4, last_cards);
+        table
+    };
+    let once = many(&table(1, Five::Strong(Arc::new(PLAIN))), 900);
+    let river = |r: &[Sums]| r[0].streets[3];
+    let (value, by) = mean(&once, &river);
+    for cards in [6, 99] {
+        let more = many(&table(cards, Five::Strong(Arc::new(PLAIN))), 900);
+        assert!(more.iter().flatten().all(|s| s.odd == 0));
+        assert!(once.iter().zip(&more).all(|(a, b)| a[0].chips == b[0].chips && a[0].streets[..3] == b[0].streets[..3]), "nobody plays another move");
+        let ((calm, calm_by), (off, off_by)) = (mean(&more, &river), mean(&once.iter().zip(&more).map(|(a, b)| vec![a[0], b[0]]).collect::<Vec<_>>(), &|r| r[1].streets[3] - r[0].streets[3]));
+        println!("{cards} last cards: {calm:.0} ± {calm_by:.0}, one alone {value:.0} ± {by:.0}, apart {off:.0} ± {off_by:.0}");
+        assert!(off.abs() < 4.0 * off_by && calm_by < 0.75 * by && calm.abs() > 4.0 * calm_by);
+    }
+    assert!(table(2, Five::Weak(Kind::Formula)).row(1).is_err(), "a weak player isn't asked for a hand that he plays once more");
 }
 
 /// Notes which seats it was asked to play, and plays on as another strategy.

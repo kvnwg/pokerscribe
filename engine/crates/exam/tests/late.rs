@@ -223,6 +223,7 @@ fn job(ours: [Cards; 2], theirs: Cards, turns: Option<Turns>) -> Job {
         pairs: 6,
         ways: vec![Hands::All],
         own_parts: 1,
+        last_cards: 1,
         whole_from: 0.0,
         awake: false,
         until: Street::River,
