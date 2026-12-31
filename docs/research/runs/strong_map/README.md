@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 03:27 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. The moves that two files agree on win there too (+4.3 ± 1.3 bb/100 over the thinking bot), and with a near relative of our own file as the second adviser (+4.0 ± 1.2). Fresh hands at stranger B's table are being played; the verdict waits for them.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 04:33 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's, and there +4.0 ± 1.2 with a near relative of our own file as the second adviser. The word for it is in the engine, off unless named; a kit for the real files is being made.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -278,6 +278,22 @@ Five copies of the outside bot's smallest file, no relative of ours. bb/100 over
 | e5: the best by the smaller of both files' leads | +4.22 ± 0.60 | +3.12 ± 0.49 | +1.10 ± 0.32 |
 
 - **`blind=0.05&step=4` holds at a third table, of another make** (3.8 errors). The lower floor adds nothing here (-0.08), so the question of the floor is closed: leave it as it is.
+
+### The fresh hands at both strangers' tables, and the verdict (READ, 04:33 UTC: 12,000 new hands at each, the thinking on)
+
+The other stranger's file and ours agree, no all-ins, bb/100 over the thinking bot:
+
+| | Both tables | At A's table (`two-a2`) | At B's table (`two-b2`) |
+| --- | ---: | ---: | ---: |
+| **All** | **+5.54 ± 1.12** | +7.46 ± 1.39 | +3.62 ± 1.76 |
+| flop | +0.98 ± 0.21 | +1.08 ± 0.27 | +0.88 ± 0.32 |
+| turn | +2.17 ± 0.41 | +2.39 ± 0.50 | +1.94 ± 0.65 |
+| river | +2.39 ± 0.98 | +3.98 ± 1.16 | +0.79 ± 1.58 |
+
+- **By the rule written before any of them was played: it carries over.** 4.9 errors at both strangers' together, 3.4 at the outside bot's (2.5 asked of each). The first hands, on which the form was found, gave +5.0 ± 0.9: nothing was lost on new ones.
+- At B's table alone it is 2.1 errors, as before the thinner of the two.
+- One adviser alone loses on these hands too: the other stranger's -9.8 ± 2.3, ours -6.1 ± 2.2.
+- Whether `near` holds here (the form that our real bot could have) is being played: `near-two-a2`, `near-two-b2`.
 
 ### Three things to settle before it is built (written 03:43 UTC, before any of it was looked at)
 
