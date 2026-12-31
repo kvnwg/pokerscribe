@@ -190,6 +190,7 @@ fn strategy_as_it_is(name: &str) -> Result<Opened, String> {
         return shelf.map(|(shelf, ante)| opened(shelf, ante));
     }
     if let Some(over) = over_reader(name) {
+        needs_no_council(name)?;
         return over.map(|(agent, ante)| opened(agent, ante));
     }
     if let Some(borrow) = borrow_files(name) {
@@ -365,6 +366,20 @@ fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Resu
     Ok(crate::adviser::Adviser::new(words, them(&opened.strategy, ours), them(&second.strategy, reads), Arc::new(file.game().menus().clone())))
 }
 
+/// Whether the searcher `name` asks its second file only while a council is shut.
+fn waits_for_a_council(name: &str) -> Result<bool, String> {
+    let Some(rest) = name.strip_prefix(crate::over::PREFIX).filter(|_| crate::shelf::under(name).is_none()) else { return Ok(false) };
+    Ok(crate::over::Named::parse(rest)?.adviser.is_some_and(|words| words.shut_only))
+}
+
+/// An error for a searcher that waits for a council, where it is to play without one.
+pub fn needs_no_council(name: &str) -> Result<(), String> {
+    match waits_for_a_council(name)? {
+        true => Err(format!("{name}: adviser-when=shut is for both:COUNCIL|SEARCHER, there is no council here that could be open")),
+        false => Ok(()),
+    }
+}
+
 /// The name of the searcher that `name` is but for its `adviser=` and the words beside it, and that adviser, if it has them: [`crate::over::Over::advised_by`] makes the
 /// one of the other, and the two think only once.
 pub fn over_without_adviser(name: &str) -> Option<Result<(String, Arc<crate::adviser::Adviser>), String>> {
@@ -398,6 +413,7 @@ pub fn over_without_sizes(name: &str) -> Option<Result<(String, [crate::sizes::S
 /// [`over_reader`]'s searcher at the table, at this ante.
 pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     over_reader(name).map(|r| {
+        needs_no_council(name)?;
         let (over, trained) = r?;
         check_ante(name, trained, ante)?;
         // On the outside bot's file it draws its moves as the bot does (`plcp:`), so that the two play the same hands
@@ -804,7 +820,8 @@ pub fn both_over(
     let made = || {
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
-        if words.hands.is_some() || words.gear.is_some() {
+        let waits = waits_for_a_council(searcher)?;
+        if words.hands.is_some() || words.gear.is_some() || waits {
             // A searcher in its usual gear and in the high one, if there is one; on a shelf two for each book.
             let two = |searcher: &str| {
                 let (usual, trained) = over(searcher)?;
@@ -820,9 +837,10 @@ pub fn both_over(
             let usual = searchers.take(|x| Arc::clone(&x.0));
             let both = match words.hands {
                 Some(how) => crate::both::Both::telling_each(council, usual, how)?,
+                None if waits => crate::both::Both::watched(council, usual)?,
                 None => crate::both::Both::new(council, Arc::new(usual))?,
             };
-            return Ok(Arc::new(both.with_gears(gears)?));
+            return Ok(Arc::new(both.with_gears(gears)?.resting(words.rests)));
         }
         let (searcher, trained) = open(searcher)?;
         check_ante(name, trained, ante)?;

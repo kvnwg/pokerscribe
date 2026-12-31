@@ -55,7 +55,8 @@
 //!   file's and may answer everything. SIZES are bets and raises by shares of the pot, `b0.25+b0.75+r0.5` ([`crate::sizes`]). For `known=` such a size is as
 //!   rare as the file's nearest to it ([`nearest`]). They are for a street that begins with two: with `many=` a flop or a turn of three and more is played as without them;
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
-//!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`);
+//!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`).
+//!   `adviser-when=shut`, for `both:` alone: only while the council there isn't open;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -63,7 +64,7 @@
 //!
 //! `over:streets=river&blind=0.2@blueprint:FILE?tables=DIR` is `search6:FILE?tables=DIR&streets=river&blind=0.2`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 
@@ -331,6 +332,11 @@ pub trait Helper: Send + Sync {
 
     /// What it says that `seat` holds at `start`, where a round begins, as seen from the seat `me`: a weight for each of the 1,326 combos.
     fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64>;
+
+    /// Whether whoever stands behind the word is sure at this decision that the others aren't as the strategy says, also where the word itself doesn't count.
+    fn sure(&self, at: &PublicState<'_>) -> bool {
+        self.knows(at)
+    }
 }
 
 /// Who plays the rounds in which three or more are in ([`Over::with_a_crowd`]).
@@ -366,6 +372,14 @@ impl Caches {
     }
 }
 
+/// The last solves of searchers on the same strategy with the same menus, each found again by all that went into it ([`Over::remembering`]). Bots of different names
+/// that come to the same question think about it once, and each gets to the last digit what it would have worked out for itself.
+#[derive(Default)]
+pub struct Solved(Mutex<VecDeque<(Vec<u8>, Arc<StreetSolve>)>>);
+
+/// How many it keeps: the two are asked shortly after one another.
+const SOLVED: usize = 128;
+
 /// A strategy with search on top ([module](self)).
 pub struct Over<S: ?Sized> {
     base: Arc<S>,
@@ -398,6 +412,8 @@ pub struct Over<S: ?Sized> {
     first: Option<(Street, Arc<Over<S>>)>,
     /// Its own, or shared with the searcher whose rule doesn't rest ([`Over::resting`]).
     caches: Arc<Mutex<Caches>>,
+    /// The solves it shares with others on the same strategy, if anybody does ([`Over::remembering`]).
+    solved: Option<Arc<Solved>>,
     asked: [AtomicU64; 4],
 }
 
@@ -409,7 +425,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if settings.grow.is_some() || settings.range_floor.is_some() {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, more: Default::default(), limit, turn, leaves: None, reader: None, told: None, given: None, crowd: None, adviser: None, helper: None, usual: None, first: None, caches: Caches::new(), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, more: Default::default(), limit, turn, leaves: None, reader: None, told: None, given: None, crowd: None, adviser: None, helper: None, usual: None, first: None, caches: Caches::new(), solved: None, asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -429,6 +445,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// flop isn't searched and the turn is solved to the end of the hand.
     pub fn looking_on(mut self, leaves: Arc<dyn LeafWorker + Send + Sync>) -> Over<S> {
         self.leaves = Some(leaves);
+        self
+    }
+
+    /// The same, to the last digit, looking in `solved` before it solves anything. Everybody who shares it must be on the same strategy, with the same menus.
+    pub fn remembering(mut self, solved: Arc<Solved>) -> Over<S> {
+        self.solved = Some(solved);
         self
     }
 
@@ -554,7 +576,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("told= isn't for another searcher on the same strategy".into());
         }
         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
-        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, near_river: named.near_river, more: named.more.clone(), ..other }.guessing(named.guess)
+        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, near_river: named.near_river, more: named.more.clone(), solved: self.solved.clone(), ..other }.guessing(named.guess)
     }
 
     /// The searcher that this one's name would give with `words` in it, each in place of the same word or added ([`crate::gears`]). `name` is this one's own. Everything that `words`
@@ -602,6 +624,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             usual: None,
             first: None,
             caches: Caches::new(),
+            solved: self.solved.clone(),
             asked: Default::default(),
         }
     }
@@ -783,6 +806,34 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             }
             _ => solve_late_street(menus, &self.settings, inputs, &extras),
         }
+    }
+
+    /// [`Over::solve`] of the round of `public` that `inputs` start, or what somebody who shares [`Solved`] got for the very same question. `extras` have nothing but
+    /// what [`Over::plan`] gives them.
+    fn solve_once<'a>(&'a self, public: &PublicState<'_>, menus: &Wider<'_>, inputs: &Inputs<'a>, extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
+        // A river near the file, the safeguard and a solve against the clock hang on more than the question below says.
+        let plain = extras.anchor.is_none() && extras.safe.is_none() && extras.bound.deadline.is_none();
+        let Some(solved) = self.solved.as_ref().filter(|_| plain) else { return self.solve(menus.street, menus, inputs, extras) };
+        let start = table_key(public, inputs.start.history().len(), menus.street);
+        let words = (start, menus.street, menus.more, inputs.searcher, &inputs.extras, extras.bound, self.leaves.is_some(), &self.settings);
+        let mut question = format!("{words:?}").into_bytes();
+        inputs.weights.iter().for_each(|w| question.extend(w.iter().flat_map(|x| x.to_le_bytes())));
+        for (path, rows) in &inputs.frozen {
+            question.extend(format!("{path:?}{}", rows.len()).into_bytes());
+            question.extend(rows.iter().flat_map(|x| x.to_le_bytes()));
+        }
+        let had = solved.0.lock().unwrap().iter().rev().find(|x| x.0 == question).map(|x| Arc::clone(&x.1));
+        if let Some(had) = had {
+            return Ok((*had).clone());
+        }
+        let new = self.solve(menus.street, menus, inputs, extras)?;
+        let kept = Arc::new(new.clone());
+        let mut all = solved.0.lock().unwrap();
+        all.push_back((question, kept));
+        if all.len() > SOLVED {
+            all.pop_front();
+        }
+        Ok(new)
     }
 
     /// Pluribus's way to read the others: the moves of a round this searcher searches, by one solve of the round with every size that was
@@ -972,7 +1023,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let heat = near.chips(start_state.pot() as f64, start_state.big_blind() as f64);
                         Anchor { way: near.way, heat, floor: near.floor, file: &read }
                     });
-                    match self.solve(street, &menus, &inputs, bounded) {
+                    match self.solve_once(public, &menus, &inputs, bounded) {
                         Ok(mut s) => {
                             if let Some(Near { floor, rule, .. }) = self.near_at(street, lost).filter(|n| n.way == Way::Known) {
                                 self.keep_known(&mut s, &menus, &inputs, floor, rule);
@@ -1006,8 +1057,17 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The adviser, if it is asked at the decision at `public`: one that is searched, that our file can follow, and where nobody knows the others' hands better.
     fn asks(&self, public: &PublicState<'_>) -> Option<&Adviser> {
+        self.would_ask(public).filter(|a| !(a.words().shut_only && self.council_is_open(public)))
+    }
+
+    /// The same without the word `adviser-when=shut`.
+    fn would_ask(&self, public: &PublicState<'_>) -> Option<&Adviser> {
         let adviser = self.adviser.as_deref().filter(|a| a.on(public.street()) && self.searches(public, public.street()))?;
         (!self.is_lost(public) && !self.helper.as_ref().is_some_and(|h| h.knows(public))).then_some(adviser)
+    }
+
+    fn council_is_open(&self, public: &PublicState<'_>) -> bool {
+        self.helper.as_ref().is_some_and(|h| h.sure(public))
     }
 
     /// The bets that this searcher alone has at `public`, and that neither file knows.
@@ -1279,6 +1339,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
         self.asked[0].fetch_add(1, Relaxed);
         if let Some(crowd) = self.crowd_in(public, public.street()) {
             return crowd.action_probs(public, hole, out);
+        }
+        if self.would_ask(public).is_some_and(|a| a.words().shut_only) {
+            adviser::count(self.council_is_open(public));
         }
         if let Some(adviser) = self.asks(public) {
             out.clear();
@@ -1797,6 +1860,60 @@ mod tests {
             }
             assert_eq!(alone.counts().solves, 2);
             assert_eq!(plain.counts().solves + beside.counts().solves, together, "{options}");
+        }
+    }
+
+    /// Whatever differs in their names, two that share their last solves ([`Solved`]) play to the last digit as each does alone, and think once where the question is the same.
+    #[test]
+    fn who_shares_the_last_solves_plays_as_alone() {
+        let solved = Arc::new(Solved::default());
+        let over = |options: &str, solved: Option<&Arc<Solved>>| {
+            let named = Named::parse(&format!("streets=turn+river&iters=2/5&{options}@x")).unwrap();
+            let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+            let over = Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap();
+            let over = over.staying(named.near).staying_on_the_river(named.near_river).offering(named.more);
+            match solved {
+                Some(solved) => over.remembering(Arc::clone(solved)),
+                None => over,
+            }
+        };
+        // Each with the solves it has to do itself after those before it: the turn's first, the turn's after the odd bet, the river's.
+        let names = [
+            ("blind=0.2&known=0.01", 3),
+            // The rule rests after the odd bet, so other hands come to the river.
+            ("blind=0.2&known=0.01&unless=odd", 1),
+            // The same first solve, held to another rule: from then on it has checked with other hands.
+            ("blind=0.2&known=0.11", 2),
+            ("blind=0.2&known=0.01&more-river=b0.25", 1),
+            ("blind=0.2&known=0.01&more-turn=b0.25", 3),
+            ("blind=0.3&known=0.01", 3),
+            // A river that holds on to the file is never shared.
+            ("blind=0.2&known=0.01&step=1", 1),
+        ];
+        // It checks the turn, thinks again after a bet that no menu has, calls, and thinks about the river.
+        let play = |over: &Over<Toy>| {
+            let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), 5);
+            [Action::RaiseTo(325), Action::Fold, Action::Call, Action::Check, Action::Check].into_iter().for_each(|a| s.apply(a).unwrap());
+            let (me, mut said) = (s.current_player(), vec![]);
+            for then in [vec![Action::Check, Action::RaiseTo(s.pot() * 2 / 5)], vec![Action::Call], vec![]] {
+                assert_eq!(s.current_player(), me);
+                for c in (0..NUM_COMBOS).step_by(9).filter(|&c| !blocked(c, card_mask(s.board()))) {
+                    let mut out = ActionProbs::new();
+                    over.action_probs(&PublicState::new(&s), combo_cards(c), &mut out);
+                    said.push(out.as_slice().to_vec());
+                }
+                then.into_iter().for_each(|a| s.apply(a).unwrap());
+            }
+            assert_eq!(s.street(), Street::River);
+            said
+        };
+        for (options, own) in names {
+            let (alone, sharing) = (over(options, None), over(options, Some(&solved)));
+            assert_eq!(play(&alone), play(&sharing), "{options}");
+            assert_eq!((alone.counts().solves, sharing.counts().solves), (3, own), "{options}");
+            // The same searcher for one hand, and in another gear, looks in the same place.
+            let gear = sharing.other(&Named::parse("streets=turn+river&blind=0.05@x").unwrap()).unwrap();
+            assert!([sharing.beside(None), gear].iter().all(|x| x.solved.as_ref().is_some_and(|x| Arc::ptr_eq(x, &solved))));
         }
     }
 

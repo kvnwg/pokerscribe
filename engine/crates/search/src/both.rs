@@ -164,7 +164,8 @@ pub struct Both {
     searcher: Shared,
     rests: Rests,
     /// The searcher again, on a shelf the one of each book, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
-    told: Option<(Arc<Depths<Searcher>>, Telling)>,
+    /// `None`: it only says whether it is open ([`Both::watched`]).
+    told: Option<(Arc<Depths<Searcher>>, Option<Telling>)>,
     /// The high gear, if there is one.
     gears: Option<Gears>,
 }
@@ -185,19 +186,28 @@ impl Both {
     pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
         // A list of one: it answers everywhere.
         let one = Arc::new(Depths::new(vec![(1, Arc::clone(&searcher))]));
-        Ok(Both { told: Some((one, how.into())), ..Both::new(council, searcher)? })
+        Ok(Both { told: Some((one, Some(how.into()))), ..Both::new(council, searcher)? })
     }
 
     /// The same on a shelf of books, which has a searcher for each ([`crate::shelf`]). Which one answers is the shelf's rule, and each hears the same word.
     pub fn telling_each(council: Arc<Council>, searchers: Depths<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
         let searchers = Arc::new(searchers);
-        Ok(Both { told: Some((Arc::clone(&searchers), how.into())), ..Both::new(council, searchers)? })
+        Ok(Both { told: Some((Arc::clone(&searchers), Some(how.into()))), ..Both::new(council, searchers)? })
+    }
+
+    /// The same where the council tells nothing about the hands, only whether it is open, for a second file that is asked while it isn't (`adviser-when=shut`, [`crate::adviser`]).
+    pub fn watched(council: Arc<Council>, searchers: Depths<Searcher>) -> Result<Both, String> {
+        let searchers = Arc::new(searchers);
+        Ok(Both { told: Some((Arc::clone(&searchers), None)), ..Both::new(council, searchers)? })
     }
 
     /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council.
     fn for_a_hand(&self, notes: Option<Frozen>) -> Shared {
         let Some(notes) = notes else { return Arc::clone(&self.searcher) };
-        let word = self.told.as_ref().map(|(searchers, how)| (searchers, Arc::new(Word::told(Arc::clone(&self.council), notes.clone(), *how)) as Arc<dyn Helper>));
+        let word = self.told.as_ref().map(|(searchers, how)| {
+            let (council, notes) = (Arc::clone(&self.council), notes.clone());
+            (searchers, Arc::new(match how { Some(how) => Word::told(council, notes, *how), None => Word::silent(council, notes) }) as Arc<dyn Helper>)
+        });
         let usual: Shared = match &word {
             Some((searchers, word)) => Arc::new(searchers.each(|over| over.helped_by(Arc::clone(word)))),
             None => Arc::clone(&self.searcher),

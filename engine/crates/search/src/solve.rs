@@ -392,7 +392,7 @@ pub fn river_menu_named(name: &str) -> Option<Menus> {
 }
 
 /// A solved street: its tree and the strategy of every decision node.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct StreetSolve {
     pub street: Street,
     pub tree: StreetTree,
