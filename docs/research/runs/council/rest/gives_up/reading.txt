@@ -1,0 +1,71 @@
+
+Before the flop: raises that are bigger than the file's, bb a raise
+| | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- |
+| raises | 887 | 1090 | 273 | 871 |
+| believed | +2.58 ± 0.15 | +2.83 ± 0.14 | +2.91 ± 0.43 | +4.13 ± 0.21 |
+| asked anew | +1.53 ± 0.14 | +1.80 ± 0.12 | +2.02 ± 0.40 | +3.03 ± 0.23 |
+| won | +1.72 ± 0.31 | -0.18 ± 0.36 | +1.63 ± 0.50 | +0.63 ± 0.47 |
+| of it: the luck of the choice | +1.05 ± 0.08 | +1.04 ± 0.06 | +0.89 ± 0.13 | +1.09 ± 0.09 |
+| of it: the chance of a call | +0.02 ± 0.03 | -0.34 ± 0.10 | +0.15 ± 0.11 | -0.03 ± 0.02 |
+| of it: what a call brings | -0.94 ± 0.36 | +2.39 ± 0.53 | -0.34 ± 0.48 | +0.97 ± 0.60 |
+| of it: the file's own move | +0.73 ± 0.19 | -0.08 ± 0.23 | +0.58 ± 0.34 | +1.46 ± 0.33 |
+| everybody gives up, believed, of 100 | +56.86 ± 0.84 | +53.98 ± 0.82 | +64.16 ± 1.42 | +42.49 ± 0.93 |
+| truly | +61.23 ± 1.84 | +59.17 ± 1.43 | +59.13 ± 1.77 | +39.80 ± 1.70 |
+| truly less believed | +4.37 ± 1.58 | +5.20 ± 1.27 | -5.03 ± 1.62 | -2.69 ± 1.30 |
+| all of them, bb/100 | +4.24 ± 0.77 | -0.54 ± 1.09 | +1.24 ± 0.38 | +1.52 ± 1.13 |
+| one right number a table gives back, bb/100 | -0.55 ± 0.22 | +0.02 ± 0.32 | +0.04 ± 0.12 | +0.10 ± 0.40 |
+
+After the flop, up to three pots: raises that are bigger than the file's, bb a raise
+| | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- |
+| raises | 1742 | 1632 | 591 | 1735 |
+| believed | +2.58 ± 0.11 | +2.86 ± 0.17 | +2.89 ± 0.19 | +3.47 ± 0.17 |
+| asked anew | +2.19 ± 0.11 | +2.38 ± 0.17 | +2.48 ± 0.18 | +3.10 ± 0.17 |
+| won | +2.10 ± 0.28 | +0.54 ± 0.37 | +0.65 ± 0.24 | +1.56 ± 0.28 |
+| of it: the luck of the choice | +0.39 ± 0.03 | +0.48 ± 0.04 | +0.40 ± 0.05 | +0.37 ± 0.03 |
+| of it: the chance of a call | -0.72 ± 0.13 | -0.45 ± 0.17 | -0.08 ± 0.06 | +0.15 ± 0.05 |
+| of it: what a call brings | +1.17 ± 0.58 | +2.63 ± 0.58 | +0.84 ± 0.70 | +1.45 ± 0.49 |
+| of it: the file's own move | -0.36 ± 0.34 | -0.34 ± 0.39 | +1.07 ± 0.60 | -0.06 ± 0.39 |
+| everybody gives up, believed, of 100 | +52.50 ± 0.48 | +47.63 ± 0.46 | +53.36 ± 0.98 | +43.21 ± 0.56 |
+| truly | +63.66 ± 1.38 | +51.58 ± 1.53 | +57.54 ± 1.69 | +37.62 ± 0.87 |
+| truly less believed | +11.16 ± 1.35 | +3.95 ± 1.38 | +4.17 ± 1.80 | -5.59 ± 0.71 |
+| all of them, bb/100 | +10.15 ± 1.41 | +2.47 ± 1.67 | +1.06 ± 0.40 | +7.53 ± 1.36 |
+| one right number a table gives back, bb/100 | -0.32 ± 0.34 | +0.44 ± 0.47 | -0.11 ± 0.17 | -0.68 ± 0.52 |
+
+After the flop, more than three pots: raises that are bigger than the file's, bb a raise
+| | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- |
+| raises | 462 | 639 | 146 | 964 |
+| believed | +7.93 ± 0.27 | +12.03 ± 0.25 | +11.64 ± 0.75 | +12.04 ± 0.26 |
+| asked anew | +7.05 ± 0.27 | +11.28 ± 0.26 | +10.56 ± 0.74 | +11.45 ± 0.28 |
+| won | +10.61 ± 1.67 | -3.16 ± 0.68 | +7.48 ± 1.74 | +3.50 ± 0.81 |
+| of it: the luck of the choice | +0.88 ± 0.14 | +0.74 ± 0.13 | +1.08 ± 0.35 | +0.59 ± 0.09 |
+| of it: the chance of a call | -1.12 ± 1.01 | +2.41 ± 0.76 | -1.57 ± 0.84 | -0.75 ± 0.27 |
+| of it: what a call brings | -4.14 ± 1.20 | +9.04 ± 1.57 | +3.67 ± 2.48 | +6.36 ± 1.06 |
+| of it: the file's own move | +1.70 ± 0.43 | +3.00 ± 0.59 | +0.98 ± 1.31 | +2.34 ± 0.45 |
+| everybody gives up, believed, of 100 | +81.00 ± 0.50 | +72.19 ± 0.44 | +72.24 ± 1.41 | +71.27 ± 0.48 |
+| truly | +78.14 ± 2.73 | +88.54 ± 1.14 | +66.85 ± 2.62 | +68.32 ± 1.18 |
+| truly less believed | -2.86 ± 2.55 | +16.36 ± 1.16 | -5.39 ± 2.92 | -2.96 ± 1.11 |
+| all of them, bb/100 | +13.61 ± 2.38 | -5.61 ± 1.25 | +3.03 ± 0.76 | +9.37 ± 2.19 |
+| one right number a table gives back, bb/100 | -0.21 ± 0.15 | +1.58 ± 0.87 | +0.03 ± 0.16 | -0.19 ± 0.15 |
+
+After the flop, all sizes: how much more often everybody gives up than believed, of 100, and what a raise won, bb
+| | formula | amateur | learned | folk |
+| --- | --- | --- | --- | --- |
+| flop | +10 ± 2, won +3.6 ± 0.5 | +15 ± 1, won -0.8 ± 0.3 | +2 ± 2, won +1.8 ± 0.5 | -6 ± 1, won +1.1 ± 0.4 |
+| turn | +10 ± 2, won +3.5 ± 0.7 | -2 ± 2, won -1.7 ± 0.7 | +1 ± 2, won +0.8 ± 0.9 | -5 ± 1, won +3.5 ± 0.6 |
+| river | -3 ± 2, won +5.8 ± 1.4 | -14 ± 3, won +3.9 ± 1.8 | +8 ± 3, won +5.6 ± 1.5 | +3 ± 2, won +5.2 ± 1.0 |
+| up to 0.6 pots | +13 ± 2, won +1.3 ± 0.3 | -1 ± 2, won +1.0 ± 0.5 | +8 ± 3, won +1.1 ± 0.3 | -7 ± 1, won +1.0 ± 0.3 |
+| to 1.5 | +10 ± 2, won +2.9 ± 0.5 | +7 ± 2, won +0.0 ± 0.5 | +8 ± 3, won +0.5 ± 0.5 | -4 ± 1, won +1.6 ± 0.5 |
+| to 3 | +9 ± 2, won +2.1 ± 0.6 | +14 ± 3, won +0.3 ± 1.9 | -4 ± 2, won +0.3 ± 0.7 | -7 ± 2, won +2.9 ± 0.8 |
+| more | -3 ± 3, won +10.6 ± 1.7 | +16 ± 1, won -3.2 ± 0.7 | -5 ± 3, won +7.5 ± 1.7 | -3 ± 1, won +3.5 ± 0.8 |
+
+After the flop, all sizes: a fifth of the raises dropped, those whose belief is gone after a charge; what that gives back, bb/100
+| the charge | formula | amateur | learned | folk | amateur and folk |
+| --- | --- | --- | --- | --- | --- |
+| by its dice, as `margin=` does | -2.3 ± 0.9 | +1.9 ± 0.7 | -0.6 ± 0.4 | -0.3 ± 0.8 | +0.8 ± 0.5 |
+| the same for every raise | -1.1 ± 0.1 | -0.4 ± 0.2 | -0.1 ± 0.1 | +0.0 ± 0.2 | -0.2 ± 0.1 |
+| by how likely somebody stays in | -0.9 ± 0.2 | -0.1 ± 0.2 | -0.1 ± 0.0 | +0.0 ± 0.2 | -0.0 ± 0.1 |
+| by that, times the size | -4.4 ± 1.3 | +1.4 ± 0.5 | -1.0 ± 0.4 | +0.5 ± 1.0 | +1.0 ± 0.6 |
+| by the size | -7.3 ± 1.7 | +1.5 ± 0.5 | -1.6 ± 0.6 | -0.1 ± 1.1 | +0.7 ± 0.6 |
