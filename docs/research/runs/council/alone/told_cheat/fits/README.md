@@ -2,7 +2,9 @@
 
 **Status, 30 December 2026, 19:55 UTC: ANSWER: `fits=10:0.3` HOLDS against this cheat, by the worth measured (outcome 2 of the rule).** He keeps +2.8 ± 0.7 bb/100 beside `second` and +0.3 ± 0.6 beside `small` (allowed 5), by the upper worth of a strike +4.5 ± 1.1 and +1.9 ± 0.8 (allowed 7.5). At the ceiling, where an open hand is worth as much to him as to the one who takes all, he stands at the bars beside `second`: +4.9 ± 0.4 and +7.7 ± 0.6. The rule stood here at 15:54 UTC, before any hand was counted. $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
 
-**31 December, 03:45 UTC: against the exam's two forms** (below): the untold form holds beside both strangers and the told form beside `small`; beside `second` the told form is **not decided** (+3.6, upper +5.8, but the middle 68% run from -2.2 to +9.4 and from -3.3 to +14.7).
+**31 December, 03:45 UTC: against the exam's two forms** (below): the untold form holds beside both strangers and the told form beside `small`; beside `second` the told form was **not decided** with 40 evenings (+3.6, upper +5.8).
+
+**31 December, 15:44 UTC: the told form beside `second` again, 352 evenings: NOT DECIDED by its rule, because he stands on the bar itself.** He keeps **+4.8** bb/100 (5 allowed; middle 68% +3.3 to +6.2), by the upper worth of a strike +7.6 (7.5 allowed; +5.4 to +9.8). More evenings would hardly change that. The next section.
 
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
@@ -111,7 +113,25 @@ How often the door is open to him if he does the same all evening:
 - **Without the doubles' word** the cheap costume is gone, and he changes to G. That helps while a strike is worth what it is today (+3.8 falls to +1.4), and little at 0.2 (+10.2 to +8.8).
 - **What it would cost us isn't known.** The rows on `claude/mixed-pots-1` (`../upper/rows.tar.xz`) keep only the least of the four sums for each player, not which kind it was. So nobody can read off them how many weak players D alone explains; a new run with the sums by kind would have to be played.
 
-## The told form beside `second`, settled (the plan, 31 December, 04:35 UTC, before its first counted evening)
+## The told form beside `second`, 352 evenings (played 31 December 04:35 to 15:43 UTC, read once at 15:44)
+
+**NOT DECIDED by the rule: he stands on the bar.** 49.7% of the draws lie inside both bars; HOLDS needed 90%, BREAKS 10%. Nothing here adopts or stops anything; how safe is safe enough is the owner's to say.
+
+bb/100, the costume D beside `second` at the told form, a strike worth 0.338 blinds (in brackets 0.522, the upper worth). Allowed: 5 (7.5).
+
+| | evenings (costume, takes all) | door open to him | the costume costs him | r | **he keeps** | middle 68% of the draws | his gifts over the bar, lab money | inside both bars |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **fresh, which decides** | 352, 120 | 47 ± 2% | 0.35 ± 0.01 | 0.32 | **+4.8 (+7.6)** | **+3.3 to +6.2 (+5.4 to +9.8)** | **-0.10 ± 0.65 (+0.02 ± 0.65)** | **49.7%** |
+| with the 40 of 30 December | 392, 160 | 47 ± 2% | 0.34 ± 0.01 | 0.35 | +5.1 (+8.1) | +3.6 to +6.7 (+5.8 to +10.5) | +0.05 ± 0.60 (+0.16 ± 0.60) | 39.9% |
+
+- **What is known now and wasn't yesterday.** An open hand brings him about a third of what it brings the one who takes all (r 0.32, middle 68% 0.2 to 0.4). So the two bad cases are out: r = 1 (he would keep about +15) in no draw, and the 0.60 of the council that doesn't plan (he would keep about +9) in 0.2% of them. The good case is out too: that he keeps nothing comes in fewer than 1 draw in 1,000. In 95% of the draws he keeps between +2.0 and +7.7 (upper worth +3.3 to +12.1). (These shares: **after the read**.)
+- **More evenings would hardly decide it.** The figure lies on the bar itself (-0.10 and +0.02 against an error of 0.65), so if the truth is about there, no number of evenings settles it. What counts as much is the worth of a strike: 0.338 ± 0.092 comes from other runs on the real files, and one error of it is 1.4 bb/100 of what he keeps, as much as the evenings' own error here. With the worth at today's best bot (0.196) he would keep +2.6.
+- **What would hold clearly: a door open to him in about 33% of the hands instead of 47%** (then 93% of the draws are inside both bars). **After the read**, and a sum, not a run: it takes r and the costume's price as they are, and a tighter line changes both. The untold form is such a line already: open to him in 3% beside `second`, and it holds (below).
+- **The error came out larger than planned,** 0.65 instead of 0.53: the one who takes all got more here than on 30 December, +15.4 ± 1.7 a hundred open hands against +7.2 ± 3.2 (2.3 errors apart), and the bar in lab money grows with it. So planning ahead halves his strike in the lab (30.6 without it); it doesn't quarter it, as this page said from 30 December's 40 evenings.
+
+The rows: `settle-rows.tar.xz` (`python3 settle.py FOLDER`).
+
+### The plan (04:35 UTC, before its first counted evening)
 
 The manager's order of 03:57 UTC: only this one question is left of the four below. Everything is as there (the costume D at 0.05, the same programs, the same two councils), on fresh cards, **1,321,675**. Yesterday's 40 evenings are known already, so they don't count here; they are shown beside the answer.
 
@@ -155,8 +175,8 @@ bb/100, 40 evenings of 300 hands a way, a strike worth 0.338 blinds (in brackets
 - **What doesn't hang on r.** Beside `small`, and at the untold form, the door is open so seldom that he stays under both bars even if an open hand brought him all it brings the one who takes all (r = 1; at the untold form what he has at our best bot anyway isn't even taken off there). Those three hold whatever r is up to there.
 - **Told, beside `second`.** He gets in in 43% of the hands for 0.3 bb/100. The bars are at r 0.37 and 0.35 (as G 0.61 and 0.50). This run says r = 0.27, middle 68% -0.1 to +0.7, and 58% of the draws lie inside both bars: hardly more than a coin. At the council that doesn't plan (10 + 0.3, above) r was 0.60 ± 0.12 as D and 0.72 ± 0.09 as G; with those he would keep +8.4 (+13.1) and +6.8 (+13.2), over both bars. That is another council and another line, so it is a warning, not a reading.
 - **With the old worth of a strike** (0.024, after 60 hands 0.087) he keeps nothing anywhere. So the question beside `second` is only how much more a strike at a planning council is worth, and how much of it he gets.
-- **What would settle it.** About 350 evenings of the costume and of the one who takes all beside `second` (error of what he keeps about 2 to 3): some 18 hours of this container (corrected at 04:35 UTC; it said 11), $0. Or a line that shuts the door more: at r = 1 the bars hold if it is open to him in at most 15% of the hands.
-- **The lab and the real files don't agree on planning.** Here our council gives the one who takes all four times less when it plans; on the real files a strike was worth more (0.338 ± 0.092 against 0.196 ± 0.092, 1.1 errors apart). He knows a planning council only through 60 drawn hands of ours, so he may strike worse here than somebody who holds it. That touches both sides of r, but it isn't measured.
+- **What would settle it** (played since, the section above). About 350 evenings of the costume and of the one who takes all beside `second` (error of what he keeps about 2 to 3): some 18 hours of this container (corrected at 04:35 UTC; it said 11), $0. Or a line that shuts the door more: at r = 1 the bars hold if it is open to him in at most 15% of the hands.
+- **The lab and the real files don't agree on planning.** Here our council gives the one who takes all four times less when it plans (half as much, by the 120 evenings of the section above); on the real files a strike was worth more (0.338 ± 0.092 against 0.196 ± 0.092, 1.1 errors apart). He knows a planning council only through 60 drawn hands of ours, so he may strike worse here than somebody who holds it. That touches both sides of r, but it isn't measured.
 
 The rows: `forms-rows.tar.xz` (`python3 forms.py FOLDER`).
 
@@ -246,7 +266,7 @@ The rest of 1,321,661 to 1,321,700: 1,321,671 for every kind and lambda (0 to 11
 ## What it can't say
 
 The lab's files are small, and what he gives up against weak strangers is likely more than against strong ones: that makes a lock look better than it is. One chair among four strangers, one name all evening (the built word lets nobody in who comes later). Whoever finds a cleverer costume than one price per bit may keep more: this one doesn't see what a costume costs his later strikes (his own sums say 0.4 bb/100, r says two fifths of them).
-The first answer (10 + 0.3) is for the told form with the lock and nothing else, with a strike's worth from the real files without planning. The exam's two forms, with planning ahead and `shout=1`, were played later (above), and beside `second` the told one stays undecided.
+The first answer (10 + 0.3) is for the told form with the lock and nothing else, with a strike's worth from the real files without planning. The exam's two forms, with planning ahead and `shout=1`, were played later (above), and beside `second` the told one stands on the bar (352 evenings, above). That figure takes the worth of a strike as given, 0.338 or 0.522; its own error isn't in the ranges there.
 
 ## Corrections
 
