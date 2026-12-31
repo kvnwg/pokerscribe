@@ -1,6 +1,6 @@
 # The saver: what does the cleverest cheat we know keep at tonight's exam form, on the real file?
 
-**Status, 31 December 2026, 20:45 UTC: the plan and the rule, before the first counted hand. `second` has come, so its table is played first.** $0, one container. It adopts nothing.
+**Status, 31 December 2026, 20:35 UTC: the plan and the rule, before the first counted hand. `second` has come, so its table is played first.** $0, one container. It adopts nothing.
 
 **Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow?
 
@@ -47,6 +47,6 @@ He has 60 of our hands in mind, not all. One name all evening. No thinking. A sa
 [`play.sh`](play.sh), [`read.py`](read.py), the program of [`../dice/`](../dice/README.md) with the new block of cards:
 
 ```
-git fetch -q origin COMMIT && git worktree add --detach ~/saver-play COMMIT && cd ~/saver-play
-COMMIT=COMMIT MACHINE=1/1 LIST="second:exam-0.1:6 second:exam-0.2:6 second:next:6 second:exam-0.15:6 small:exam-0.1:2 small:exam-0.2:2 small:next:2 small:exam-0.15:2 bot:exam-0.1:2 bot:exam-0.2:2 bot:next:2 bot:exam-0.15:2" BRANCH=claude/one-bot-1 bash docs/research/runs/council/alone/told_cheat/saver/play.sh
+git fetch -q origin 99149e9647704d60439ef0ba1c7c1b72dee1dbaf && git worktree add --detach ~/saver-play 99149e9647704d60439ef0ba1c7c1b72dee1dbaf && cd ~/saver-play
+COMMIT=99149e9647704d60439ef0ba1c7c1b72dee1dbaf MACHINE=1/1 LIST="second:exam-0.1:6 second:exam-0.2:6 second:next:6 second:exam-0.15:6 small:exam-0.1:2 small:exam-0.2:2 small:next:2 small:exam-0.15:2 bot:exam-0.1:2 bot:exam-0.2:2 bot:next:2 bot:exam-0.15:2" BRANCH=claude/one-bot-1 bash docs/research/runs/council/alone/told_cheat/saver/play.sh
 ```
