@@ -1853,6 +1853,14 @@
       "use": "Which of our files are asked beside our best bot's own, and how they are heard (docs/research/runs/strong_map/panel/README.md), $0: 1,322,141 the clock, 142 to 145 the pick's tables, 146 to 149 the check's, 161 to 170 practice, never counted; the rest is free.",
       "registered_in": "docs/research/runs/strong_map/panel/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "big-pots",
+      "milestone": "later",
+      "seeds": [1322641, 1322680],
+      "use": "Two of the strong map's guesses on the real files (docs/research/runs/strong_map/big_pots/README.md), $0. Other files asked with three or more in: 1,322,641 to 644 the test's tables, 645 the clock, 651 to 654 and 660 practice, never counted. 1,322,661 to 1,322,680 are for the same before the flop, if the lab says yes; the rest is free.",
+      "registered_in": "docs/research/runs/strong_map/big_pots/README.md",
+      "date": "2026-12-31"
     }
   ]
 }
