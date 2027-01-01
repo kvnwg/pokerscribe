@@ -13,7 +13,7 @@ case ${SET:-brake} in
   free) ALSO=("over:$THINKS&lean=0.65&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.85&lean-known=0$FOUR@$FIVE" "over:$THINKS&inside=river&lean=0.75$FOUR@$FIVE");;      # FREE.md, 1
   thinker) ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.65&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.75&lean-known=0$FOUR@$FIVE");;      # 2
   weak) ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.75&lean-known=0$FOUR@$FIVE" "over:$THINKS&inside=river&lean=0.75$FOUR@$FIVE");;      # 3
-  equal) for p in '' 0.01 0.1; do ALSO+=("over:$THINKS&lean=0.5&lean-known=0$FOUR${p:+$ASK&adviser-form=mean&adviser-streets=river&adviser-among=$p}@$FIVE"); done;;      # EQUALS.md: the books choose among the thinking's moves
+  equal) for p in '' 0.01 0.1; do ALSO+=("over:$THINKS&lean=0.5&lean-known=0$FOUR${p:+$ASK&adviser-form=mean&adviser-streets=river&adviser-among=$p&adviser-exact=on}@$FIVE"); done;;      # EQUALS.md: the books choose among the thinking's moves
   *) echo "SET is brake, inside, more, free, thinker, weak or equal"; exit 2;;
 esac
 for ((h = FIRST; h < FIRST + HANDS; h += ${BLOCK:-5000})); do for table in $TABLES; do
