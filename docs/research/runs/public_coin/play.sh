@@ -57,7 +57,7 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the very file, to t
 cards() { # NAME SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes). SHA256: the river table's, or `flop:` and the flop table's; `any`: whatever that build gives (a file isn't played with other groups than its own)
   local name=$1 sha=${2#flop:} what=river d; [ "$sha" = "$2" ] && [ $sha != any ] || what=flop; shift 2
   good() { [ -f "$1/$what.abs" ] && { [ $sha = any ] || [ "$(sha256sum "$1/$what.abs" | cut -d ' ' -f 1)" = "$sha" ]; }; }
-  for d in "$HOME/abstraction" "$HOME/braver-exam/cards" "$HOME/thinker-exam/cards" "$HOME/told-alone/cards" "$HOME/real-cheat/cards" "$HOME/two-files/cards" "$HOME/two-files-2/cards" "$HOME"/panel-*/cards "$HOME"/big-pots-*/cards "$HOME"/public-coin-*/cards "$W/cards"; do good "$d/$name" && { echo "$d/$name"; return 0; }; done
+  for d in "$HOME/abstraction" "$HOME"/*/cards "$HOME/queue/rivers/abstraction"; do good "$d/$name" && { echo "$d/$name"; return 0; }; done
   d=$W/cards/$name-$(date +%s); mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1 &&
     good "$d" && mv "$d" "$W/cards/$name" && echo "$W/cards/$name" || { echo "cards $name came out wrong" >&2; return 1; }; }
 

@@ -1,25 +1,32 @@
 #!/bin/bash
 # BIG POTS (README.md here): with three or more in after the flop our bot plays our file's move, for its thinking knows two players only. Does it win to ask other files of ours there? One of N free machines (4 cores, 15 GB of memory), $0.
 # The panel's kit (../panel/play.sh) with an arm of its own; whatever is written there about stops, pushes and shares holds here too.
-#   SET=test COMMIT=... MACHINE=1/9 BRANCH=claude/my-own MADE=yes bash docs/research/runs/strong_map/big_pots/play.sh      the test. It starts detached and comes back at once
-#   SET=test bash docs/research/runs/strong_map/big_pots/play.sh look                                                     what it is doing
-#   SET=test bash docs/research/runs/strong_map/big_pots/play.sh stop                                                     stops it: at most the block in play is lost
+#   COMMIT=... MACHINE=3/17 BRANCH=claude/my-own WHERE="bot=1,2,10 second=3,4,5 small=7,8,11 think=6,9,12,13,14,15,16,17" bash docs/research/runs/strong_map/big_pots/play.sh      the test (SET=test, or nothing). It starts detached and comes back at once
+#   bash docs/research/runs/strong_map/big_pots/play.sh look      what it is doing
+#   bash docs/research/runs/strong_map/big_pots/play.sh stop      stops it: at most the block in play is lost
+# In the queue (../../queue/README.md): MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=7,8,11~~think=6,9,12,13,14,15,16,17 kit docs/research/runs/strong_map/big_pots/play.sh
 # The same start line goes on after any stop. It runs from a tree of its own that holds COMMIT to the letter, and touches no other work of the machine: a push lays its rows on top of what BRANCH (at REMOTE, origin if it isn't named) holds, and nothing else.
 # It builds `forks` and `think_clock`, checks the files against their sha256 (../panel/advisers.txt), plays its share of the set and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T12:00Z). The rows go to BRANCH every 15 minutes, UNREAD.
 # MADE=yes: the files that are asked are this machine's own copies, made by ../advisers.sh; ~/bots/NAME/small.bps is taken as it is, and its sha256 goes into the rows.
+# WHERE: which machine plays which table, each machine one; it is then the same as TABLES=second MACHINE=1/3 for the first of the three that play `second`. `look` and `stop` remember it.
 # TABLES=bot (or second,small,think ...): only these tables. Only their files are asked for, the shares are counted within them (1/2 and 2/2 for the machines that play `bot`, 1/7 to 7/7 for those that play the others), and folder and pack have their names in them: say TABLES= with look and stop too.
 # EVENINGS=...: how many a table (the test: 120). ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
 # SET=try: a few evenings on practice seeds, never counted; read.py says the noise and the hours from them. ARMS=mean-many,pair-many: which arms of arms.txt (without it, the first).
-# The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like ../panel/advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
+# The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like ../panel/advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK, FOLDER.
 set -uo pipefail; ARMS=${ARMS:-} TABLES=${TABLES:-}
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 fail() { echo "NOT STARTED: $*"; exit 1; }
-case "${SET:-}" in test) EVENINGS=${EVENINGS:-120};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=test or SET=try";; esac
+case "${SET:=test}" in test) EVENINGS=${EVENINGS:-120};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=test or SET=try";; esac
 J=docs/research/runs/strong_map/big_pots; rows_of() { grep -v '^#' "$1"; }
 ALL=$(rows_of $J/arms.txt | awk '{print $2}' | tr '\n' ' ') ARMS_HERE= TAG=; ARMS=${ARMS:-${ALL%% *}}
 while read -r letter arm _; do for x in ${ARMS//,/ }; do [ "$x" != "$letter" ] && [ "$x" != "$arm" ] || { ARMS_HERE+="$arm "; TAG+=$letter; }; done; done < <(rows_of $J/arms.txt)      # always in the file's order
 [ "$(wc -w <<< "$ARMS_HERE")" = "$(wc -w <<< "${ARMS//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$ARMS_HERE" | grep . | uniq -d)" ] || fail "ARMS=a or a,b: letters or names of arms.txt, each once"
 [ "$ARMS_HERE" != "${ALL%% *} " ] || TAG=
+# Whoever is told WHERE plays one table with the others of its row; where `look` and `stop` aren't told, they take what the last start was told.
+if [ -n "${WHERE:-}" ] && [ "${1:-}" != run ] && [[ "${MACHINE:-}" =~ ^([0-9]+)/[0-9]+$ ]]; then
+  me=${BASH_REMATCH[1]} TABLES=; for x in $WHERE; do IFS=, read -ra all <<< "${x#*=}"; for k in "${!all[@]}"; do [ "${all[k]}" != "$me" ] || { [ -z "$TABLES" ] || fail "WHERE: machine $me is there twice"; TABLES=${x%%=*} MACHINE=$((k + 1))/${#all[@]}; }; done; done
+  [ -n "$TABLES" ] || fail "WHERE: machine $me isn't in it"; echo "$TABLES" > "$HOME/big-pots-$SET.table"
+elif [ -n "${1:-}" ] && [ "$1" != run ] && [ -z "$TABLES" ] && [ -s "$HOME/big-pots-$SET.table" ]; then TABLES=$(cat "$HOME/big-pots-$SET.table"); fi
 TABLES_HERE= AT=
 for t in second small think bot; do for x in ${TABLES//,/ }; do [ "$x" != $t ] || { TABLES_HERE+="$t " AT+=${AT:+-}$t; }; done; done
 [ "$(wc -w <<< "$TABLES_HERE")" = "$(wc -w <<< "${TABLES//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$TABLES_HERE" | grep . | uniq -d)" ] || fail "TABLES=bot, or second,small,think: each once"
@@ -27,7 +34,7 @@ if [ -z "$AT" ] || [ "$AT" = second-small-think-bot ]; then TABLES_HERE="second 
 sits() { [[ " $TABLES_HERE" == *" $1 "* ]]; }      # is this table played here?
 OWN=big-pots-$SET${TAG:+-$TAG}${AT:+-$AT}; KEEP=refs/kit/$OWN
 [[ "${MADE:-no}" =~ ^(yes|no)$ ]] || fail "MADE=yes, or nothing"
-export SET EVENINGS ARMS MADE=${MADE:-no} W="${W:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
+export SET EVENINGS ARMS MADE=${MADE:-no} TABLES W="${FOLDER:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 runs() { [ -s "$1/pid" ] && [ -r "/proc/$(cat "$1/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$1/pid")/cmdline" 2>/dev/null | grep -q "strong_map/.*/play.sh run"; }
 if [ "${1:-}" = look ]; then
@@ -67,7 +74,7 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the very file, to t
 cards() { # NAME SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes). SHA256: the river table's, or `flop:` and the flop table's; `any`: whatever that build gives (a file isn't played with other groups than its own)
   local name=$1 sha=${2#flop:} what=river d; [ "$sha" = "$2" ] && [ $sha != any ] || what=flop; shift 2
   good() { [ -f "$1/$what.abs" ] && { [ $sha = any ] || [ "$(sha256sum "$1/$what.abs" | cut -d ' ' -f 1)" = "$sha" ]; }; }
-  for d in "$HOME/abstraction" "$HOME/braver-exam/cards" "$HOME/thinker-exam/cards" "$HOME/told-alone/cards" "$HOME/real-cheat/cards" "$HOME/two-files/cards" "$HOME/two-files-2/cards" "$HOME"/panel-*/cards "$HOME"/big-pots-*/cards "$W/cards"; do good "$d/$name" && { echo "$d/$name"; return 0; }; done
+  for d in "$HOME/abstraction" "$HOME"/*/cards "$HOME/queue/rivers/abstraction"; do good "$d/$name" && { echo "$d/$name"; return 0; }; done
   d=$W/cards/$name-$(date +%s); mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1 &&
     good "$d" && mv "$d" "$W/cards/$name" && echo "$W/cards/$name" || { echo "cards $name came out wrong" >&2; return 1; }; }
 
@@ -92,7 +99,7 @@ if [ -z "${LAB:-}" ]; then
   FIVE=$(place "five in its small form" 8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d ~/bots/five/strategy.bps ~/bots/five/small.bps ~/bots/five/*.bps) || stop "five is missing"
   PATCH=$(place "the mend of five" 53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b ~/bots/five/big.patch ~/bots/five/*.patch) || stop "the mend is missing"
   FIVE_CARDS=$(cards k200 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 --buckets 200) || stop "the cards of five are missing"
-  ! sits bot || { BOT=$(place "the outside bot" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 ~/braver-exam/B/B-small.plcp ~/thinker-exam/B/B-small.plcp ~/bots/outside/*.plcp) && BOT_CARDS=${BOT%/*}/buckets-200 && [ -d "$BOT_CARDS" ] || stop "the outside bot or its cards are missing"; }
+  ! sits bot || { BOT=$(place "the outside bot" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 ~/{pieces,told,braver,thinker}-exam/B/B-small.plcp ~/bots/outside/*.plcp ~/exam-four-rows/B/B-small.plcp) && BOT_CARDS=$(dirname "$(readlink -f "$BOT")")/buckets-200 && [ -d "$BOT_CARDS" ] || stop "the outside bot or its cards are missing"; }
   ! sits small || { SMALL=$(place small ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd ~/bots/stranger/strategy.bps ~/bots/stranger/*.bps) || stop "small is missing"
   SMALL_CARDS=$(cards k10 db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36 --buckets 10 --seed 1) || stop "the cards of small are missing"; }
   ! sits second || { SECOND=$(place "second in its small form" 1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64 ~/bots/second/strategy.bps ~/bots/second/*.bps) || stop "second is missing"
