@@ -103,7 +103,7 @@ def who(said, words, **more):
 def test_what_the_engine_gets_is_tonights_kits_word_for_word(said, line):
     raw = json_at("docs/research/runs/exam/pieces/settings.json")
     old, new = O.chosen({**raw, "pieces": line}), on(said, candidate=who(said, line))
-    assert X.case_of(new) == O.case_of(old) and list(X.parts(new)) == list(O.parts(old))
+    assert X.case_of(new) == O.case_of(old) and list(X.parts(new)) == [*O.parts(old), X.SHOWN]
     for name, p in O.parts(old).items():
         assert X.parts(new)[name] == (p if name != "fcpa6" else {**p, "sessions": 5000})         # the manager, 1 January 2027: 100,000 hands
         assert X.P.command(new, p, 0, 4, raw["judging"], "P", 4) == O.command(old, p, 0, 4, raw["judging"], "P", 4)
@@ -135,24 +135,85 @@ def test_a_bot_that_somebody_types_whole(said):
         X.bots(on(said, bots={**said["bots"], "mine": {"name": typed.replace("FILE_near", "FILE_nobody")}}, candidate={"name": "mine", "strong": "mine", "weak": "mine", "words": ""}))
 
 
-def test_a_bot_that_reads_our_file_otherwise(said, tmp_path, monkeypatch):
-    """Another play before the flop is a file beside ours (docs/research/runs/book/), which only its own bot has; and the engine has other words for how our file is read."""
-    page = {"page": {"at": "~/bots/five/page.book", "sha256": "0" * 64, "how": "comes through the manager"}}
-    cfg = on(said, files={**said["files"], **page}, candidate=who(said, "", reads="small-folds+book:page"))
+NEXT = "lock=both deals=2 margin=0.7 lean=0.5 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-lost=out lean-ends=files book=page"
+PAGE = {"page": {"at": "~/bots/five/page.book", "sha256": "0" * 64, "how": "comes through the manager"}}
+
+
+def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
+    """What the manager named on 1 January 2027. The book is what our own chair plays before the flop: nobody else at the table gets it, nor whoever attacks or prices."""
+    cfg = on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT))
     b, p, at = X.bots(cfg), X.parts(cfg), X.K.place_of(cfg, "page")[0]
-    was = f"read={said['read']}&"
-    assert was in b["rival"] and b["rival"].replace(was, f"read={said['read']}+small-folds+book:{at}&") == b["both"] and b["rival"].count(was) == b["both"].count(at) >= 2
-    assert X.bots(cfg, "weak")["rival"].replace(was, f"read={said['read']}+small-folds+book:{at}&") == X.bots(cfg, "weak")["both"]
-    assert all(at not in b[x] for x in ("on", "file", "file or council", "other dice", "thinker", "minds"))         # the ruler and everybody else are as they were
-    assert X.case_of(cfg) == "both" and X.lists(cfg) == ["page"] and X.advisers(cfg) == [] and "what the candidate has that the base hasn't" not in X.still_open(cfg)
-    assert all(("page" in X.needs(cfg, x)) == (at in " ".join(X.P.command(cfg, x, 0, 1, cfg["judging"], "", 4))) for x in p.values()) and "page" in X.needs(cfg, p["fcpa6"]) and "page" in X.needs(cfg, p["formula-1"])
+    council, thinking = b["both"].split("|over:")
+    assert "&lock=both" in council and council.startswith("both:hands=") and all(f"&{x}&" in f"{thinking.split('@')[0]}&" for x in ("lean-known=0", "lean-lost=out", "lean-ends=files", "lean-streets=flop+turn+river", f"book={at}"))
+    assert b["both"].count(at) == 1 and at.endswith("/bots/five/page.book") and b["bare"].count(at) == 1          # a file, without cards
+    assert X.case_of(cfg) == "both" and X.books(cfg) == ["page"] and X.advisers(cfg) == ["near", "elder", "other", "coarse"]
+    for x in p.values():
+        said_ = X.P.command(cfg, x, 0, 1, cfg["judging"], "", 4)
+        arms = said_.index("--arms") + 1
+        assert at not in " ".join(said_[:arms] + said_[arms + 1:]) and ("page" in X.needs(cfg, x)) == (at in said_[arms])
+    assert "page" in X.needs(cfg, p["fcpa6"]) and "page" in X.needs(cfg, p["formula-1"]) and "page" not in X.needs(cfg, p["check-bad"])
+    alone = on(said, files={**said["files"], **PAGE}, candidate=who(said, "book=page"))
+    assert X.case_of(alone) == "b" and X.bots(alone)["both"].replace(f"&book={at}", "") == X.bots(alone)["rival"]
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with pytest.raises(SystemExit, match="MISSING: five, patch, near, elder, other, coarse, page. Without that nothing can be played here"):
+        X.ready(cfg, "")
+    with pytest.raises(SystemExit, match="AT_nobody}? stands in a bot's name"):
+        X.bots(on(said, candidate=who(said, "book=nobody")))
+    with pytest.raises(SystemExit, match="A file is named by its name"):
+        X.bots(on(said, candidate=who(said, "book=/root/page.book")))
+
+
+def test_a_word_is_looked_for_where_it_belongs(said, tmp_path, monkeypatch):
+    """The engine of a commit that hasn't got a word yet is found out before anybody starts: the same word elsewhere in it is no help."""
+    for x, text in (("search/src/over", '"book"'), ("search/src/seat6", ""), ("search/src/lean", '"known" "lost" "ends"'), ("council/src/agent", '"lock"'), ("blueprint/src/table_play", '"small-fifth"')):
+        os.makedirs(os.path.dirname(at := tmp_path / f"engine/crates/{x}.rs"), exist_ok=True)
+        at.write_text(text)
+    frozen = {x: {**y, "page": os.path.join(ROOT, KIT, y["page"])} for x, y in said["bots"].items() if x != "about"}
+    monkeypatch.setattr(X.K, "ROOT", str(tmp_path))
+    cfg = lambda words, reads="": on(said, bots=frozen, files={**said["files"], **PAGE}, candidate=who(said, words, reads=reads))
+    X.right(cfg("lock=both book=page", "small-fifth"))
+    for word, place, at in (("book", "thinking", "search/src/over"), ("lock", "council", "council/src/agent")):
+        text = (tmp_path / f"engine/crates/{at}.rs").read_text()
+        (tmp_path / f"engine/crates/{at}.rs").write_text("")
+        (tmp_path / "engine/crates/search/src/seat6.rs").write_text(text)          # another program's word of the same name
+        with pytest.raises(SystemExit, match=f"the engine of this commit doesn't know {word}= in the {place}"):
+            X.right(cfg("lock=both book=page"))
+        (tmp_path / f"engine/crates/{at}.rs").write_text(text)
+    with pytest.raises(SystemExit, match="can't read a file with big-between"):
+        X.right(cfg("lock=both book=page", "big-between"))
+
+
+def test_a_bot_that_reads_our_file_otherwise(said):
+    """The engine has other words for how our file is read: then the council and the thinking both have them, and nobody else."""
+    cfg = on(said, candidate=who(said, "", reads="small-folds+small-folds-many"))
+    b, was, now = X.bots(cfg), f"read={said['read']}&", f"read={said['read']}+small-folds+small-folds-many&"
+    assert b["rival"].replace(was, now) == b["both"] and b["both"].count(now) >= 2 and X.bots(cfg, "weak")["rival"].replace(was, now) == X.bots(cfg, "weak")["both"]
+    assert all(now not in b[x] for x in ("on", "file", "file or council", "other dice", "thinker", "minds"))         # the ruler and everybody else are as they were
+    assert X.case_of(cfg) == "both" and "what the candidate has that the base hasn't" not in X.still_open(cfg)
     X.right(on(said, candidate=who(said, A, reads="small-folds")))
-    for reads, why in (("no-such-word", "can't read a file with no-such-word"), ("book:nobody", "the candidate reads book:nobody"), ("small-folds+small-folds", "reads small-folds"), ("tiny-first", "reads tiny-first"), ("x&map=0", "reads x&map=0")):
+    for reads, why in (("no-such-word", "can't read a file with no-such-word"), ("small-folds+small-folds", "reads small-folds"), ("tiny-first", "reads tiny-first"), ("x&map=0", "reads x&map=0"), ("book:page", "reads book:page")):
         with pytest.raises(SystemExit, match=re.escape(why)):
             X.right(on(said, candidate=who(said, A, reads=reads)))
-    monkeypatch.setenv("HOME", str(tmp_path))
-    with pytest.raises(SystemExit, match="without five, patch, page nothing can be played here"):
-        X.ready(cfg, "")
+
+
+def test_the_shown_table(said):
+    """Five of `second` who think: in no line of the rule, as many evenings as its error asks for, and its noise is measured in the practice like everybody's."""
+    cfg = on(said)
+    p = X.parts(cfg)[X.SHOWN]
+    words = X.P.command(cfg, p, 0, 4, cfg["judging"], "P", 4)
+    table, second = words[words.index("--table") + 1], X.K.place_of(cfg, "second")
+    assert table == f"minds:over:{cfg['searchers']['D']['search']}&unless=lost@blueprint:{second[0]}?tables={second[1]}&read={cfg['strangers read']}&map=1" and "council" not in table and "lean" not in table
+    like = X.P.command(cfg, X.parts(cfg)["think-1"], 0, 4, cfg["judging"], "P", 4)
+    assert [x for x, y in zip(like, words) if x != y] == [like[like.index("--table") + 1], like[like.index("--seed") + 1]] and len(like) == len(words)
+    d = X.design_of(cfg)
+    assert X.SHOWN not in d["tables"] and not [c for c in [*d["limits"], *(c for w in d["wins"].values() for t in w.values() for c in t)] if X.SHOWN in c["tables"]]
+    assert X.SHOWN in X.beside({**cfg, "design": d}) and X.is_measured(p)
+    error = lambda c: 100 * c["noise"]["strong second thinks"] / (X.parts(c)[X.SHOWN]["sessions"] * 300) ** 0.5
+    assert 0.48 < error(cfg) <= 0.5
+    loud = {**cfg, "noise": {**cfg["noise"], "strong second thinks": 5.0}}
+    assert 50 < 4 * X.P.hours_of(loud, X.parts(loud)[X.SHOWN]) <= 60 and error(loud) > 1
+    places = [(q["place"], q["from"]) for q in X.parts(cfg).values()]
+    assert places.count((p["place"], p["from"])) == 1 and p["place"] < 40 and p["place"] not in {q["place"] for q in X.parts(cfg).values() if q is not p and q["name"] != X.SHOWN}
 
 
 def test_a_word_that_tonights_kit_doesnt_know(said):
@@ -392,7 +453,7 @@ def practice_rows(cfg, noise, lead=0.0, seconds=1.0, seed=8):
         return first, out
 
 
-TONIGHT = {"strong small": 0.75, "strong second": 1.27, "strong bot": 0.55, "strong think": 0.55, "weak formula": 3.4, "weak amateur": 2.4, "weak learned": 1.7, "fcpa6": 4.8, "wide-t": 3.0}
+TONIGHT = {"strong small": 0.75, "strong second": 1.27, "strong bot": 0.55, "strong think": 0.55, "strong second thinks": 1.3, "weak formula": 3.4, "weak amateur": 2.4, "weak learned": 1.7, "fcpa6": 4.8, "wide-t": 3.0}
 
 
 def test_the_practice_plays_every_part_and_measures_every_kind_once(said):
@@ -400,9 +461,9 @@ def test_the_practice_plays_every_part_and_measures_every_kind_once(said):
     cfg, was = on(said), dict(os.environ)
     with X.in_the_practice(cfg) as first:
         all_ = X.parts(first)
-        assert list(all_) == list(O.parts(O.chosen({**json_at("docs/research/runs/exam/pieces/settings.json"), "pieces": A}))) and {"check-bad", "check-mixed", "check-strong"} < set(all_)
+        assert list(all_) == [*O.parts(O.chosen({**json_at("docs/research/runs/exam/pieces/settings.json"), "pieces": A})), X.SHOWN] and {"check-bad", "check-mixed", "check-strong"} < set(all_)
         long = {name for name, p in all_.items() if X.is_measured(p)}
-        assert sorted(X.P.key_of(cfg, all_[t]) for t in long) == sorted(X.design_of(cfg)["kinds"])
+        assert sorted(X.P.key_of(cfg, all_[t]) for t in long) == sorted([*X.design_of(cfg)["kinds"], "strong second thinks"])
         assert {t: (all_[t]["sessions"], all_[t]["hands"]) for t in ("small-1", "amateur-1", "fcpa6", "wide-t", "small-2", "check-bad")} == {"small-1": (24, 300), "amateur-1": (24, 300), "fcpa6": (1000, 20), "wide-t": (12, 20), "small-2": (4, 12), "check-bad": (4, 12)}
         assert X.K.practice() and not X.dry() and X.rows_path(cfg).endswith("rows/tonights-first") and X.K.work() == os.path.join(was["W"], "first")
         now = X.first_said(first, 17)
@@ -434,6 +495,8 @@ def test_the_practice_says_the_noise_and_nothing_of_who_is_ahead(said):
     counted = X.with_closing(cfg, state)
     assert counted["noise"]["fcpa6"] == state["design"]["measured"]["noise"]["fcpa6"] and counted["seconds"]["weak formula"] == 1.0 and X.parts(counted)["fcpa6"]["sessions"] == state["design"]["tables"]["fcpa6"]["once"] >= 5000
     assert X.K.made_by(counted)["settings"] != X.K.made_by(cfg)["settings"]          # rows that were sized another way are no rows of this exam
+    shown = X.parts(counted)[X.SHOWN]["sessions"]
+    assert 100 * counted["noise"]["strong second thinks"] / (shown * 300) ** 0.5 <= 0.5 and f"five of `second` who think, {shown * 300:,} hands for an error of 0." in pages["closing.md"]
 
 
 def test_an_attackers_noise_counts_one_error_up_and_nothing_counts_for_less_than_half(said):
@@ -570,7 +633,7 @@ def test_a_whole_exam_that_is_settled_after_round_1(lab):
     assert all("IS THERE" in y or "ARE THERE" in y or "rows, unread" in y or "ROUND 1" in y or "LOOK" in y or "THE EXAM IS CLOSED" in y or y.endswith("ITS PRACTICE IS OVER") for j in (1, 2, 3) for y in x.heads(j))
     # The practice came first: every part on practice cards, every table opened with the counted seeds, and the exam was closed on a branch before anybody played a hand of it.
     parts_ = {p[0] for j in (1, 2, 3) for p in json.loads(x.file(j, f"machine-{j}.json", first=True))["done"]}
-    assert {"check-bad", "check-mixed", "check-strong", "again-second-1", "small-2", "chips-amateur", "fcpa6", "wide-t"} < parts_ and len(parts_) == 41
+    assert {"check-bad", "check-mixed", "check-strong", "again-second-1", "small-2", "chips-amateur", "fcpa6", "wide-t", X.SHOWN} < parts_ and len(parts_) == 42
     closed = x.git("log", "--format=%H", "--grep=THE EXAM IS CLOSED", "refs/heads/claude/lab-1").strip()
     assert closed and not x.git("ls-tree", "-r", "--name-only", closed, x.rows + "/") and "**any of them,** at most" in x.file(1, "closing.md", first=True)
     first = [int(x.git("log", "--reverse", "--format=%ct", f"refs/heads/claude/lab-{j}", "--", x.rows + "/").split()[0]) for j in (1, 2, 3)]

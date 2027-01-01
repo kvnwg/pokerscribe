@@ -25,7 +25,7 @@ def asked(t, arms):
         return "check-ruler"
     if "&salt=2&" in arms[0]:
         return "dice"
-    return t if t in ("formula", "amateur", "learned") else "mixed" if t.startswith("mixed:") else "think" if t.startswith("minds:") else next(x for x, at in (("small", "/stranger/"), ("second", "/second/"), ("bot", ".plcp")) if at in t)
+    return t if t in ("formula", "amateur", "learned") else "mixed" if t.startswith("mixed:") else ("second thinks" if "/second/" in t else "think") if t.startswith("minds:") else next(x for x, at in (("small", "/stranger/"), ("second", "/second/"), ("bot", ".plcp")) if at in t)
 
 
 def main():

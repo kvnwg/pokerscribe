@@ -15,8 +15,8 @@ refused more than 15 times in 100 by one limit, or 25 times by any.
 
 On one machine that has the files, in a tree of the newest commit. (to come)
 
-1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`. If it reads our own file otherwise than the base, `reads` says how, in the engine's words: `book:page` is another play before the flop
-   ([`../../book/`](../../book)), with `page` as an entry under `files`.
+1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`. If it plays a page of its own before the flop, `book=page` stands among its words and `page` under `files`, with its
+   place and its sha256 (no `cards`). If it reads our own file otherwise than the base, `reads` says how, in the engine's words.
    `python3 kit.py open` says what is still missing, `kit.py names` prints both bots as the engine gets them.
 2. **Build and try:** `(cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks --example whole_clock)`, then `python3 kit.py try`: a few practice hands at seven parts, both bots word for word. It shows that the engine knows every word, and it prints no figure.
    (`try all` plays a few hands at every part on this one machine. The night's own practice does that too, on all machines.)
@@ -29,8 +29,10 @@ Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the ve
 
 **Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
-**What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know goes into `new words` with its place. What doesn't fit without work on the engine: a bot that the
-exam's program can't seat. The practice says so before a counted hand. Whoever attacks (`fcpa6`, `wide-t`) is given the very bot that he sits against (`engine/crates/exam/src/forks.rs`, "against the bot he knows the bot"), so its own play before the flop is no secret to him.
+**What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, a page before the flop, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know stands in `new words` with its place. There already, for the next form:
+`lock=` in the council; `book=`, `lean-lost=` and `lean-ends=` in the thinking (`lean-known=` was known). `ready-to-go` refuses a word that the engine of the commit doesn't have at that very place. `lock=` and `book=` weren't in the main branch yet when this was written.
+
+**A page before the flop is its own bot's alone.** `book=` stands in the candidate's name and nowhere else: a test looks through every command, and the strangers, the weak players, the ruler, the prices and whoever attacks get the plain file. A machine without the page says `MISSING: page` and plays nothing.
 
 ### Another base
 
@@ -44,7 +46,7 @@ another test: **nothing was ever dealt from them by this kit,** neither counted 
 
 ## 2. The practice, and when it says no
 
-**Every part of the exam is played on practice cards,** with practice people, by the same programs with the same words, on all machines: 41 parts, or 36 where only the thinking changes. The looks at itself `check-bad` and `check-mixed` are among them in their mended form (the pieces' exam's commit a125e87219). Each part is also **opened once with the counted seeds and
+**Every part of the exam is played on practice cards,** with practice people, by the same programs with the same words, on all machines: 42 parts, or 37 where only the thinking changes. The looks at itself `check-bad` and `check-mixed` are among them in their mended form (the pieces' exam's commit a125e87219). Each part is also **opened once with the counted seeds and
 asked for no hand:** the engine refuses some things only there, and that is what stopped those two on the night before. Nobody sees a counted card.
 
 **Each kind of table plays long enough to measure its noise** (24 sessions of 300 hands at the strong and the weak tables, 1,000 sessions of 20 for `fcpa6`, 12 for `wide-t`), always with this candidate's own words, the attackers included. Nothing is carried over from an older exam, with one exception that only makes the exam larger:
@@ -111,6 +113,12 @@ only how many hands stand behind them. A test reads 400 made-up exams with that 
 
 Reading the limits in four looks stays locked (`../next_program/README.md`): `"the owner's yes to looks at limits"` is empty, and only a file with his words opens it.
 
+### Shown, and no limit hangs on it
+
+`second-thinks`: the candidate against the base in our chair, among five of the stranger `second` who think on every street as our own bot does, without a council and without leaning. Why: what a bot wins by expecting that the others play like our books it wins from bots that play from a file, and on the river somebody who thinks gave almost
+nothing of it ([`../../lean_on_several/FREE.md`](../../lean_on_several/FREE.md)). The last page shows this table beside the one where `second` plays from its file, under that heading. It gets as many evenings as an error of 0.5 bb/100 asks for, by the noise of the practice, within 60 core hours (about 68,000 hands and 28 core hours for a candidate like the last
+one, estimated). It is in no question, in no limit and in no look; a test holds that. Its rows have to be there and right before the page is read, like those of the crossed seats.
+
 ## 5. Where I chose, because the order couldn't be kept to the letter
 
 - **"`close` works out … from noise measured with this candidate's own words."** That takes about 51 core hours, half a day on one machine. So it isn't a step before the start but the first hour of the night, on all machines, and the collector does the closing. Nobody has to come back for it.
@@ -121,7 +129,7 @@ Reading the limits in four looks stays locked (`../next_program/README.md`): `"t
 - **"One machine is the collector."** It is one, named in the settings (`collector`). But one lost container would end the night, so the next number steps in after 20 minutes of silence. Two that speak at once say the same.
 - **"They play ahead, and after that help a machine that is behind."** One thing comes before playing ahead: the pieces of a machine that is gone, because the whole round waits for them.
 - **A look asks for 110 sessions, and the pieces end at 112.** The looks read exactly the sessions that the plan names. The last few lie there and are only in the last column of the last page. The attackers and everything that isn't sized ends exactly with the plan.
-- **If a limit refuses early, the tables stop, but the crossed seats and the looks at itself are still played whole** (about 75 core hours): without them the page may not say anything.
+- **If a limit refuses early, the tables stop, but the crossed seats and the looks at itself are still played whole** (about 100 core hours, the shown table among them): without them the page may not say anything.
 
 ## 6. What it costs in quality, and what it doesn't
 
@@ -194,7 +202,7 @@ Together about 25 core hours of 780, an hour's work and a check that the mean st
 | File | What |
 | --- | --- |
 | `settings.json` | who plays whom, files, tables, ruler, limits, seeds, the practice's sessions, the two chances (`level`) |
-| `kit.py` | the steps before, a machine's night, the last page |
+| `kit.py` | the two bots, the steps before, a machine's night, the last page |
 | `collector.py` | joins a round's rows, closes the exam and says what goes on. Prints nothing |
 | `play.sh` | start, `look`, `stop`: the one line of the list |
 | `rehearsal.py` | hours and waiting in pretended time |
