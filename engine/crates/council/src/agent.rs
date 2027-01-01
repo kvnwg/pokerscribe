@@ -18,7 +18,7 @@ use crate::account::{paid, paid_apart};
 use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
-use crate::fixed::{judge_by, spot, turned, Ahead, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
+use crate::fixed::{judge_by, spot, turned, Ahead, Allowed, Asked, Candidate, Clock, Crowd, Followed, May, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model, Part, Smooth};
 use crate::notes::{Notes, GATE};
@@ -30,7 +30,7 @@ use crate::spot::SEATS;
 use crate::strange::Guess;
 use crate::second::{self, first_decision, Played, Purses, Second};
 use crate::ledger::Player as Read;
-use crate::{diary, ledger, unlike, File};
+use crate::{crowd, diary, ledger, unlike, File};
 
 /// Its name in `arena/agents.json`.
 pub const PREFIX: &str = "council:";
@@ -317,6 +317,9 @@ pub struct Trial {
     /// With `pays` and the gate: hands may be open in which somebody still in hasn't paid or isn't surely unlike us, as long as somebody else in it has and is
     /// (`docs/research/runs/council/mixed/README.md`).
     pub guests: Option<Guests>,
+    /// One kind more in the average of the kinds: tables of a crowd learned on earlier evenings with other people of it ([`crate::crowd`],
+    /// `docs/research/runs/council/crowd/README.md`). It has no say in the gate, in the accounts, in `trust=`, or where every kind has to agree, and no agent's name leads to one.
+    pub crowd: Option<crowd::Way>,
 }
 
 /// How many braver ways a council may have ([`Trial::bold`]).
@@ -358,6 +361,7 @@ impl Trial {
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest, mut company, mut tilt, mut start) = (Trial::default(), vec![], None, 0.0, 0.0);
+        let (mut crowd_part, mut crowd_first) = (None, None);
         for word in words.split('&') {
             let wrong = || format!("{word}: not a trial");
             let on = |value: &str| match value {
@@ -447,6 +451,10 @@ impl Trial {
                 }
                 Some(("tilt", x)) => tilt = x.parse().ok().filter(|m| (0.0..=3.0).contains(m)).ok_or_else(wrong)?,
                 Some(("start", x)) => start = x.parse().ok().filter(|m| (0.0..=2.0).contains(m)).ok_or_else(wrong)?,
+                // Nor these: `crowd=FILE+FILE...`, `crowd-part=X` and `crowd-first=X` ([`crowd::Way`]).
+                Some(("crowd", x)) => trial.crowd = Some(crowd::Way::of_word(x)?),
+                Some(("crowd-part", x)) => crowd_part = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
+                Some(("crowd-first", x)) => crowd_first = Some(x.parse().ok().filter(|m| (0.0..1.0).contains(m)).ok_or_else(wrong)?),
                 _ => rest.push(word),
             }
         }
@@ -455,6 +463,10 @@ impl Trial {
         }
         if start > 0.0 {
             trial.pull.as_mut().ok_or("start=X is for models that are corrected, with pull=")?.start = start;
+        }
+        if crowd_part.is_some() || crowd_first.is_some() {
+            let way = trial.crowd.as_mut().ok_or("crowd-part=X and crowd-first=X are for a council with tables of a crowd, with crowd=")?;
+            (way.part, way.first) = (crowd_part.unwrap_or(way.part), crowd_first.unwrap_or(way.first));
         }
         match (company, &mut trial.guests) {
             (Some(company), Some(guests)) => guests.are = company,
@@ -469,7 +481,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, bold: [None; BOLD], guests: None, crowd: None }
     }
 }
 
@@ -649,6 +661,7 @@ impl Council {
         let plain = trial.within == 1.0 && trial.between.is_none() && !trial.pool && trial.diary == 0.0;
         assert!(trial.guests.is_none() || (plain && self.options.gate && self.options.notes && self.options.pays.is_some()), "guests= is for a council with notes, the gate and an account, and with the usual say of the kinds");
         assert!(trial.ahead.is_none() || (plain && trial.guests.is_none() && !trial.raises && !trial.log), "ahead= is for a council with the usual say of the kinds, beside nobody");
+        assert!(trial.crowd.is_none() || (plain && !trial.agree && trial.voice.is_none() && trial.guests.is_none() && !trial.raises && !trial.log && self.options.notes), "crowd= is a part of an average of the kinds, for a council with notes, beside nobody");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
         // The sixteen of a smooth crowd come in the order they are asked in, as those of the rows do.
         let library = match trial.smooth {
@@ -1064,8 +1077,14 @@ impl Council {
         let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed, by_file, raises, real_draws, ahead };
         let braver = if guests.is_some() { self.trial.guests.and_then(|x| x.way) } else { self.bold_at(s, known).map(|x| x.way) };
         let weighing = braver.map_or(weighing, |x| x.weigh(weighing));
-        let pooled;
-        let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
+        let crowd = self.crowd(s, others.live(), followed, known);
+        let (mut all, pooled);
+        let (others, say) = if let Some(crowd) = &crowd {
+            pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).with_crowd(crowd);
+            all = self.say.clone();
+            all.extend(pooled.crowd());
+            (&pooled, &all[..])
+        } else if within != 1.0 || between.is_some() || pull.is_some() {
             pooled = self.beside(self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder), guests);
             (&pooled, if pool { &[0][..] } else { &self.say[..] })
         } else if pool {
@@ -1119,6 +1138,26 @@ impl Council {
             }
         }
         answers
+    }
+
+    /// Which tables of a crowd are heard tonight by these notes of everybody at the table: how much each counts among them, and the part of the average that they have together.
+    /// `None` if a trial gives us none, or if tonight's players speak against all of them.
+    pub fn hears(&self, known: &Known<'_>) -> Option<(Vec<f64>, f64)> {
+        self.trial.crowd?.now(known.iter().flatten().map(|notes| notes.crowd()))
+    }
+
+    /// What a hand that is over at `s` says of `seat` to the tables of a crowd, if a trial gives us some, goes into the player's notes.
+    pub fn add_crowd(&self, notes: &mut Notes, s: &State, us: usize, seat: usize) {
+        if let Some(way) = self.trial.crowd {
+            notes.add_crowd(way.tables, s, us, seat);
+        }
+    }
+
+    /// The tables that are heard as they have everybody still in at `s`.
+    fn crowd(&self, s: &State, live: &[usize], followed: &mut Followed, known: &Known<'_>) -> Option<Crowd> {
+        let (counts, part) = self.hears(known)?;
+        let tables = self.trial.crowd?.tables;
+        Some(Crowd { counts, part, players: live.iter().map(|&seat| followed.in_a_crowd(tables, s.board(), seat)).collect() })
     }
 
     /// Whether the hand counts and the gate is open against everybody still in, by the notes and by what they did in the hand.
@@ -1280,6 +1319,9 @@ impl Council {
             (false, _) => notes.surprises = None,
             (true, None) if hands > 0 => return Err("notes without how surprised each kind was, and the council asks for it (log=on, fits= or trust=)".into()),
             _ => {}
+        }
+        if self.trial.crowd.is_some() && hands > 0 {
+            return Err("notes from paper don't say how well a crowd's tables foretold the player, and the council has some (crowd=)".into());
         }
         if self.trial.shout.is_some() && hands > 0 && notes.sure == 0.0 && notes.file != 0.0 {
             return Err("notes without the sum in which no hand may say much, and the council asks for it (shout=)".into());
@@ -1735,6 +1777,7 @@ impl Player for Seated {
                 }
                 notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat, up);
                 notes.add_strangers(&self.by_strangers, &s, view.seat(), seat, up);
+                self.council.add_crowd(notes, &s, view.seat(), seat);
                 if self.council.asks_people() {
                     notes.lived(&s, seat);
                 }

@@ -136,6 +136,10 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 
 `kinds=GTDRP` adds single real people as a fifth kind of model (`docs/research/runs/council/people/README.md`). It isn't a word of this table: a name could always choose its kinds.
 
+**A crowd remembered from earlier evenings, only in a trial** (`crowd=FILE+FILE...`; `crowd-part=`, `crowd-first=`; `src/crowd.rs`, `docs/research/runs/council/crowd/README.md`): one kind more in the average, the blank average of
+our four kinds corrected by what earlier evenings with other people taught. Tonight's hands say which of the files is heard, and whether any is. It has no say in the gate, the accounts or `trust=`, and
+no name leads to one. `--example lesson` plays the evenings that teach, `tools/council/crowd/learn.py` makes the files: sums over everybody of an evening, nothing of a single person.
+
 **A price belongs to one set of words.** `agree=off` alone at today's `pays=0.06` can be milked (`docs/research/runs/council/room_safety/README.md`).
 
 **The lab program**, `cargo run --release -p council --example lab`, plays versions and the plain file at the exam's weak tables
