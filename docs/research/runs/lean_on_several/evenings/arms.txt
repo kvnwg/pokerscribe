@@ -28,3 +28,5 @@ e  more-sizes       lean=0.5:late:free near elder other coarse + sizes b0.25+b0.
 a  book-75          lean=0.5:late:free near elder other coarse + book lean75
 # ../EQUALS.md: FLOP.md's form b on the flop, v on the turn and the river, and on all three streets the books choose among the moves that the thinking makes at least once in 100.
 d  equals           lean=0.5:late:flop:free:ends-flop near elder other coarse + mean:flop+turn+river:1::0.01 near elder other coarse
+# The same with the choice made inside the solve (`pick=0.01`: `lean-pick=`, no play-outs), and he goes on from the end of the flop as the book does that he is.
+P  equals-inside    lean=0.5:late:flop:free:files-flop:pick=0.01 near elder other coarse

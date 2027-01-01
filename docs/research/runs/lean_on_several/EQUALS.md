@@ -48,3 +48,29 @@ Real files, one move at a time, bb/100 over what is named, the outside bot's tab
 5. Then the weak kinds with the council in front, and the attacker of [ATTACKER.md](ATTACKER.md), with everything else that is in the next bot.
 
 **What I expect (the manager):** D about +2.5 for the four tables together: about +4 at the three that play from a file and nothing at `think`. (Held against f: the same, +3 at most, because v was level with f at the four together.)
+
+## The second form: the choice inside the solve
+
+**Written 1 January 2027, 09:40 UTC, before a hand of it was played and before a pack of `equals` was opened.**
+
+**Like you're five:** to choose between its good moves, the bot used to play every one of them a thousand times to the end for each of five books. That works, but it takes ages. Now it works the same question out with the tables that its thinking has anyway. No dice, and no more time.
+
+**Why.** `equals` makes the bot think six to eight times as long (42 seconds where f needs 6, in the attacker's practice). The exam of 31 December took 645 core hours with a bot as quick as today's. A bot like `equals` couldn't sit one.
+
+**What it does** (`lean-pick=0.01`; `engine/crates/search/src/lean.rs`, `flop.rs`, off unless named). When the leaning solve is through, its tree is looked at once more, with the other player surely one of our five books. With every hand, from the last decision of the round to the first, of the moves that the solve makes at least once in 100 (never all in) the one is made that is worth the most there, if it is worth more than the mix. That costs about one round of the solve's thousand and is the same for all our hands at once. In its test the choice is the best reply wherever every move may be chosen, and no single move and no mix is better at any place that was tried. What it doesn't know: how the hand is played after the round's end. There it takes what the thinking's own tables say, where the play-outs go on to the end of the hand.
+
+**What it looked like, and this is no result either.** FLOP.md's rows once more, the same that `equals` was found in: 835 decisions of the outside bot's 24,000 hands, drawn by how much a choice there could change, over form b, one move at a time, bb/100:
+
+| | The outside bot's table | Other moves in 100 hands |
+| --- | ---: | ---: |
+| `equals`: the play-outs' choice from 1 in 100 on | +2.45 ± 0.34 | 7.1 |
+| inside the solve, he goes on from the flop's end as our file does | +1.26 ± 0.36 | 8.7 |
+| inside the solve, he goes on as the book does that he is | **+1.48 ± 0.34** | 7.6 |
+
+Where the play-outs choose, the choice inside the solve is the same in 76 of 100 (70 with the first ending). So it keeps about half to two thirds of what they find; the second ending is taken, because it is a little ahead and says the same of him as the choice itself, for a flop that takes half as long again. The other two tables weren't looked at. The ruler favours the play-outs: it pays every move with our plain file playing on behind it, which is exactly what they assume. Only whole evenings can judge.
+
+**How it is asked:** the arm `equals-inside`, on the same cards and the same number of evenings as `equals`, held straight against f, by the same lines (point 1 above). If both may go on, this one does, unless `equals` is ahead of it by 2 errors on the same evenings. Two tries at 2.5 errors give luck two chances: at most 1.2 in 100 instead of 0.6; the exam decides after that.
+
+**So it is also the form that the other questions are put to first:** the attacker ([ATTACKER.md](ATTACKER.md)) and whoever knows the rule ([KNOWN.md](KNOWN.md)). If `equals` goes on instead, they are asked about it then.
+
+**What I expect:** D about +2 for the four tables together, half a blind less than `equals`, and the two no more than 2 errors apart.

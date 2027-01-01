@@ -8,6 +8,8 @@
 
 **08:10 UTC, before a hand of it was played:** half the trust without the brake was read in [whole evenings](evenings/README.md#what-came-out-of-the-first-set) and may not take the place of the form with the brake. It goes into no exam, so he isn't asked about it any more: only `next` and `equals` sit on the cards.
 
+**09:40 UTC, before a hand of it was played:** he is asked about the second form of [EQUALS.md](EQUALS.md#the-second-form-the-choice-inside-the-solve), `inside`, in the place of `equals`. It makes its choice inside the solve, takes a seventh of the time and is the likelier one to go on. If `equals` goes on instead, he is asked about it then.
+
 **Like you're five:** Last night's new robot was better nearly everywhere and still failed. There is a bully who knows our playbook by heart, and he may win at most a little more from the new robot than from the old one. He played so few hands that nobody could tell. The next robot trusts its playbooks in another way. So we let him play against it now, five times as long, before we spend a whole night on its exam.
 
 ## What happened
