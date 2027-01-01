@@ -1,6 +1,6 @@
 # Does the library help?
 
-**Status, 1 January 2027, 06:01 UTC: on the river the answer is NO** ([below](#what-came-out-on-the-river)). Before the flop is still being played. Plan and rule were written at 03:17 UTC, before the first counted hand. $0, one container of four cores. It adopts nothing.
+**Status, 1 January 2027, 08:14 UTC: read. On the river NO (-0.33 ± 0.11 bb/100), before the flop YES by the rule (+0.52 ± 0.08), so by the rule the headline is yes.** But a look behind the second figure says where it comes from: with all eleven files the bot makes more big re-raises, against strangers who have never learned an answer to these sizes. Without them nothing is left of it (-0.02 ± 0.06). **My advice: the six don't go into the bot for this.** Plan and rule were written at 03:17 UTC, before the first counted hand. $0, one container of four cores. It adopts nothing.
 
 **Like you're five:** our robot thinks better on the last card when it half believes that the other one plays like one of its playbooks. It has five of them. Last night we made six more, each with a habit of its own ([README.md](README.md)). Does it win more when it may look into all eleven? Or are five enough, and the rest only takes up room?
 
@@ -85,6 +85,48 @@ What it costs: with all eleven files one program needs 13 GB of memory, and 9 GB
 
 The rows, one line for every 1,000 hands, are in [`rows/`](rows): `python3 helps_read.py rows river`.
 
+## What came out before the flop
+
+Read once on 1 January 2027 at 08:08 UTC, 2,000,000 hands a table, 4,494, 4,521 and 4,612 judged spots. bb/100 over the file's own mix, facing a raise, one move at a time:
+
+| Asks | Otherwise in 100 hands | `small` | `second` | `big-tree` | **all alike** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **a: `five` and the four** | 10.6 | +4.03 ± 0.25 | +3.69 ± 0.27 | +2.96 ± 0.25 | **+3.56 ± 0.15** |
+| **b: the four and the six** | 12.1 | +4.52 ± 0.27 | +4.37 ± 0.30 | +3.36 ± 0.28 | **+4.08 ± 0.16** |
+| *look:* c, only the six | 11.5 | +3.98 ± 0.28 | +4.10 ± 0.29 | +3.25 ± 0.28 | +3.78 ± 0.16 |
+| *look:* d, only `drip` and `hammer` | 11.0 | +4.53 ± 0.26 | +5.33 ± 0.32 | +4.16 ± 0.31 | +4.68 ± 0.17 |
+| | | | | | |
+| **b less a** | | +0.49 ± 0.12 | +0.68 ± 0.15 | +0.39 ± 0.15 | **+0.52 ± 0.08** |
+| *look:* c less a | | -0.04 ± 0.17 | +0.41 ± 0.17 | +0.29 ± 0.17 | +0.22 ± 0.10 |
+| *look:* d less a | | +0.50 ± 0.14 | +1.64 ± 0.20 | +1.20 ± 0.22 | +1.12 ± 0.11 |
+
+**By the rule: b GOES ON,** ahead at each of the three tables.
+
+- **It fits what was known:** form a is `raised` of [BEFORE.md](https://github.com/kvnwg/pokerscribe/blob/claude/gifted-hypatia-gvgjrh/docs/research/runs/strong_map/BEFORE.md), +3.69 and +4.03 here at `second` and `small`, +3.88 ± 0.26 and +3.49 ± 0.22 there.
+- **What I had expected:** +0.1 to +0.3 from calmer means. It is more, and it isn't calmer means: see the next part.
+- **What b costs:** asking eleven files instead of five takes twice as long (38 to 40 minutes a table here, 18 to 20 in the manager's rows), and their memory.
+
+The rows are in [`rows/`](rows), packed, without the fields that nobody reads here: unpack them (`xz -dk`), then `TWO="drip hammer" python3 helps_read.py rows before`.
+
+## Where the lead before the flop comes from
+
+**A look after the reading, on the same rows, so no result by a rule.** [`helps_sizes.py`](helps_sizes.py) splits the moves that a form picks into **big re-raises** (a third bet of more than 3.3 times the raise before it, or a fourth bet of more than 2.3 times) and everything else. `small`, `second` and `big-tree` have learned answers to 3 times, 2.25 times and all in, and to nothing between. Our file knows third bets of 1.25 and 2 pots and fourth bets of 1.1 pots as well.
+
+| bb/100 over the file's mix, the three tables alike | a: five files | b: all eleven | d: `five`, `drip`, `hammer` |
+| --- | ---: | ---: | ---: |
+| All its moves | +3.56 ± 0.15 | +4.08 ± 0.16 | +4.68 ± 0.17 |
+| by big re-raises (in 1.3, 1.6 and 2.2 of 100 hands) | +2.47 ± 0.13 | +3.04 ± 0.14 | +3.56 ± 0.15 |
+| by everything else | +1.09 ± 0.08 | +1.04 ± 0.09 | +1.11 ± 0.09 |
+| If it may not pick a big re-raise | +1.10 ± 0.08 | +1.08 ± 0.09 | +1.16 ± 0.09 |
+| **... less a** | | **-0.02 ± 0.06** | +0.06 ± 0.08 |
+
+- **Shown: the whole lead of the six is more big re-raises.** In everything else eleven files know no more than five.
+- **These re-raises are good at these tables because nobody there has learned an answer.** Where our file re-raises, the biggest third bet is really 1.27 blinds better than the one of 3 times. The files that don't know big sizes say so too (`elder` +1.34, `drip` +1.63); those that know them say the opposite (`five` -0.25, `near` -0.28, `coarse` -0.50, `careful` -0.42, `caller` -0.40, `quick` -0.31). So whether an adviser helps here is mostly whether he has the same gap as the stranger. `elder` by itself (+4.37 ± 0.17) is as good as all eleven.
+- **Against somebody who knows our sizes hardly anything is left.** If the five others were a file that wasn't asked, the moves of a would win +0.03 ± 0.10 against `careful` and +0.13 ± 0.10 against `caller`, but +4.01 ± 0.19 against `drip`. Those of d would lose: -0.97 ± 0.11 against `near`, -0.67 ± 0.12 against `coarse`, -1.51 ± 0.14 against `caller`.
+- **What I can't tell apart:** the files that know our sizes all have `five`'s tree, so "knows our sizes" and "was made like ours" are nearly the same thing here. `quick`, with a tree of its own and one big size, lies between (+1.37 ± 0.13 for a), which fits both.
+
+**So my advice is no, against the letter of my own rule:** six files more, for a lead that the five already have in kind and that is gone as soon as somebody knows the size. If big re-raises are wanted, `elder` says so alone.
+
 ## What it can't say
 
 - Before the flop it is one decision at a time: everything after the changed move is played by the file. On the river it is the whole river. Nothing about the flop, the turn, three or more in, or whole evenings.
@@ -97,4 +139,4 @@ The rows, one line for every 1,000 hands, are in [`rows/`](rows): `python3 helps
 - **All files are here** and are the right ones by their sha256, and all card groups are the same as the manager's.
 - **The programs:** [`helps.sh`](helps.sh) plays the rows, [`helps_read.py`](helps_read.py) reads them by the rule above. On made-up rows it finds a lead that was put in, and on rows of five files it says the same as the manager's `before_read.py` to the last digit.
 - **The river is played and read,** 04:45 to 06:00 UTC.
-- **Before the flop:** the counted hands began at 06:11 UTC, one table after the other, `second`, `big-tree`, `small`, an hour or more each. Nobody reads before all three are there.
+- **Before the flop is played and read,** 06:11 to 08:08 UTC.
