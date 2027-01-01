@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 05:28 UTC: the plan and its rule are written, and the program is ready for the real files ([below](#the-program-for-the-real-files)). Nothing is played yet that counts.**
+1 January 2027, $0. **Status, 06:36 UTC: the plan, its rule and its [settings](#settings-written-before-the-first-counted-hand) are written, the program is ready for the real files ([below](#the-program-for-the-real-files)), and the training that counts has begun. No counted hand is played yet.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -38,6 +38,20 @@ Figures in bb/100. **W** is what a play wins more than the file at the three tab
 - **If it is NO at p = 0.5, it stops there.** Otherwise p = 0.25 and p = 0.75 are trained the same way and the three stand side by side; the pick is the largest W among those whose X is at most half of the asking's.
 - **If the asking is hardly worse than the file against him** (its X under +1 with 2 errors added), then there is no harm to mend. I then say so, and X decides nothing.
 - **The luck of one training isn't in the errors.** So p = 0.5 is trained a second time from another seed, and both have to say the same. If they don't, the worse one counts.
+
+## Settings (written before the first counted hand)
+
+06:36 UTC, from practice cards alone. The engine is the one of `e002d5dc9`.
+
+| | |
+| --- | --- |
+| **The leaning book** | `lean --p 0.5 --minutes 60 --trust 10000 --late 1 --least 300`, seeds 981 and 982: about 200 million rounds each |
+| **The asking** | `ask --minutes 50 --least 30 --errors 1`, seed 985: ten minutes a mate; `all` and `raised` |
+| **Question 1** | `table`, seed 987, all five plays on the same cards, other cards at each table: coarse stranger 500,000 hands from 0, A 500,000 from 500,000, B 500,000 from 1,000,000, outside bot 300,000 from 1,500,000 (he is slow: 35 minutes) |
+| **Question 2** | `attack --rounds 30000000 --trust 3000 --late 1 --least 30 --hands 2000000`, seed 986, five of each play. X is read on the same cards, in blocks of 1,000 hands |
+| **The look** | The same with `--alone yes`: one of ours among four of the mates, and he knows its chair. Not in the rule |
+
+In practice (100,000 hands a table, book of 47 million rounds with `--late 0`) the leaning book was ahead of the file at the outside bot's (+0.97 ± 0.09) and at A's (+1.38 ± 0.08), and a little behind at B's (-0.23 ± 0.08) and at the coarse stranger's (-0.17 ± 0.08); the asking was ahead at all four (+2.14, +3.96, +0.95, +1.11, each ± 0.15). The rule isn't changed for that.
 
 ## What this gives away (trade-offs)
 
