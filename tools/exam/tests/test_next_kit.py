@@ -144,7 +144,7 @@ def test_a_bot_that_somebody_types_whole(said):
         X.bots(on(said, bots={**said["bots"], "mine": {"name": typed.replace("FILE_near", "FILE_nobody")}}, candidate={"name": "mine", "strong": "mine", "weak": "mine", "words": ""}))
 
 
-NEXT = "lock=both deals=2 margin=0.7 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-blank=today lean-lost=out lean-least=0.05 lean-share=0.5:flop lean-ends=hand:flop lean-ends=hand:turn book=page"
+NEXT = "lock=both deals=2 margin=0.7 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-blank=today lean-lost=out lean-least=0.05 lean-share=0.5:flop lean-ends=hand:flop lean-ends=hand:turn adviser=near adviser-and=elder adviser-and=other adviser-and=coarse adviser-form=mean adviser-when=shut adviser-many=only book=page"
 PAGE = {"page": {"at": "~/bots/five/page.book", "sha256": "0" * 64, "how": "comes through the manager"}}
 
 
@@ -153,7 +153,7 @@ def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
     cfg = on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT))
     b, p, at = X.bots(cfg), X.parts(cfg), X.K.place_of(cfg, "page")[0]
     council, thinking = b["both"].split("|over:")
-    assert "&lock=both" in council and council.startswith("both:hands=") and all(f"&{x}&" in f"{thinking.split('@')[0]}&" for x in ("lean=0.75", "lean-known=0", "lean-blank=today", "lean-lost=out", "lean-least=0.05", "lean-share=0.5:flop", "lean-ends=hand:flop", "lean-ends=hand:turn", "lean-streets=flop+turn+river", f"book={at}"))
+    assert "&lock=both" in council and council.startswith("both:hands=") and all(f"&{x}&" in f"{thinking.split('@')[0]}&" for x in ("lean=0.75", "lean-known=0", "lean-blank=today", "lean-lost=out", "lean-least=0.05", "lean-share=0.5:flop", "lean-ends=hand:flop", "lean-ends=hand:turn", "lean-streets=flop+turn+river", "adviser-form=mean", "adviser-when=shut", "adviser-many=only", f"book={at}"))
     assert b["both"].count(at) == 1 and at.endswith("/bots/five/page.book") and b["bare"].count(at) == 1          # a file, without cards
     assert X.case_of(cfg) == "both" and X.books(cfg) == ["page"] and X.advisers(cfg) == ["near", "elder", "other", "coarse"]
     for x in p.values():

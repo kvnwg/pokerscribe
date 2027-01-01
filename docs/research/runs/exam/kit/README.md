@@ -30,7 +30,7 @@ Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the ve
 **Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
 **What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, a page before the flop, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know stands in `new words` with its place. There already, for the next form:
-`lock=` in the council; `book=`, `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-ends=` and `lean-share=` in the thinking (`lean-known=` was known). The last three may come once for each round that they name, as in `lean-ends=hand:flop lean-ends=hand:turn lean-share=0.5:flop`.
+`lock=` in the council; `book=`, `adviser-many=` (other files asked where three or more are in), `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-ends=` and `lean-share=` in the thinking (`lean-known=` was known). The last three may come once for each round that they name, as in `lean-ends=hand:flop lean-ends=hand:turn lean-share=0.5:flop`.
 `ready-to-go` refuses a word that the engine of the commit doesn't have at that very place.
 
 **A page before the flop is its own bot's alone.** `book=` stands in the candidate's name and nowhere else: a test looks through every command, and the strangers, the weak players, the ruler, the prices and whoever attacks get the plain file. A machine without the page says `MISSING: page` and plays nothing.
