@@ -989,9 +989,9 @@ def main(what="", *rest):
                 sys.exit(3)
             K.say("the practice is over, and every row is on a branch" if practising() else "the exam is over, and every row is on a branch")
         else:
-            spec = importlib.util.spec_from_file_location("kit_collector", os.path.join(HERE, "collector.py"))
+            spec = importlib.util.spec_from_file_location("next_exam_collector", os.path.join(HERE, "collector.py"))
             collector = importlib.util.module_from_spec(spec)
-            sys.modules["kit"] = sys.modules[__name__]
+            sys.modules["next_exam_kit"] = sys.modules[__name__]
             spec.loader.exec_module(collector)
             collector.watch(cfg, i, n)
     else:

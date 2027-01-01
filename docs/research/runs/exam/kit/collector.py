@@ -7,7 +7,7 @@ import os
 import shutil
 import time
 
-import kit as X
+import next_exam_kit as X      # kit.py beside it, which loads this file: older exams have a kit.py too
 
 L, S, K = X.L, X.S, X.K
 LATE, EVERY = (float(os.environ.get(k, v)) for k, v in (("LATE", 1200), ("EVERY", 900)))       # seconds that each machine before me has to do the collector's work; between two signs of life

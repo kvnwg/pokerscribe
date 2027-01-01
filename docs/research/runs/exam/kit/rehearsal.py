@@ -2,12 +2,20 @@
 collector.step); only the hands are made up, from the noise and the seconds in the settings. Nothing is played and nothing is read.
 
     python3 docs/research/runs/exam/kit/rehearsal.py 17 [leads as shares of the expected ones, e.g. 0,0.5,1] [machine that dies:hour, e.g. 4:3]        # SETTINGS=... settings that kit.py ready-to-go has passed"""
+import importlib.util
 import os
 import random
 import sys
 
-import kit as X
-import collector as C
+
+def program(name, file):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), file))
+    sys.modules[name] = made = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(made)
+    return made
+
+
+X, C = program("next_exam_kit", "kit.py"), program("next_exam_collector", "collector.py")
 
 START, BETWEEN, JOIN = 1500, 15, 150      # seconds, estimated: building and checking (20 to 30 minutes on the night before); packing and pushing a piece; joining a round's rows
 
@@ -97,5 +105,4 @@ def main(n="17", shares="0,0.25,0.5,1", dies=""):
 
 
 if __name__ == "__main__":
-    sys.modules["kit"] = X
     main(*sys.argv[1:])

@@ -26,9 +26,17 @@ def program(name, path):
     return made
 
 
-X = program("kit", f"{KIT}/kit.py")
-C = program("kit_collector", f"{KIT}/collector.py")
+X = program("next_exam_kit", f"{KIT}/kit.py")
+C = program("next_exam_collector", f"{KIT}/collector.py")
 O = program("kit_pieces_alone", "docs/research/runs/exam/pieces/pieces.py")
+
+
+def test_the_kit_has_a_name_of_its_own():
+    """Older exams have a kit.py too, and their tests in the same run ask for it by that name: they once got this one."""
+    assert C.X is X and sys.modules.get("kit") is not X and sys.modules.get("collector") is not C
+    for file in ("kit.py", "collector.py", "rehearsal.py"):
+        with open(os.path.join(ROOT, KIT, file), encoding="utf-8") as f:
+            assert not re.search(r"^\s*(import|from) (kit|collector)\b|modules\[\"(kit|collector)\"\]", f.read(), re.M), file
 
 
 @pytest.fixture
@@ -72,7 +80,8 @@ A = "deals=2 margin=0.7 lean=0.5 lean-on=near lean-on=elder lean-on=other lean-o
 @pytest.fixture(autouse=True)
 def clean(monkeypatch, tmp_path):
     for name in ("PRACTICE", "KIT_STAGE", "KIT_DRY", "SMALL", "SETTINGS", "KIT_W", "BRANCHES", "BRANCH", "MACHINE", "COMMIT", "REMOTE", "WHERE", "BIN", "T"):
-        monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv(name, "")          # so that it is gone again afterwards, also where the kit itself has set it: other tests come after these
+        monkeypatch.delenv(name)
     monkeypatch.setenv("W", str(tmp_path / "w"))
     os.makedirs(tmp_path / "w")
 
