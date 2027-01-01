@@ -86,7 +86,7 @@ Only with two players left in the hand, and only for raises nearer to a call tha
 Each machine (4 cores, 15 GB of memory, $0) needs `five` in its small form and its mend (`~/bots/five/`), nothing else. The card groups are built if they aren't there (20 minutes). **The queue starts it** ([`../queue/README.md`](../queue/README.md)), on all seventeen: three or four blocks each, about half an hour and the time to build the engine.
 
 ```
-public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | <COMMIT> | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
+public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
 ```
 
 By hand, from a tree of its own at that commit: `COMMIT=<COMMIT> MACHINE=K/N BRANCH=<its own> bash docs/research/runs/public_coin/play.sh`, and the same with `look` or `stop` at the end. After any stop the same line goes on. Every file is checked by its sha256. Before anything counts, a machine plays 40 hands of practice at each table; they go along with the rows, and the reader stops if two machines played them differently. The rows go to the machine's own branch every 15 minutes, unread.
