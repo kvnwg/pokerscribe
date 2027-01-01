@@ -1911,6 +1911,14 @@
       "date": "2026-12-31"
     },
     {
+      "name": "council-luck",
+      "milestone": "later",
+      "seeds": [1323081, 1323120],
+      "use": "The luck in the council's dice and the agreement of the four kinds (docs/research/runs/council/rest/LUCK.md), $0, the lab files on the judge's own machine: 1,323,081 the practice (never counted), 082 to 085 the cards of the saved spots (formula, amateur, learned, the folk), 086 to 089 those of the evenings; the rest held. Weak players: tuning people 1,316,671, the folk's open 1,317,841, 849 and 859, at tables where nobody has played yet.",
+      "registered_in": "docs/research/runs/council/rest/LUCK.md",
+      "date": "2027-01-01"
+    },
+    {
       "name": "two-cares",
       "milestone": "later",
       "seeds": [1322561, 1322600],

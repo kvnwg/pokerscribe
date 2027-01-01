@@ -1,0 +1,309 @@
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index ab9d98aa4..f4c6bad76 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -1085,6 +1085,9 @@ impl Council {
+             (&others, &self.say[..])
+         };
+         let mut answers = judge_by(s, others, say, asked, followed, file, &weighing, seed, clock);
++        if let [x] = asked {
++            crate::luck::look(s, others, say, x, &answers[0], &weighing, followed, file, seed);
++        }
+         for ((answer, x), _) in answers.iter_mut().zip(asked).zip(unstored).filter(|x| x.1) {
+             *answer = x.homes.clone();
+         }
+diff --git a/engine/crates/council/src/deals.rs b/engine/crates/council/src/deals.rs
+index 80158b045..4a24147db 100644
+--- a/engine/crates/council/src/deals.rs
++++ b/engine/crates/council/src/deals.rs
+@@ -22,6 +22,11 @@ use crate::playout::{counted, lost, ANEW, BY_FILE, PLANS};
+ use crate::spot::{Facts, SEATS};
+ use crate::File;
+ 
++thread_local! {
++    /// For the look at the luck ([`crate::luck`]): over so many boards an all-in before the river is counted in the mean. 0: on the one that was dealt.
++    pub(crate) static BOARDS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
++}
++
+ /// One dealt hand.
+ pub struct Dealt<'a> {
+     /// The spot with these cards; ours in it stand for nothing.
+@@ -152,7 +157,7 @@ impl<'a> Ours<'a> {
+     }
+ 
+     /// Another deal: the streets after `street` get other cards.
+-    fn forget(&mut self, street: usize) {
++    pub(crate) fn forget(&mut self, street: usize) {
+         self.worth[street + 1..].iter_mut().for_each(|w| w.fill(f64::NAN));
+         self.rank.fill(0);
+     }
+@@ -214,6 +219,33 @@ impl Round<'_, '_> {
+         self.part(at, ways, [0; SEATS]);
+     }
+ 
++    /// Our chips with `hand` if `action` were the last bet: the others answer it by the same dice as in the play-out, then everybody checks to the end. Whoever raises us, we give up to
++    /// (`calls`: we call). Into `results[to]`. [`Ours::forget`] has been called for this deal.
++    pub(crate) fn last_bet(&mut self, hand: u32, action: Action, calls: bool, to: u32) {
++        let mut s = self.deal.at.clone();
++        let (street, us, way) = (s.street(), self.us, [Way { hand, plan: 0, to, next: action }]);
++        if action == Action::Fold {
++            return self.write(&way, lost(&s, us) as i32);
++        }
++        s.apply(action).expect("a legal move");
++        let mut turns = [0u8; SEATS];
++        while let Some(p) = s.current_player() {
++            let next = if s.street() != street {
++                Action::Check
++            } else if p != us {
++                turns[p] += 1;
++                let mut dice = self.deal.dice(p, turns[p]);
++                self.theirs(&s, p, &mut dice)
++            } else if calls {
++                Action::Call
++            } else {
++                return self.write(&way, lost(&s, us) as i32);
++            };
++            s.apply(next).expect("a legal move");
++        }
++        self.end(&s, &way);
++    }
++
+     fn write(&mut self, ways: &[Way], chips: i32) {
+         ways.iter().for_each(|w| self.results[w.to as usize] = chips);
+     }
+@@ -324,6 +356,30 @@ impl Round<'_, '_> {
+             return self.write(ways, chips as i32);
+         }
+         let mut known = Known([(255, 0); SEATS]);
++        let boards = BOARDS.get();
++        // How many cards lay there at the last move.
++        let lay = [0, 3, 4, 5][s.history().last().expect("somebody has moved").street.index()];
++        if boards > 0 && lay < 5 {
++            for w in ways {
++                let hand = self.ours.hands[w.hand as usize];
++                known.0[us] = (s.hole_cards(us)[0], 0);
++                let mut sum = 0i64;
++                for k in 0..boards {
++                    let mut board = [0; 5];
++                    board[..lay].copy_from_slice(&s.board()[..lay]);
++                    let mut used = self.deal.cards & !mask(s.board()) | mask(&board[..lay]) | mask(&hand);
++                    let mut dice = Dice::new(mix(self.deal.seed ^ 0xB0A2D5, k));
++                    board[lay..].iter_mut().for_each(|c| *c = dice.card(&mut used));
++                    for p in (0..s.num_players()).filter(|&p| p != us && left & 1 << p != 0) {
++                        known.0[p] = (s.hole_cards(p)[0], rank(s.hole_cards(p), &board));
++                    }
++                    known.0[us].1 = rank(hand, &board);
++                    sum += s.payouts(&known).expect("the hand is over")[us] as i64;
++                }
++                self.results[w.to as usize] = (sum as f64 / boards as f64).round() as i32;
++            }
++            return;
++        }
+         for p in (0..s.num_players()).filter(|&p| p != us && left & 1 << p != 0) {
+             let hand = s.hole_cards(p);
+             known.0[p] = (hand[0], rank(hand, s.board()));
+diff --git a/engine/crates/council/src/fixed.rs b/engine/crates/council/src/fixed.rs
+index 2539e16dd..bff3df76a 100644
+--- a/engine/crates/council/src/fixed.rs
++++ b/engine/crates/council/src/fixed.rs
+@@ -640,7 +640,7 @@ impl Default for Allowed {
+ 
+ impl Allowed {
+     /// The hands on the board, where [`Allowed::bluff`] needs them; `anyway`: something else needs it too.
+-    fn place(&self, board: &[Card], anyway: bool) -> Option<Arc<OnBoard>> {
++    pub(crate) fn place(&self, board: &[Card], anyway: bool) -> Option<Arc<OnBoard>> {
+         ((anyway || self.bluffs != May::Yes) && !board.is_empty()).then(|| OnBoard::shared(board))
+     }
+ 
+@@ -652,7 +652,7 @@ impl Allowed {
+     }
+ 
+     /// Whether the council may make move `a` with `hand`, where the file makes `home`. [`May::No`]: it isn't even tried.
+-    fn may(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> May {
++    pub(crate) fn may(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> May {
+         match (home, a) {
+             (Action::RaiseTo(_), Action::RaiseTo(_)) => self.sizes,
+             (_, Action::RaiseTo(_)) if self.bluff(hand, place, home, a) => self.bluffs,
+diff --git a/engine/crates/council/src/lib.rs b/engine/crates/council/src/lib.rs
+index 9f3440743..bf4b24316 100644
+--- a/engine/crates/council/src/lib.rs
++++ b/engine/crates/council/src/lib.rs
+@@ -32,6 +32,7 @@ pub mod flat;
+ pub mod gaps;
+ pub mod invented;
+ pub mod learned;
++pub(crate) mod luck;
+ pub mod ledger;
+ pub mod models;
+ pub mod notes;
+diff --git a/engine/crates/council/src/luck.rs b/engine/crates/council/src/luck.rs
+new file mode 100644
+index 000000000..4d83945c6
+--- /dev/null
++++ b/engine/crates/council/src/luck.rs
+@@ -0,0 +1,165 @@
++//! How much of a move's gain is luck of the deals, and how much of that luck the same deals tell if the move were the last bet (`docs/research/runs/council/rest/LUCK.md`). **A measurement**: it
++//! looks on behind a decision and changes nothing. By environment: LUCK_OUT the file to write, LUCK_EACH one decision in so many, LUCK_DEALS, LUCK_CHEAP.
++use std::fs::File as Out;
++use std::io::Write;
++use std::sync::{Mutex, OnceLock};
++use std::time::Instant;
++
++use nlhe::{Action, State};
++
++use crate::again::Again;
++use crate::cards::mask;
++use crate::deals::{dealt, Dealt, Ours, Round, Way};
++use crate::dice::mix;
++use crate::fixed::{Asked, Followed, May, Others, Weighing};
++use crate::playout::{lost, ANEW, BY_FILE};
++use crate::rule::{moves, pick};
++use crate::File;
++
++static OUT: OnceLock<Option<Mutex<Out>>> = OnceLock::new();
++
++fn number(name: &str, usual: u64) -> u64 {
++    std::env::var(name).ok().and_then(|x| x.parse().ok()).unwrap_or(usual)
++}
++
++fn word(a: Action) -> String {
++    match a {
++        Action::Fold => "f".into(),
++        Action::Check => "k".into(),
++        Action::Call => "c".into(),
++        Action::RaiseTo(x) => format!("r{x}"),
++    }
++}
++
++fn last<'x>(deal: &mut Dealt<'x>, ours: &mut Ours<'x>, us: usize, all: &[Action], results: &mut [i32], probs: &mut lbr::ActionProbs) {
++    ours.forget(deal.at.street().index());
++    let mut round = Round { us, deal, ours, file: None, own: None, anew: None, guests: None, results, probs };
++    for (k, &a) in all.iter().enumerate() {
++        round.last_bet(0, a, false, 2 * k as u32);
++        round.last_bet(0, a, true, 2 * k as u32 + 1);
++    }
++}
++
++/// A row for each kind and each move that the council may make instead of the file's: see LUCK.md, "The rows".
++#[allow(clippy::too_many_arguments)]
++pub(crate) fn look(s: &State, others: &Others<'_>, order: &[usize], asked: &Asked, answer: &[Action], weighing: &Weighing, followed: &mut Followed, file: &dyn File, seed: u64) {
++    let out = OUT.get_or_init(|| std::env::var("LUCK_OUT").ok().map(|x| Mutex::new(Out::create(x).expect("a file to write"))));
++    let Some(out) = out else { return };
++    if mix(seed ^ mask(&asked.hand), 0x1DC) % number("LUCK_EACH", 25) != 0 {
++        return;
++    }
++    let (us, hands, home) = (s.current_player().expect("our turn"), [asked.hand], asked.homes[0]);
++    let place = weighing.allowed.place(s.board(), false);
++    let mut all = moves(s);
++    if !all.contains(&home) {
++        all.push(home);
++    }
++    all.retain(|&a| a == home || weighing.allowed.may(asked.hand, place.as_deref(), home, a) != May::No);
++    let at_home = all.iter().position(|a| *a == home).expect("it is there");
++    if all.len() < 2 {
++        return;
++    }
++    let (deals, cheap) = (number("LUCK_DEALS", 2000) as usize, number("LUCK_CHEAP", 20000) as usize);
++    let (plans, bb) = (weighing.plans(), s.big_blind() as f64);
++    let all_plans = plans;
++    let named = |plan: usize| if plan == BY_FILE as usize && !weighing.by_file { ANEW } else { plan as u8 };
++    let again = weighing.ahead.map(|x| Again::new(others, order, followed, file, &hands, weighing, x, seed));
++    let (mut ours, mut probs) = (Ours::new(&hands, weighing.real_draws), lbr::ActionProbs::new());
++    let (folded, ours_mask) = (lost(s, us) as i32, mask(&asked.hand));
++    for &kind in order {
++        let suspects = &others.of_kind(kind, followed).suspects;
++        // The `count` first deals of a stream that leave us our cards.
++        let stream = |seed: u64, count: usize| {
++            let deal = move |k: u64| {
++                dealt(s, others.live(), mix(seed, k), |k, dice| {
++                    let (model, hands) = pick(&suspects[k], dice);
++                    (Some(model), hands)
++                })
++                .feeling(others.moods())
++            };
++            (0..50 * count as u64).map(deal).filter(move |x| !x.clashes(ours_mask)).take(count)
++        };
++        // By move and figure: what it brings if it were the last bet, and we give up to a raise, or call it.
++        let figures = all.len() * 2;
++        let (mut known, mut one, mut had) = (vec![0i64; figures], vec![0i32; figures], 0usize);
++        let from = Instant::now();
++        for mut deal in stream(mix(seed, 0xC4EA + kind as u64), cheap) {
++            last(&mut deal, &mut ours, us, &all, &mut one, &mut probs);
++            known.iter_mut().zip(&one).for_each(|(sum, x)| *sum += *x as i64);
++            had += 1;
++        }
++        let took_cheap = from.elapsed().as_secs_f64() * 1e3;
++        let mut cheaply: Vec<i32> = vec![];
++        for mut deal in stream(mix(seed, 1 + kind as u64), deals) {
++            last(&mut deal, &mut ours, us, &all, &mut one, &mut probs);
++            cheaply.extend(&one);
++        }
++        let n = cheaply.len() / figures;
++        if had < cheap || n < deals {
++            continue;
++        }
++        let mut chips = vec![folded; all.len() * plans * n];
++        // The simple plans first, then the dear one: each with its time.
++        let mut took = [0.0; 4];
++        let mut even = chips.clone();
++        for (which, took) in took.iter_mut().enumerate() {
++            let (dear, boards) = (which % 2, which / 2 * 40);
++            crate::deals::BOARDS.set(boards as u64);
++            let chips = if boards == 0 { &mut chips } else { &mut even };
++            let from = Instant::now();
++            for (i, mut deal) in stream(mix(seed, 1 + kind as u64), deals).enumerate() {
++                let mut ways: Vec<Way> = vec![];
++                for (k, &next) in all.iter().enumerate().filter(|x| *x.1 != Action::Fold) {
++                    let plans = (0..plans).filter(|&plan| (named(plan) == ANEW) == (dear == 1));
++                    ways.extend(plans.map(|plan| Way { hand: 0, plan: named(plan), to: ((k * all_plans + plan) * n + i) as u32, next }));
++                }
++                if !ways.is_empty() {
++                    let own = weighing.by_file.then_some(file);
++                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, anew: again.as_ref(), guests: None, results: chips, probs: &mut probs }.play(&mut ways);
++                }
++            }
++            *took = from.elapsed().as_secs_f64() * 1e3;
++        }
++        crate::deals::BOARDS.set(0);
++        // The plan that did best among the first `of`.
++        let line = |k: usize, of: usize| {
++            let chips = |plan: usize| &chips[(k * plans + plan) * n..][..n];
++            let best = (0..of).max_by_key(|&plan| chips(plan).iter().map(|&x| x as i64).sum::<i64>()).expect("a plan");
++            (best, chips(best))
++        };
++        let evenly = |k: usize, plan: usize| &even[(k * plans + plan) * n..][..n];
++        let simple = crate::playout::PLANS.len();
++        let (home_line, home_simple) = (line(at_home, plans), line(at_home, simple));
++        for (k, &a) in all.iter().enumerate().filter(|x| x.0 != at_home) {
++            let ((best, mine), (_, mine_simple)) = (line(k, plans), line(k, simple));
++            let (mine_even, home_even) = (evenly(k, best), evenly(at_home, home_line.0));
++            // The gain, and three figures for this move, then for the file's: the last bet twice, and the best simple plan. In blinds.
++            let row = |i: usize| {
++                let c = |k: usize, f: usize| cheaply[i * figures + 2 * k + f] as f64 / bb;
++                let (one, other) = (mine_simple[i] as f64 / bb, home_simple.1[i] as f64 / bb);
++                [(mine[i] - home_line.1[i]) as f64 / bb, c(k, 0), c(k, 1), one, c(at_home, 0), c(at_home, 1), other, (mine_even[i] - home_even[i]) as f64 / bb]
++            };
++            let mut means = [0.0; 8];
++            (0..n).for_each(|i| row(i).iter().zip(&mut means).for_each(|(x, m)| *m += x / n as f64));
++            let mut both = [[0.0; 8]; 8];
++            for i in 0..n {
++                let r = row(i);
++                for x in 0..8 {
++                    for y in 0..=x {
++                        both[x][y] += (r[x] - means[x]) * (r[y] - means[y]) / (n - 1) as f64;
++                    }
++                }
++            }
++            let of_known = |k: usize, f: usize| known[2 * k + f] as f64 / had as f64 / bb;
++            let mut cells = vec![format!("{seed:016x}"), s.board().len().to_string(), others.live().len().to_string(), kind.to_string(), word(a), word(home), word(answer[0])];
++            cells.push(((weighing.allowed.may(asked.hand, place.as_deref(), home, a) == May::Agreed) as u8).to_string());
++            cells.extend([named(best), named(home_line.0)].map(|x| x.to_string()));
++            cells.extend([took_cheap, took[0], took[1], took[2], took[3]].map(|x| format!("{x:.1}")));
++            cells.push(format!("{:.3}", s.pot() as f64 / bb));
++            cells.extend(means.iter().map(|x| format!("{x:.5}")));
++            cells.extend([of_known(k, 0), of_known(k, 1), of_known(at_home, 0), of_known(at_home, 1)].map(|x| format!("{x:.5}")));
++            cells.extend((0..8).flat_map(|x| (0..=x).map(move |y| (x, y))).map(|(x, y)| format!("{:.5}", both[x][y])));
++            writeln!(out.lock().unwrap(), "{}", cells.join(",")).unwrap();
++        }
++    }
++}
