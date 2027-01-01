@@ -207,7 +207,7 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 - **"Both locks" says that we win money when the plan is taken away from us, and that is the ruler's fault.** After each priced move our plain file played on. For a hand that the door shuts that is right, because there the file plays to the end. But a planned move counts on what the council does later, and the file doesn't do it. [`../../../rest/MORE_PLANNING.md`](https://github.com/kvnwg/pokerscribe/blob/main/docs/research/runs/council/rest/MORE_PLANNING.md) on main found the same trap in the morning: with the file playing on, the answer there turned around. I should have seen it before I read the figure. I saw it because of the figure, so this is said here.
 - **The new price** (fixed 00:47 UTC, before any of it is read): over the line, each of our moves is held against what a council with the tighter line would do there (our file's move where the told door alone is open, the move without the plan where the untold one is open too), and **that council plays on for us**, with no plan and its own line at 10 + 0.1, after both moves, on 100 deals (`tighter on`, `gut.sh on`). Then the differences add up to what the line really costs in the hand. That holds for the door's lock too: after about one in five of such decisions the untold door opens later in the hand, and then it isn't the file's to the end either. **So the rule is read on the new price, for both versions;** the door's lock by the ruler before stands beside it.
 - The new form's rows are priced that way first, then `next`'s. The new form was last read at 16 rounds, by the ruler before. At its 48 rounds only the errors were looked at, and the folk's is 0.70 and 0.74 for the door's lock alone, over the mark of 0.65. So 16 rounds more are being played.
-- **Where the new form stands, 07:15 UTC: nothing read yet.** By the new price the errors were, in bb/100:
+- **Where the new form stood at 07:15 UTC, nothing read.** By the new price the errors were, in bb/100:
 
   | Errors only | the three kinds (mark 0.5) | the folk (mark 0.65) |
   |---|---:|---:|
@@ -216,6 +216,25 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
   | 80 rounds, both locks | 0.49, 0.88 | 0.84, 1.17 |
 
   At 64 rounds the folk's error was over its mark, at 80 the three kinds' is, by 0.03 (a few big hands came in). So 16 rounds more, by the rule, and **96 is the last stop** whatever the error is then (fixed in the chain at 00:47 UTC). To be read at about 08:15 UTC. "Both locks" goes by the same rounds; its own stop was at 64.
+
+**THE EXAM'S NEW FORM, 96 ROUNDS (384 evenings), read once at 08:26 UTC, 1 January.** What a tighter line costs it, bb/100 ± one standard error, the council playing on in the prices:
+
+| 96 evenings of each kind | door's lock alone, 10 + 0.15 | door's lock alone, 10 + 0.1 | both locks, 10 + 0.15 | both locks, 10 + 0.1 |
+|---|---:|---:|---:|---:|
+| `formula` | +0.51 ± 0.32 | +1.19 ± 0.42 | +2.27 ± 0.65 | +6.76 ± 1.35 |
+| `amateur` | +1.24 ± 0.62 | +3.47 ± 1.17 | +5.05 ± 1.07 | +13.93 ± 1.92 |
+| `learned` | +0.85 ± 0.35 | +2.10 ± 0.51 | +1.85 ± 0.47 | +5.39 ± 0.75 |
+| **the three kinds** | **+0.87 ± 0.26** | **+2.25 ± 0.45** | **+3.06 ± 0.45** | **+8.69 ± 0.82** |
+| **the open folk** | **+0.93 ± 0.46** | **+1.22 ± 0.51** | **+2.71 ± 0.72** | **+5.56 ± 1.00** |
+| by the rule on our side | **at most 1: passes** | over 2: no | over 2: no | over 2: no |
+| the same by the ruler before (our file plays on): three kinds, folk | +0.56 ± 0.23, +0.52 ± 0.36 | +1.32 ± 0.42, +0.48 ± 0.40 | | |
+
+- **One of the four passes: 10 + 0.15 with the door's lock alone, the plan's lock left at 10 + 0.2.** It is close: both figures lie just under 1, and with these errors the true cost may as well be 1.3. What it takes: in 0.4% to 1.7% of the hands in which we are open it shuts us out.
+- **Don't move the plan's lock along.** It is the dear one: the plan is worth a lot exactly at people who aren't quite like one of our kinds (at the folk 10 + 0.15 would take it in 51% of the hands in which we are open, at `amateur` in 17%).
+- **10 + 0.1 is a no** in both versions. By the ruler before it would have gone before the owner with 1.32. That ruler was too kind to every tighter line, because it didn't count what the council wins later in the hand.
+- **His side of 10 + 0.15** is known from sums only. D at 0.05 all evening keeps +1.3, inside both bars in 99.8% of the draws. The saver keeps +6.3 (+9.8) by the backwards sum, over the bars of 5 and 7.5; today's line gives him +8.4 (+13.1) by the same sum, which is rather too high than too low. He was never played at 10 + 0.15. **So on our side the line may be taken, on his side it isn't shown that it holds.** It would take a fifth to a quarter off what he keeps, for about 0.9 bb/100.
+- What the new form wins over our file here, the folk included, stands in `tighter.py ours` (our file playing on, so rather too low): `formula` +103.9 ± 5.6, `amateur` +65.7 ± 3.6, `learned` +63.7 ± 2.1, the folk +49.8 ± 3.1.
+- **What it can't say:** the lab's file, five weak ones of one kind at the table, our own kinds and the folk. `gut`, whom none of our kinds explains, comes next ([WHOM_IT_SHUTS.md](WHOM_IT_SHUTS.md), section 3). `next`'s own evenings get the new price last; they decide nothing any more.
 
 ### The rule (the manager's)
 
