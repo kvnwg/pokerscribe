@@ -113,6 +113,10 @@ def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, c
     E.main([weak])
     said = capsys.readouterr().out
     assert "more-free at the weak kinds: HARMLESS (-0.05 ± 0.02" in said and "most-free at the weak kinds: NOT SHOWN HARMLESS" in said
+    # The exam's own line: nobody is harmless of whom two errors say that he may lose 2 bb/100 or more there, or who is two errors behind at one kind.
+    weak_ones = lambda luck, last=0.0: next(E.harmless({"x": {k: {n: (last * (k == "learned") + luck * (-1) ** n,) for n in range(50)} for k in E.panel.WEAK}}))
+    assert ": HARMLESS (+0.00 ± 0.5" in weak_ones(6.7) and "NOT SHOWN HARMLESS" in weak_ones(13.0)
+    assert ": HARMLESS" in weak_ones(6.7, 3.0) and "NOT SHOWN HARMLESS" in weak_ones(6.7, -3.0) and "2 errors behind at learned" in weak_ones(6.7, -3.0)
     with pytest.raises(AssertionError, match="one set at a time"):
         E.main([strong, weak])
     with pytest.raises(AssertionError, match="weren't held against tonight's form"):
@@ -123,9 +127,13 @@ def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, c
 
 def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
     pack = evening_packs(tmp_path / "all", E.panel.TABLES, ["everything"], {"everything": 0.02}, less="half-free")
-    E.main([pack])
-    assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and "GOES INTO THE NEXT EXAM" in said
-    E.main(["noise", pack])
+    E.main([pack])      # not without the fifth table, five strangers who think
+    assert "NOT YET: everything lacks 4 at thinker" in (said := capsys.readouterr().out) and "+" not in said and "EXAM" not in said
+    for share in (0.01, -0.01):
+        fifth = evening_packs(tmp_path / f"fifth-{share}", [E.THINKER], ["everything"], {"everything": share}, less="half-free")
+        E.main([pack, fifth])      # they don't count in the sum, but it mustn't be behind there
+        assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and ("GOES INTO THE NEXT EXAM" in said) == (share > 0) and ("2 errors behind at thinker" in said) == (share < 0)
+    E.main(["noise", pack, fifth])
     assert "+" not in (quiet := capsys.readouterr().out) and "EXAM" not in quiet
     # The books choosing among our moves: twice as many evenings at `think` as at the others, and only together.
     three = evening_packs(tmp_path / "three", [t for t in E.panel.TABLES if t != "think"], ["equals"], {"equals": 0.02})

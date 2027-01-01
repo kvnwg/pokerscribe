@@ -32,3 +32,5 @@ d  equals           lean=0.5:late:flop:free:ends-flop near elder other coarse + 
 P  equals-inside    lean=0.5:late:flop:free:files-flop:pick=0.01 near elder other coarse
 # ../MORE_TRUST.md: three quarters of the trust without the brake, on the flop too, and he goes on from the flop's end as our file does.
 Q  trust-flop       lean=0.75:late:flop:free:ends-flop near elder other coarse
+# ../BY_HAND.md: whoever is one of our files pays each hand of ours by itself, with the repairs (blank, lost). For the kit's try: the second set's arm gets its own line when that page has been read.
+R  by-hand          lean=0.75:late:flop:free:hand:blank:lost near elder other coarse

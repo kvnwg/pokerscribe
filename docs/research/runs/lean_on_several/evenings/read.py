@@ -54,12 +54,13 @@ def goes_on(rows):
 
 
 def harmless(rows):
-    """What is said about each arm at the weak kinds, with the council in front."""
+    """What is said about each arm at the weak kinds, with the council in front: the exam's own line, what it may lose there at most."""
     for arm, tables in rows.items():
         each = {k: panel.mean([x[0] for x in t.values()]) for k, t in tables.items()}
         D = panel.together(list(each.values()))
-        ok = D[0] - 2 * D[1] > -0.5
-        yield f"{arm} at the weak kinds: {'HARMLESS' if ok else 'NOT SHOWN HARMLESS: no exam with it'} ({D[0]:+.2f} ± {D[1]:.2f}; less 2 errors over -0.5 is asked)"
+        behind = [k for k, (m, e) in each.items() if m < -2 * e]
+        ok = D[0] - 2 * D[1] > -2.0 and not behind
+        yield f"{arm} at the weak kinds: {'HARMLESS' if ok else 'NOT SHOWN HARMLESS: no exam with it'} ({D[0]:+.2f} ± {D[1]:.2f}; less 2 errors over -2.0 is asked{', and it is 2 errors behind at ' + ', '.join(behind) if behind else ''})"
 
 
 def adds_up(rows, evenings, less=SECOND):
@@ -98,7 +99,8 @@ def main(places):
     assert len(weak) == 1 and not any(set(t) & set(panel.WEAK) and set(t) & set(panel.TABLES) for t in rows.values()), "strong tables and weak ones are read one set at a time"
     trust = bool(set(rows) & set(TRUST))
     assert not trust or set(rows) <= set(TRUST), "the forms of MORE_TRUST.md are read by themselves"
-    at = panel.WEAK if weak == {True} else tuple(panel.TABLES) + ((THINKER,) if trust else ())
+    fifth = trust or any(a.startswith("everything") for a in rows)      # README.md, "The second set", 12:59 UTC: five strangers who think, beside the four tables
+    at = panel.WEAK if weak == {True} else tuple(panel.TABLES) + ((THINKER,) if fifth else ())
     equals = bool(set(rows) & set(EQUALS))
     assert not equals or set(rows) <= set(EQUALS), "equals is read by itself or with its other form: they have more evenings at one table"
     a_table = evenings // 2 if equals and weak == {False} else evenings      # ../EQUALS.md: twice as many at `think` as at the others

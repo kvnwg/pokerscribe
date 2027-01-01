@@ -76,3 +76,19 @@ D is what he wins more from a way than from today's thinking, in bb/100 over all
 - **Trust is the cheaper way to the same money,** as [FREE.md](FREE.md) has it: three quarters without the brake won 3.81 ± 0.25 more than today's thinking on these rivers and gave him 6.17 ± 0.41 less.
 - **Half the trust without the brake came out as before** (-15.63 ± 0.39 in [BRAKE.md](BRAKE.md) on 20,000 hands a table).
 - **Still open:** the flop and the turn, where hands change after the round and a choice may give away less. They are asked next.
+
+## What came out on the turn
+
+**Read once on 1 January 2027 at 13:37:37 UTC:** 1,600 hands at each of the three tables, every fifth two-player turn of them, 98 turns, none that couldn't be worked out. What somebody who knows how we play the turn wins more than from today's thinking, bb/100. (From that he takes 82.56 ± 11.77 out of the pots from the turn on, which is all that there is to win and no measure of a weakness; it can't be held against the river's 25.42.) The last column is what the form costs against somebody who plays the turn just as our own thinking expects.
+
+| Form | Outside bot | `second` | `small` | The three alike | It costs where nobody knows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| f: half the trust, with the brake | +0.53 ± 0.37 | -0.85 ± 0.74 | -1.40 ± 0.93 | -0.57 ± 0.42 | -0.08 ± 0.04 |
+| half the trust without it | -1.11 ± 1.26 | -8.82 ± 2.92 | -3.83 ± 1.97 | **-4.58 ± 1.24** | -0.05 ± 0.12 |
+| three quarters without it ([MORE_TRUST.md](MORE_TRUST.md)) | -1.79 ± 0.97 | -3.73 ± 2.99 | -2.39 ± 1.93 | **-2.64 ± 1.23** | +0.20 ± 0.14 |
+| three quarters, and the choice from 1 in 100 on | +31.37 ± 8.03 | +51.12 ± 11.49 | +38.54 ± 10.34 | **+40.34 ± 5.81** | +1.04 ± 0.29 |
+| three quarters, and the choice from 1 in 10 on | +12.25 ± 2.93 | +26.48 ± 6.61 | +19.92 ± 6.21 | **+19.55 ± 3.18** | +0.33 ± 0.17 |
+| half, and the choice from 1 in 100 on | +35.09 ± 11.52 | +36.67 ± 8.37 | +39.90 ± 10.41 | **+37.22 ± 5.88** | +0.70 ± 0.24 |
+
+- **The choice is out on the turn too, in every form.**
+- **Three quarters of the trust without the brake gives him less than today's thinking, on the turn as on the river** (-2.64 ± 1.23 and -6.17 ± 0.41), and it costs 0.20 ± 0.14 against somebody who plays as our thinking expects. Practice had said +6.1 ± 4.5 on ten turns; it was luck. These forms still had the hole of [BY_HAND.md](BY_HAND.md) inside (where no file ever comes, they made every move alike).
