@@ -6,14 +6,14 @@ An exam asks: is the new bot better than the old one? Until now somebody had to 
 the luck is with this very bot. From that the box works out how many hands are needed so that a bot that is just as good as the old one isn't thrown out by bad luck. If that can't be done, it says so and stops. Otherwise the real exam begins, in four rounds. After every round one computer, the collector, puts all cards on
 a pile, looks by itself and tells the others only one thing: which tables may stop and who plays what next. It never says who is ahead, and it can't.
 
-**Status: @STATUS@** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
+**Status: not ready yet: the last try, every part with real files, is playing.** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
 
 **What is new since that exam was read** (1 January 2027: a bot that won clearly was refused, because one attacker's part was too small, and nobody had noticed before): the practice comes first, `fcpa6` plays at least 100,000 hands, and the exam doesn't close if a candidate that is exactly as good as the base would be
 refused more than 15 times in 100 by one limit, or 25 times by any.
 
 ## 1. From a name to the start
 
-On one machine that has the files, in a tree of the newest commit. @HOUR@
+On one machine that has the files, in a tree of the newest commit. (How long: comes with the last try.)
 
 1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`. If it plays a page of its own before the flop, `book=page` stands among its words and `page` under `files`, with its
    place and its sha256 (no `cards`). If it reads our own file otherwise than the base, `reads` says how, in the engine's words.
@@ -185,7 +185,7 @@ once, at the end of their hands. What is settled early saves hours only for a bo
 **Faults put in on purpose:** 65 of them, one at a time, in copies of the kit: a limit turned round, a machine that forgets what it has pushed, an exam that isn't fair and goes on all the same, a crash that is counted as played. Every one of them is noticed by a test now. 15 weren't at first and got tests of their own. Once the tries found
 a real one: a piece that ended while a machine was packing its rows stood in its list without its row. And once a test cried wolf: it took `again-bot-2` for `bot-2` and said that a piece had been played twice.
 
-@REAL@
+**With real files:** comes with the last try.
 
 ## 9. `fcpa6` calmer, not built
 
