@@ -3,6 +3,10 @@
 //! At a decision at which the council is open every council says its move. Where they aren't all the same, each different move is played out on the same deals: the others'
 //! hands are drawn from what the players' own ways make of everything they did in this hand (their strategies are open books, and nobody else uses them), the board runs out by
 //! chance, the players move as they do, and one of the councils plays on for us, by the notes it had when the hand began (or our plain file, as in the prices of the `room`).
+//!
+//! The folk have moods: what a person does also hangs on how the evening has gone for them. So they are asked, and play on, as they were when this hand began ([`Table::asked`]). Until
+//! 31 December 2026, 23:30 UTC, they were asked as if every hand were the first of their evening; `again` prices such an evening anew from its rows.
+use std::collections::BTreeMap;
 use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -37,10 +41,11 @@ impl Them {
         }
     }
 
-    fn agent(self) -> Agent {
+    /// As a player at the table of `session`, on place `place` of the five.
+    fn agent(self, session: u64, place: usize) -> Agent {
         match self {
             Them::Book(x) => x.agent("weak"),
-            Them::Folk(x) => Agent::of("folk", x),
+            Them::Folk(x) => Agent::of("folk", Moody(x, (session, place))),
         }
     }
 
@@ -93,6 +98,55 @@ impl Them {
                 }
             }
         }
+    }
+}
+
+/// The folk as they were when the hand began that is played now, by evening and place.
+static MOODS: Mutex<BTreeMap<(u64, usize), folk::Person>> = Mutex::new(BTreeMap::new());
+
+/// One of the folk, who leaves a copy at the start of every hand.
+#[derive(Clone)]
+struct Moody(folk::Person, (u64, usize));
+
+impl Player for Moody {
+    fn begin_session(&mut self, session: u64) {
+        self.0.begin_session(session)
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.0.begin_hand(view);
+        MOODS.lock().unwrap().insert(self.1, self.0.clone());
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.act(view)
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.0.end_hand(view)
+    }
+}
+
+/// The five others of an evening.
+struct Table {
+    them: Vec<Them>,
+    session: u64,
+}
+
+impl Table {
+    fn new(kind: &str, players: u64, session: u64) -> Table {
+        Table { them: Them::table(kind, players, session), session }
+    }
+
+    fn agents(self) -> Vec<Agent> {
+        self.them.into_iter().enumerate().map(|(place, x)| x.agent(self.session, place)).collect()
+    }
+
+    /// Whom the ruler asks at `v`, by seat: everybody but us, whoever has moods in that of this hand. There is no other way to them.
+    fn asked(&self, v: &View<'_>) -> Vec<Option<Them>> {
+        let moods = MOODS.lock().unwrap();
+        let one = |place: usize| match &self.them[place] {
+            Them::Folk(_) => Them::Folk(moods[&(self.session, place)].clone()),
+            x => x.clone(),
+        };
+        (0..v.num_players()).map(|p| (p != v.seat()).then(|| one(v.player_id(p).expect("a session") as usize - 1))).collect()
     }
 }
 
@@ -209,7 +263,7 @@ struct Beside {
     /// The number of the council that plays on, those of `doors` counted behind `all`; one more than the last is the plain file.
     on: usize,
     now: Option<On>,
-    them: Vec<Them>,
+    them: Table,
     session: u64,
     hand: u64,
     out: Arc<Mutex<std::fs::File>>,
@@ -315,7 +369,8 @@ impl Beside {
                 a
             })
             .collect();
-        let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &self.them[v.player_id(p).expect("a session") as usize - 1])).collect();
+        let asked = self.them.asked(v);
+        let them: Vec<Option<&Them>> = asked.iter().map(Option::as_ref).collect();
         let mut here = self.here.clone();
         let counts: Vec<i8> = here.iter().map(|x| *x as i8).collect();
         self.write(&s, us, &moves.iter().map(|m| Some(*m)).collect::<Vec<_>>(), &them, &took, &counts, (self.deals, self.seed(&s)), true);
@@ -348,7 +403,7 @@ impl Player for Beside {
     fn begin_session(&mut self, s: u64) {
         self.all.iter_mut().chain(&mut self.doors).for_each(|x| x.begin_session(s));
         (self.session, self.hand) = (s, 0);
-        self.them = Them::table(&self.kind, self.players, s);
+        self.them = Table::new(&self.kind, self.players, s);
     }
     fn begin_hand(&mut self, v: &View<'_>) {
         self.all.iter_mut().chain(&mut self.doors).for_each(|x| x.begin_hand(v));
@@ -389,7 +444,8 @@ impl Player for Beside {
             let bb = s.big_blind() as f64;
             let from = std::time::Instant::now();
             let (worth, errors, odd) = if each.len() > 1 {
-                let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &self.them[v.player_id(p).expect("a session") as usize - 1])).collect();
+                let asked = self.them.asked(v);
+                let them: Vec<Option<&Them>> = asked.iter().map(Option::as_ref).collect();
                 price(&s, us, &each, self.deals, self.seed(&s), &them, self.now.as_ref().expect("a hand has begun"))
             } else {
                 (vec![0.0], vec![0.0], 0)
@@ -423,15 +479,105 @@ impl Player for Beside {
     }
 }
 
+/// Prices an evening anew from its rows. The rows say what every council moved; only the one that plays on in the prices is asked again, because the prices need its notes.
+struct Again {
+    on: Adviser,
+    now: Option<On>,
+    rows: Arc<Vec<Vec<String>>>,
+    next: usize,
+    /// How many councils a row has, which of them moves, and which plays on.
+    councils: usize,
+    leads: usize,
+    plays: usize,
+    kind: String,
+    players: u64,
+    deals: u64,
+    them: Table,
+    session: u64,
+    hand: u64,
+    out: Arc<Mutex<std::fs::File>>,
+}
+
+impl Player for Again {
+    fn begin_session(&mut self, s: u64) {
+        self.on.begin_session(s);
+        (self.session, self.hand) = (s, 0);
+        self.next = self.rows.iter().position(|x| x[0] == s.to_string()).unwrap_or(self.rows.len());
+        self.them = Table::new(&self.kind, self.players, s);
+    }
+    fn begin_hand(&mut self, v: &View<'_>) {
+        self.on.begin_hand(v);
+        self.now = Some(On::Council(AsSeated::new(Arc::clone(self.on.council()), Some(self.on.frozen(v)))));
+    }
+    fn act(&mut self, v: &View<'_>) -> Action {
+        let on = self.on.act(v);
+        if !self.on.judged() {
+            return on;
+        }
+        let (s, us, n) = (blueprint::seat::visible_state(v), v.seat(), self.councils);
+        let live = (0..s.num_players()).filter(|&p| !s.is_folded(p)).count();
+        // There is no row where another council's door was shut, and then the table saw our file's move.
+        let home = |v| self.on.council().home(v, &s, &mut ActionProbs::new());
+        let Some(row) = self.rows.get(self.next) else { return home(v) };
+        let here = [self.session.to_string(), self.hand.to_string(), s.board().len().to_string(), live.to_string()];
+        if row[..4] != here || row[5 + self.plays] != word(&on) {
+            let at = |k: usize| row[k].parse::<u64>().expect("a number");
+            assert!((at(0), at(1)) > (self.session, self.hand) || (at(0), at(1)) == (self.session, self.hand) && at(2) >= s.board().len() as u64, "ANOTHER EVENING THAN THE ROWS' (another file, or other words?): {here:?} {} and {:?}", word(&on), &row[..5 + n]);
+            return home(v);
+        }
+        let mut row = row.clone();
+        self.next += 1;
+        let moves: Vec<Action> = row[5..5 + n].iter().map(|x| moved(x)).collect();
+        let each = different(moves.iter());
+        if each.len() > 1 {
+            let asked = self.them.asked(v);
+            let them: Vec<Option<&Them>> = asked.iter().map(Option::as_ref).collect();
+            let seed = mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64);
+            let from = std::time::Instant::now();
+            let (worth, errors, odd) = price(&s, us, &each, self.deals, seed, &them, self.now.as_ref().expect("a hand has begun"));
+            let bb = s.big_blind() as f64;
+            row[4] = odd.to_string();
+            for (k, m) in moves.iter().enumerate() {
+                let at = each.iter().position(|x| x == m).expect("it is there");
+                row[5 + n + k] = format!("{:.4}", (worth[at] - worth[0]) / bb);
+                row[5 + 2 * n + k] = format!("{:.4}", errors[at] / bb);
+            }
+            row[5 + 4 * n] = format!("{:.1}", from.elapsed().as_secs_f64() * 1e3);
+        }
+        writeln!(self.out.lock().unwrap(), "{}", row.join(",")).unwrap();
+        moves[self.leads]
+    }
+    fn end_hand(&mut self, v: &View<'_>) {
+        self.on.end_hand(v);
+        self.hand += 1;
+    }
+}
+
+/// The move that [`word`] wrote.
+fn moved(x: &str) -> Action {
+    match x {
+        "f" => Action::Fold,
+        "k" => Action::Check,
+        "c" => Action::Call,
+        x => Action::RaiseTo(x[1..].parse().expect("a raise")),
+    }
+}
+
 /// more_price FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS LEADS ON OUT THREADS WORDS@DICE...: LEADS and ON are the numbers, from 0, of the council that moves at the table and of the
 /// one that plays on in the prices (one more than the last: the plain file). A council that begins with `=` is written out in full behind it, on a FILE that may have a mend (`patch=`): neither FORM nor `trust=` is added.
 /// LEADS+DRAWS (`1+8`), for councils whose number 0 plays on: every council's own way through each hand is followed to its end. Where one leaves the table's way, both its own way and the one that
 /// LEADS goes on by are played on over the same DRAWS deals, and at each decision there the move is priced against number 0's (on a quarter of the deals). What a council wins more than LEADS by
 /// these rows is right to the letter in the mean, although another one plays on in the prices; without the `+` a council that stays in more hands than LEADS loses what it would win there
 /// (`docs/research/runs/council/rest/THE_EXAMS_RULER.md`). The doors don't matter: a shut one plays the file's move.
+/// more_price again ROWS FILE TABLE ...: an evening that is there already, ROWS, with the same words behind it as then: the same moves, priced anew ([`Again`]). Not with doors or ways.
 /// `?` instead of `=`, behind all the others: one that is only asked whether its door is open. Then a row has the file's move behind the councils', and at its end a 1 or a 0 for each such door.
 fn main() {
-    let a: Vec<String> = std::env::args().skip(1).collect();
+    let mut a: Vec<String> = std::env::args().skip(1).collect();
+    let rows = (a[0] == "again").then(|| {
+        a.remove(0);
+        let text = std::fs::read_to_string(a.remove(0)).expect("ROWS");
+        Arc::new(text.lines().map(|x| x.split(',').map(String::from).collect::<Vec<_>>()).collect::<Vec<_>>())
+    });
     let ([file, kind, players, seed, first, sessions, hands, deals, leads, on, out, threads], who) = a.split_first_chunk().expect("twelve words and the councils");
     let open = |x: &String| {
         if let Some(whole) = x.strip_prefix(['=', '?']) {
@@ -446,6 +592,24 @@ fn main() {
     };
     let first_door = who.iter().position(|x| x.starts_with('?')).unwrap_or(who.len());
     assert!(who[first_door..].iter().all(|x| x.starts_with('?')), "the doors stand behind the councils");
+    if let Some(rows) = rows {
+        let (n, leads, plays): (usize, usize, usize) = (who.len(), leads.parse().expect("no ways"), on.parse().unwrap());
+        assert!(first_door == n && plays < n && rows.iter().all(|x| x.len() == 6 + 4 * n), "rows of {n} councils without doors, and one of them plays on");
+        let (council, to) = (open(&who[plays]), Arc::new(Mutex::new(std::fs::File::create(out).expect("a file"))));
+        let (kind_, players, deals) = (kind.clone(), players.parse().unwrap(), deals.parse().unwrap());
+        let all = rows.len();
+        let to_ = Arc::clone(&to);
+        let us = Agent::new("again", move || {
+            let on = Adviser::new(Arc::clone(&council));
+            Box::new(Again { on, now: None, rows: Arc::clone(&rows), next: 0, councils: n, leads, plays, kind: kind_.clone(), players, deals, them: Table { them: vec![], session: 0 }, session: 0, hand: 0, out: Arc::clone(&to_) }) as Box<dyn Player>
+        });
+        let who = |session: u64| -> Vec<Agent> { Table::new(kind, players, session).agents() };
+        let config = SessionConfig { hands: hands.parse().unwrap(), threads: threads.parse().unwrap(), first: first.parse().unwrap(), ..SessionConfig::new(seed.parse().unwrap(), sessions.parse().unwrap()) };
+        play_sessions(&config, &[us], &who, &|_| {}).expect("a table");
+        let have = std::fs::read_to_string(out).expect("what was just written").lines().count();
+        assert_eq!(have, all, "ANOTHER EVENING THAN THE ROWS' (another file, or other words?): not every row came again");
+        return;
+    }
     let mut councils: Vec<_> = who.iter().map(open).collect();
     let doors = councils.split_off(first_door);
     let to = Arc::new(Mutex::new(std::fs::File::create(out).expect("a file")));
@@ -454,10 +618,66 @@ fn main() {
     assert!(ways == 0 || on == 0 && doors.is_empty(), "on the ways number 0 plays on, and no doors are asked about");
     let us = Agent::new("beside", move || {
         let [all, doors] = [&councils, &doors].map(|x| x.iter().map(|x| Adviser::new(Arc::clone(x))).collect());
-        Box::new(Beside { all, doors, file: Arc::clone(&councils[0]), kind: kind_.clone(), players, deals, leads, ways, here: vec![], alone: vec![], on, now: None, them: vec![], session: 0, hand: 0, out: Arc::clone(&to) }) as Box<dyn Player>
+        Box::new(Beside { all, doors, file: Arc::clone(&councils[0]), kind: kind_.clone(), players, deals, leads, ways, here: vec![], alone: vec![], on, now: None, them: Table { them: vec![], session: 0 }, session: 0, hand: 0, out: Arc::clone(&to) }) as Box<dyn Player>
     });
-    let who = |session: u64| -> Vec<Agent> { Them::table(kind, players, session).into_iter().map(Them::agent).collect() };
+    let who = |session: u64| -> Vec<Agent> { Table::new(kind, players, session).agents() };
     let config = SessionConfig { hands: hands.parse().unwrap(), threads: threads.parse().unwrap(), first: first.parse().unwrap(), ..SessionConfig::new(seed.parse().unwrap(), sessions.parse().unwrap()) };
     play_sessions(&config, &[us], &who, &|_| {}).expect("a table");
     eprintln!("decisions at which only a door that is asked about was open: {}", MISSED.load(Ordering::Relaxed));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// We call or check, whatever comes.
+    struct Calls;
+    impl Player for Calls {
+        fn act(&mut self, view: &View<'_>) -> Action {
+            view.check_or_call()
+        }
+    }
+
+    /// Every move of an evening, asked again of those whom [`Table::asked`] names in the hand. `start`: of the people as the evening found them instead. How many of the moves of somebody who is
+    /// 30 big blinds down or more come out otherwise, and how many there are.
+    fn otherwise(start: bool) -> (u64, u64) {
+        let (players, count) = (1317845, Mutex::new((0, 0, [0i64; 6])));
+        let seen = |x: arena::SessionSeen<'_>| {
+            let mut count = count.lock().unwrap();
+            let (table, s) = (Table::new("folk", players, x.session), &x.hand.state);
+            let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button()).expect("a hand that was played");
+            let mut at = State::new(&config, *s.deal()).expect("the same cards");
+            let us = x.ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+            let asked = table.asked(&View::new(&at, us, 0).with_ids(x.ids));
+            for m in s.history() {
+                let p = m.seat as usize;
+                if p != us {
+                    let (them, id) = (if start { &table.them[x.ids[p] as usize - 1] } else { asked[p].as_ref().expect("one of the others") }, x.ids[p] as usize);
+                    let again = them.act(&View::new(&at, p, x.seeds[p]));
+                    if count.2[id] <= -30 * s.big_blind() as i64 {
+                        count.0 += (again != m.action) as u64;
+                        count.1 += 1;
+                    }
+                }
+                at.apply(m.action).expect("a legal move");
+            }
+            for (p, &id) in x.ids.iter().enumerate() {
+                count.2[id as usize] += x.hand.payouts[p] as i64;
+            }
+        };
+        let config = SessionConfig { hands: 200, threads: 1, first: start as u64, ..SessionConfig::new(1322440, 1) };
+        play_sessions(&config, &[Agent::new("calls", || Box::new(Calls) as Box<dyn Player>)], &|s| Table::new("folk", players, s).agents(), &seen).expect("a table");
+        let count = count.into_inner().unwrap();
+        (count.0, count.1)
+    }
+
+    /// Whoever's evening has gone badly is asked in that mood: every move comes out as it was made at the table.
+    #[test]
+    fn who_has_lost_is_asked_in_that_mood() {
+        let (other, all) = otherwise(false);
+        assert!(other == 0 && all > 100, "{other} of {all} moves come out otherwise");
+        // And it matters: asked as if the hand were their first, they move otherwise here and there.
+        let (other, all) = otherwise(true);
+        assert!(other > 0, "none of {all} moves hangs on the mood: this test proves nothing");
+    }
 }

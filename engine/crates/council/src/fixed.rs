@@ -567,6 +567,9 @@ pub struct Weighing {
     pub margin: f64,
     /// The same for a move that raises more than the file's: a raise where it doesn't raise, or a bigger one ([`crate::agent::Trial::push`]). `None`: [`Weighing::margin`] too.
     pub push: Option<f64>,
+    /// The same where every kind must see the gain of a move that the average decides about ([`May::Agreed`]): what is taken off each kind's own figure, in its own errors
+    /// ([`crate::agent::Trial::each`]). `None`: as everywhere.
+    pub each: Option<f64>,
     /// How much a move's worth against copies of our file counts.
     pub hedge: f64,
     /// Every kind keeps this part of an equal say in the average, however little it foretold ([`crate::agent::Trial::keep`]).
@@ -601,7 +604,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, push: None, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
+        Weighing { agree: true, margin: 1.0, push: None, each: None, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
     }
 }
 
@@ -817,7 +820,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, push, hedge, keep, deals, allowed, by_file, raises, real_draws, ahead } = weighing;
+    let &Weighing { agree, margin, push, each: each_kind, hedge, keep, deals, allowed, by_file, raises, real_draws, ahead } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
@@ -939,7 +942,7 @@ pub fn judge_by<'a>(
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
                     let every = allowed.may(hands[hand], place.as_deref(), all[r.home], all[*a]) == May::Agreed;
                     if every {
-                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -care(r.home, *a) } * se).fold(f64::MAX, f64::min);
+                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -each_kind.unwrap_or(care(r.home, *a)) } * se).fold(f64::MAX, f64::min);
                         if !first {
                             *least = worst;
                         }

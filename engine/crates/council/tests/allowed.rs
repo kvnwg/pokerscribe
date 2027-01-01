@@ -137,6 +137,38 @@ fn a_move_that_every_kind_wants_is_the_only_one_of_its_sort() {
     }
 }
 
+/// `each=X`: only what is taken off each kind's own figure, where all of them must see the gain.
+#[test]
+fn each_kinds_own_error_counts_apart() {
+    let spots = spots(40);
+    let [usual, one, none, much, never] = ["", "&each=1", "&each=0", "&each=10", "&sizes=off"].map(|words| {
+        let sizes = if words == "&sizes=off" { "" } else { "&sizes=agree" };
+        council(&format!("&agree=off&hedge=0{sizes}{words}"))
+    });
+    let size = |home: Action, a: Action| matches!((home, a), (Action::RaiseTo(_), Action::RaiseTo(_))) && home != a;
+    let (mut with_it, mut without, mut other) = (0, 0, 0);
+    for s in &spots {
+        let (homes, moves) = answers(&none, s);
+        let [usual, one, much, never] = [&usual, &one, &much, &never].map(|c| answers(c, s).1);
+        assert_eq!(usual, one, "as without the word where the same is taken off everywhere");
+        // Ten errors are more than any gain here has.
+        assert_eq!(much, never, "nothing passes");
+        for (i, (&home, &a)) in homes.iter().zip(&moves).enumerate() {
+            if size(home, usual[i]) {
+                assert!(size(home, a), "what every kind wanted in spite of its error it wants without");
+                with_it += 1;
+            }
+            if size(home, a) {
+                without += 1;
+            } else {
+                assert_eq!(a, usual[i], "every other move as it was");
+                other += (a != home) as usize;
+            }
+        }
+    }
+    assert!(without > with_it && with_it > 0 && other > 0, "{with_it} {without} {other}");
+}
+
 /// All three off at once: it still folds more, but never bluffs, calls for a fold or takes another size.
 #[test]
 fn the_words_go_together() {
@@ -163,8 +195,10 @@ fn a_name_may_ask_for_them() {
     assert_eq!(more, Trial { agree: false, allowed: Allowed { bluffs: May::No, calls: May::Agreed, sizes: May::Agreed, ..Allowed::default() }, ..Trial::default() });
     let dice = Named::parse("file?salt=1&agree=off&deals=2&margin=0.7").expect("a name").trial;
     assert_eq!(dice, Trial { agree: false, deals: 2.0, margin: 0.7, ..Trial::default() });
+    let each = Named::parse("file?salt=1&agree=off&sizes=agree&margin=0.7&each=0").expect("a name").trial;
+    assert_eq!((each.each, each.margin, Trial::default().each), (Some(0.0), 0.7, None));
     // The other words of a trial aren't in reach of a name, and nothing here is without a fixed council.
-    for wrong in ["margin=0.7", "deals=2", "salt=1&margin=11", "salt=1&margin=-1", "salt=1&deals=0", "salt=1&deals=a", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
+    for wrong in ["margin=0.7", "deals=2", "salt=1&margin=11", "salt=1&margin=-1", "salt=1&agree=off&sizes=agree&each=-1", "salt=1&agree=off&each=0", "salt=1&sizes=agree&each=0", "each=0", "salt=1&deals=0", "salt=1&deals=a", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
         assert!(Named::parse(&format!("file?{wrong}")).is_err(), "{wrong}");
     }
 }

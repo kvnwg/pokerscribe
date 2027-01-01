@@ -43,7 +43,7 @@ impl<'a> Again<'a> {
         let deals = ahead.deals / LOOKS.iter().sum::<u64>() as f64;
         // As careful in blinds as with all the deals, not in errors: fewer deals have larger ones.
         let fewer = (deals / weighing.deals).sqrt();
-        let (margin, push) = (weighing.margin * fewer, weighing.push.map(|x| x * fewer));
+        let (margin, push, each) = (weighing.margin * fewer, weighing.push.map(|x| x * fewer), weighing.each.map(|x| x * fewer));
         Again {
             hands: hands.to_vec(),
             asked,
@@ -52,7 +52,7 @@ impl<'a> Again<'a> {
             moods: others.moods(),
             louder: others.loudest().and_then(|(kind, much)| Some((order.iter().position(|k| *k == kind)?, much))),
             file,
-            weighing: Weighing { margin, push, hedge: 0.0, deals, ahead: None, ..*weighing },
+            weighing: Weighing { margin, push, each, hedge: 0.0, deals, ahead: None, ..*weighing },
             seed,
             kept: RefCell::default(),
         }
