@@ -22,9 +22,9 @@ def x(file):
     for r in rows(file): by.setdefault(name(r["from"]), {})[r["block"]] = r["won"]
     f = by["file"]
     out = {}
-    for a in L: out[a] = est([by[a][b]["he"] - f[b]["he"] for b in f])
+    for a in (a for a in L if a in by): out[a] = est([by[a][b]["he"] - f[b]["he"] for b in f])
     print(file, "he wins from the file %.2f ± %.2f, more than the file in his chair %+.2f ± %.2f" % (*est([v["he"] for v in f.values()]), *est([v["he"] - v["the file"] for v in f.values()])))
-    print("X", {a: "%+.2f ± %.2f" % out[a] for a in L})
+    print("X", {a: "%+.2f ± %.2f" % v for a, v in out.items()})
     return out
 X = x("attack")
 try: x("alone")
