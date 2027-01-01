@@ -1585,9 +1585,9 @@
    "name": "a-book-before-the-flop-that-leans",
    "worth": "middle",
    "what": "Instead of asking several files before the flop, practise one answer book that wins most from a mix of them, with so much of our own file in it that nobody can take much from it",
-   "figure": "unknown; asking wins +1.96 ± 0.21 in the lab and gives +8.79 ± 0.30 to whoever knows it by heart",
+   "figure": "in the lab three quarters of trust is the pick (W +1.70 ± 0.04, X +3.56 ± 0.16; claude/mixed-pots-1, 1 January 2027); with the real files half the trust goes on (the-real-book-before-the-flop)",
    "where": "docs/research/runs/book/README.md on claude/mixed-pots-1",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/mixed-pots-1 (lab)",
    "look_again": "2027-01-02"
@@ -1617,12 +1617,12 @@
    "name": "the-real-book-before-the-flop",
    "worth": "big",
    "what": "The helper files' advice before the flop as a list beside our best bot's own file, asked once and for all, or practised so that it can't be turned against us: what does it win in whole hands, and what does somebody win who knows it?",
-   "figure": "one move at a time +3.18 +- 0.14; a page made in 15 minutes +1.71 +- 0.23 in whole hands among its own teachers. Strangers' tables and the price come from four machines today",
+   "figure": "lean 0.5 goes on: W +1.35 ± 0.02 over our file among strangers, X 1.82 ± 0.13 (2.5 allowed), read 1 January 2027, 17:45 UTC; all others fail by X",
    "where": "docs/research/runs/book/REAL.md",
    "state": "running",
-   "who": "the queue, machines 18, 16, 17 and 10; the manager reads it once",
+   "who": "the machines' list: book-lean50-s on 17, a second training on 18 (book-lean50b*); then whole evenings on machine 17, or everywhere once the owner lets the page be stored",
    "waits_for": [],
-   "look_again": "2027-01-01"
+   "look_again": "2027-01-03"
   },
   {
    "name": "players-who-come-and-go",

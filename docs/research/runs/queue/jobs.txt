@@ -299,6 +299,11 @@ book-lean75b | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book lean lean75
 book-lean75b-w | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book tables lean75b
 book-lean75b-x | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book attack lean75b
 book-rest-s | 18 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean75b asked raised quarter equal1 equal3 equal10
+# 2e'. The page that goes on, half the trust, is trained once more from another seed (../book/REAL.md, "The luck of one training")
+book-lean50b | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book lean lean50b 0.5 1323606 240 --trust 10000 --late 1
+book-lean50b-w | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book tables lean50b
+book-lean50b-x | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book attack lean50b
+book-lean50b-s | 18 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean50b
 # 2b0. The books choose among our own moves, whole evenings at the four strong tables against the form of the refused exam, which stays (../lean_on_several/EQUALS.md, changed when v was read): ten of its 25 packs were played before KNOWN.md said no on 1 January 2027, 11:13 UTC; the rest is off the list
 choose-bot-1 | 2 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | SET=inside TURN=yes ARMS=equals SEED_AT=1323641 TABLES=bot EVENINGS=80 MACHINE=1/5 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 choose-second-1 | 3 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | SET=inside TURN=yes ARMS=equals SEED_AT=1323641 TABLES=second EVENINGS=80 MACHINE=1/5 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
@@ -332,10 +337,7 @@ folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
 folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4
 folk-3 | 14 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 3/4
 folk-4 | 15 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 4/4
-# 5. Asking the helper files before the flop too, with our best bot's own file (../strong_map/BEFORE.md): a whole table each, two hours or so
-before-outside | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
-before-second | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
-before-small | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
+# 5. Asking the helper files before the flop too, with our best bot's own file (../strong_map/BEFORE.md): a whole table each, two hours or so (1 January, 17:47 UTC: off the list, since ../book/REAL.md has measured the same in whole hands with the page `asked`)
 # 5b. A book before the flop with the real files: how fast and how big is the program there? (../book/README.md on claude/mixed-pots-1): practice seeds, an hour, nothing counts
 book-try | 18 | 2c2d778f717129c30536191ecdd99fd329413527 | @book try
 # 6. Lean on the file he plays most like? (../strong_map/WHOM.md): twelve blocks of 40,000 hands, three quarters of an hour each
@@ -356,6 +358,6 @@ public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f
 # 9. What is today's bot worth against people nobody made up, without relatives among its models, and beside a strong one it has never met? (../review_2026_12_31/night/PLAN.md on claude/fresh-eyes-1): 202 core hours, 3.3 hours of 17 machines
 night-kit | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | edf3e7483026459cbe6451560895f90e0b749736 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
 # 10. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
-latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
+latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-05T00:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
 # 11. A crowd remembered from earlier evenings (../council/crowd/README.md): 17 packs of every line and table, nearly four hours each
 crowd | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d51f8edf1cf83b4b46efbd7242b2428015b5240c | @crowd {N}/17
