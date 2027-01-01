@@ -10,7 +10,8 @@ QUEUE = Path(__file__).resolve().parents[3] / "docs/research/runs/queue"
 AT = "docs/research/runs/queue"
 
 KIT = """#!/bin/bash
-# A kit: starts detached, and `look` says how it stands.
+# A kit: starts detached, and `look` says how it stands, if it is told of which set.
+[ "${WHERE:-}" = "bot=1,2 small=3" ] || { echo "NOT STARTED: WHERE=..."; exit 1; }
 if [ "${1:-}" = look ]; then if [ -e "$HOME/kit.over" ]; then echo "over: ALL ITS ROWS ARE THERE, 2 blocks"; echo "IT DOESN'T RUN."; else echo "It runs."; fi; exit 0; fi
 [ "$MACHINE" = 3/17 ] && [ "$WHERE" = "bot=1,2 small=3" ] && [ "$COMMIT" = "$(git rev-parse HEAD)" ] && [ "$BRANCH" = mine ] && [ -z "${W:-}" ] || exit 1
 echo started >> "$HOME/kit.starts"; (sleep 2; touch "$HOME/kit.over") > /dev/null 2>&1 &

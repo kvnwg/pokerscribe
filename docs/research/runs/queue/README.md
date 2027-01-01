@@ -28,5 +28,5 @@ Machine 18 is `claude/next-tree-lines-4`, which sat in no exam and played [`BRAK
 ## For whoever makes a job
 
 - **A script that stays in front** (best): it finds its files by their sha256, plays, and leaves everything in `$OUT`. It gets `N`, the machine's number, and `BRANCH`. Exit code 0 only if everything is there. Started again it begins anew.
-- **A kit that starts detached:** the same start line must go on after a stop, `SCRIPT look` must say `It runs` at the start of a line while it does, and `ALL ITS ROWS ARE THERE` (or BLOCKS) once it is through. It pushes to `BRANCH` itself.
+- **A kit that starts detached:** the same start line must go on after a stop, `SCRIPT look` (called with the same X=Y words as the start) must say `It runs` at the start of a line while it does, and `ALL ITS ROWS ARE THERE` (or BLOCKS) once it is through. It pushes to `BRANCH` itself.
 - Nothing may need an answer, a key or money. Every file is checked by its sha256, and a few practice hands with a known check number come before the first counted one.

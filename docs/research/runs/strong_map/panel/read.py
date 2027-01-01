@@ -15,6 +15,7 @@ import tarfile
 
 TABLES = {"bot": "the outside bot", "second": "`second`", "small": "`small`", "think": "five of ours, who think"}
 STRANGERS = ("bot", "second", "small")
+WEAK = ("formula", "amateur", "learned")       # only in the evenings of ../../lean_on_several/evenings; there our own hands alone are counted
 LAB = "mean-of-four"    # the arm that the lab has shown: it goes on unless another one beats it
 OWN = {"lean-half": "half-own", "lean-most": "lean-own", "mean-on-lean": "lean-own"}     # who leans on other files too: the same with our own file alone, which goes on in his place unless he beats it
 AHEAD = 2.0             # by so many errors, evening by evening
@@ -69,7 +70,7 @@ def gather(places):
                 assert all(a["odd"] == 0 for a in r["arms"]), (name, r["number"], "the bot says something else when it is asked than when it plays")
                 for w, a in zip(names, r["arms"]):
                     # Chips, 100 to the blind, averaged over our own hands and those of the others (`all`), and the same by street.
-                    got = [x / r["hands"] for x in (a["ways"][2], *a["streets"][1:])]
+                    got = [x / r["hands"] for x in (a["ways"][1 if what in WEAK else 2], *a["streets"][1:])]
                     # Two machines may have played the same evening: then to the same figure.
                     assert out.setdefault(w["arm"], {}).setdefault(what, {}).setdefault(r["number"], got) == got, (place, name, r["number"])
                     if "steps" in a:

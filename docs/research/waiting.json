@@ -196,6 +196,10 @@
   "the-owner-on-real-people": {
    "what": "The owner says whether players made of real people and crowds written blind may count in future exams (the review of 31 December, decision D1)",
    "happened": null
+  },
+  "free-read": {
+   "what": "FREE.md is read: how much trust without the brake, also at a stranger who thinks and at weak players (runs/lean_on_several/FREE.md)",
+   "happened": null
   }
  },
  "items": [
@@ -1473,32 +1477,44 @@
    "name": "the-brake-inside-the-thinking",
    "worth": "big",
    "what": "`inside=river`: the moves that our book hardly ever makes are held back before the river is solved, not cut out afterwards. Beside it: no brake where the bot leans, or one for bets and raises alone",
-   "figure": "first looks at practice size: an enemy who knows everything wins about 13 bb/100 less on the river, among copies and at a stranger's, and we win what we won before when leaning. Being played: BRAKE.md; planned: INSIDE.md, the same 60,000 hands, after tonight's exam. After a yes: the turn and the flop (their solver needs the same mask), the three weak kinds, whole evenings",
+   "figure": "BRAKE.md, read once at 02:24 UTC on 1 January: once the thinking leans it needs no brake at all; three quarters of trust without it win 2.14 +- 0.18 more on the river than tonight's form, and who knows everything wins 6.91 +- 0.40 less. So the brake inside rests; FREE.md plays it once, at three quarters",
    "where": "docs/research/runs/lean_on_several/INSIDE.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the manager, claude/next-tree-lines-4",
-   "look_again": "2027-01-01"
+   "state": "waiting",
+   "waits_for": [
+    "free-read"
+   ],
+   "who": null
   },
   {
-   "name": "lean-more-with-the-brake-inside",
+   "name": "lean-more-without-the-brake",
    "worth": "big",
-   "what": "Trust our books at 0.65, 0.75 or 0.9 instead of 0.5 on the river, now that the brake can stand inside the solve",
-   "figure": "0.75 wins +1.27 more than 0.5 on the river among strong strangers; with the brake after the solve the enemy who knows everything won 11.2 more than today, which is why it was left out",
-   "where": "docs/research/runs/lean_on_several/MORE_LEAN.md",
+   "what": "How much trust in our books is best on the river now that no brake is needed (0.5, 0.65, 0.75, 0.85), does it hold at a strong stranger who thinks, and is it harmless at weak players",
+   "figure": "0.75 without the brake is 2.14 +- 0.18 ahead of tonight's form at three strong tables (BRAKE.md); 28 machine hours for the rest",
+   "where": "docs/research/runs/lean_on_several/FREE.md",
    "state": "running",
-   "who": "the queue (docs/research/runs/queue), after INSIDE's blocks; the manager reads it once",
+   "who": "the queue (docs/research/runs/queue) after the exam, 32 blocks; the manager reads them once",
    "look_again": "2027-01-01"
   },
   {
    "name": "lean-on-the-turn-to-its-end",
    "worth": "big",
-   "what": "On the turn leaning brings a third of what it brings on the river. Does it bring more if the other player also goes on from the round's end as our file does, with the brake inside the solve, and with more trust?",
+   "what": "On the turn leaning brings a third of what it brings on the river. Does it bring more without the brake, with more trust, and if the other player also goes on from the round's end as our file does?",
    "figure": "unknown; 48 core hours",
    "where": "docs/research/runs/lean_on_several/ENDS.md",
    "state": "running",
-   "who": "the queue of the free machines, from about 05:30 UTC on 1 January",
+   "who": "the queue of the free machines, after FREE.md's blocks on 1 January",
    "waits_for": [],
+   "look_again": "2027-01-01"
+  },
+  {
+   "name": "whole-evenings-without-the-brake",
+   "worth": "big",
+   "what": "The whole bot plays whole evenings at four strong tables with the trust that FREE.md lets go on, on the turn and the river, beside tonight's form; who wins is the next exam's bot",
+   "figure": "about 20 machine hours for the arms at 0.65 and 0.75",
+   "where": "docs/research/runs/lean_on_several/evenings/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the queue (docs/research/runs/queue) right behind FREE.md's blocks, 17 machines; the manager reads it once, after FREE.md",
    "look_again": "2027-01-01"
   },
   {
@@ -1580,7 +1596,7 @@
    "name": "a-strong-stranger-who-thinks",
    "worth": "middle",
    "what": "Leaning was only ever tried against strong files that don't think. The same rivers with `second` thinking on top",
-   "figure": "unknown; 3 to 5 core hours. Accept if lean 0.5 is still 2 errors ahead of today's river, else the pages say \"against bots that don't think\"",
+   "figure": "unknown; 8 blocks of an hour (FREE.md, part 2). Accept if lean 0.5 is still 2 errors ahead of today's river, else the pages say \"against bots that don't think\". Real strong players sit beside this table, not beside the ones that don't think (real_strong/LEANING.md)",
    "where": "docs/research/runs/lean_on_several/THINKING_STRANGER.md",
    "state": "running",
    "who": "the queue (docs/research/runs/queue), after tonight's exam; the manager reads it once",
@@ -1590,11 +1606,10 @@
    "name": "do-real-strong-players-play-like-our-books",
    "worth": "big",
    "what": "Whose picture of a real strong player's river move is better, our five files' or our thinking's? Leaning has ground there only if it is the files'",
-   "figure": "unknown; about 3 core hours",
+   "figure": "Read once, 1 January 2027, 02:08 UTC: the books have ground. Mark of the five files' mean less that of our thinking +0.050 +- 0.006 over Pluribus and the five professionals (5,991 river moves); +0.040 +- 0.008 at a stranger who thinks, +0.12 to +0.16 at those who don't",
    "where": "docs/research/runs/real_strong/LEANING.md",
-   "state": "running",
-   "who": "the manager's own machine",
-   "look_again": "2027-01-01"
+   "state": "done",
+   "who": "the manager's own machine"
   },
   {
    "name": "new-opponents-written-blind",

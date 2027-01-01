@@ -9,8 +9,8 @@ import sys
 from math import sqrt
 
 TABLES = ["outside", "second", "small"]
-FORMS = {"a": "half, today's brake", "b": "a, and he goes on from the end as our file does", "c": "half, brake inside", "d": "three quarters, brake inside", "e": "d, and he goes on as our file does"}
-ASKED = [("b", "a", "the round's end"), ("c", "a", "the brake inside"), ("d", "c", "more trust"), ("e", "d", "the round's end at more trust"), ("e", "a", "all together")]
+FORMS = {"a": "half, today's brake", "b": "a, and he goes on from the end as our file does", "c": "half, no brake", "d": "three quarters, no brake", "e": "d, and he goes on as our file does", "f": "three quarters, brake inside"}
+ASKED = [("b", "a", "the round's end"), ("c", "a", "no brake"), ("d", "c", "more trust"), ("e", "d", "the round's end at more trust"), ("d", "a", "no brake and more trust"), ("e", "a", "all together"), ("f", "d", "the brake inside in place of none")]
 
 
 def figure(by, hands):
@@ -49,7 +49,7 @@ def yes(all_three, each):
 
 
 def brake(all_three, each):
-    """Is the brake inside free of charge on the turn?"""
+    """Is it free of charge on the turn to have no brake?"""
     m, e = all_three
     if m - 2 * e > -0.2 and not any(a + 2 * b < -0.2 for a, b in each):
         return "IT COSTS NOTHING"

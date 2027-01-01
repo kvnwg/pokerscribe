@@ -6,8 +6,8 @@ T="read=never-all-in+near-all-in+tiny-first&map=1" S="read=never-all-in+near-all
 FIVE="patched:blueprint:$B/five/small.bps?tables=$A/k200&$T|$B/five/big-raises.patch?from=1.6"
 THINKS="streets=turn+river&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"
 FOUR=; for x in near:k60n elder:k60e other:k40o coarse:k12c; do FOUR="$FOUR&lean-on=$B/${x%:*}/small.bps?tables=$A/${x#*:}"; done
-lean() { echo "over:$1$THINKS&lean=$2$FOUR&lean-streets=turn$3@$FIVE"; }      # the forms a to e of ENDS.md
-ALSO="$(lean "" 0.5 "");$(lean "" 0.5 "&lean-ends=on");$(lean "inside=turn&" 0.5 "");$(lean "inside=turn&" 0.75 "");$(lean "inside=turn&" 0.75 "&lean-ends=on")"
+lean() { echo "over:$1$THINKS&lean=$2$FOUR&lean-streets=turn$3@$FIVE"; }      # the forms a to f of ENDS.md
+ALSO="$(lean "" 0.5 "");$(lean "" 0.5 "&lean-ends=on");$(lean "" 0.5 "&lean-known=0");$(lean "" 0.75 "&lean-known=0");$(lean "" 0.75 "&lean-known=0&lean-ends=on");$(lean "inside=turn&" 0.75 "")"
 for k in $BLOCKS; do for table in ${TABLES:-small second outside}; do
   case $table in
     outside) others="plcp:$(readlink -f "$B/outside")/B-small.plcp?tables=$(readlink -f "$B/outside")/buckets-200" seed=$((1323161 + SHIFT));;

@@ -1,5 +1,7 @@
 # Does leaning also beat a strong player who thinks?
 
+**Changed on 1 January 2027 at 02:30 UTC, before any of its hands was played:** 40,000 hands instead of 20,000, and the ways are those of [FREE.md](FREE.md), part 2 (a as below; no brake at 0.5, 0.65 and 0.75) instead of g, h and i. The rule for way a is the one below. [`real_strong/LEANING.md`](../real_strong/LEANING.md) says why this table matters most: real strong players move more like somebody who thinks than like a book.
+
 **Plan, 1 January 2027, committed before the first counted hand** (test E5 of the review of 31 December, `../review_2026_12_31/REPORT.md`). $0, free machines. It adopts nothing.
 
 **Like you're five.** Our new trick wins from strong players by guessing that they play a bit like our books. Until now almost all of them just read from a book and never stopped to think. A really strong player thinks. Does the trick still win from him?

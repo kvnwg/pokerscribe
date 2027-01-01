@@ -11,7 +11,8 @@
 # TABLES=bot (or second,small,think ...): only these tables. Only their files are asked for, the shares are counted within them (1/2 and 2/2 for the machines that play `bot`, 1/7 to 7/7 for those that play the others), and folder and pack have their names in them: say TABLES= with look and stop too.
 # TURN=yes: the arms that lean (`late` in arms.txt) do it on the turn too, and not on the river alone. All machines of a set alike; the rows say it, and read.py takes no set with both.
 # EVENINGS=...: how long the check is; read.py says it with the pick, and again if the check has to be longer. ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
-# SET=inside: the evenings of ../../lean_on_several/evenings (its own arms.txt, seeds and rows; 80 evenings a table unless EVENINGS says otherwise). ARMS, TABLES, TURN, MADE as for the pick.
+# SET=inside: the evenings of ../../lean_on_several/evenings (its own arms.txt, seeds and rows; 80 evenings a table unless EVENINGS says otherwise). ARMS, TABLES, TURN, MADE as for the pick. Every arm there is held straight against its first one,
+# tonight's form, in one chair, both with the council of tonight's exam (MORE). TABLES=formula,amateur,learned: the exam's three weak kinds, evenings of 300 hands; only where they are named.
 # SET=try: a few evenings of all arms on practice seeds, never counted; read.py says the noise and the hours from them.
 # The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
 set -uo pipefail; ARMS=${ARMS:-} TABLES=${TABLES:-}
@@ -25,7 +26,8 @@ while read -r letter arm _; do for x in ${ARMS//,/ }; do [ "$x" != "$letter" ] &
 [ "$(wc -w <<< "$ARMS_HERE")" = "$(wc -w <<< "${ARMS//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$ARMS_HERE" | grep . | uniq -d)" ] || fail "ARMS=h, or b,c,d: letters or names of arms.txt, each once"
 if [ -z "$ARMS_HERE" ] || [ "$ARMS_HERE" = "$ALL" ]; then ARMS_HERE=$ALL TAG=; fi
 TABLES_HERE= AT=
-for t in second small think bot; do for x in ${TABLES//,/ }; do [ "$x" != $t ] || { TABLES_HERE+="$t " AT+=${AT:+-}$t; }; done; done
+WEAK=; [ "$SET${OF:-}" != inside ] && [ "${OF:-}" != inside ] || WEAK="formula amateur learned"
+for t in second small think bot $WEAK; do for x in ${TABLES//,/ }; do [ "$x" != $t ] || { TABLES_HERE+="$t " AT+=${AT:+-}$t; }; done; done
 [ "$(wc -w <<< "$TABLES_HERE")" = "$(wc -w <<< "${TABLES//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$TABLES_HERE" | grep . | uniq -d)" ] || fail "TABLES=bot, or second,small,think: each once"
 if [ -z "$AT" ] || [ "$AT" = second-small-think-bot ]; then TABLES_HERE="second small think bot " AT=; fi
 sits() { [[ " $TABLES_HERE" == *" $1 "* ]]; }      # is this table played here?
@@ -122,6 +124,7 @@ O="read=never-all-in+near-all-in&map=1"; T="read=never-all-in+near-all-in+tiny-f
 FILE="patched:blueprint:$FIVE?tables=$FIVE_CARDS&$T|$P"
 COUNCIL="council:$FIVE?tables=$FIVE_CARDS&$T&patch=$P&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0&door=0.02&fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off"
 THINK="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01&unless=lost@$FILE"
+MORE=; [ -z "$WEAK" ] || MORE="&deals=2&margin=0.7"      # what tonight's exam adds to the council (../../exam/pieces)
 # Each arm is this bot with other files asked, or leant on, while its council is shut (SHUT), less the bot itself; all arms on the same cards.
 declare -A WORDS SHUT SHAS HOW
 while read -r _ arm all; do
@@ -130,29 +133,35 @@ while read -r _ arm all; do
     street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river
     ends=; [[ "$form" != *:ends ]] || ends="&lean-ends=on" form=${form%:ends}      # he goes on from the end of the turn as our file does, with the same chance
     brake=; [[ "$form" != *:inside ]] || brake="inside=$street&"; [[ "$form" != *:all ]] || brake="inside=flop+turn+river&"      # the brake stands inside the solves of these streets, whether they lean or not
+    free=; [[ "$form" != *:free ]] || free="&lean-known=0"      # the solves that lean have no brake at all
     word=adviser-and; [[ "$form" != lean=* ]] || word=lean-on
     its=; for x in $who; do its+="&$word=${HIS[$x]:-}?tables=${GROUPS_OF[$x]:-}"; [[ "+$shas=" == *"+$x="* ]] || shas+="${shas:++}$x=${SHA[$x]:-}"; done
     case $form in
-      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$ends$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }${brake:+, ${brake%&}}${ends/&/, }";;
+      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$free$ends$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }${brake:+, ${brake%&}}${free/&/, }${ends/&/, }";;
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
     esac
   done <<< "${all// + /$'\n'}"
   WORDS[$arm]=$words SHUT[$arm]=$shut SHAS[$arm]=$shas HOW[$arm]=$how
 done < <(rows_of $F)
-ARMS=; for a in $ARMS_HERE; do ARMS+="${ARMS:+,}more:both:hands=posterior@river:$COUNCIL|over:${WORDS[$a]}${SHUT[$a]}&$THINK than both:hands=posterior@river:$COUNCIL|over:$THINK"; done
+bot() { echo "both:hands=posterior@river:$COUNCIL$MORE|over:${1:+${WORDS[$1]}${SHUT[$1]}&}$THINK"; }      # with an arm, or the bot itself
+LESS=; [ -z "$WEAK" ] || { LESS=$(rows_of $F | awk 'NR==1{print $2}'); [[ " $ARMS_HERE" != *" $LESS "* ]] || stop "$LESS is what the others are held against: ARMS= without it"; }
+ARMS=; for a in $ARMS_HERE; do ARMS+="${ARMS:+,}more:$(bot $a) than $(bot $LESS)"; done
 # Who is asked goes into the rows; a machine that has other files than the rows from before doesn't play on.
 who=$(for a in $ARMS_HERE; do echo "{\"arm\":\"$a\",\"how\":\"${HOW[$a]}\",\"asks\":\"${SHAS[$a]}\"}"; done)
 [ ! -s "$OUT/arms.jsonl" ] || [ "$(cat "$OUT/arms.jsonl")" = "$who" ] || stop "the rows from before asked other files"
-echo "$who" > "$OUT/arms.jsonl"; echo "{\"set\":\"$SET\",\"evenings\":$EVENINGS,\"made\":\"$MADE\"}" > "$OUT/set.jsonl"
+echo "$who" > "$OUT/arms.jsonl"; echo "{\"set\":\"$SET\",\"evenings\":$EVENINGS,\"made\":\"$MADE\"${LESS:+,\"less\":\"$LESS\"}}" > "$OUT/set.jsonl"
 declare -A TABLE=([bot]="${BOT:+strong:plcp:$BOT?tables=${BOT_CARDS:-}}" [small]="${SMALL:+strong:blueprint:$SMALL?tables=${SMALL_CARDS:-}&$O}" [second]="${SECOND:+strong:blueprint:$SECOND?tables=${SECOND_CARDS:-}&$O}"
+  [formula]=formula [amateur]=amateur [learned]=learned
   [think]="minds:over:$THINK")      # five of our own bot with its council shut, which among five of its kind it is
 [ -z "${LAB:-}" ] || [[ "${BOT:-}" != *.bps ]] || TABLE[bot]="strong:blueprint:$BOT?tables=$BOT_CARDS&$O"      # any file of ours in the outside bot's place
 for t in "${!TABLE[@]}"; do sits "$t" || TABLE[$t]=; done
 play() { # WHAT SEED FIRST COUNT HANDS
-  "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" --hands "$5" --pairs 150 --ways all --own-parts 40 --last-cards 24 --each no --steps yes --threads 4 < /dev/null; }
+  local how="--hands $5 --pairs 150 --ways all --own-parts 40 --last-cards 24"
+  case $1 in formula|learned) how="--players 1316691 --hands $(($5 * 2)) --pairs 20 --ways own --own-parts 20 --whole-from 10";; amateur) how="--players 1316691 --hands $(($5 * 2)) --pairs 20 --ways own --own-parts 20 --whole-from 5";; esac      # as the exam plays them
+  "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" $how --each no --steps yes --threads 4 < /dev/null; }
 declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163 [inside]=1323041)
 # Before anything else two hands of practice with every arm: a file, a card group or a word that isn't right shows here, in the first minutes.
-for t in second bot small think; do [ -z "${TABLE[$t]}" ] || break; done
+for t in second bot small think $WEAK; do [ -z "${TABLE[$t]}" ] || break; done
 [ -e "$W/works" ] || { play $t 1322170 0 1 2 > "$W/first.txt" 2> "$W/first-said.txt" && [ -s "$W/first.txt" ] && touch "$W/works" && say "the first two hands of practice played, with ${ARMS_HERE% } at $t"; } || stop "the first hands didn't play: $(tail -c 200 "$W/first-said.txt" | tr '\n' ' ')"
 # The clock, with the check, on machine 1 alone: 30 hands, one move after the other, with nothing else running. (Without the council the words of SHUT have nothing to ask for: it is always shut.)
 clock() {
@@ -164,7 +173,7 @@ clock() {
 # The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT, each table EVENINGS evenings from number 1,000 on.
 blocks() {
   local e t x=${SIZE:-4} s=${SEED[$SET]}
-  for ((e = 0; e < EVENINGS; e += x)); do for t in second:1 small:2 think:3 bot:0; do ! sits "${t%:*}" || echo "${t%:*}:$((s + ${t#*:})):$((1000 + e)):$x"; done; done; }
+  for ((e = 0; e < EVENINGS; e += x)); do for t in second:1 small:2 think:3 bot:0 ${WEAK:+formula:4 amateur:5 learned:6}; do ! sits "${t%:*}" || echo "${t%:*}:$((s + ${t#*:})):$((1000 + e)):$x"; done; done; }
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 wrong=; clock || { wrong="the clock"; say "THE CLOCK DIDN'T RUN: $(tail -c 150 "$W/clock.txt" | tr '\n' ' ')"; }
 i=0 have=0 due=0 longest=0; say "it plays until $(date -u -d "@$end" +%FT%H:%MZ) at the latest"

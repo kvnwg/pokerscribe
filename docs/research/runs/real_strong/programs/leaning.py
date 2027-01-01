@@ -1,4 +1,5 @@
-"""Reads the rows of ../LEANING.md by its rule: python3 -B -I leaning.py OUT [noise]. `noise`: how many moves there are and the errors, never a mean."""
+"""Reads the rows of ../LEANING.md by its rule: python3 -B -I leaning.py OUT [noise] [turn]. `noise`: how many moves there are and the errors, never a mean.
+`turn`: the moves on the turn, from a folder that STREET=turn has made."""
 import json
 import math
 import os
@@ -6,7 +7,7 @@ import sys
 
 NAMES = ["own", "near", "elder", "other", "coarse"]
 TABLES = {"real": "the real hands", "outside": "the outside bot", "second": "`second`", "small": "`small`", "thinks": "`second`, who thinks"}
-RIVER = 3
+TURN, RIVER = 2, 3
 
 
 def mark(chances, kind):
@@ -14,12 +15,12 @@ def mark(chances, kind):
     return 1 - sum((p - (k == kind)) ** 2 for k, p in enumerate(chances))
 
 
-def moves(path):
-    """Every river move in a pot of two: (session, side, is there a bet to answer, the marks of each file, of the books together, of the thinking)."""
+def moves(path, street_asked=RIVER):
+    """Every river (or turn) move in a pot of two: (session, side, is there a bet to answer, the marks of each file, of the books together, of the thinking)."""
     for line in open(path):
         session = json.loads(line)
         for _, street, side, kind, _, chances, left, asked in session["moves"]:
-            if street == RIVER and left == 2:
+            if street == street_asked and left == 2:
                 *files, thinks = chances
                 assert len(files) == len(NAMES), path
                 books = [sum(f[k] for f in files) / len(files) for k in range(3)]
@@ -38,14 +39,14 @@ def mean(pairs):
     return m, math.sqrt(sum((s - m * c) ** 2 for c, s in groups.values()) * k / max(1, k - 1)) / n, n
 
 
-def main(folder, noise):
+def main(folder, noise, street=RIVER):
     d = {}
     for t, name in TABLES.items():
         path = os.path.join(folder, t + ".jsonl")
         if not os.path.exists(path):
             print(f"{t}: not there")
             continue
-        done, rows = os.path.exists(os.path.join(folder, t + ".done")), list(moves(path))
+        done, rows = os.path.exists(os.path.join(folder, t + ".done")), list(moves(path, street))
         group = (lambda s: s // 2) if t == "real" else (lambda s: s)
         sides = [("Pluribus", [0]), ("the five professionals", [1]), ("all real players", [0, 1])] if t == "real" else [(name, [1])]
         for who, which in sides:
@@ -69,4 +70,4 @@ def main(folder, noise):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "noise" in sys.argv[2:])
+    main(sys.argv[1], "noise" in sys.argv[2:], TURN if "turn" in sys.argv[2:] else RIVER)

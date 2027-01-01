@@ -43,10 +43,11 @@ work() { # ID COMMIT WHAT...
   [ "${1:-}" != kit ] || { kit=1; shift; }
   script=${1:?nothing to do}; shift
   if [ "${script:0:1}" = @ ]; then git show "refs/kit/queue:$AT/jobs/${script:1}.sh" > "$W/said/$id.sh" && script=$W/said/$id.sh || return 1; fi
-  ( cd "$tree" && exec env -u MACHINE -u W -u LIST -u REMOTE -u PAUSE -u AFTER -u REPO OUT="$W/out/$id" N="$MACHINE" BRANCH="$BRANCH" ${also[@]+"${also[@]}"} bash "$script" "$@" ) || return 1
+  does() ( cd "$tree" && exec env -u MACHINE -u W -u LIST -u REMOTE -u PAUSE -u AFTER -u REPO OUT="$W/out/$id" N="$MACHINE" BRANCH="$BRANCH" ${also[@]+"${also[@]}"} bash "$script" "$@" )
+  does "$@" || return 1
   [ -n "$kit" ] || return 0
-  while (cd "$tree" && bash "$script" look) | grep -q "^It runs"; do sleep "$PAUSE"; done
-  (cd "$tree" && bash "$script" look) | grep -E "ALL ITS [A-Z ]*ARE THERE"; }
+  while grep -q "^It runs" <<< "$(does look)"; do sleep "$PAUSE"; done      # with the job's own X=Y words: some kits have a folder for each set of them
+  grep -E "ALL ITS [A-Z ]*ARE THERE" <<< "$(does look)"; }
 [ -z "$AFTER" ] || { say "it waits for: $AFTER"; until bash -c "$AFTER" > /dev/null 2>&1; do sleep "$PAUSE"; done; say "the wait is over"; }
 push "QUEUE, MACHINE $MACHINE: IT BEGINS, $(df -BG --output=avail "$W" | tail -n 1 | tr -d ' G') GB of disk are free" || say "THE FIRST PUSH DIDN'T GO THROUGH"
 idle=
