@@ -2,6 +2,8 @@
 
 **Plan, 1 January 2027, committed before the first hand, and before [INSIDE.md](../INSIDE.md), [MORE_LEAN.md](../MORE_LEAN.md) and [ENDS.md](../ENDS.md) (added at 01:00 UTC) were read.** $0, free machines. It adopts nothing. **It starts only after a yes there, with the arms that those three let through.**
 
+**Changed on 1 January 2027 at 02:30 UTC, before the first hand,** because [BRAKE.md](../BRAKE.md) found that the thinking needs no brake once it leans. The arms without a brake are new, and they play in the place of those with the brake inside: f always; of v, w, x and y the share that [FREE.md](../FREE.md) lets go on, and beside it the next smaller one; h, i or j if [ENDS.md](../ENDS.md) says yes to the round's end (`b less a` or `e less d`), with that share (for y: j). m, n, o, p, q, r, s and u play only if the brake inside wins in FREE.md or ENDS.md. The rule below is the same for all of them; "half the trust" in its third line means v and h too. Whoever isn't shown harmless at the weak kinds in FREE.md plays them with the council in front before an exam.
+
 **Like you're five.** Two tests ask about the last card alone: does our new safety rule work, and may we trust our books more with it? If they say yes, the whole bot plays whole evenings that way against strong players. Only then does it go into an exam.
 
 ## What is played
@@ -19,6 +21,11 @@ Our best bot [`next`](../../exam/told/FROZEN_NEXT.md), to the letter, with leani
 | r) `nearly-inside` | 0.9 | as m |
 | s) `half-ends` | 0.5 | as m, and he goes on from the end of the turn as our file does (`lean-ends=on`) |
 | u) `most-ends` | 0.75 | as s |
+| v) `half-free` | 0.5 | nowhere: the turn's and the river's solves have no brake (`lean-known=0`) |
+| w) `more-free` | 0.65 | as v |
+| x) `most-free` | 0.75 | as v |
+| y) `nearly-free` | 0.85 | as v |
+| h) `half-free-ends`, i) `more-free-ends`, j) `most-free-ends` | 0.5, 0.65, 0.75 | as v, and he goes on from the end of the turn as our file does |
 
 - **Who plays:** f; m if INSIDE.md says yes to way g; the one share that MORE_LEAN.md picks (q, n or r); of the largest share that is let through the form with the flop (o or p; for 0.65 and 0.9 there is none); and if ENDS.md says yes to `b less a` or `e less d`, the form with the round's end of the nearest share at or under the one let through (s or u).
 - **Where:** five of the outside bot, of `second`, of `small`, of our own bot that thinks. 80 evenings of 150 hands a table, on cards that nobody has used (1,323,041 to 044).

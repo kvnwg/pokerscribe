@@ -1,5 +1,7 @@
 # Lean more, now that the brake is inside?
 
+**Rests since 1 January 2027, 02:30 UTC, before any of its hands was played.** [BRAKE.md](BRAKE.md) found that no brake at all is needed once the thinking leans: three quarters of trust without it win 2.14 ± 0.18 more, and who knows everything wins 6.91 ± 0.40 less. [FREE.md](FREE.md) asks the same question that way, and keeps 0.75 with the brake inside for comparison. Everything below stands as it was written.
+
 **Plan, 1 January 2027, committed before the first counted hand, and before any hand of [INSIDE.md](INSIDE.md) was played.** $0, free machines. It adopts nothing.
 
 **Like you're five.** Our bot guesses that strong players play a bit like our books, and wins from that guess. The more it trusts the guess, the more it wins: at half trust 1.5 per 100 hands on the last card, at three quarters 2.8. But at three quarters somebody who knows everything about us wins 11 more from us, so we stopped at half. If the new safety rule takes those 11 away again, we may trust more.

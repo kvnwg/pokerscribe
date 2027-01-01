@@ -1,4 +1,6 @@
-# The turn: what comes after it, the brake inside, and more trust
+# The turn: what comes after it, no brake, and more trust
+
+**Changed on 1 January 2027 at 02:30 UTC, before any of its hands was played,** because [BRAKE.md](BRAKE.md) found that on the river the thinking needs no brake once it leans: the forms c, d and e have no brake (they had it inside the solve), and f is new. The rule is the same, with one line more for f.
 
 **Plan and rule, 1 January 2027, 01:00 UTC, before the first counted hand.** $0. It changes no bot; what says yes here goes into the whole evenings ([`evenings/`](evenings/README.md)).
 
@@ -18,19 +20,20 @@ Turn decisions in pots of two, five of the outside bot, of `second` and of `smal
 | --- | --- | --- | --- |
 | a | 0.5 | after the solve, as in the exam of 31 December | he picks freely |
 | b | 0.5 | after the solve | **`lean-ends=on`** |
-| c | 0.5 | **inside the solve** ([INSIDE.md](INSIDE.md)) | he picks freely |
-| d | **0.75** | inside | he picks freely |
-| e | 0.75 | inside | `lean-ends=on` |
+| c | 0.5 | **none** (`lean-known=0`) | he picks freely |
+| d | **0.75** | none | he picks freely |
+| e | 0.75 | none | `lean-ends=on` |
+| f | 0.75 | inside the solve ([INSIDE.md](INSIDE.md)) | he picks freely |
 
 Seeds 1,323,161 (the outside bot), 162 (`second`), 163 (`small`), practice 36 above. Twelve blocks of 9,000 hands on the free machines ([the queue](../queue/README.md)).
 
 ## The rule (read once, when all twelve blocks are there: [`turn_read.py`](turn_read.py))
 
-- **b less a, d less c, e less d, e less a: YES** if over 0 by 2.5 errors at the three tables together and at none 2 errors behind. **NO** if one table is 2 errors behind, or if the figure plus 2 errors is under 0.15 (too little to care). Between: not sure; then 36,000 fresh hands a table more, read together with these at 2.7 errors.
-- **c less a** asks whether the brake inside is free of charge on the turn: **yes** if the figure less 2 errors is over -0.2 and no table is clearly 0.2 behind; **it costs** if the figure plus 2 errors is under -0.2 or a table is clearly that far behind.
+- **b less a, d less c, e less d, d less a, e less a, f less d: YES** if over 0 by 2.5 errors at the three tables together and at none 2 errors behind. **NO** if one table is 2 errors behind, or if the figure plus 2 errors is under 0.15 (too little to care). Between: not sure; then 36,000 fresh hands a table more, read together with these at 2.7 errors.
+- **c less a** asks whether it is free of charge on the turn to have no brake: **yes** if the figure less 2 errors is over -0.2 and no table is clearly 0.2 behind; **it costs** if the figure plus 2 errors is under -0.2 or a table is clearly that far behind.
 - The whole evenings decide, not this page. A yes only says which words sit there.
 
-**What I expect (the manager):** b less a about +0.1, c less a about 0, d less c about +0.2, all together perhaps +0.3.
+**What I expect (the manager):** b less a about +0.1, c less a about 0, d less c about +0.3, f less d about 0, all together perhaps +0.5.
 
 ## What it can't say
 

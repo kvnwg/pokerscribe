@@ -1,5 +1,7 @@
 # THE BRAKE INSIDE THE THINKING: hold the rare moves back before we think, not after
 
+**Rests since 1 January 2027, 02:30 UTC, before any of its hands was played.** [BRAKE.md](BRAKE.md) found that the thinking needs no brake at all once it leans, and that it wins more with more trust. By the rule below the way that wins more goes on, and at half the trust none of this page's ways can win as much. [FREE.md](FREE.md) plays the brake inside once, at three quarters of trust; if it is better there than no brake, this page comes back. Way i (the brake inside without leaning) is only for a bot that doesn't lean. Everything below stands as it was written.
+
 **Plan, 31 December 2026, committed before the first counted hand.** $0, free machines. It adopts nothing.
 
 **Like you're five.** On the last card our bot thinks out a whole plan: "with these cards I bet, with those I sometimes bluff". An old rule then crosses out every move that its book almost never makes. But the plan was made with those moves in it. Cross out the bluffs afterwards and the rest no longer fits: now everybody who knows us knows that a bet is never a bluff. The new way tells the bot **first** which moves it may not make. Then it makes the best plan it can without them.

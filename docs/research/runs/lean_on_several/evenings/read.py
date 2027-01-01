@@ -10,9 +10,10 @@ SPEC = importlib.util.spec_from_file_location("panel_read", os.path.join(os.path
 panel = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(panel)
 BASE = "lean-half"
-SHARE = {BASE: 0.5, "half-inside": 0.5, "half-all": 0.5, "more-inside": 0.65, "most-inside": 0.75, "most-all": 0.75, "nearly-inside": 0.9, "half-ends": 0.5, "most-ends": 0.75}
+SHARE = {BASE: 0.5, "half-inside": 0.5, "half-all": 0.5, "more-inside": 0.65, "most-inside": 0.75, "most-all": 0.75, "nearly-inside": 0.9, "half-ends": 0.5, "most-ends": 0.75,
+         "half-free": 0.5, "more-free": 0.65, "most-free": 0.75, "nearly-free": 0.85, "half-free-ends": 0.5, "more-free-ends": 0.65, "most-free-ends": 0.75}
 FLOP = ("half-all", "most-all")
-ENDS = ("half-ends", "most-ends")
+ENDS = ("half-ends", "most-ends", "half-free-ends", "more-free-ends", "most-free-ends")
 
 
 def apart(one, other):
@@ -27,7 +28,7 @@ def takes(arm, each, D):
         return False, "behind at " + ", ".join(behind)
     if SHARE[arm] > SHARE[BASE]:
         return D[0] > 0 and D[0] >= 2 * D[1], "more trust: 2 errors over nothing are asked"
-    return D[0] - 2 * D[1] > -0.5, "the brake inside: not half a blind behind, its error included, is asked"
+    return D[0] - 2 * D[1] > -0.5, "no more trust: not half a blind behind, its error included, is asked"
 
 
 def goes_on(rows):
