@@ -1,6 +1,6 @@
 # Whom does the tighter line shut out, and could they come in without the cheat?
 
-**Status, 31 December 2026, 22:51 UTC: the plan, before its first figure.** Section 3, `gut` and the lock, is new (the manager's word of 22:49). $0, the lab's files, this container, after the weak rounds of [README.md](README.md) (about midnight, or about 01:15 UTC if their errors ask for 16 rounds more). For the owner's choice between 10 + 0.2, 0.15 and 0.1.
+**Status, 1 January 2027, 09:22 UTC: who it shuts is read ([below](#what-came-out-1-january-0921-utc)).** It is the loose ones of the folk, by what they do after the flop and by the cards they show; a few of them make up nearly all of the cost. Of the three remedies B (floors) is out. A (a fifth kind) and C (each kind's own spread) let the folk back in at no more than 0.6 bb/100, and now have to show that the costume stays out. `gut` is being played. Before that the plan, as it stood on 31 December, 22:51 UTC: $0, the lab's files, this container, after the weak rounds of [README.md](README.md) (about midnight, or about 01:15 UTC if their errors ask for 16 rounds more). For the owner's choice between 10 + 0.2, 0.15 and 0.1.
 
 **Like you're five:** the door asks "do you play like any weak player I know?" The robot knows four sorts. Some real people play like none of the four, so a stricter door sends them away, and we lose their money. Who are they? And if the robot gets to know a fifth sort, or allows each sort the slips that are natural to it, do they come in, and does the man in the costume stay out?
 
@@ -70,6 +70,49 @@ What today's line costs at `gut` against no line stands beside it: that is a pri
 **The exam's new form** (deals=2, margin=0.7) can't be had from the same prices, because it goes another way through the hands. It would be a leader of its own at five `gut`, 64 evenings more, about an hour and a half. It is played last, if the night has room.
 
 **The remedies of section 2 are held against `gut` too:** one that saves the folk and still shuts `gut` out isn't one. The same measure as at the folk: at least half of the hands of `gut` that 10 + 0.1 shuts and 10 + 0.2 doesn't come back, by the silent reader on the 64 evenings of five, read once with the check people.
+
+## What came out (1 January, 09:21 UTC)
+
+**Like you're five:** the door sends away the players who join in all the time. They play wilder after the flop than any player the robot knows, and when they show their cards it is often something nobody expected. The quiet ones get in at any line.
+
+Every evening played again is the priced one: the same decisions, and every one on the same side of each line (256 evenings; the first check stopped at 20 decisions of somebody who stood on a line to the fourth digit, and is exact now). Prices: the new form, the council playing on.
+
+**How far over is how many?** Share of hands x players over the line when the hand begins:
+
+| | 10 + 0.2 | 10 + 0.15 | 10 + 0.1 |
+|---|---:|---:|---:|
+| the folk (48 evenings) | 13.2 ± 2.0% | 18.3 ± 2.2% | 25.8 ± 2.3% |
+| `formula` | 0.1% | 0.9% | 2.5% |
+| `amateur` | 2.0% | 5.2% | 11.3% |
+| `learned` | 2.1% | 4.6% | 9.7% |
+| our kinds' own people: G, T, D, R | 3.7, 0.8, 0.1, 1.5% | 6.5, 1.8, 0.7, 3.7% | 13.1, 5.2, 1.9, 8.5% |
+
+10 + 0.1 would even send away real people of our kind G in one hand of eight.
+
+**What surprises:** bits in 100 hands over what the kind that fits best expected: the folk's moves before the flop -0.8 ± 0.7, their moves after it **+3.6 ± 0.4**, the cards they show **+3.1 ± 0.4**. So not how they choose their hands, but what they do with them later.
+
+**Which people** (240 of the folk; what the lines lose by them, bb/100 of an evening):
+
+| | hands over 10 + 0.1 | 10 + 0.15, door alone | 10 + 0.1, door alone | 10 + 0.15, both locks | 10 + 0.1, both locks |
+|---|---:|---:|---:|---:|---:|
+| the tight third (in 21% of the hands) | 4.8% | +0.08 | -0.23 | +0.33 | -0.09 |
+| the middle (32%) | 21.7% | +0.57 | +0.60 | +0.88 | +2.44 |
+| **the loose third (50%)** | **49.8%** | **+1.21** | **+1.42** | **+3.18** | **+5.11** |
+
+Wild or tame matters little. 45% of the people are never over 10 + 0.1; the tenth with the most have 35% of all such hands. Five of the 240 people make 1.6 of the 1.8 bb/100 that 10 + 0.1 costs by the door alone, so that figure hangs on a handful. (These are the first 48 evenings; over all 96 the lines cost the folk less: 0.9 and 1.2, [README.md](README.md).)
+
+**The remedies,** on the same 48 evenings:
+
+| | the folk shut out | given back | costs at the folk, door alone | `formula`, `amateur`, `learned` shut out |
+|---|---:|---:|---:|---:|
+| 10 + 0.2, today | 13.2% | | | 0.1, 2.0, 2.1% |
+| 10 + 0.1 | 25.8% | | 1.8 ± 0.9 | 2.5, 11.3, 9.7% |
+| **B,** floors, at 10 + 0.159 (the costume under it as often as under 10 + 0.1: 28%) | 21.7% | **32%** | 1.9 ± 0.9 | 0.7, 5.4, 5.4% |
+| **A,** five kinds, at 10 + 0.11 (set on the folk) | 13.3% | 99% | 0.5 ± 0.4 | 2.1, 9.2, 7.9% |
+| **C,** 10 + 2.0 spreads (set on the folk) | 13.4% | 98% | 0.6 ± 0.3 | 0.4, 3.5, 2.6% |
+
+- **B is out:** it gives back a third, and half was asked for. A kind's own people hardly cost it anything in the mean (-0.05 to 0.00 bits a hand), so there is nothing to take off. What grows is the scatter, and that is C's idea.
+- **A and C are set on the folk here,** so "given back" says nothing yet; it says that there is a line at which they let the folk in and the weak kinds with them (condition 2 holds for both, for C with much room). **What decides is the costume.** Next: 40 of his evenings beside `second` with the silent reader in our chair, for the two numbers that his rows don't have. Then each of them gets the line under which he is as often as under 10 + 0.1 (28.5% of his hands), and only that line's figures at the folk count.
 
 ## The rule
 

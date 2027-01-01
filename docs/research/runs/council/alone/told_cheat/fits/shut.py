@@ -91,8 +91,8 @@ def load(folder, kind):
 
 
 def same(part, prices):
-    """Is every evening the one that was priced? The sums against those written then, the decisions, and what the lines cost against tighter.py's own count."""
-    n = 0
+    """Is every evening the one that was priced? The sums against those written then, the decisions, and on which side of each line they lie."""
+    n = edge = 0
     for path in sorted(Path(part).glob("*-bits.csv")):
         e = Evening(path)
         e.path = path.parent / f"{e.name}.csv"
@@ -103,11 +103,16 @@ def same(part, prices):
         rows = [x.split(",") for x in (Path(prices) / f"{e.name}.csv").read_text().split()]
         new = [x.split(",") for x in e.path.read_text().split()]
         assert [(a[0], a[1], a[2], int(a[3]), a[5], a[6]) for a in rows] == [(b[0], b[1], b[2], int(b[3]).bit_count(), b[4], b[5]) for b in new], f"{path}: other decisions"
-        for rate in RATES[1:]:
-            his = 100 / e.n * sum(float(a[7]) for a in rows if a[9] == "0" and float(a[10]) > rate)
-            assert abs(his - cost(e, prices, ("rate", rate))) < 0.3, f"{path}: 10 + {rate} costs {his} there"
+        for rate in RATES:
+            over = shut(e, ("rate", rate))
+            for a, b in zip(rows, new):
+                here = any(over[int(b[1]), p] for p in range(5) if int(b[3]) >> (p + 1) & 1)
+                # The rows have the rate with four digits: who stands exactly on a line there can be a hair over it here.
+                on = a[10] == f"{rate:.4f}"
+                edge += on and here
+                assert on or here == (float(a[10]) > rate), f"{path}: hand {b[1]} is on the other side of 10 + {rate}"
         n += 1
-    print(n, "evenings are the priced ones")
+    print(n, f"evenings are the priced ones, every decision on the same side of each line ({edge} a hair over one are written as standing on it)")
 
 
 def who(shut_, prices):
