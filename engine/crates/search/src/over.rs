@@ -251,6 +251,8 @@ impl Named {
                 }
                 "at" => rule.get_or_insert_default().at = Spots::parse(value)?,
                 "only" => rule.get_or_insert_default().only = Only::parse(value)?,
+                "inside" if value == "river" => rule.get_or_insert_default().inside = true,
+                "inside" => return Err(format!("inside={value}: river")),
                 "unless" if value == "odd" => rule.get_or_insert_default().unless_odd = true,
                 "unless" if value == "lost" => rule.get_or_insert_default().unless_lost = true,
                 "unless" => return Err(format!("unless={value}: odd or lost")),
@@ -281,7 +283,7 @@ impl Named {
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, tiny, many, more-turn, more-river, adviser, lean, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, inside, unless, tiny, many, more-turn, more-river, adviser, lean, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -293,8 +295,11 @@ impl Named {
         }
         match (&mut known, rule) {
             (Some(known), Some(rule)) => known.rule = rule,
-            (_, Some(_)) => return Err("only=, at=, upto= and unless= go with known=".into()),
+            (_, Some(_)) => return Err("only=, at=, upto=, inside= and unless= go with known=".into()),
             _ => {}
+        }
+        if known.is_some_and(|n: Near| n.rule.inside && (n.rule.unless_odd || n.rule.upto > 0.0 || near.is_some() || guess.safe.is_some())) {
+            return Err("inside= goes with known= alone on the river: with no unless=odd, upto=, step=, anchor= or safe= beside it".into());
         }
         if near.is_some() && (guess.safe.is_some() || known.is_none() && (flop || turn) || known.is_some() && !(flop || turn)) {
             return Err("step= and anchor= are for streets=river, or for the river beside known= on the streets before it, and neither goes with safe=".into());
@@ -546,7 +551,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The same searcher with `unless=odd`, to the last digit the one that name asks for. The two share what they have solved: up to the first raise of
     /// somebody else's by a size the strategy doesn't make they play alike, so of two that sit side by side only one thinks there.
     pub fn resting(&self) -> Result<Over<S>, String> {
-        let near = self.near.filter(|n| n.way == Way::Known && !n.rule.unless_odd).ok_or("unless=odd goes with known=, once")?;
+        let near = self.near.filter(|n| n.way == Way::Known && !n.rule.unless_odd && !n.rule.inside).ok_or("unless=odd goes with known=, once, and not with inside=")?;
         Ok(Over { near: Some(Near { rule: Rule { unless_odd: true, ..near.rule }, ..near }), caches: Arc::clone(&self.caches), ..self.beside(None) })
     }
 
@@ -852,7 +857,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// what [`Over::plan`] gives them.
     fn solve_once<'a>(&'a self, public: &PublicState<'_>, menus: &Wider<'_>, inputs: &Inputs<'a>, extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
         // A river near the file, one that leans on files, the safeguard and a solve against the clock hang on more than the question below says.
-        let plain = extras.anchor.is_none() && extras.restrict.is_none() && extras.safe.is_none() && extras.bound.deadline.is_none();
+        let plain = extras.anchor.is_none() && extras.bar.is_none() && extras.restrict.is_none() && extras.safe.is_none() && extras.bound.deadline.is_none();
         let Some(solved) = self.solved.as_ref().filter(|_| plain) else { return self.solve(menus.street, menus, inputs, extras) };
         let start = table_key(public, inputs.start.history().len(), menus.street);
         let words = (start, menus.street, menus.more, inputs.searcher, &inputs.extras, extras.bound, self.leaves.is_some(), &self.settings);
@@ -960,6 +965,30 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         }
     }
 
+    /// `inside=river`: what [`Over::keep_known`] would cut at a decision of the searcher's, as moves that a hand doesn't have in the solve
+    /// ([`crate::solve::Bar`]). `None`: the rule rests there. It has to say the same as `keep_known`, which still runs after the solve.
+    #[allow(clippy::too_many_arguments)]
+    fn barred(&self, tree: &StreetTree, id: usize, combos: &[usize], me: usize, menus: &Wider<'_>, inputs: &Inputs<'_>, least: f64, rule: Rule) -> Option<Vec<bool>> {
+        let node = &tree.nodes[id];
+        let Kind::Decision { player, actions, .. } = &node.kind else { return None };
+        let silent = self.leaves.as_ref().filter(|l| rule.unless_lost || !l.own_stacks(&PublicState::new(inputs.start)));
+        if *player != me || !rule.at.holds(Spot::of(&PublicState::new(&node.state))) || silent.is_some_and(|l| !l.follows(&PublicState::new(&node.state))) {
+            return None;
+        }
+        let file = self.read_rows(tree, &inputs.extras, id, combos);
+        let chance = self.with_the_lent(&file, &node.state, actions, &menus.only(&node.state), combos).unwrap_or_else(|| file.clone());
+        let k = actions.len();
+        let mut out = vec![false; file.len()];
+        for ((row, file), chance) in out.chunks_exact_mut(k).zip(file.chunks_exact(k)).zip(chance.chunks_exact(k)) {
+            let gone: Vec<bool> = (0..k).map(|a| rule.only.holds(actions[a]) && chance[a] < least).collect();
+            // As in `known_as`: a hand for which the file has no such move at all keeps everything.
+            if (0..k).filter(|&a| !gone[a]).map(|a| file[a]).sum::<f64>() > 0.0 {
+                row.copy_from_slice(&gone);
+            }
+        }
+        Some(out)
+    }
+
     /// The file's chances at a decision, `file`, with one for each of the sizes that the searcher has there and the file hasn't (`mine`): with each hand the
     /// chance by which such a bet of somebody else's is read, a mix of the file's nearest smaller and nearest larger size ([`nearest`]). Nothing is taken from the
     /// other moves for it. `None` where there is no such size.
@@ -1062,6 +1091,13 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                     };
                     if lean.is_some() {
                         bounded.restrict = Some(&leaned);
+                    }
+                    // The brake inside the solve ([`Rule::inside`]).
+                    let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.inside && street == Street::River);
+                    let least = lean.as_ref().and_then(|l| l.0.words().known).or(known.map(|n| n.floor)).unwrap_or(0.0);
+                    let bar = |t: &StreetTree, id: usize, c: &[usize]| self.barred(t, id, c, player, &menus, &inputs, least, known.expect("asked").rule);
+                    if known.is_some() && least > 0.0 {
+                        bounded.bar = Some(&bar);
                     }
                     match self.solve_once(public, &menus, &inputs, bounded) {
                         Ok(mut s) => {
@@ -1531,6 +1567,11 @@ mod tests {
         assert_eq!(rule("known=0.01&only=raises"), Ok(Rule { only: Only::Raises, ..Rule::default() }));
         assert_eq!(rule("upto=0.05&only=rest&known=0.01"), Ok(Rule { only: Only::Rest, upto: 0.05, ..Rule::default() }));
         assert_eq!(rule("known=0.01&unless=odd"), Ok(Rule { unless_odd: true, ..Rule::default() }));
+        assert_eq!(rule("inside=river&known=0.01&only=raises"), Ok(Rule { inside: true, only: Only::Raises, ..Rule::default() }));
+        for bad in ["inside=river", "known=0.01&inside=yes", "known=0.01&inside=river&unless=odd", "known=0.01&inside=river&upto=0.05", "known=0.01&inside=river&safe=0.5"] {
+            assert!(near(bad).is_err(), "{bad}");
+        }
+        assert!(Named::parse("streets=turn+river&known=0.01&inside=river@call").is_ok() && Named::parse("streets=turn+river&known=0.01&anchor=4&inside=river@call").is_err());
         let at = rule("known=0.01&at=lead+raised").unwrap().at;
         assert_eq!(Spot::ALL.map(|s| at.holds(s)), [true, false, false, false, false, true]);
         let guarded = Named::parse("streets=river&known=0.01&safe=0.5@call").unwrap();
@@ -1767,6 +1808,32 @@ mod tests {
             }
         }
         assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
+    }
+
+    /// `inside=river`: the same moves are left out as without the word, but the solve knew of it, so the others are not just what the free solve gave them.
+    #[test]
+    fn the_brake_inside_the_rivers_solve() {
+        let state = river(325);
+        let play = |near: &str| both(&toy("blind=0.2").staying(Named::parse(&format!("streets=river{near}@x")).unwrap().near), &state);
+        let (free, file, after, inside) = (play(""), play("&anchor=1000000&floor=0.000000001"), play("&known=0.11"), play("&known=0.11&inside=river"));
+        let (mut left_out, mut moved) = (0, 0.0f64);
+        for (((free, file), after), inside) in free.iter().zip(&file).zip(&after).zip(&inside) {
+            assert!((inside[1].total() - 1.0).abs() < 1e-5);
+            for &(a, p) in free[1].as_slice() {
+                let (cut, now) = (after[1].prob(a), inside[1].prob(a));
+                if file[1].prob(a) < 0.11 {
+                    assert_eq!((cut, now), (0.0, 0.0), "{a:?}");
+                    left_out += usize::from(p > 0.01);
+                }
+                moved = moved.max((now - cut).abs());
+            }
+        }
+        println!("{left_out} rare moves left out by both; the others differ by up to {moved:.3}");
+        assert!(left_out > 100 && moved > 0.05, "{left_out} {moved}");
+        // For bets and raises alone no rare one is left either.
+        let raises = play("&known=0.11&only=raises&inside=river");
+        let rare = |x: &(Action, f64), file: &ActionProbs| matches!(x.0, Action::RaiseTo(_)) && file.prob(x.0) < 0.11 && x.1 > 0.0;
+        assert!(file.iter().zip(&raises).all(|(file, raises)| !raises[1].as_slice().iter().any(|x| rare(x, &file[1]))));
     }
 
     #[test]

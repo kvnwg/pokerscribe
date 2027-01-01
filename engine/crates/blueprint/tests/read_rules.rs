@@ -46,6 +46,7 @@ fn rules_are_named_and_split_from_a_file_name() {
             tiny_first_folds: false,
             small_folds_many: false,
             big_between: false,
+            coin: 0,
         }
     );
     let near = ReadRules {
@@ -884,6 +885,54 @@ fn nearest_reads_a_raise_as_the_likelier_of_the_two_whatever_the_draw() {
         if readings.len() == 2 { by_lot += 1 } else { exact += 1 }
     }
     assert!(by_lot > 100, "{by_lot} raises read by lot, {exact} not");
+}
+
+/// `coin-N`: the draw that reads a raise between two of the menu's belongs to whoever knows the number. Without one it is the old public draw to the
+/// letter, one number always reads one hand the same way, two numbers read it apart, and over many numbers each reading comes as often as the
+/// mapping says. What is told by both readings doesn't change.
+#[test]
+fn a_private_coin_reads_odd_raises_by_its_own_fair_draws() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let ours = "never-all-in+near-all-in+tiny-first+coin-907";
+    assert_eq!(ReadRules::parse(ours).unwrap().name(), ours);
+    assert_eq!(ReadRules::parse("coin-907").unwrap(), ReadRules { coin: 907, ..ReadRules::default() });
+    for wrong in ["coin", "coin-", "coin-0", "coin--1", "coin-x", "coin-1.5"] {
+        assert!(ReadRules::parse(wrong).is_err_and(|e| e.contains("coin-NUMBER")), "{wrong}");
+    }
+    let with = |coin| table_play(&solver).with_read_rules(ReadRules { coin, ..ReadRules::default() });
+    let (public_coin, old) = (table_play(&solver), table_play(&solver).with_translation_seed(0x5053_5441_424C_4550));
+    let (a, again, b) = (with(907), with(907), with(908));
+    let many: Vec<_> = (1..=400).map(with).collect();
+    let mut rng = Rng::new(37);
+    let (mut odd, mut apart, mut from_old) = (0, 0, 0);
+    let (mut lower, mut said, mut spread) = (0.0, 0.0, 0.0);
+    for hand in 0..300 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+        let raise = real.legal_actions().raise.unwrap();
+        real.apply(Action::RaiseTo(raise.min_to + rng.below((raise.max_to - raise.min_to + 1) as usize) as u32)).unwrap();
+        let public = PublicState::new(&real);
+        let readings = public_coin.decision_points_mapped(&public);
+        assert_eq!(public_coin.reading(&public), old.reading(&public));
+        assert_eq!(a.reading(&public), again.reading(&public));
+        assert_eq!(a.decision_points_mapped(&public), readings);
+        let point = a.decision_point(&public);
+        if readings.len() == 1 {
+            assert_eq!((point, b.decision_point(&public)), (Some(readings[0].0), Some(readings[0].0)));
+            continue;
+        }
+        odd += 1;
+        assert!(readings.iter().any(|r| Some(r.0) == point));
+        apart += usize::from(point != b.decision_point(&public));
+        from_old += usize::from(point != public_coin.decision_point(&public));
+        lower += many.iter().filter(|m| m.decision_point(&public) == Some(readings[0].0)).count() as f64;
+        said += 400.0 * readings[0].1;
+        spread += 400.0 * readings[0].1 * (1.0 - readings[0].1);
+    }
+    assert!(odd > 100 && apart > odd / 10 && from_old > odd / 10, "{odd} odd raises, {apart} read apart by two coins, {from_old} not as the public one");
+    assert!((lower - said).abs() < 4.0 * f64::sqrt(spread), "the lower reading came {lower} times, {said} are its share, ± {}", f64::sqrt(spread));
 }
 
 /// `tiny_check`: a tiny first bet after the flop is answered as a check would be, a raise where a bet was, a call where a check was, never a
