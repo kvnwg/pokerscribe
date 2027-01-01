@@ -170,7 +170,7 @@ def who(shut_, prices):
 
 
 def costume(settle):
-    """The costume's evenings at today's line beside `second`: hands x kinds, what stood when each hand began."""
+    """The costume's evenings at today's line beside `second`: hands x kinds, his bits before each hand, without a floor."""
     out = []
     for path in sorted(Path(settle).glob("second/*/told/fits_*.csv")):
         by = {}
@@ -180,11 +180,9 @@ def costume(settle):
     return out
 
 
-def steps_of(before):
-    """Each hand's step from sums that never fall below 0. Where a sum is 0 afterwards the step was at least so far down, and a sum with a floor, never above it, is 0 there too."""
-    x = np.diff(before, axis=0)
-    x[before[1:] == 0] = -1e9
-    return x
+def stood(before, floors=0):
+    """What the lock had against him when each hand began. The rows hold the sums without a floor at 0 (`bits` of fill.rs), the lock's never fall below it; `floors` go from each hand's step as in `shut`."""
+    return np.concatenate([np.zeros((1, 4)), floored(np.diff(before, axis=0), np.zeros(4) + floors)])
 
 
 def floors_of(at):
@@ -212,9 +210,10 @@ def remedy(shut_, prices, settle):
     print("floors, bits a hand of each kind's own people:", " ".join(f"{k} {f:+.3f}" for k, f in zip("GTDR", floors)))
     him = costume(settle)
     h = np.arange(len(him[0]))
-    door = lambda rate: np.mean([(x.min(axis=1) <= 10 + rate * h).mean() for x in him])
+    plain = [stood(x) for x in him]
+    door = lambda rate: np.mean([(x.min(axis=1) <= 10 + rate * h).mean() for x in plain])
     target = door(0.1)
-    sums = [np.concatenate([np.zeros((1, 4)), floored(steps_of(x), np.array(floors))]) for x in him]
+    sums = [stood(x, np.array(floors)) for x in him]
     let = lambda rate: np.mean([(x.min(axis=1) <= 10 + rate * h).mean() for x in sums])
     rates = np.arange(-0.1, 0.4, 0.001)
     b = max((r for r in rates if let(r) <= target), default=rates[0])
@@ -247,7 +246,7 @@ def equal(shut_, prices, reads, settle):
             old.setdefault(int(r["session"]), []).append([float(r["bits" + k]) for k in "GTDR"])
     before = lambda x: np.concatenate([np.zeros_like(x[:1]), x[:-1]])
     for s, x in him.items():
-        off = max(off, np.abs(before(x[..., 4])[:, :4] - np.array(old[s])).max())
+        off = max(off, np.abs(before(x[..., 4])[:, :4] - stood(np.array(old[s]))).max())
     print(f"{len(him)} evenings of the costume with the silent reader; his sums are {off:.3f} bits at most from those of the old rows")
     if off > 0.01:
         sys.exit("other evenings than the old ones: nothing is read")
