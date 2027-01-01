@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 08:30 UTC: the plan, its rule and its [settings](#settings-written-before-the-first-counted-hand) are written, the program is ready for the real files ([below](#the-program-for-the-real-files)), and the first leaning book and the asking books are trained; the second leaning book and the tables are running.**
+1 January 2027, $0. **Status, 10:55 UTC: read once at 10:50 UTC, p = 0.5 is BETWEEN ([below](#the-result-for-p--05)). So p = 0.75 and 0.25 follow.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -53,6 +53,32 @@ Figures in bb/100. **W** is what a play wins more than the file at the three tab
 
 In practice (100,000 hands a table, book of 47 million rounds with `--late 0`) the leaning book was ahead of the file at the outside bot's (+0.97 ± 0.09) and at A's (+1.38 ± 0.08), and a little behind at B's (-0.23 ± 0.08) and at the coarse stranger's (-0.17 ± 0.08); the asking was ahead at all four (+2.14, +3.96, +0.95, +1.11, each ± 0.15). The rule isn't changed for that.
 
+## The result for p = 0.5
+
+Read once, 1 January 2027, 10:50 UTC, by [`read.py`](read.py). **BETWEEN, and both trainings say the same.** bb/100 with one standard error.
+
+**1. What does it win?** More than our file, on the same cards:
+
+| Table | The file itself | Asking, everywhere | Asking, after a raise | Leaning, first | Leaning, second |
+| --- | --- | --- | --- | --- | --- |
+| Outside bot (300,000 hands) | -2.55 ± 0.33 | +2.64 ± 0.08 | +2.10 ± 0.06 | +1.32 ± 0.06 | +1.35 ± 0.06 |
+| Stranger A (500,000) | +1.24 ± 0.29 | +4.43 ± 0.07 | +4.10 ± 0.06 | +1.72 ± 0.05 | +1.67 ± 0.05 |
+| Stranger B (500,000) | +6.59 ± 0.26 | +0.97 ± 0.07 | +1.63 ± 0.05 | -0.14 ± 0.05 | -0.09 ± 0.05 |
+| Coarse stranger (500,000) | +8.91 ± 0.26 | +1.35 ± 0.06 | +1.92 ± 0.05 | -0.10 ± 0.04 | -0.01 ± 0.04 |
+| **W** | | **+2.67 ± 0.05** | +2.48 ± 0.03 | **+1.06 ± 0.03** | **+1.07 ± 0.03** |
+
+**2. What does somebody win who knows it?** From five of it, more than from five of the file (he wins 0.83 ± 0.13 from those):
+
+| | Asking, everywhere | Asking, after a raise | Leaning, first | Leaning, second |
+| --- | --- | --- | --- | --- |
+| **X** | **+33.50 ± 0.39** | +28.22 ± 0.35 | **+0.84 ± 0.10** | **+1.04 ± 0.10** |
+
+**By the rule.** Not YES: W is 0.39 and 0.40 of the asking's, and two thirds were asked for; and the first is behind the file by 2.9 errors at B's. Not NO: W is far over +0.5, neither is behind by 2.5 errors at the coarse stranger's (2.2 and 0.2), and X is a thirtieth of the asking's.
+
+**In words.** The leaning book keeps nearly all of the safety and gets two fifths of the winnings. It wins them from the strong strangers; from the weak ones it wins nothing more than the file, where the asking wins 1 to 2. The asking's winnings come with an open door: five of them give a player who knows them 34 bb/100, by nothing but his play before the flop.
+
+**What the figures don't say.** He is measured against *five* of each play. How much one of ours loses to him when it sits alone among others is the look that runs now. And he learned only before the flop, so each X is the least he can win.
+
 ## What this gives away (trade-offs)
 
 | Given up | Why | What it may cost | How it is seen |
@@ -102,4 +128,4 @@ Loading takes 2 minutes. A share takes 5 kB a place: the five of 3 minutes each,
 
 ## Seeds
 
-Block 1,322,961 to 1,323,000 of [`../../seeds.json`](../../seeds.json), which the public coin's kit shares: training 981 (and 982 for the second), the other p 983 and 984, the asking 985, the one who knows it 986, the counted cards of question 1 987 and of question 2 988; practice 995 and 996.
+Block 1,322,961 to 1,323,000 of [`../../seeds.json`](../../seeds.json), which the public coin's kit shares: training 981 (and 982 for the second), the other p 983 and 984, the asking 985, the one who knows it 986, the counted cards of question 1 987 and of question 2 988; practice 995 and 996. The seed 988 wasn't needed for question 2 (its cards come from 986) and is free for one more p.

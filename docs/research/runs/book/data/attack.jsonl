@@ -1,0 +1,5 @@
+{"alone":false,"from":"file","hands":2000000,"he wins":[0.8316,0.1275],"he wins more":[0.6233,0.03],"memory":8.57,"places":[[135143,18956,38125]],"rounds":30000000,"seconds":520,"the file wins":[0.2083,0.1249]}
+{"alone":false,"from":"ask-all","hands":2000000,"he wins":[34.3344,0.4189],"he wins more":[34.5347,0.3673],"memory":8.55,"places":[[76064,11707,21758]],"rounds":30000000,"seconds":591,"the file wins":[-0.2003,0.1241]}
+{"alone":false,"from":"ask-raised","hands":2000000,"he wins":[29.047,0.3931],"he wins more":[29.084,0.3408],"memory":8.55,"places":[[97707,14478,27266]],"rounds":30000000,"seconds":533,"the file wins":[-0.037,0.1245]}
+{"alone":false,"from":"lean-981","hands":2000000,"he wins":[1.6669,0.1416],"he wins more":[1.9541,0.0694],"memory":8.56,"places":[[95630,13571,26088]],"rounds":30000000,"seconds":488,"the file wins":[-0.2873,0.1229]}
+{"alone":false,"from":"lean-982","hands":2000000,"he wins":[1.8748,0.1465],"he wins more":[2.1463,0.0778],"memory":8.57,"places":[[99929,13780,26686]],"rounds":30000000,"seconds":483,"the file wins":[-0.2715,0.1232]}
