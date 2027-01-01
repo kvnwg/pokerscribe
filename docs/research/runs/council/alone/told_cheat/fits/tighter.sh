@@ -11,7 +11,8 @@ fi
 export B=$2 O=$3 TODAY="salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0&door=0.02&fits=10:0.2&shout=1&shared=off&ahead=12:2&trust=10:0.2${MORE:-}"
 export UNTOLD="salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02${MORE:-}"
 one() { IFS=: read -r kind people cards n <<< "$1"; o=$O/$kind-$n; [ -e "$o-starts.csv" ] && return; mkdir -p "$O/part"; p=$O/part/$kind-$n
-  "$B" "$WEAK" "$kind" "$people" "$cards" "$n" 1 300 1000 "$p" 1 "$TODAY" "$UNTOLD" 2> "$p.txt" && mv "$p.csv" "$o.csv" && mv "$p-starts.csv" "$o-starts.csv" || { echo "$1 failed"; tail -2 "$p.txt"; }; }
+  "$B" "$WEAK" "$kind" "$people" "$cards" "$n" 1 300 1000 "$p" 1 "$TODAY" "$UNTOLD" "bare=$BARE" 2> "$p.txt" && mv "$p.csv" "$o.csv" && mv "$p-starts.csv" "$o-starts.csv" || { echo "$1 failed"; tail -2 "$p.txt"; }; }
+BARE=${TODAY/&ahead=12:2/}; export BARE=${BARE/&trust=10:0.2/}
 export -f one
 folk=(1317841 1317849 1317859)
 for r in $(seq 0 $(($4 - 1))); do n=$((9100 + r)); echo "formula:1316671:1322403:$n amateur:1316671:1322404:$n learned:1316671:1322405:$n folk:${folk[r % 3]}:1322406:$n"; done | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'one {}'

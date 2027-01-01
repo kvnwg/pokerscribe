@@ -311,6 +311,8 @@ struct Beside {
     /// The one that moves, our untold one, and the ones that check, with their rates.
     all: Vec<Adviser>,
     check: Vec<f64>,
+    /// The council without its plan: what it moves where our untold door lets us in to somebody who is over the plan's own line (`trust=`).
+    bare: Option<Adviser>,
     kind: String,
     players: u64,
     deals: u64,
@@ -338,12 +340,12 @@ fn word(a: &Action) -> String {
 
 impl Player for Beside {
     fn begin_session(&mut self, s: u64) {
-        self.all.iter_mut().for_each(|x| x.begin_session(s));
+        self.all.iter_mut().chain(&mut self.bare).for_each(|x| x.begin_session(s));
         (self.session, self.hand) = (s, 0);
         self.them = Them::table(&self.kind, self.players, s, &self.strangers);
     }
     fn begin_hand(&mut self, v: &View<'_>) {
-        self.all.iter_mut().for_each(|x| x.begin_hand(v));
+        self.all.iter_mut().chain(&mut self.bare).for_each(|x| x.begin_hand(v));
         // Everybody at the table: how tight a line they pass, and whether today's door stands open to them.
         let (n, us) = (v.num_players(), v.seat());
         let x = &self.all[0];
@@ -363,6 +365,7 @@ impl Player for Beside {
         let first = self.all[0].act(v);
         let took = from.elapsed().as_secs_f64() * 1e3;
         let rest: Vec<Action> = self.all[1..].iter_mut().map(|x| x.act(v)).collect();
+        let bare = self.bare.as_mut().map(|x| x.act(v));
         let s = blueprint::seat::visible_state(v);
         let us = v.seat();
         let file = self.all[0].council().home(v, &s, &mut ActionProbs::new());
@@ -371,39 +374,50 @@ impl Player for Beside {
         let (open, other) = (self.all[0].judged(), self.all[1].judged());
         for ((x, a), rate) in self.all[2..].iter().zip(&rest[1..]).zip(&self.check) {
             let says = open && (other || need <= *rate);
-            assert!(x.judged() == says && *a == if says { first } else { file }, "10 + {rate}: open {} and {}, the reading {says} and {}, today's {}; evening {} hand {}", x.judged(), word(a), word(&file), word(&first), self.session, self.hand);
+            // Over the line, and let in by the untold door: the plan's lock, which moves with the door's if there is a council without the plan to ask.
+            let moves = if !says { file } else if need <= *rate { first } else { bare.unwrap_or(first) };
+            assert!(x.judged() == says && *a == moves, "10 + {rate}: open {} and {}, the reading {says} and {}, today's {}; evening {} hand {}", x.judged(), word(a), word(&file), word(&first), self.session, self.hand);
         }
         assert!(open || !other && first == file, "today's door is shut and our untold one isn't, or it moves: evening {} hand {}", self.session, self.hand);
+        assert!(self.bare.as_ref().is_none_or(|x| x.judged() == open), "without its plan it has another door: evening {} hand {}", self.session, self.hand);
         if open {
+            let bare = bare.filter(|_| other);
             let from = std::time::Instant::now();
-            let (worth, error, odd) = if first != file {
+            let (worth, error, odd, plain) = if first != file || bare.is_some_and(|x| x != file) {
                 let now = moody(&self.them);
                 let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &now[v.player_id(p).expect("a session") as usize - 1])).collect();
                 let seed = mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64);
-                let (worth, errors, odd) = price(&s, us, &[file, first], self.deals, seed, &them, self.all[0].council());
-                (worth[1] - worth[0], errors[1], odd)
+                let (worth, errors, odd) = price(&s, us, &[file, first, bare.unwrap_or(file)], self.deals, seed, &them, self.all[0].council());
+                (worth[1] - worth[0], errors[1], odd, worth[2] - worth[0])
             } else {
-                (0.0, 0.0, 0)
+                (0.0, 0.0, 0, 0.0)
             };
             let bb = s.big_blind() as f64;
             writeln!(
                 self.out.lock().unwrap(),
-                "{},{},{},{},{odd},{},{},{:.4},{:.4},{},{need:.4},{took:.1},{:.1}",
-                self.session, self.hand, s.board().len(), live().count(), word(&first), word(&file), worth / bb, error / bb, other as u8, from.elapsed().as_secs_f64() * 1e3
+                "{},{},{},{},{odd},{},{},{:.4},{:.4},{},{need:.4},{took:.1},{:.1}{}",
+                self.session, self.hand, s.board().len(), live().count(), word(&first), word(&file), worth / bb, error / bb, other as u8, from.elapsed().as_secs_f64() * 1e3, self.bare.as_ref().map_or(String::new(), |_| tail(bare, plain / bb))
             )
             .unwrap();
         }
         first
     }
     fn end_hand(&mut self, v: &View<'_>) {
-        self.all.iter_mut().for_each(|x| x.end_hand(v));
+        self.all.iter_mut().chain(&mut self.bare).for_each(|x| x.end_hand(v));
         self.hand += 1;
     }
+}
+
+/// Two columns more: the move of the council without its plan, and what it is worth more than our file's; `-` where our untold door is shut.
+fn tail(bare: Option<Action>, worth: f64) -> String {
+    bare.map_or(",-,0.0000".into(), |x| format!(",{},{worth:.4}", word(&x)))
 }
 
 /// Prices the evenings of a run again, from its rows: `rows` says our moves where the door was open, elsewhere our file plays. Nothing is thought through.
 struct Again {
     file: Arc<Council>,
+    /// The council without its plan, for two columns more ([`tail`]).
+    bare: Option<Adviser>,
     rows: Arc<Vec<Vec<String>>>,
     next: usize,
     kind: String,
@@ -419,10 +433,15 @@ struct Again {
 impl Player for Again {
     fn begin_session(&mut self, s: u64) {
         (self.session, self.hand) = (s, 0);
+        self.bare.iter_mut().for_each(|x| x.begin_session(s));
         self.next = self.rows.iter().position(|x| x[0] == s.to_string()).unwrap_or(self.rows.len());
         self.them = Them::table(&self.kind, self.players, s, &self.strangers);
     }
+    fn begin_hand(&mut self, v: &View<'_>) {
+        self.bare.iter_mut().for_each(|x| x.begin_hand(v));
+    }
     fn act(&mut self, v: &View<'_>) -> Action {
+        let bare = self.bare.as_mut().map(|x| x.act(v));
         let s = blueprint::seat::visible_state(v);
         let us = v.seat();
         let file = self.file.home(v, &s, &mut ActionProbs::new());
@@ -442,18 +461,24 @@ impl Player for Again {
             x => Action::RaiseTo(x[1..].parse().expect("a raise")),
         };
         let mut row = row.clone();
-        if first != file {
+        assert!(self.bare.as_ref().is_none_or(|x| x.judged()), "without its plan it has another door: evening {} hand {}", self.session, self.hand);
+        row.truncate(13);
+        let bare = bare.filter(|_| row[9] == "1");
+        let mut plain = 0.0;
+        if first != file || bare.is_some_and(|x| x != file) {
             let now = moody(&self.them);
             let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &now[v.player_id(p).expect("a session") as usize - 1])).collect();
             let seed = mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64);
-            let (worth, errors, odd) = price(&s, us, &[file, first], self.deals, seed, &them, &self.file);
+            let (worth, errors, odd) = price(&s, us, &[file, first, bare.unwrap_or(file)], self.deals, seed, &them, &self.file);
             let bb = s.big_blind() as f64;
+            plain = (worth[2] - worth[0]) / bb;
             (row[4], row[7], row[8]) = (odd.to_string(), format!("{:.4}", (worth[1] - worth[0]) / bb), format!("{:.4}", errors[1] / bb));
         }
-        writeln!(self.out.lock().unwrap(), "{}", row.join(",")).unwrap();
+        writeln!(self.out.lock().unwrap(), "{}{}", row.join(","), self.bare.as_ref().map_or(String::new(), |_| tail(bare, plain))).unwrap();
         first
     }
-    fn end_hand(&mut self, _: &View<'_>) {
+    fn end_hand(&mut self, v: &View<'_>) {
+        self.bare.iter_mut().for_each(|x| x.end_hand(v));
         self.hand += 1;
     }
 }
@@ -524,13 +549,13 @@ fn checks(file: Arc<Council>, strangers: Arc<Vec<Arc<Council>>>, kind: &str, [pl
     }
 }
 
-/// tighter FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS OUT THREADS TODAY UNTOLD [RATE=COUNCIL...]: the councils by their words, without the file. OUT.csv: a row for each decision at which today's door is
+/// tighter FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS OUT THREADS TODAY UNTOLD [bare=COUNCIL] [RATE=COUNCIL...]: the councils by their words, without the file. OUT.csv: a row for each decision at which today's door is
 /// open (evening, hand, cards on the board, others in, odd, its move, our file's, what it is worth more in blinds, one error, whether the untold one is open too, the rate that everybody in passes, ms, ms of the price);
 /// OUT-starts.csv: a row a hand (evening, hand, and for each player the number, the rate, whether today's door is open to them).
 /// TABLE: formula, amateur, learned, folk or gut: five of them. With a + behind it one of them among four copies of a stranger; STRANGERS from outside, 'FILE?tables=DIR&read=RULES;...', takes turns.
 ///
 /// tighter check FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS: [`checks`], our plain file in the chair.
-/// tighter again FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS ROWS OUT: [`Again`], ROWS an OUT.csv of before.
+/// tighter again FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS ROWS OUT [COUNCIL]: [`Again`], ROWS an OUT.csv of before. COUNCIL: the words of the one that moved then, without its plan.
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let plain = |x: &str| Named::parse(&format!("{x}&salt=1&home=seat&kinds=none&notes=off&gate=off")).and_then(|x| x.open()).map(Arc::new).unwrap_or_else(|e| panic!("{x}: {e}"));
@@ -540,13 +565,14 @@ fn main() {
         return checks(plain(file), strangers, kind, [players, seed, first, sessions, hands].map(|x| x.parse().unwrap()));
     }
     if a[0] == "again" {
-        let [_, file, kind, players, seed, first, sessions, hands, deals, rows, out] = &a[..] else { panic!("again and ten words") };
+        let ([_, file, kind, players, seed, first, sessions, hands, deals, rows, out], bare) = a.split_first_chunk().expect("again and ten words");
+        let bare = bare.first().map(|x| Arc::new(Named::open_on_trial(&format!("{file}&{x}")).unwrap_or_else(|e| panic!("{x}: {e}"))));
         let (players, deals): (u64, u64) = (players.parse().unwrap(), deals.parse().unwrap());
         let rows: Arc<Vec<Vec<String>>> = Arc::new(std::fs::read_to_string(rows).expect("the rows").lines().map(|x| x.split(',').map(String::from).collect()).collect());
         let out = Arc::new(Mutex::new(std::fs::File::create(out).expect("a file")));
         let (file, kind_, strangers_) = (plain(file), kind.clone(), Arc::clone(&strangers));
         let us = Agent::new("again", move || {
-            Box::new(Again { file: Arc::clone(&file), rows: Arc::clone(&rows), next: 0, kind: kind_.clone(), players, deals, them: vec![], strangers: Arc::clone(&strangers_), session: 0, hand: 0, out: Arc::clone(&out) }) as Box<dyn Player>
+            Box::new(Again { file: Arc::clone(&file), bare: bare.as_ref().map(|x| Adviser::new(Arc::clone(x))), rows: Arc::clone(&rows), next: 0, kind: kind_.clone(), players, deals, them: vec![], strangers: Arc::clone(&strangers_), session: 0, hand: 0, out: Arc::clone(&out) }) as Box<dyn Player>
         });
         let config = SessionConfig { hands: hands.parse().unwrap(), threads: 1, first: first.parse().unwrap(), ..SessionConfig::new(seed.parse().unwrap(), sessions.parse().unwrap()) };
         let who = |session: u64| -> Vec<Agent> { Them::table(kind, players, session, &strangers).into_iter().enumerate().map(|(i, x)| x.agent(i)).collect() };
@@ -555,7 +581,8 @@ fn main() {
     }
     let ([file, kind, players, seed, first, sessions, hands, deals, out, threads], who) = a.split_first_chunk().expect("ten words and the councils");
     let open = |x: &str| Arc::new(Named::open_on_trial(&format!("{file}&{x}")).unwrap_or_else(|e| panic!("{x}: {e}")));
-    let (check, words): (Vec<f64>, Vec<&str>) = who[2..].iter().map(|x| x.split_once('=').map(|(rate, x)| (rate.parse::<f64>().expect("a rate"), x)).expect("RATE=COUNCIL")).unzip();
+    let bare = who.get(2).and_then(|x| x.strip_prefix("bare=")).map(open);
+    let (check, words): (Vec<f64>, Vec<&str>) = who[2 + bare.is_some() as usize..].iter().map(|x| x.split_once('=').map(|(rate, x)| (rate.parse::<f64>().expect("a rate"), x)).expect("RATE=COUNCIL")).unzip();
     let councils: Vec<_> = who[..2].iter().map(|x| x.as_str()).chain(words).map(open).collect();
     let to = |end: &str| Arc::new(Mutex::new(std::fs::File::create(format!("{out}{end}.csv")).expect("a file")));
     let (rows, starts) = (to(""), to("-starts"));
@@ -563,7 +590,7 @@ fn main() {
     let (kind_, players, deals) = (kind.clone(), players.parse().unwrap(), deals.parse().unwrap());
     let us = Agent::new("beside", move || {
         let all = councils.iter().map(|x| Adviser::new(Arc::clone(x))).collect();
-        Box::new(Beside { all, check: check.clone(), kind: kind_.clone(), players, deals, them: vec![], strangers: Arc::clone(&strangers_), session: 0, hand: 0, out: Arc::clone(&rows), starts: Arc::clone(&starts) }) as Box<dyn Player>
+        Box::new(Beside { all, check: check.clone(), bare: bare.as_ref().map(|x| Adviser::new(Arc::clone(x))), kind: kind_.clone(), players, deals, them: vec![], strangers: Arc::clone(&strangers_), session: 0, hand: 0, out: Arc::clone(&rows), starts: Arc::clone(&starts) }) as Box<dyn Player>
     });
     let who = |session: u64| -> Vec<Agent> { Them::table(kind, players, session, &strangers).into_iter().enumerate().map(|(i, x)| x.agent(i)).collect() };
     let config = SessionConfig { hands: hands.parse().unwrap(), threads: threads.parse().unwrap(), first: first.parse().unwrap(), ..SessionConfig::new(seed.parse().unwrap(), sessions.parse().unwrap()) };
