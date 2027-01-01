@@ -1,7 +1,7 @@
 //! Books before the flop (`search::book_maker`, `docs/research/runs/book/README.md`).
 //!
 //! ```text
-//! book lean   --file FILE --mates 'NAME;NAME;...' --p 0.5 --seed N --minutes M [--rounds N] [--least 1000] [--trust 1000] [--often 10] --out BOOK [--report 10] [--threads 4]
+//! book lean   --file FILE --mates 'NAME;NAME;...' --p 0.5 --seed N --minutes M [--rounds N] [--least 1000] [--trust 1000] [--late 0] [--often 10] --out BOOK [--report 10] [--threads 4]
 //! book ask    --file FILE --mates ... --seed N --minutes M [--least 300] [--errors 1] [--lead X] [--out BOOK] [--raised BOOK] [--leads SHARE] [--keep N]
 //! book join   --file FILE --leads 'SHARE;SHARE;...' [--least 300] [--errors 1] [--lead X] [--out BOOK] [--raised BOOK]
 //! book attack --file FILE --mates ... --plays 'file;BOOK;...' --seed N --rounds N [--alone yes] [--least 300] [--hands N] [--first N] [--rows FILE] [--out STEM]
@@ -13,6 +13,7 @@
 //!
 //! - `lean`: our whole play before the flop, learned where each of the others is one of the mates with chance `--p` and else learns to beat us. A line every `--report` minutes, where the book is saved as it stands.
 //!   `places`: tried, tried at least `--least` times, and with lists of their own, which a place gets from its 10th visit on (`--often`). `memory`: the program's own, in GB.
+//!   `--trust`: how long it stays with the file's play; `--late 1`: a round counts in the average by its number, so that what was played early fades.
 //! - `ask`: what asking the mates with no end of play-outs would play: with each hand the move with the largest mean lead, if that is more than `--errors` of its errors and at least `--lead` big blinds.
 //!   `--raised`: the same, but only where somebody has raised. `--leads`: keeps the sums, so that the mates, and shares of one mate on other cards (another `--seed`), can be asked on several machines.
 //!   It holds the places that were tried at least `--keep` times (`--least` if not given), some 5 kB each; with several shares of one mate, `--keep` has to be smaller than the `--least` of the join.
@@ -62,7 +63,8 @@ fn main() -> Result<(), String> {
     eprintln!("{n} places before the flop, mates with our tree: {:?}, after {:.0} s", room.alike(), began.elapsed().as_secs_f64());
     let (seed, threads) = (number("--seed", if what == "join" { Some(0.0) } else { None })? as u64, number("--threads", Some(4.0))? as usize);
     let (trust, often) = (number("--trust", Some(1000.0))? as f32, number("--often", Some(f64::from(search::book_maker::OFTEN)))? as u32);
-    let learner = || Learned::new(n, trust).from_visit(often);
+    let late = number("--late", Some(0.0))? as f32;
+    let learner = || Learned::new(n, trust).from_visit(often).late(late);
     let first = number("--first", Some(0.0))? as u64;
     if first % BLOCK != 0 {
         return Err(format!("--first: a whole number of {BLOCK}"));

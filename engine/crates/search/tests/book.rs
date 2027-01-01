@@ -225,16 +225,18 @@ fn shares_and_blocks_add_up() {
         assert!((sum / (3 * BLOCK + 500) as f64 - all[i][0].0).abs() < 1e-9);
     }
 
-    // A place seen fewer than ten times is the file's: fewer lists, and the play is as good.
-    let learn = |often: u32| {
-        let hero = Learned::new(n, 100.0).from_visit(often);
-        let free: Vec<Learned> = (0..SEATS).map(|_| Learned::new(n, 100.0).from_visit(often)).collect();
+    // A place seen fewer than ten times is the file's: fewer lists, and the play is as good. And where later rounds count more, it wins as well.
+    let learn = |often: u32, late: f32| {
+        let hero = Learned::new(n, 100.0).from_visit(often).late(late);
+        let free: Vec<Learned> = (0..SEATS).map(|_| Learned::new(n, 100.0)).collect();
         r.lean(&hero, &free, 1.0, 33, 0, 100_000, FOREVER, 4);
         (hero.places(30), hero.average(30, &r.file))
     };
-    let ((many, one), (few, ten)) = (learn(1), learn(10));
+    let ((many, one), (few, ten), (_, late)) = (learn(1, 0.0), learn(10, 0.0), learn(10, 1.0));
     assert!(many[2] == many[0] && few[2] < many[2] && few[2] >= few[1], "{many:?} {few:?}");
-    let arms = [&one, &ten];
+    let arms = [&one, &ten, &*r.file, &late];
     let won = r.value(2, |dice, i| r.among(dice, arms[i], None), Cards::new(34, 50_000), 4);
     assert!(won[1][1].0.abs() < 4.0 * won[1][1].1 + 0.02, "{won:?}");
+    let won = r.value(2, |dice, i| r.among(dice, arms[2 + i], None), Cards::new(35, 50_000), 4);
+    assert!(won[1][1].0 > 3.0 * won[1][1].1, "{won:?}");
 }

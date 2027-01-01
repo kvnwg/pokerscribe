@@ -115,6 +115,8 @@ pub struct Learned {
     often: u32,
     /// It begins as our file, each move regretted by its chance times so many big blinds: where little is tried, the file's play stays.
     trust: f32,
+    /// A round counts in the average by its number to this power: 0 all alike, 1 the later ones more.
+    late: f32,
 }
 
 /// Written by several threads at once without waiting for each other: now and then one's figure is lost under another's, which is a little noise. One thread learns the same again.
@@ -218,7 +220,8 @@ struct Dealt {
 const UNKNOWN: u64 = u64::MAX;
 
 enum Goal<'a> {
-    Learn,
+    /// How many million rounds have been learned in.
+    Learn(f32),
     Value,
     Leads(&'a Leads),
 }
@@ -334,7 +337,13 @@ impl<'a> Tally<'a> {
 
 impl Learned {
     pub fn new(places: usize, trust: f32) -> Learned {
-        Learned { spots: (0..places).map(|_| OnceLock::new()).collect(), visits: (0..places).map(|_| AtomicU32::new(0)).collect(), often: OFTEN, trust }
+        Learned { spots: (0..places).map(|_| OnceLock::new()).collect(), visits: (0..places).map(|_| AtomicU32::new(0)).collect(), often: OFTEN, trust, late: 0.0 }
+    }
+
+    /// Later rounds count more in the average, by their number to this power.
+    pub fn late(mut self, late: f32) -> Learned {
+        self.late = late;
+        self
     }
 
     /// A place is learned from this visit on, no longer from the 10th ([`OFTEN`]).
@@ -820,7 +829,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
             });
             let seats = Seats { who, chairs, after: std::array::from_fn(|s| mate[s].map_or(0, |m| m + 1)) };
             let r = self.round(dice, who);
-            self.walk(&r, &seats, &Goal::Learn, 0, &[1.0; CLASSES]);
+            self.walk(&r, &seats, &Goal::Learn((round + 1) as f32 / 1e6), 0, &[1.0; CLASSES]);
         })
     }
 
@@ -838,7 +847,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
             });
             let seats = Seats { who, chairs, after: std::array::from_fn(|s| mate[s].map_or(0, |m| m + 1)) };
             let r = self.round(dice, who);
-            self.walk(&r, &seats, &Goal::Learn, 0, &[1.0; CLASSES]);
+            self.walk(&r, &seats, &Goal::Learn((round + 1) as f32 / 1e6), 0, &[1.0; CLASSES]);
         })
     }
 
@@ -1078,10 +1087,11 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
             (0..CLASSES).for_each(|c| mean[c] += chances[i][c] * values[i][c]);
         }
         match (goal, seats.chairs[at.seat]) {
-            (Goal::Learn, Who::Learns(l)) => {
+            (Goal::Learn(millions), Who::Learns(l)) => {
                 let Some(spot) = l.tried(self, place) else { return mean };
+                let weight = millions.powf(l.late);
                 for (c, (regrets, sums)) in spot.regrets.chunks_exact(k).zip(spot.sums.chunks_exact(k)).enumerate() {
-                    let (g, s) = (r.ways[c], way[c]);
+                    let (g, s) = (r.ways[c], weight * way[c]);
                     for i in 0..k {
                         regrets[i].add(g * (values[i][c] - mean[c]));
                         sums[i].add(s * chances[i][c]);

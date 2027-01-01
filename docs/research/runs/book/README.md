@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 05:35 UTC: the plan and its rule are written, and the program is ready for the real files ([below](#the-program-for-the-real-files)). Nothing is played yet that counts.**
+1 January 2027, $0. **Status, 05:28 UTC: the plan and its rule are written, and the program is ready for the real files ([below](#the-program-for-the-real-files)). Nothing is played yet that counts.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
