@@ -62,6 +62,13 @@ pub struct Words {
     /// `lean-lost=out`: a file that can't follow the hand to a decision is left out there. Without the word it counts as somebody who checks or calls with
     /// everything (`docs/research/runs/review_2026_12_31/REPORT.md`, B1). Where no file can follow, all are read as without the word.
     pub lost_out: bool,
+    /// `lean-blank=today`: where a leaning solve says nothing about a hand of ours, because nobody whom it expects comes there against that hand, the same round thought through without leaning
+    /// answers. Without the word every move is then as likely as any other, and only a brake keeps the worst of them away
+    /// (`docs/research/runs/lean_on_several/BY_HAND.md`).
+    pub blank: bool,
+    /// `lean-least=`: a move that a leaning solve makes more rarely than that with a hand isn't made; its chance goes to the hand's other moves as they share the rest. What a solve makes now
+    /// and then is mostly left over from its first rounds. 0: every move is made as the solve says.
+    pub least: f64,
     /// How he plays on from the end of the flop and from that of the turn, with the same chance ([`crate::solve::Extras::ends`]).
     pub ends: [Later; 2],
     /// `lean-pick=`, for the flop, the turn and the river: of the moves that the leaning solve makes at least so often with a hand, the one that wins the most against the files alone is made
@@ -86,7 +93,7 @@ impl Words {
     /// `SHARE`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x <= 1.0).ok_or(format!("{value}: a share over 0 and up to 1, such as 0.5"))?;
-        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2], pick: [None; 3] })
+        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, blank: false, least: 0.0, ends: [Later::Free; 2], pick: [None; 3] })
     }
 
     /// One of the words beside it, `key` without its `lean-`.
@@ -101,6 +108,8 @@ impl Words {
                 self.pick.iter_mut().zip(named).filter(|x| x.1).for_each(|(pick, _)| *pick = Some(least));
             }
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
+            "blank" => self.blank = match value { "even" => false, "today" => true, _ => return Err(format!("{value}: even or today")) },
+            "least" => self.least = value.parse().ok().filter(|x| (0.0..0.5).contains(x)).ok_or(format!("{value}: a share under a half, such as 0.05"))?,
             "lost" => self.lost_out = match value { "calls" => false, "out" => true, _ => return Err(format!("{value}: calls or out")) },
             "ends" => {
                 let (how, named) = by_round(value, "flop+turn")?;
@@ -364,12 +373,12 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("0.5").unwrap();
-        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2], pick: [None; 3] });
-        for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut"), ("lost", "out"), ("ends", "on")] {
+        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, blank: false, least: 0.0, ends: [Later::Free; 2], pick: [None; 3] });
+        for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut"), ("lost", "out"), ("blank", "today"), ("least", "0.05"), ("ends", "on")] {
             words.read(key, value).unwrap();
         }
         let on = vec![("a/second.bps".to_string(), "cards/k60".to_string()), ("b".into(), "c".into())];
-        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true, ends: [Later::Ours; 2], pick: [None; 3] });
+        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true, blank: true, least: 0.05, ends: [Later::Ours; 2], pick: [None; 3] });
         assert_eq!([Street::Preflop, Street::Flop, Street::Turn, Street::River].map(|s| words.on_street(s)), [false, false, true, true]);
         for (value, streets) in [("flop", [true, false, false]), ("flop+river", [true, false, true]), ("flop+turn+river", [true; 3])] {
             words.read("streets", value).unwrap();

@@ -210,6 +210,7 @@ fn main() {
             choices,
             frozen: Vec::new(),
             restricted: Vec::new(),
+            beside: None,
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),

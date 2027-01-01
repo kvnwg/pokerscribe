@@ -190,6 +190,7 @@ fn solve_level(opts: &HashMap<String, String>) {
             choices: [LANES, LANES],
             frozen: Vec::new(),
             restricted: Vec::new(),
+            beside: None,
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),

@@ -1,0 +1,67 @@
+# By hand: whoever is one of our five files pays each hand of ours by itself
+
+**Plan and rule, 1 January 2027, 13:05 UTC, before the first counted hand.** $0. It changes no bot; what says yes here goes into the whole evenings ([`evenings/`](evenings/README.md)).
+
+**Like you're five.** On the flop our bot has about a thousand possible hands. To think quickly it sorts them into 60 boxes, about twenty hands in each, and gives every box one price. That is good enough as long as it is careful. But the more it trusts its five playbooks, the more it hangs on these prices, and a wrong price on a box makes twenty hands go wrong at once. Now every hand gets a price of its own. It takes hardly more time, because the playbooks' moves are known before the thinking starts: the prices are worked out once.
+
+## Why
+
+- The five files' own best move wins +3.5 bb/100 on the flop over today's thinking, one move at a time; leaning on the same files at three quarters wins +0.6 to +0.7, and with the whole trust nothing at all or less ([FLOP.md](FLOP.md)).
+- Looked at once more on those rows, which are read (exploring, it counts for nothing), the whole trust loses for two reasons. The bigger one was a hole that has nothing to do with prices: where the solve says nothing, every move was made as often as any other ("Two mends", below). Without it the whole trust wins about +0.8, as much as three quarters.
+- The other one is how the end of the round is priced: about twenty hands share a class, each hand meets sixteen partners drawn by lot, and the other player's hands are guessed anew at each of his moves. Other classes alone (by the cards in place of the strength) don't help: the whole trust with them wins -0.49 ± 0.74 over today's thinking on 443 drawn decisions.
+
+## What is new: `lean-ends=hand` (also for one round: `lean-ends=hand:flop`)
+
+- **One throw at the start of the round.** With the chance of the trust the other player is one of the five files for the whole round: he comes with that file's hands, plays its moves, and goes on as it does to the end of the hand. With the rest he is free, with today's guess of his hands. Until now the throw was made anew at each of his moves. (In the papers' words: a restricted Nash answer whose mixture stands at the root.)
+- **Every hand by itself.** What a file does after the round hangs on nothing that the solve looks for. So one number is enough for each end of the round, each hand of ours and each of our four ways to go on: its share of the pot against all his hands there, counted as often as the files bring them. It is worked out once, before the solve, on the same drawn cards as today's tables, with no classes, no drawn partners and the shared cards taken off exactly. On the turn all 48 rivers are played, so there it is exact.
+- **The luck of the drawn cards is taken off.** How often each hand has the better one over all cards to come is known exactly. What it won on the drawn cards by having it more often than that is taken off again, hand by hand.
+- The free player's part stays as it is: classes, tables and his four ways.
+- **Code:** [`by_hand.rs`](../../../../engine/crates/search/src/by_hand.rs), [`flop.rs`](../../../../engine/crates/search/src/flop.rs) (`Beside`), [`lean.rs`](../../../../engine/crates/search/src/lean.rs) (`Lean::there`). Off unless named. **Tests:** every hand against all pairs of hands worked out one by one; against small files played on move by move on all rivers; a hand that is checked down gets its exact share whatever cards were drawn; with no trust the old solve to nine digits, with the whole trust a best answer to him; the whole searcher never falls back on the file.
+- **Time:** a flop decision takes 3.3 s of one thread by hand and 2.8 s as MORE_TRUST.md has it (four at a time on the manager's machine, 173 and 443 decisions; the slowest 13 s). A clock on a quiet machine comes before any exam.
+
+**A first look (exploring on read flop rows at the outside bot's table, 173 decisions drawn where more trust changes the most; nothing counts), bb/100:**
+
+| by hand | over today's thinking | over half the trust, he goes on as our file does (FLOP.md's b) | over three quarters, the same (MORE_TRUST.md's) |
+| --- | ---: | ---: | ---: |
+| half | +1.44 ± 0.57 | +0.83 ± 0.40 | +0.79 ± 0.64 |
+| three quarters | +1.08 ± 0.73 | +0.47 ± 0.56 | +0.42 ± 0.61 |
+| all | +1.63 ± 1.22 | +1.02 ± 1.11 | +0.98 ± 1.07 |
+
+## Two mends that came up on the way (exploring on the read rows of [FLOP.md](FLOP.md), nothing counts)
+
+- **`lean-blank=today`: where leaning says nothing, today's thinking answers.** If the other one makes a move that no file ever makes with any hand, nobody whom the solve expects comes there, no move of ours ever looks better than another, and the solve hands back every move with the same chance: fold, call and raise by lot. Today's bot is kept from most of that by its brake; the forms without a brake played it out. On the flop that was 12 of 14,418 decisions at three quarters with the word for the round's end, and it cost them 0.10 ± 0.04 bb/100; with the whole trust 232 decisions and 1.18 ± 0.18. On the river (2,808 read decisions of [OWN_LEAN.md](OWN_LEAN.md) at `second`) 4 decisions and 0.18 at three quarters, 79 and 1.11 with the whole trust. Now the same round is thought through once more without leaning, and that answer is played. **This is a plain repair, with its own test; it goes into every form below and into the next version, whatever they say.** The jobs that already play (`trust-*`, `known-*`) were started before it and have the hole inside.
+- **`lean-least=0.05`: what a solve makes only now and then with a hand isn't made.** Most of that is left over from its first rounds. On the same rows the moves under 5 in 100 cost three quarters with the word 0.10, those under 10 in 100 0.14, and today's thinking 0.02 and 0.04 (on the river at three quarters 0.10 and 0.14). Dropping everything but the one move that is made the most wins more still, but that is the choice that [KNOWN.md](KNOWN.md) found open to whoever knows it; so no more than 10 in 100 is asked about.
+
+## What is played ([`hand.sh`](hand.sh))
+
+Decisions in pots of two, one at a time, five of the outside bot, of `second` and of `small`, every move paid by 1,000 played-out deals against whoever really sits there, our plain file playing on afterwards. All forms lean on `five`, `near`, `elder`, `other` and `coarse`, and none has a brake. None of the five sits at a table.
+
+| Form (all with `lean-blank=today`) | Trust | On the flop | On the turn |
+| --- | --- | --- | --- |
+| **a**, as [MORE_TRUST.md](MORE_TRUST.md) has it, the one to beat | 0.75 | he goes on from the end as our file does (`lean-ends=on`) | he picks freely |
+| b | 0.5 | by hand | by hand |
+| **c** | 0.75 | by hand | by hand |
+| d | 0.9 | by hand | by hand |
+| a to d without the moves under 5 and under 10 in 100 | | worked out from the same rows | the same |
+| the files' own move, looks | | played outright with a mean lead of at least 0, 0.25, 0.5 and 1 blind | the same |
+
+- The flop: 24,000 fresh hands a table, eighteen blocks of 4,000; seeds 1,323,721 (the outside bot), 722 (`second`), 723 (`small`). The turn: 36,000 a table, twelve blocks of 9,000; seeds 1,323,724 to 726. Practice 30 above.
+
+## The rule (each round read once by itself, when all its blocks are there: [`hand_read.py`](hand_read.py))
+
+"Clearly more" is ahead by 2.5 errors at the three tables together and behind at none by 2.
+
+1. **By hand:** c goes on in a's place if it is clearly more than a. Then b is held against whichever of the two stands, and then d, by the same words.
+2. **Rare moves:** the form that goes on leaves out its moves under 5 in 100 if that is clearly more, and those under 10 in 100 if that is clearly more.
+3. **Then the whole evenings:** the form sits in the second set ([`evenings/`](evenings/README.md), "everything"), together with the page before the flop if there is one, straight against f. It gets no evenings of its own: which form is better is said far more exactly by the rows above than evenings can say it, and what evenings are for, whether the whole hand is won too, is asked of everything together. If that set says no, `trust-flop` with the repair stays the candidate, if MORE_TRUST.md's rule has passed it.
+4. **What somebody wins who knows it by heart** is asked on both rounds with KNOWN.md's ruler and lines ([`known.sh`](known.sh), `SET=hand`), and on the river about the second mend ([`brake.sh`](brake.sh), `SET=mend`); and the attacker of [ATTACKER.md](ATTACKER.md) is asked about the form that goes on.
+
+**What becomes of the plans beside it.** [FLOP.md](FLOP.md)'s rule 4 (half the trust, `lean-ends=files`) and [ENDS.md](ENDS.md) ask the same question with the classes. By hand is the better way to ask it, and the machines' hours go there first; their blocks come after these, and if by hand says yes on a round, that round's blocks are left out, unread.
+
+**What I expect (the manager):** on the flop c less a +0.4 (before the look above I had written +1 to +1.5), on the turn +0.3; rare moves under 5 in 100 +0.1 on both. In whole evenings two thirds of that.
+
+## What it can't say
+
+- All three tables are files. A strong stranger who thinks gives less, perhaps nothing ([FREE.md](FREE.md)); the evenings' fourth and fifth tables are there for that.
+- Part of what the files know about strangers is bets that the strangers' files never learned to answer ([HELPS.md](../strong_map/library/HELPS.md) says so of the hand before the flop).
+- The moves are paid with our plain file playing on afterwards. A form that counts on thinking again on the next card looks a little worse here than it is.

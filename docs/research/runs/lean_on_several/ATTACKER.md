@@ -12,6 +12,8 @@
 
 **10:19 UTC, before a hand of it was played:** he is asked about [MORE_TRUST.md](MORE_TRUST.md)'s form, `trust`, in the place of `inside`: three quarters of the trust without the brake, on the flop too. It plays its evenings first, and [KNOWN.md](KNOWN.md) may sink the choice of the books. If `inside` or `equals` goes on after all, he is asked about that one then, on other cards.
 
+**12:59 UTC, no row of his read:** `trust` has a hole that he would find by himself. Where he makes a move that none of our files makes, our leaning expects nobody and plays by lot ([BY_HAND.md](BY_HAND.md), "Two mends"), and he raises where nobody else does. The repair is in the engine. So the jobs that hadn't begun are off the list, the rows of `trust` that are there or still come stay unread, and he is asked about the repaired form that goes to the exam, 100,000 hands on the same cards, as soon as BY_HAND.md is read. The rule stays.
+
 **Like you're five:** Last night's new robot was better nearly everywhere and still failed. There is a bully who knows our playbook by heart, and he may win at most a little more from the new robot than from the old one. He played so few hands that nobody could tell. The next robot trusts its playbooks in another way. So we let him play against it now, five times as long, before we spend a whole night on its exam.
 
 ## What happened
