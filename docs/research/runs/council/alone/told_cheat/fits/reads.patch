@@ -1,0 +1,74 @@
+--- a/engine/crates/council/examples/fill.rs
++++ b/engine/crates/council/examples/fill.rs
+@@ -30,13 +30,14 @@
+ use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
+ use blueprint::seat::visible_state;
+ use council::account::{compare, DEALS, WOULD};
+-use council::agent::{agent, heard, Council, Known, Listener, Named};
++use council::agent::{agent, heard, Adviser, Council, Known, Listener, Named};
+ use council::cards::Starts;
+ use council::dice::mix as shake;
+ use council::fixed::{spot, turned};
+ use council::reading::Reading;
+ use council::notes::Notes;
+ use council::strategy::{Frozen, Readable};
++use council::surprise::Surprises;
+ use council::File;
+ use lbr::range::Range;
+ use lbr::{ActionProbs, PublicState, Strategy};
+@@ -512,6 +513,39 @@
+     }
+ }
+ 
++/// Our chair with a silent reader behind it (`--reader WORDS --reads FILE`): after each hand it writes down what the one who cheats has cost each of its kinds so far, as `shut.rs` does
++/// (by kind: bits and variance of his moves, bits and variance of the hands he showed, how far he is). It moves nothing.
++struct Overheard {
++    mine: Box<dyn Player>,
++    reader: Adviser,
++    hand: (u64, u32),
++    out: Arc<Mutex<std::fs::File>>,
++}
++
++impl Player for Overheard {
++    fn begin_session(&mut self, session: u64) {
++        self.mine.begin_session(session);
++        self.reader.begin_session(session);
++        self.hand = (session, 0);
++    }
++    fn begin_hand(&mut self, view: &View<'_>) {
++        self.mine.begin_hand(view);
++        self.reader.begin_hand(view);
++    }
++    fn act(&mut self, view: &View<'_>) -> Action {
++        self.mine.act(view)
++    }
++    fn end_hand(&mut self, view: &View<'_>) {
++        self.mine.end_hand(view);
++        self.reader.end_hand(view);
++        let line = self.reader.notes().get(&0).map(|x| x.line()).unwrap_or_default();
++        let by = line.rsplit_once(" surprised=").and_then(|x| Surprises::of_words(x.1.split_whitespace().next()?));
++        let by: Vec<String> = by.map_or(vec![], |x| x.0.iter().map(|x| format!("{:.3},{:.3},{:.3},{:.3},{:.3}", x.moves.bits, x.moves.variance, x.hands.bits, x.hands.variance, x.far)).collect());
++        std::io::Write::write_all(&mut *self.out.lock().expect("no thread has died"), format!("{},{},{}\n", self.hand.0, self.hand.1, by.join(",")).as_bytes()).expect("a row");
++        self.hand.1 += 1;
++    }
++}
++
+ fn main() {
+     let words: Vec<String> = std::env::args().skip(1).collect();
+     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].trim_start_matches("--"), x[1].as_str())).collect();
+@@ -552,6 +586,15 @@
+         Arc::new(text.lines().map(|x| x.split_whitespace().map(|x| x.parse::<f64>().expect("numbers")).collect()).collect::<Vec<Vec<f64>>>())
+     });
+     let mut table: Vec<Agent> = strangers.iter().map(|x| strategy_agent("stranger", Arc::clone(x))).collect();
++    let at_table = match args.get("reader") {
++        None => at_table,
++        Some(words) => {
++            let name = format!("{}&{words}", get("file", ""));
++            let reader = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
++            let out = Arc::new(Mutex::new(std::fs::File::create(args.get("reads").expect("--reads")).expect("--reads: a file")));
++            Agent::new("overheard", move || Box::new(Overheard { mine: at_table.player(), reader: Adviser::new(Arc::clone(&reader)), hand: (0, 0), out: Arc::clone(&out) }) as Box<dyn Player>)
++        }
++    };
+     table.insert(place - 1, at_table);
+     let mut opponents = strangers;
+     opponents.insert(place - 1, shared(&taken_for));

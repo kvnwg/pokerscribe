@@ -114,6 +114,8 @@ Wild or tame matters little. 45% of the people are never over 10 + 0.1; the tent
 - **B is out:** it gives back a third, and half was asked for. A kind's own people hardly cost it anything in the mean (-0.05 to 0.00 bits a hand), so there is nothing to take off. What grows is the scatter, and that is C's idea.
 - **A and C are set on the folk here,** so "given back" says nothing yet; it says that there is a line at which they let the folk in and the weak kinds with them (condition 2 holds for both, for C with much room). **What decides is the costume.** Next: 40 of his evenings beside `second` with the silent reader in our chair, for the two numbers that his rows don't have. Then each of them gets the line under which he is as often as under 10 + 0.1 (28.5% of his hands), and only that line's figures at the folk count.
 
+**How that is read (09:24 UTC, before the first of those evenings):** the first 40 of the 352 evenings are played again, the same cards and the same council, now with the silent reader and its five kinds behind our chair ([`reads.patch`](reads.patch) for the costume's program). His sums have to be those of the old rows to 0.01 bits in every hand, or nothing is read. Then, on these 40, A gets the largest rate and C the most spreads at which he is under the line in no more of his hands than under 10 + 0.1 on the same 40, and `shut.py equal` says once what these two lines do at the folk and at the weak kinds. Condition 1 and 2 are read there. Whoever fails is out. Whoever passes still owes condition 3, the best costume for the new rule, and condition 4, `gut`.
+
 ## The rule
 
 **A remedy is worth building** if, on these equal terms,

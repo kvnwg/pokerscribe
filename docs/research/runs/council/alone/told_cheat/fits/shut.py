@@ -1,5 +1,6 @@
-"""shut.py same PART PRICES | who SHUT PRICES | remedy SHUT PRICES SETTLE | last SHUT RULE...: WHOM_IT_SHUTS.md. SHUT: what shut.sh wrote, PART/KIND-EVENING.csv and -bits.csv; PRICES: the rows of the braver form as `gut.sh on` left them;
+"""shut.py same PART PRICES | who SHUT PRICES | remedy SHUT PRICES SETTLE | equal SHUT PRICES READS SETTLE | last SHUT RULE...: WHOM_IT_SHUTS.md. SHUT: what shut.sh wrote, PART/KIND-EVENING.csv and -bits.csv; PRICES: the rows of the braver form as `gut.sh on` left them;
 SETTLE: the costume's evenings of settle.sh. A share is of hands x players, by the notes when the hand began; one standard error by evenings.
+equal: A and C against the costume's evenings with the silent reader (READS: forms.sh with READER).
 last: read once, at the very end: what a remedy gives back at the check people and at `gut`. RULE: floor:RATE, five:RATE or spread:Z, as `remedy` set them.
 """
 
@@ -232,5 +233,42 @@ def remedy(shut_, prices, settle):
               + ", ".join(f"{k} {mean(share(x, rule))}% ({np.mean([cost(e, prices, rule, 0) for e in x]):+.2f}, {np.mean([cost(e, prices, rule, 1) for e in x]):+.2f})" for k, x in weak.items()))
 
 
+def equal(shut_, prices, reads, settle):
+    """A and C on equal terms: the line under which the costume is in as many of his hands as under 10 + 0.1, on the same evenings, and what that line does at the folk and the weak kinds."""
+    at, him = Path(shut_), {}
+    for path in sorted(Path(reads).glob("second/*/told/reads.csv")):
+        for x in path.read_text().split():
+            x = x.split(",")
+            him.setdefault(int(x[0]), []).append([float(v) for v in x[2:]] if len(x) > 3 else [0.0] * 25)
+    him = {s: np.array(x).reshape(len(x), 5, 5) for s, x in him.items()}
+    old, off = {}, 0.0
+    for path in sorted(Path(settle).glob("second/*/told/fits_*.csv")):
+        for r in csv.DictReader(path.open()):
+            old.setdefault(int(r["session"]), []).append([float(r["bits" + k]) for k in "GTDR"])
+    before = lambda x: np.concatenate([np.zeros_like(x[:1]), x[:-1]])
+    for s, x in him.items():
+        off = max(off, np.abs(before(x[..., 4])[:, :4] - np.array(old[s])).max())
+    print(f"{len(him)} evenings of the costume with the silent reader; his sums are {off:.3f} bits at most from those of the old rows")
+    if off > 0.01:
+        sys.exit("other evenings than the old ones: nothing is read")
+    h = np.arange(300)
+    # Under the line, hands of him, by evenings.
+    four = lambda rate: np.array([(before(x[..., 4])[:, :4].min(axis=1) <= 10 + rate * h).mean() for x in him.values()])
+    five = lambda rate: np.array([(before(x[..., 4]).min(axis=1) <= 10 + rate * h).mean() for x in him.values()])
+    spread = lambda z: np.array([(before((x[..., 4] - z * np.sqrt(x[..., 1] + x[..., 3]))[:, :4].min(axis=1)) <= 10).mean() for x in him.values()])
+    target = four(0.1).mean()
+    print(f"he is under 10 + 0.2 in {four(0.2).mean():.1%} of his hands, under 10 + 0.15 in {four(0.15).mean():.1%}, under 10 + 0.1 in {target:.1%}; with five kinds under 10 + 0.1 in {five(0.1).mean():.1%}; spread of D at the end {np.mean([np.sqrt(x[-1, 2, 1] + x[-1, 2, 3]) for x in him.values()]):.1f} bits, his sum there {np.mean([x[-1, 2, 4] for x in him.values()]):.1f}")
+    most = lambda f, grid: max((x for x in grid if f(x).mean() <= target), default=grid[0])
+    a, z = most(five, np.arange(-0.05, 0.3, 0.001)), most(spread, np.arange(0, 8, 0.02))
+    folk, weak = load(at / "braver", "folk"), {k: load(at / "braver", k) for k in WEAK}
+    share = lambda all_, rule: np.array([100 * shut(e, rule).mean() for e in all_])
+    s1, s2 = share(folk, ("rate", 0.1)), share(folk, ("rate", 0.2))
+    for name, rule, his in ((f"A, five kinds, 10 + {a:.3f}", ("five", a), five(a)), (f"C, 10 + {z:.2f} spreads", ("spread", z), spread(z))):
+        s = share(folk, rule)
+        half, quarter = (s1 - s).mean() / (s1 - s2).mean(), (s1 - s) - 0.25 * (s1 - s2)
+        print(f"{name}: he is under it in {his.mean():.1%}; the folk shut {mean(s)}%, gives back {half:.0%} ({quarter.mean() / (quarter.std(ddof=1) / len(s) ** 0.5 or 1):+.1f} errors over a quarter), costs by the door alone {mean([cost(e, prices, rule, 0) for e in folk])}, by both {mean([cost(e, prices, rule, 1) for e in folk])} bb/100; "
+              + ", ".join(f"{k} {mean(share(x, rule))}% (10 + 0.1: {share(x, ('rate', 0.1)).mean():.2f}; costs {np.mean([cost(e, prices, rule, 0) for e in x]):+.2f})" for k, x in weak.items()))
+
+
 if __name__ == "__main__":
-    {"same": same, "who": who, "remedy": remedy, "last": last}[sys.argv[1]](*sys.argv[2:])
+    {"same": same, "who": who, "remedy": remedy, "equal": equal, "last": last}[sys.argv[1]](*sys.argv[2:])
