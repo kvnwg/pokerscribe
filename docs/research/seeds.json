@@ -2133,6 +2133,14 @@
       "use": "Does our bot win more when it leans on the six files of the library too (docs/research/runs/strong_map/library/HELPS.md), $0: 1,323,241 to 243 the river at three strong tables, 244 to 246 before the flop, 247 to 249 what an enemy who knows everything wins, 251 to 256 a second go, 259 how far the files are from each other, 271 to 279 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/strong_map/library/HELPS.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "known",
+      "milestone": "later",
+      "seeds": [1323681, 1323720],
+      "use": "What somebody who knows how we play a flop or a turn wins from it (docs/research/runs/lean_on_several/KNOWN.md), $0: 1,323,681 to 683 the flop against the outside bot, second and small, 1,323,684 to 686 the turn; 36 more is practice, never counted. The rest is held for a repeat.",
+      "registered_in": "docs/research/runs/lean_on_several/KNOWN.md",
+      "date": "2027-01-01"
     }
   ]
 }

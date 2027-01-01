@@ -9,12 +9,14 @@ FOUR= ASK=; for x in near:k60n elder:k60e other:k40o coarse:k12c; do f="$B/${x%:
 ASK="$ASK&adviser-form=mean&adviser-streets=flop+turn+river"
 FREE="$THINKS&lean=0.5$FOUR&lean-streets=flop+turn+river&lean-known=0"      # half the trust, no brake
 case $STREET in      # today's thinking comes first, by itself
-  flop) ALSO=("over:$FREE&lean-ends=on:flop@$FIVE"); END="&lean-ends=on:flop" NUMBER=1;;
-  turn) ALSO=("over:$THINKS&lean=0.5$FOUR&lean-streets=turn+river@$FIVE" "over:$FREE@$FIVE" "over:${FREE/lean=0.5/lean=0.75}@$FIVE"); END= NUMBER=4;;      # the form of the refused exam, which stays; the same without the brake; and that with three quarters of the trust
+  flop) END="&lean-ends=on:flop" NUMBER=1; ALSO=("over:$FREE$END@$FIVE");;      # and he goes on from the flop's end as our file does
+  turn) END= NUMBER=4; ALSO=("over:$THINKS&lean=0.5$FOUR&lean-streets=turn+river@$FIVE" "over:$FREE@$FIVE");;      # the form of the refused exam, which stays; the same without the brake
   *) echo "flop or turn"; exit 2;;
 esac
-for among in ${AMONG:-0.01 0.1}; do ALSO+=("over:$FREE$END$ASK&adviser-among=$among@$FIVE"); done
-[ "$STREET" != flop ] || ALSO+=("over:$FREE$END$ASK&adviser-lead=1&adviser-blinds=0.5@$FIVE")      # the files' own move, where it is half a blind ahead
+for pick in ${PICK:-0.01 0.1}; do ALSO+=("over:$FREE$END&lean-pick=$pick@$FIVE"); done      # of its mixed moves, each at least so often, the one that wins the most from the books is made
+ALSO+=("over:$FREE&lean-ends=files:$STREET&lean-pick=0.01@$FIVE")      # the same where he goes on from the round's end as each of the books does
+# By play-outs, a thousand for each of the files and moves and hands: an hour of a core and more for one flop.
+[ "${PLAYOUTS:-no}" = no ] || ALSO+=("over:$FREE$END$ASK&adviser-among=0.01@$FIVE" "over:$FREE$END$ASK&adviser-lead=1&adviser-blinds=0.5@$FIVE")
 for table in ${TABLES:-small second outside}; do
   case $table in
     outside) others="plcp:$(readlink -f "$B/outside")/B-small.plcp?tables=$(readlink -f "$B/outside")/buckets-200" seed=$((1323680 + NUMBER + SHIFT));;

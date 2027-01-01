@@ -135,6 +135,7 @@ while read -r _ arm all; do
   words='' shut='' shas='' how=''
   while read -r form who; do
     street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river; [[ "$form" != *:flop* ]] || street=flop+turn+river
+    pick=; [[ "$form" != *:pick=* ]] || { pick="&lean-pick=${form##*:pick=}"; form=${form%:pick=*}; }      # the last word: of the moves that the leaning solve mixes, each at least so often, the one that wins the most from the files is made
     ends=; while [[ "$form" =~ :(ends|files)(-flop|-turn)?$ ]]; do      # from a round's end he goes on as our file does (ends) or as the file does that he is (files), with the same chance; files-flop: from the flop's end alone, and another word for the turn may follow
       ends="&lean-ends=${BASH_REMATCH[1]/ends/on}${BASH_REMATCH[2]/-/:}$ends" form=${form%"${BASH_REMATCH[0]}"}; done
     brake=; [[ "$form" != *:inside ]] || brake="inside=$street&"; [[ "$form" != *:all ]] || brake="inside=flop+turn+river&"      # the brake stands inside the solves of these streets, whether they lean or not
@@ -146,7 +147,7 @@ while read -r _ arm all; do
       sizes) words+="${words:+&}more-turn=$who&more-river=$who" how+="${how:+, }our own chair also bets $who of the pot on the turn and the river";;
       mean:*) IFS=: read -r _ street lead blinds among <<< "$form"; words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=mean&adviser-streets=$street&adviser-lead=$lead${blinds:+&adviser-blinds=$blinds}${among:+&adviser-among=$among}" shut+="&adviser-when=shut"
         how+="${how:+, }the files' own move on the $street from a lead of $lead errors${blinds:+ and $blinds blinds}${among:+, only among its own moves from $among on}";;
-      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$free$ends$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street//+/ and }${brake:+, ${brake%&}}${free/&/, }${ends/&/, }";;
+      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$free$ends$pick$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street//+/ and }${brake:+, ${brake%&}}${free/&/, }${ends/&/, }${pick/&/, }";;
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
     esac
   done <<< "${all// + /$'\n'}"

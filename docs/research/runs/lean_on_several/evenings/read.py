@@ -15,6 +15,7 @@ SHARE = {BASE: 0.5, "half-inside": 0.5, "half-all": 0.5, "more-inside": 0.65, "m
          "half-free": 0.5, "more-free": 0.65, "most-free": 0.75, "nearly-free": 0.85, "half-free-ends": 0.5, "more-free-ends": 0.65, "most-free-ends": 0.75}
 FLOP = ("half-all", "most-all")
 ENDS = ("half-ends", "most-ends", "half-free-ends", "more-free-ends", "most-free-ends")
+EQUALS = ("equals", "equals-inside")      # ../EQUALS.md: the books choose among the moves that the thinking mixes, by play-outs or inside the solve
 
 
 def apart(one, other):
@@ -60,12 +61,12 @@ def harmless(rows):
 
 
 def adds_up(rows, evenings, less=SECOND):
-    """The second set: what is said about each arm that holds several pieces, over the form without them. `equals` has its own rule (../EQUALS.md): it is one piece, and has to bring something."""
+    """The second set: what is said about each arm that holds several pieces, over the form without them. EQUALS have their own rule (../EQUALS.md): each is one piece, and has to bring something."""
     first = evenings <= 80
     for arm, tables in rows.items():
         each = {k: panel.mean([x[0] for x in t.values()]) for k, t in tables.items()}
         D, behind = panel.together(list(each.values())), [k for k, (m, e) in each.items() if m < -2 * e]
-        least, yes, no = (0.5, "GOES INTO THE NEXT BOT", "DEAD") if arm == "equals" else (0, "GOES INTO THE NEXT EXAM", "THE PIECES DON'T ADD UP")
+        least, yes, no = (0.5, "GOES INTO THE NEXT BOT", "DEAD") if arm in EQUALS else (0, "GOES INTO THE NEXT EXAM", "THE PIECES DON'T ADD UP")
         if behind:
             word = ("80 evenings more there: " if first else f"{no}: ") + "2 errors behind at " + ", ".join(behind)
         elif D[0] >= (2.5 if first else 2.7) * D[1]:
@@ -73,6 +74,10 @@ def adds_up(rows, evenings, less=SECOND):
         else:
             word = no if D[0] + 2 * D[1] < least or not first else "NOT CLEAR: 80 evenings more at all four"
         yield f"{arm} less {less}: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + f"): {word}"
+    if set(EQUALS) <= set(rows):
+        each, D = apart(rows["equals"], rows["equals-inside"])
+        yield (f"equals less equals-inside, on the same evenings: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + "): if both may go on, "
+               + ("the play-outs are worth their time" if D[0] > 2 * D[1] else "the one inside the solve goes on, which costs no more time"))
 
 
 def main(places):
@@ -88,8 +93,9 @@ def main(places):
     weak = {bool(set(t) & set(panel.WEAK)) for t in rows.values()}
     assert len(weak) == 1 and not any(set(t) & set(panel.WEAK) and set(t) & set(panel.TABLES) for t in rows.values()), "strong tables and weak ones are read one set at a time"
     at = panel.WEAK if weak == {True} else tuple(panel.TABLES)
-    assert "equals" not in rows or len(rows) == 1, "equals is read by itself: it has more evenings at one table"
-    a_table = evenings // 2 if "equals" in rows and weak == {False} else evenings      # ../EQUALS.md: twice as many at `think` as at the others
+    equals = bool(set(rows) & set(EQUALS))
+    assert not equals or set(rows) <= set(EQUALS), "equals is read by itself or with its other form: they have more evenings at one table"
+    a_table = evenings // 2 if equals and weak == {False} else evenings      # ../EQUALS.md: twice as many at `think` as at the others
     due = {k: set(range(panel.FIRST, panel.FIRST + (evenings if k == "think" else a_table))) for k in at}
     missing = {a: {k: len(due[k] - set(rows[a].get(k, {}))) for k in at} for a in rows}
     print(f"{len(packs)} packs, {made} with advisers that their own machine made; {a_table} evenings a table are asked for{'' if a_table == evenings else f', {evenings} at think'}; the arms, each less {less}: " + ", ".join(f"{a} ({how[a]})" for a in rows))

@@ -133,6 +133,17 @@ def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
         E.main([three, evening_packs(tmp_path / f"think-{there}", ["think"], ["equals"], {"equals": 0.02}, n=8, there=there)])
         said = capsys.readouterr().out
         assert says in said and "each less lean-half" in said and "4 evenings a table are asked for, 8 at think" in said and ("EXAM" in said or "BOT" in said) == (there == 8)
+    # The same choice inside the solve, on the same evenings: by the same rule, and then straight against the other.
+    three_of = [t for t in E.panel.TABLES if t != "think"]
+    for share, says in ((0.019, "the play-outs are worth their time"), (0.02, "the one inside the solve goes on")):
+        ahead, at = {"equals-inside": share}, tmp_path / f"inside-{share}"
+        at.mkdir()
+        other = [evening_packs(at / "three", three_of, ["equals-inside"], ahead), evening_packs(at / "think", ["think"], ["equals-inside"], ahead, n=8)]
+        E.main([three, evening_packs(at / "its-think", ["think"], ["equals"], {"equals": 0.02}, n=8), *other])
+        said = capsys.readouterr().out
+        assert said.count("GOES INTO THE NEXT BOT") == 2 and f"equals less equals-inside, on the same evenings: {100 * (0.02 - share):+.2f} ± 0.00" in said and says in said
+    E.main(other)
+    assert "GOES INTO THE NEXT BOT" in (said := capsys.readouterr().out) and "on the same evenings" not in said
     with pytest.raises(AssertionError, match="read by itself"):
         E.main([three, evening_packs(tmp_path / "beside", E.panel.TABLES, ["everything"], {"everything": 0.02})])
     with pytest.raises(AssertionError):      # an arm of the first set isn't read by the second one's rule

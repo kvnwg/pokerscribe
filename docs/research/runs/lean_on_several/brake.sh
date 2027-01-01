@@ -13,8 +13,8 @@ case ${SET:-brake} in
   free) ALSO=("over:$THINKS&lean=0.65&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.85&lean-known=0$FOUR@$FIVE" "over:$THINKS&inside=river&lean=0.75$FOUR@$FIVE");;      # FREE.md, 1
   thinker) ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.65&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.75&lean-known=0$FOUR@$FIVE");;      # 2
   weak) ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.75&lean-known=0$FOUR@$FIVE" "over:$THINKS&inside=river&lean=0.75$FOUR@$FIVE");;      # 3
-  equal) BY="$ASK&adviser-form=mean&adviser-streets=river&adviser-exact=on&adviser-among="      # KNOWN.md: the form with the brake, without it, and the books choosing among the moves of each
-    ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR${BY}0.01@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR${BY}0.1@$FIVE" "over:$THINKS&lean=0.5$FOUR${BY}0.01@$FIVE");;
+  equal) F="over:$THINKS&lean=0.5$FOUR" N="over:$THINKS&lean=0.5&lean-known=0$FOUR"      # KNOWN.md: f, which has the brake; half the trust without it; that, and of its mixed moves the one that wins the most from the books is made, from 1 or 10 in 100 on; the same over three quarters of the trust; and the first again by the adviser's own sums
+    ALSO=("$F@$FIVE" "$N@$FIVE" "$N&lean-pick=0.01@$FIVE" "$N&lean-pick=0.1@$FIVE" "${N/lean=0.5/lean=0.75}&lean-pick=0.01@$FIVE" "$N$ASK&adviser-form=mean&adviser-streets=river&adviser-exact=on&adviser-among=0.01@$FIVE");;
   *) echo "SET is brake, inside, more, free, thinker, weak or equal"; exit 2;;
 esac
 for ((h = FIRST; h < FIRST + HANDS; h += ${BLOCK:-5000})); do for table in $TABLES; do
