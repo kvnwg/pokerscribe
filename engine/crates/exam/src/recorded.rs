@@ -398,6 +398,11 @@ pub struct Foreseen {
     /// For each file: the logarithm (base 2) of the chance it gave to a move of this kind with the hand that was held, what that would be on average if the
     /// file were right, and the same two with the size of a raise ([`FINE`]).
     pub by: Vec<[f64; 4]>,
+    /// For each file the chances themselves: a check or a fold, a call, a bet or a raise.
+    pub chances: Vec<[f64; KINDS]>,
+    /// How many are still in the hand, and whether there is a bet to answer.
+    pub left: usize,
+    pub asked: bool,
 }
 
 /// How well each of `files` foresees every move of a hand, given the cards that the player really held.
@@ -417,9 +422,11 @@ pub fn foresee(hand: &Played, files: &[Shared]) -> Vec<Foreseen> {
             let all: f64 = sums[0].iter().sum();
             let bits = |p: f64| (p / all).max(LEAST_MOVE).log2();
             let mean = |row: &[f64; FINE]| row.iter().filter(|&&p| p > 0.0).map(|&p| p / all * bits(p)).sum::<f64>();
-            [bits(sums[0][did[0]]), mean(&sums[0]), bits(sums[1][did[1]]), mean(&sums[1])]
+            ([bits(sums[0][did[0]]), mean(&sums[0]), bits(sums[1][did[1]]), mean(&sums[1])], std::array::from_fn(|k| sums[0][k] / all))
         };
-        out.push(Foreseen { place: hand.place, street: s.street().index(), side: side(hand.ids[seat]), kind: did[0], by: files.iter().map(by).collect() });
+        let (by, chances) = files.iter().map(by).unzip();
+        let left = (0..s.num_players()).filter(|&x| !s.is_folded(x)).count();
+        out.push(Foreseen { place: hand.place, street: s.street().index(), side: side(hand.ids[seat]), kind: did[0], by, chances, left, asked: s.max_bet() > s.bets()[seat] });
     });
     out
 }
@@ -439,7 +446,8 @@ impl Look {
         let row = |g: &Guess, who: &Played| json!([g.place, g.street, g.me, g.other, side(who.ids[g.me]), side(who.ids[g.other]), g.pot, g.hands, g.told.iter().map(short).collect::<Vec<_>>(), g.believed.iter().map(short).collect::<Vec<_>>()]);
         let rows = |all: &[Guess]| all.iter().map(|g| row(g, hands.iter().find(|h| h.place == g.place).expect("one of these hands"))).collect::<Vec<_>>();
         let guessed: Vec<Guess> = self.over.iter().flat_map(|over| hands.iter().flat_map(|h| guesses(h, over))).collect();
-        let moves: Vec<Value> = hands.iter().flat_map(|h| foresee(h, &self.files)).map(|f| json!([f.place, f.street, f.side, f.kind, f.by.iter().map(|x| x.each_ref().map(short)).collect::<Vec<_>>()])).collect();
+        let moves: Vec<Value> = hands.iter().flat_map(|h| foresee(h, &self.files))
+            .map(|f| json!([f.place, f.street, f.side, f.kind, f.by.iter().map(|x| x.each_ref().map(short)).collect::<Vec<_>>(), f.chances.iter().map(|x| x.each_ref().map(short)).collect::<Vec<_>>(), f.left, f.asked as u8])).collect();
         let shown = hands.iter().filter(|h| h.showdown() != 0).fold([0u32; 4], |x, h| {
             let (live, up) = (h.showdown(), h.up);
             [x[0] + 1, x[1] + live.count_ones(), x[2] + up.count_ones(), x[3] + (turned_up(&h.end) == up) as u32]

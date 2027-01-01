@@ -1567,6 +1567,16 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "do-real-strong-players-play-like-our-books",
+   "worth": "big",
+   "what": "Whose picture of a real strong player's river move is better, our five files' or our thinking's? Leaning has ground there only if it is the files'",
+   "figure": "unknown; about 3 core hours",
+   "where": "docs/research/runs/real_strong/LEANING.md",
+   "state": "running",
+   "who": "the manager's own machine",
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "new-opponents-written-blind",
    "worth": "big",
    "what": "Three weak crowds, each written by a fresh session that has seen neither the council nor the exam, one of them changes its play; two strong strangers whose recipe is drawn by dice after the bot is frozen",
