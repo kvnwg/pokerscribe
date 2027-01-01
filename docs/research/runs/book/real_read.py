@@ -84,7 +84,7 @@ def pick(pages):
 def main(folder, *rest):
     noise = "noise" in rest
     won, (price, plain) = strangers(folder), attacker(folder)
-    pages = [*FIRST, *TWICE]
+    pages = [p for p in (*FIRST, *TWICE) if f"without={p}" not in rest]      # a page that isn't there yet, named on purpose (REAL.md, 07:15 UTC)
     for where in (*won.values(), price):
         assert set(where) == set(pages), f"not all pages are there: {sorted(set(pages) ^ set(where))}"
     his = [figure(p) for p in plain]
@@ -103,7 +103,7 @@ def main(folder, *rest):
         print(f"| {page} | " + " | ".join(map(cell, each)) + f" | {cell(w)} | {cell(x)} | {'' if noise else said} |")
     if noise:
         return
-    for again, first in TWICE.items():
+    for again, first in ((a, b) for a, b in TWICE.items() if a in all_ and b in all_):
         (a, ea), (b, eb) = all_[again], all_[first]
         print(f"\n{first} trained once more: W {a - b:+.2f} ± {sqrt(ea ** 2 + eb ** 2):.2f}" + (", MORE THAN 3 ERRORS LOWER: the lower figure counts" if b - a > 3 * sqrt(ea ** 2 + eb ** 2) else ""))
     print("\n" + (f"GOES ON: {pick(good)}" if good else "NO PAGE CAN GO ON" + (", because of X alone for some: the lean with the smallest X once more with a quarter of trust" if any(w[0] > 2.5 * w[1] and w[0] >= 1 for w in all_.values()) else "")))

@@ -3,6 +3,7 @@ import importlib.util
 import json
 import pathlib
 import random
+import shutil
 
 import pytest
 
@@ -377,3 +378,10 @@ def test_the_rule_of_the_book(tmp_path, capsys):
     (tmp_path / "book-lean50" / "table-small-rows.jsonl").write_text(json.dumps({"others": "small", "block": 0, "won": {"file": 99.0, "/home/x/queue/book/lean50.book": 99.0}}))
     with pytest.raises(AssertionError, match="own rows differ"):
         PAGES.main(str(tmp_path))
+    # The page of the machine that began late: the others are read without it, but only if that is said.
+    shutil.rmtree(tmp_path / "book-lean50")
+    with pytest.raises(AssertionError, match="not all pages are there"):
+        PAGES.main(str(tmp_path))
+    capsys.readouterr()
+    PAGES.main(str(tmp_path), "without=lean50")
+    assert "GOES ON: lean90" in (said := capsys.readouterr().out) and "lean50" not in said
