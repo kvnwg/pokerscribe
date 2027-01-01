@@ -1510,13 +1510,12 @@
    "name": "whole-evenings-without-the-brake",
    "worth": "big",
    "what": "The whole bot plays whole evenings at four strong tables with the trust that FREE.md lets go on, on the turn and the river, beside tonight's form; who wins is the next exam's bot",
-   "figure": "about 30 machine hours for three arms",
+   "figure": "about 20 machine hours for the arms at 0.65 and 0.75",
    "where": "docs/research/runs/lean_on_several/evenings/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "free-read"
-   ],
-   "who": null
+   "state": "running",
+   "waits_for": [],
+   "who": "the queue (docs/research/runs/queue) right behind FREE.md's blocks, 17 machines; the manager reads it once, after FREE.md",
+   "look_again": "2027-01-01"
   },
   {
    "name": "several-files-before-the-flop",
