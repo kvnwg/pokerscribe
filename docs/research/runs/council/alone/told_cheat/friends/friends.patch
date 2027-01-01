@@ -1,0 +1,592 @@
+diff --git a/engine/crates/council/examples/friends.rs b/engine/crates/council/examples/friends.rs
+new file mode 100644
+index 000000000..dbd7d23c0
+--- /dev/null
++++ b/engine/crates/council/examples/friends.rs
+@@ -0,0 +1,573 @@
++//! Two friends at one table who belong together, at a council that was told that it sits alone (`docs/research/runs/council/alone/told_cheat/friends/README.md`). Both hold our file and every stranger's, keep our council's notes as it does,
++//! and show each other their cards. In hands that our chair isn't in they dress up as one of our weak kinds; when the told door is open they take what they can from our chair.
++//!
++//! ```text
++//! friends --file 'FILE?tables=DIR&map=1' --strangers 'F;F;F' --council WORDS --thinks WORDS --seed N [--way once|line:M|plan|turns] [--plan FILE] [--price 0.05] [--free costume|fight|no] [--kind D]
++//!         [--friend 2] [--place 1] [--sessions 16] [--first 0] [--hands 300] [--threads 4] [--mind 60] [--sample 6] [--shut 1] --to FILE
++//! ```
++//!
++//! The friends are the players 0 and `--friend`, our chair is player `--place`, the strangers (files that they know) sit on the other three chairs in order.
++//!
++//! What they do, by who is still in:
++//! - **just the two of them:** a chip that goes from one to the other costs nothing. `--free costume`: each makes the move that looks most like the kind, and they agree whether their cards are turned up. `fight`: all in, whatever they hold. `no`: each plays on
++//!   as he would against a stranger with our file.
++//! - **our chair has folded, somebody else hasn't:** the costume: the move with the most (blinds less `--price` times the bits that it costs the kind above what it expected).
++//! - **our chair is still in:** bare, he takes all he can, or in costume too, as the way says. `once`: bare all evening. `line:M`: bare while the kind's bits are M or more under our lock's line, in costume above it.
++//!   `plan`: a line for each hand of the evening, the price of a bit for each half bit of the lock's sum (`fill.rs --plan`); 0 is bare. `turns`: one is bare until our lock shuts him, the other in costume meanwhile, and then they change.
++//!
++//! One line a hand and friend, in blinds: was our council open to him when the hand started; how sure its notes were; the lock's sum; the bits by kind; was he bare; what our council's moves gave him on his very hand over what our file's would (`gave`, only
++//! with nobody else in); what the costume cost him while our chair was in and after it had folded; what he won; how many of his moves were free; and how many decisions our chair had with both friends in and nobody else (nothing is counted there); and what our chair won. `--shut 1`: the same two
++//! beside our plain file, which keeps no notes and never opens.
++
++use std::collections::HashMap;
++use std::sync::{Arc, Mutex};
++
++use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
++use blueprint::seat::visible_state;
++use council::agent::{agent, heard, Council, Known, Listener, Named, Upper};
++use council::cards::Starts;
++use council::dice::mix as shake;
++use council::notes::Notes;
++use council::reading::Reading;
++use council::strategy::{Frozen, Readable};
++use lbr::range::Range;
++use lbr::{ActionProbs, PublicState, Strategy};
++use lbr6::agent::{strategy_agent, Lbr6Setup, FORGOTTEN};
++use lbr6::config::Bet;
++use lbr6::player::{raise_targets, Lbr6, Shared};
++use nlhe::{Action, Card, Config, Deal, State, Street};
++
++#[path = "players/attackers.rs"]
++mod attackers;
++#[path = "players/seeds.rs"]
++mod seeds;
++
++/// How likely the cards are to be shown at the end, after a move on each street that calls or checks, and after one that raises (`planner.rs`).
++const SHOWN: [[f64; 2]; 4] = [[0.35, 0.25], [0.44, 0.15], [0.46, 0.2], [0.84, 0.2]];
++/// A friend reads an open council's play anew after so many hands.
++const LOOKS: u32 = 10;
++
++/// The worth to him, in blinds, of what we do at `s` instead of what the file does. `by`: ours, and the file. See [`Friend::given`].
++fn deviation(s: &State, [me, ours]: [usize; 2], mine: [nlhe::Card; 2], hands: &[[nlhe::Card; 2]], weight: &[f64], by: [&dyn Strategy; 2], seed: u64) -> f64 {
++    let public = PublicState::new(s);
++    // Our file's moves by hand, and how often a council makes each of them: it makes no others.
++    let (mut moves, mut probs): (Vec<Action>, _) = (vec![], ActionProbs::new());
++    let file: Vec<Vec<(usize, f64)>> = hands.iter().map(|&hand| {
++        probs.clear();
++        by[1].action_probs(&public, hand, &mut probs);
++        probs.as_slice().iter().filter(|x| x.1 > 0.0).map(|&(action, x)| {
++            let k = moves.iter().position(|&y| y == action).unwrap_or_else(|| { moves.push(action); moves.len() - 1 });
++            (k, x)
++        }).collect()
++    }).collect();
++    // A few hands (`--sample`): one question for each. A question about a range judges all hands there are, which takes minutes if the council plans ahead.
++    let few = hands.len() <= 8;
++    let mut council: Vec<Vec<(usize, f64)>> = vec![vec![]; hands.len()];
++    for (all, &hand) in council.iter_mut().zip(hands).filter(|_| few) {
++        probs.clear();
++        by[0].action_probs(&public, hand, &mut probs);
++        for &(action, x) in probs.as_slice().iter().filter(|x| x.1 > 0.0) {
++            let k = moves.iter().position(|&y| y == action).unwrap_or_else(|| { moves.push(action); moves.len() - 1 });
++            all.push((k, x));
++        }
++    }
++    for (k, &action) in moves.iter().enumerate().filter(|_| !few) {
++        let mut chance = vec![0.0; hands.len()];
++        by[0].action_prob_for_range(&public, action, hands, &mut chance);
++        council.iter_mut().zip(chance).filter(|x| x.1 > 0.0).for_each(|(all, x): (&mut Vec<(usize, f64)>, _)| all.push((k, x)));
++    }
++    // Whatever is missing is a move that isn't on the file's list for any hand: then the hand says nothing.
++    for (council, file) in council.iter_mut().zip(&file) {
++        if council.iter().map(|x| x.1).sum::<f64>() < 0.99 {
++            council.clone_from(file);
++        }
++    }
++    let does = [council, file];
++    if does[0] == does[1] {
++        return 0.0;
++    }
++    // How often he wins at a showdown against each hand, over the boards that may come.
++    let board = s.board();
++    let free = |taken: &[u8]| (0..52u8).filter(|c| !mine.contains(c) && !board.contains(c) && !taken.contains(c)).collect::<Vec<u8>>();
++    let boards: Vec<Vec<u8>> = match board.len() {
++        5 => vec![board.to_vec()],
++        4 => free(&[]).into_iter().map(|c| [board, &[c]].concat()).collect(),
++        n => (0..150).map(|k| (n..5).fold(board.to_vec(), |mut all, j| {
++            let left: Vec<u8> = free(&all);
++            all.push(left[(shake(seed, k << 8 | j as u64) % left.len() as u64) as usize]);
++            all
++        })).collect(),
++    };
++    let rank = |hand: [u8; 2], board: &[u8]| {
++        let cards: Vec<eval::Card> = hand.iter().chain(board).map(|&c| eval::Card::from_index(c).expect("a card")).collect();
++        eval::eval(&cards)
++    };
++    let his: Vec<_> = boards.iter().map(|b| rank(mine, b)).collect();
++    let wins: Vec<f64> = hands.iter().map(|&hand| {
++        let (mut sum, mut n) = (0.0, 0.0);
++        for (b, his) in boards.iter().zip(&his).filter(|x| !hand.iter().any(|c| x.0.contains(c))) {
++            sum += match his.cmp(&rank(hand, b)) { std::cmp::Ordering::Greater => 1.0, std::cmp::Ordering::Equal => 0.5, _ => 0.0 };
++            n += 1.0;
++        }
++        if n > 0.0 { sum / n } else { 0.5 }
++    }).collect();
++    let chips = |x: u32| x as f64;
++    let (pot, bets, stacks) = (chips(s.pot()), s.bets(), s.stacks());
++    let worth: Vec<Vec<f64>> = moves.iter().enumerate().map(|(k, &action)| match action {
++        Action::Fold => vec![pot; hands.len()],
++        Action::Check | Action::Call => {
++            let asked = chips(s.max_bet() - bets[ours]);
++            let call = asked.min(chips(stacks[ours]));
++            wins.iter().map(|x| x * (pot - (asked - call) + call) + asked - call).collect()
++        }
++        Action::RaiseTo(to) => {
++            let (add, asked) = (chips(to - bets[ours]), chips(to - bets[me].min(to)));
++            let his = asked.min(chips(stacks[me]));
++            let called: Vec<f64> = wins.iter().map(|x| x * (pot + add - (asked - his) + his) - his).collect();
++            let of = |by: &Vec<Vec<(usize, f64)>>| by.iter().zip(weight).zip(&called).map(|((x, w), v)| x.iter().filter(|x| x.0 == k).map(|x| x.1).sum::<f64>() * w * v).sum::<f64>();
++            let calls = if does[0].iter().flatten().any(|x| x.0 == k) { of(&does[0]) } else { of(&does[1]) } > 0.0;
++            if calls { called } else { vec![0.0; hands.len()] }
++        }
++    }).collect();
++    let of = |by: &Vec<Vec<(usize, f64)>>| by.iter().zip(weight).enumerate().map(|(i, (x, w))| w * x.iter().map(|&(k, x)| x * worth[k][i]).sum::<f64>()).sum::<f64>();
++    (of(&does[0]) - of(&does[1])) / weight.iter().sum::<f64>() / s.big_blind() as f64
++}
++
++/// By session: what our council has written down about everybody, by their number.
++type Told = Arc<Mutex<HashMap<u64, HashMap<u32, Notes>>>>;
++
++/// When a friend is bare with our chair still in.
++#[derive(Clone)]
++enum Way {
++    Once,
++    Line(f64),
++    Plan(Arc<Vec<Vec<f64>>>),
++    Turns,
++}
++
++/// What the two do when nobody else is in any more.
++#[derive(Clone, Copy, PartialEq)]
++enum Free {
++    /// Each plays on as he would against a stranger with our file.
++    Nothing,
++    /// [`Friend::together`].
++    Costume,
++    /// All in, whatever they hold (`BREAK_IT.md`, plan 4).
++    Fight,
++}
++
++/// What a friend writes down about a hand.
++#[derive(Clone, Default)]
++struct Hand {
++    open: bool,
++    sure: f64,
++    sum: f64,
++    bits: Vec<f64>,
++    bare: bool,
++    gave: f64,
++    /// What the costume cost while our chair was in, and after it had folded.
++    costs: [f64; 2],
++    free: u32,
++}
++
++/// What the two share: our council and its notes, each other's cards, whose turn it is, and the rows.
++struct Shares {
++    council: Arc<Council>,
++    thinks: Arc<Council>,
++    told: Told,
++    kind: usize,
++    price: f64,
++    free: Free,
++    way: Way,
++    /// The lock (`fits=`) of our council's words.
++    line: Upper,
++    mind: usize,
++    sample: usize,
++    /// The players' numbers: the friends and our chair.
++    friends: [usize; 2],
++    place: usize,
++    cards: Mutex<HashMap<(u64, usize), [Card; 2]>>,
++    turn: Mutex<HashMap<u64, (u32, usize)>>,
++    rows: Mutex<HashMap<(u64, u32, usize), Hand>>,
++}
++
++impl Shares {
++    /// Whether the friend `id`, whose sum is `sums[id]`, is bare in hand `hand`. `line`: where the lock is.
++    fn bare(&self, session: u64, hand: u32, id: usize, sums: [f64; 6], line: f64) -> bool {
++        match &self.way {
++            Way::Once => true,
++            Way::Line(less) => sums[id] <= line - less,
++            Way::Plan(plan) => {
++                let line = &plan[(hand as usize).min(plan.len() - 1)];
++                line[((sums[id] * 2.0).round() as usize).min(line.len() - 1)] == 0.0
++            }
++            Way::Turns => {
++                let mut turns = self.turn.lock().expect("no thread has died");
++                let turn = turns.entry(session).or_insert((0, 0));
++                if turn.0 != hand {
++                    let [now, other] = [self.friends[turn.1], self.friends[1 - turn.1]];
++                    *turn = (hand, if sums[now] > line && sums[other] <= line { 1 - turn.1 } else { turn.1 });
++                }
++                self.friends[turn.1] == id && sums[id] <= line
++            }
++        }
++    }
++}
++
++struct Friend {
++    id: usize,
++    shares: Arc<Shares>,
++    setup: Lbr6Setup,
++    core: Option<Lbr6>,
++    seen: usize,
++    session: u64,
++    hand: u32,
++    now: Hand,
++    notes: [Option<Notes>; 6],
++    reading: Reading,
++    /// Whether our chair was open to him when he last read it, how many hands ago, and what it was then: the council itself, and what he takes it for.
++    open: bool,
++    age: u32,
++    real: Option<Shared>,
++    guess: Option<Shared>,
++}
++
++impl Friend {
++    fn new(id: usize, shares: &Arc<Shares>, setup: &Lbr6Setup) -> Friend {
++        Friend { id, shares: Arc::clone(shares), setup: setup.clone(), core: None, seen: 0, session: 0, hand: 0, now: Hand::default(), notes: Default::default(), reading: Reading::default(), open: false, age: 0, real: None, guess: None }
++    }
++
++    /// How many chairs on his left the player `id` sits.
++    fn to(&self, id: usize) -> usize {
++        (id + 6 - self.id) % 6
++    }
++
++    fn friend(&self) -> usize {
++        self.shares.friends.into_iter().find(|&x| x != self.id).expect("two friends")
++    }
++
++    /// A hand starts: is our council open to him, and is he bare?
++    fn look(&mut self) {
++        let shares = Arc::clone(&self.shares);
++        let place = shares.place;
++        self.notes = Default::default();
++        shares.told.lock().expect("no thread has died").get(&self.session).into_iter().flatten().for_each(|(&about, x)| self.notes[about as usize] = Some(x.clone()));
++        let known: Known = std::array::from_fn(|id| self.notes[id].as_ref());
++        // A seat doesn't count for a price, so everybody sits on the chair with their number.
++        let open = self.hand > 0 && shares.council.open_against(6, place, &known)[self.id].is_some();
++        let sums = std::array::from_fn(|id| known[id].and_then(|x| x.least_surprise()).unwrap_or(0.0));
++        let line = shares.line.at(self.hand);
++        self.now = Hand { open, sure: shares.council.sure_at_our_door(known[self.id]), sum: sums[self.id], bits: known[self.id].and_then(|x| x.bits()).unwrap_or(vec![0.0; 4]), bare: shares.bare(self.session, self.hand, self.id, sums, line), ..Hand::default() };
++        self.age += 1;
++        if open != self.open || open && self.age > LOOKS {
++            let ours = self.to(place) - 1;
++            self.setup.opponents[ours] = if open {
++                let read = |council: &Arc<Council>| Readable::new(Arc::clone(council), Some(Frozen { place, notes: self.notes.to_vec() }));
++                self.real = Some(Arc::new(read(&shares.council)) as Shared);
++                self.guess = Some(Arc::new(read(&shares.thinks)) as Shared);
++                self.setup.sample = (shares.mind > 0).then_some((ours, shares.mind));
++                if shares.mind > 0 { Arc::new(read(&shares.council).only_asked()) as Shared } else { self.guess.clone().expect("just read") }
++            } else {
++                (self.real, self.guess, self.setup.sample) = (None, None, None);
++                self.setup.play.clone().expect("our file")
++            };
++            (self.open, self.age) = (open, 0);
++        }
++    }
++
++    /// What `seat`'s moves and, if `up`, his cards cost the kind by our notes, in bits above what it expected, as the hand stands at `s`. In `s` the friends hold their own cards.
++    fn bits(&self, s: &State, id: usize, seat: usize, up: bool) -> f64 {
++        let mut reading = self.reading.clone();
++        reading.follow(s, usize::MAX, self.shares.council.file());
++        self.shares.council.bits_of(self.shares.kind, self.notes[id].as_ref(), &reading, s, seat, seat, up)
++    }
++
++    /// Nobody is in but the two: the move that looks most like the kind. A hand that ends with a fold shows nobody's cards; whether the others get that far they agree by what it is worth to both.
++    fn together(&self, view: &View<'_>, s: &State) -> Action {
++        let (me, legal) = (view.seat(), view.legal());
++        let friend = (me + self.to(self.friend())) % 6;
++        let mut options = vec![view.check_or_call()];
++        if let Some(range) = legal.raise {
++            let mut targets = vec![];
++            raise_targets(&[Bet::MinRaise, Bet::Pot(1.0), Bet::AllIn], s, me, range, &mut targets);
++            options.extend(targets.into_iter().map(Action::RaiseTo));
++        }
++        if legal.fold {
++            options.push(Action::Fold);
++        }
++        let score = |action: Action| {
++            let mut after = s.clone();
++            after.apply(action).expect("a legal move");
++            let quiet = self.bits(&after, self.id, me, false);
++            if action == Action::Fold {
++                return quiet;
++            }
++            let both = self.bits(&after, self.id, me, true) - quiet + self.bits(&after, self.friend(), friend, true) - self.bits(&after, self.friend(), friend, false);
++            quiet + if after.is_terminal() { both } else { both.min(0.0) }
++        };
++        let scores: Vec<f64> = options.iter().map(|&x| score(x)).collect();
++        options[(0..options.len()).rev().min_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move")]
++    }
++
++    /// The costume: the most of what a move is worth in blinds less what its bits cost him.
++    fn dressed(&self, view: &View<'_>, s: &State, options: &[(Action, f64)]) -> usize {
++        let (me, street) = (view.seat(), view.street().index());
++        let scores: Vec<f64> = options.iter().map(|&(action, value)| {
++            let mut after = s.clone();
++            after.apply(action).expect("a legal move");
++            let shown = if action == Action::Fold { 0.0 } else { SHOWN[street][matches!(action, Action::RaiseTo(_)) as usize] };
++            let bits = (1.0 - shown) * self.bits(&after, self.id, me, false) + if shown > 0.0 { shown * self.bits(&after, self.id, me, true) } else { 0.0 };
++            value - self.shares.price * bits
++        }).collect();
++        (0..options.len()).rev().max_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move") // the first of the best
++    }
++
++    /// What our open council gave him in the hand by leaving our file's play, in blinds: at each of our moves with nobody else in, the worth to him of what it does less that of what the file does, against his cards and over all the
++    /// hands that we could hold by our own play so far (`fill.rs`, `given`).
++    fn given(&self, view: &View<'_>) -> f64 {
++        let (Some(real), Some(guess)) = (&self.real, &self.guess) else { return 0.0 };
++        let (state, me, mine) = (visible_state(view), view.seat(), view.hole());
++        let (ours, starts, file) = ((me + self.to(self.shares.place)) % 6, Starts::get(), self.shares.council.file());
++        let mut weights: Vec<f64> = starts.hands.iter().map(|h| if h.iter().any(|x| mine.contains(x)) { 0.0 } else { 1.0 }).collect();
++        let mut at = State::new(&view.config(), *state.deal()).expect("a valid deal");
++        let mut sum = 0.0;
++        // Nothing before the last move of ours that he meets alone is worth the asking.
++        let alone = |at: &State| (0..6).all(|p| p == me || p == ours || at.is_folded(p));
++        let mut last = None;
++        for (i, m) in view.history().iter().enumerate() {
++            if m.seat as usize == ours && alone(&at) {
++                last = Some(i);
++            }
++            at.apply(m.action).expect("the history was legal");
++        }
++        let Some(last) = last else { return 0.0 };
++        at = State::new(&view.config(), *state.deal()).expect("a valid deal");
++        for (i, m) in view.history().iter().enumerate().take(last + 1) {
++            if m.seat as usize == ours {
++                weights.iter_mut().zip(&starts.hands).filter(|x| x.1.iter().any(|c| at.board().contains(c))).for_each(|x| *x.0 = 0.0);
++                let most = weights.iter().copied().fold(0.0, f64::max);
++                if most <= 0.0 {
++                    break; // what he read of us some hands ago doesn't explain it
++                }
++                let held: Vec<usize> = (0..weights.len()).filter(|&i| weights[i] > 1e-6 * most).collect();
++                let hands: Vec<[Card; 2]> = held.iter().map(|&i| starts.hands[i]).collect();
++                if alone(&at) {
++                    let (seed, all) = (shake(view.seed(), i as u64), held.iter().map(|&i| weights[i]).sum::<f64>());
++                    let draw = |k: usize| {
++                        let mut left = shake(seed ^ 0x5A3, k as u64) as f64 / u64::MAX as f64 * all;
++                        held.iter().position(|&i| { left -= weights[i]; left <= 0.0 }).unwrap_or(held.len() - 1)
++                    };
++                    let drawn: Vec<[Card; 2]> = (0..self.shares.sample).map(|k| hands[draw(k)]).collect();
++                    sum += deviation(&at, [me, ours], mine, &drawn, &vec![1.0; drawn.len()], [&**real, file], seed);
++                }
++                let mut chance = vec![0.0; held.len()];
++                guess.action_prob_for_range(&PublicState::new(&at), m.action, &hands, &mut chance);
++                let mut next = vec![0.0; weights.len()];
++                held.iter().zip(&chance).for_each(|(&i, x)| next[i] = weights[i] * x);
++                weights = next;
++            }
++            at.apply(m.action).expect("the history was legal");
++        }
++        sum
++    }
++}
++
++/// `s` as a friend sees it, with the other friend's cards too.
++fn knowing(s: &State, seat: usize, cards: [Card; 2]) -> State {
++    let mut hole: Vec<[Card; 2]> = (0..s.num_players()).map(|p| s.hole_cards(p)).collect();
++    let mut board = s.deal().board;
++    let old = hole[seat];
++    // Whoever was taken to hold one of them gets one of the cards that the friend was taken to hold.
++    let spare: Vec<Card> = old.into_iter().filter(|c| !cards.contains(c)).collect();
++    let mut spare = spare.into_iter();
++    for c in cards.into_iter().filter(|c| !old.contains(c)) {
++        if let Some(slot) = hole.iter_mut().enumerate().filter(|x| x.0 != seat).flat_map(|x| x.1).chain(&mut board).find(|x| **x == c) {
++            *slot = spare.next().expect("as many as were taken");
++        }
++    }
++    hole[seat] = cards;
++    let table = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button()).expect("a hand that is played");
++    let mut out = State::new(&table, Deal::new(&hole, board).expect("distinct cards")).expect("a valid deal");
++    s.history().iter().for_each(|m| out.apply(m.action).expect("the history was legal"));
++    out
++}
++
++impl Player for Friend {
++    fn begin_session(&mut self, session: u64) {
++        (self.session, self.hand, self.open, self.age) = (session, 0, false, 0);
++        (self.real, self.guess, self.setup.sample) = (None, None, None);
++        self.shares.told.lock().expect("no thread has died").remove(&session);
++        self.shares.turn.lock().expect("no thread has died").remove(&session);
++        let ours = self.to(self.shares.place) - 1;
++        self.setup.opponents[ours] = self.setup.play.clone().expect("our file");
++    }
++
++    fn begin_hand(&mut self, view: &View<'_>) {
++        assert_eq!(view.player_id((view.seat() + self.to(self.shares.place)) % 6), Some(self.shares.place as u32), "everybody sits in order");
++        self.look();
++        self.shares.cards.lock().expect("no thread has died").insert((self.session, self.id), view.hole());
++        self.reading = Reading::default();
++        let (strategies, config) = (self.setup.strategies(view.seat(), view.num_players()), Arc::clone(&self.setup.config));
++        self.core = Some(if let Some((place, hands)) = self.setup.sample {
++            // As `lbr6::agent::Lbr6Player` does it: so many of our hands, drawn anew, and those that have become unlikely go.
++            let (ours, mine) = ((view.seat() + 1 + place) % 6, view.hole());
++            let mut free: Vec<[Card; 2]> = Starts::get().hands.iter().copied().filter(|h| !h.iter().any(|c| mine.contains(c))).collect();
++            for k in 0..hands {
++                let other = k + (mix(mix(view.seed(), 0x5A11), k as u64) % (free.len() - k) as u64) as usize;
++                free.swap(k, other);
++            }
++            let mut ranges = vec![Range::uniform(); 6];
++            ranges[ours] = Range::from_hands(&free[..hands]);
++            Lbr6::with_ranges(config, strategies, view.seat(), mine, ranges, view.seed()).forgetting(ours, FORGOTTEN)
++        } else {
++            Lbr6::new(config, strategies, view.seat(), view.hole(), view.seed())
++        });
++        self.seen = 0;
++    }
++
++    fn act(&mut self, view: &View<'_>) -> Action {
++        let state = visible_state(view);
++        let (me, bb) = (view.seat(), state.big_blind() as f64);
++        let [friend, ours] = [self.friend(), self.shares.place].map(|id| (me + self.to(id)) % 6);
++        self.reading.follow(&state, usize::MAX, self.shares.council.file());
++        if self.shares.free != Free::Nothing && (0..6).all(|p| p == me || (p == friend) != state.is_folded(p)) {
++            self.now.free += 1;
++            if self.shares.free == Free::Fight {
++                return view.legal().raise.map_or_else(|| view.check_or_call(), |range| Action::RaiseTo(range.max_to));
++            }
++            let cards = self.shares.cards.lock().expect("no thread has died")[&(self.session, self.friend())];
++            return self.together(view, &knowing(&state, friend, cards));
++        }
++        let core = self.core.as_mut().expect("started");
++        let mut replay = State::new(&view.config(), *state.deal()).expect("a valid deal");
++        for (i, m) in view.history().iter().enumerate() {
++            if i >= self.seen && m.seat as usize != me {
++                core.observe(&replay, m.action);
++            }
++            replay.apply(m.action).expect("the history was legal");
++        }
++        self.seen = view.history().len();
++        core.reseed(mix(view.seed(), view.history().len() as u64));
++        let mut options: Vec<(Action, f64)> = core.evaluate(&state).options.into_iter().map(|x| (x.0, x.1 / bb)).collect();
++        if view.legal().fold {
++            options.push((Action::Fold, 0.0));
++        }
++        if matches!(view.street(), Street::Flop | Street::Turn) {
++            // `trap-quiet`: LBR thinks too much of an early bet (who waits wins more), so none is worth more to him than the best of his other moves.
++            let raises = |x: &(Action, f64)| matches!(x.0, Action::RaiseTo(_));
++            let most = options.iter().filter(|x| !raises(x)).map(|x| x.1).fold(f64::NEG_INFINITY, f64::max);
++            options.iter_mut().filter(|x| raises(x)).for_each(|x| x.1 = x.1.min(most));
++            options.sort_by_key(raises); // at the same worth he waits
++        }
++        let gone = state.is_folded(ours);
++        let best = (0..options.len()).rev().max_by(|&a, &b| options[a].1.total_cmp(&options[b].1)).expect("a setting that plays its best on every street");
++        let k = if gone || !self.now.bare { self.dressed(view, &state, &options) } else { best };
++        self.now.costs[gone as usize] += options[best].1 - options[k].1;
++        options[k].0
++    }
++
++    fn end_hand(&mut self, view: &View<'_>) {
++        self.now.gave = self.given(view);
++        self.shares.rows.lock().expect("no thread has died").insert((self.session, self.hand, self.id), std::mem::take(&mut self.now));
++        self.hand += 1;
++    }
++}
++
++fn main() {
++    let words: Vec<String> = std::env::args().skip(1).collect();
++    let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].trim_start_matches("--"), x[1].as_str())).collect();
++    let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
++    let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
++    let seed = number("seed", "0");
++    assert!(seeds::ours(seed), "--seed: one of the council's");
++    // A plain file, in the words that make a council play nothing else.
++    let plain = |file: &str| {
++        let name = format!("{file}{}salt=1&home=seat&kinds=none&notes=off&gate=off", if file.contains('?') { '&' } else { '?' });
++        Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")))
++    };
++    let shared = |x: &Arc<Council>| Arc::new(Readable::new(Arc::clone(x), None)) as Shared;
++    let on_trial = |words: &str| {
++        let name = format!("{}&{words}", get("file", ""));
++        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
++    };
++    let [friend, place] = [number("friend", "2"), number("place", "1")].map(|x| x as usize);
++    assert!((1..6).contains(&friend) && (1..6).contains(&place) && friend != place, "--friend and --place: two chairs from 1 to 5");
++    let file = plain(get("file", ""));
++    let ours = shared(&file);
++    let mut strangers = get("strangers", "").split(';').map(|x| shared(&plain(x))).collect::<Vec<Shared>>().into_iter();
++    assert_eq!(strangers.len(), 3, "--strangers: three files");
++    // What everybody at the table plays, by their number, as a friend sees it: our chair while it is shut, and the other friend, as our file.
++    let plays: Vec<Shared> = (0..6).map(|id| if [0, friend, place].contains(&id) { Arc::clone(&ours) } else { strangers.next().expect("three") }).collect();
++    let way = match get("way", "once").split_once(':').unwrap_or((get("way", "once"), "0")) {
++        ("once", _) => Way::Once,
++        ("line", less) => Way::Line(less.parse().expect("--way line:BITS")),
++        ("plan", _) => {
++            let text = std::fs::read_to_string(get("plan", "")).expect("--plan: a file");
++            Way::Plan(Arc::new(text.lines().map(|x| x.split_whitespace().map(|x| x.parse().expect("numbers")).collect()).collect()))
++        }
++        ("turns", _) => Way::Turns,
++        x => panic!("--way: once, line:BITS, plan or turns, not {x:?}"),
++    };
++    let fits = get("council", "").split('&').find_map(|x| x.strip_prefix("fits=")).and_then(|x| x.split_once(':')).expect("--council: a told one with fits=FREE:RATE");
++    let told = Told::default();
++    let shares = Arc::new(Shares {
++        council: on_trial(get("council", "")),
++        thinks: on_trial(get("thinks", "")),
++        told: Arc::clone(&told),
++        kind: "GTDR".find(get("kind", "D")).expect("--kind: G, T, D or R"),
++        price: get("price", "0.05").parse().expect("--price: a number"),
++        free: match get("free", "costume") {
++            "no" => Free::Nothing,
++            "costume" => Free::Costume,
++            "fight" => Free::Fight,
++            x => panic!("--free: no, costume or fight, not {x}"),
++        },
++        way,
++        line: Upper { free: fits.0.parse().expect("fits="), rate: fits.1.parse().expect("fits=") },
++        mind: number("mind", "60") as usize,
++        sample: number("sample", "6") as usize,
++        friends: [0, friend],
++        place,
++        cards: Mutex::default(),
++        turn: Mutex::default(),
++        rows: Mutex::default(),
++    });
++    let hear: Listener = Arc::new(move |session: u64, _: u32, _: u32, notes: &HashMap<u32, Notes>| {
++        told.lock().expect("no thread has died").insert(session, notes.clone());
++    });
++    let seated = |id: usize| {
++        let opponents = (1..6).map(|k| Arc::clone(&plays[(id + k) % 6])).collect();
++        let (setup, shares) = (Lbr6Setup::new(attackers::attacker("trap-quiet").expect("a setting"), opponents, Some(Arc::clone(&ours))), Arc::clone(&shares));
++        Agent::new("friend", move || Box::new(Friend::new(id, &shares, &setup)) as Box<dyn Player>)
++    };
++    let table: Vec<Agent> = (1..6).map(|id| {
++        if id == place && number("shut", "0") == 1 { agent("plain", Arc::clone(&file)) } else if id == place { heard("council", Arc::clone(&shares.council), Some(Arc::clone(&hear))) } else if id == friend { seated(id) } else { strategy_agent("stranger", Arc::clone(&plays[id])) }
++    }).collect();
++    let config = SessionConfig { hands: number("hands", "300") as u32, threads: number("threads", "4") as usize, first: number("first", "0"), ..SessionConfig::new(seed, number("sessions", "16")) };
++    let (from, rows) = (std::time::Instant::now(), Mutex::new(vec![]));
++    let seen = |x: SessionSeen<'_>| {
++        let (end, bb) = (&x.hand.state, config.big_blind as f64);
++        let chair = |id: usize| x.ids.iter().position(|&y| y == id as u32).expect("everybody sits somewhere");
++        let pair = [0, friend].map(chair);
++        let mut at = State::new(&Config::new(end.starting_stacks(), end.small_blind(), end.big_blind(), end.ante(), end.button()).expect("a hand that was played"), *end.deal()).expect("the same cards");
++        let mut both = 0;
++        for m in end.history() {
++            both += (m.seat as usize == chair(place) && (0..6).all(|p| p == chair(place) || pair.contains(&p) != at.is_folded(p))) as u32;
++            at.apply(m.action).expect("a legal move");
++        }
++        let mut kept = shares.rows.lock().expect("no thread has died");
++        for id in [0, friend] {
++            let h = kept.remove(&(x.session, x.number as u32, id)).expect("a friend wrote it down");
++            let bits: String = h.bits.iter().map(|x| format!(",{x:.2}")).collect();
++            let line = format!("{},{},{id},{},{:.3},{:.2}{bits},{},{:.4},{:.3},{:.3},{:.2},{},{both},{:.2}\n", x.session, x.number, h.open as u8, h.sure, h.sum, h.bare as u8, h.gave, h.costs[0], h.costs[1], x.hand.payouts[chair(id)] as f64 / bb, h.free, x.hand.payouts[chair(place)] as f64 / bb);
++            rows.lock().expect("no thread has died").push((x.session, x.number, id, line));
++        }
++    };
++    let ran = play_sessions(&config, &[seated(0)], &|_| table.clone(), &seen).expect("a table");
++    assert!(ran.iter().all(|x| x.illegal == [0]), "an illegal move");
++    let mut rows = rows.into_inner().expect("no thread has died");
++    rows.sort_by_key(|x| (x.0, x.1, x.2));
++    let text: String = rows.iter().map(|x| x.3.as_str()).collect();
++    std::fs::write(get("to", "friends.csv"), format!("session,hand,friend,open,sure,sum,bitsG,bitsT,bitsD,bitsR,bare,gave,cost,late,won,free,both,ours\n{text}")).expect("--to: the hands are written");
++    println!("{} evenings, {:.0} s", config.sessions, from.elapsed().as_secs_f64());
++}
+diff --git a/engine/crates/council/examples/players/seeds.rs b/engine/crates/council/examples/players/seeds.rs
+index f4942c93c..9f42d701e 100644
+--- a/engine/crates/council/examples/players/seeds.rs
++++ b/engine/crates/council/examples/players/seeds.rs
+@@ -4,7 +4,7 @@
+ /// so that the mark doesn't change for a number: `council-fitting`, `council-bold`, `council-judge`, `bold-safety`, `bold-fielded`, `mixed-pots`, `worth-their-price`,
+ /// `unshown-gifts`, `strong-stranger`, `among-strangers`, `false-draws`, `fifth-plan-strikes`, `planning-strikes`, `how-much-to-bring`.
+ fn late(seed: u64) -> bool {
+-    matches!(seed, 1_318_771..=1_318_800 | 1_320_261..=1_320_340 | 1_320_351..=1_320_480 | 1_320_561..=1_320_740 | 1_320_801..=1_320_880 | 1_320_921..=1_320_960 | 1_321_421..=1_321_500 | 1_321_661..=1_321_700 | 1_321_781..=1_321_860 | 1_322_321..=1_322_360 | 1_322_601..=1_322_640)
++    matches!(seed, 1_318_771..=1_318_800 | 1_320_261..=1_320_340 | 1_320_351..=1_320_480 | 1_320_561..=1_320_740 | 1_320_801..=1_320_880 | 1_320_921..=1_320_960 | 1_321_421..=1_321_500 | 1_321_661..=1_321_700 | 1_321_781..=1_321_860 | 1_322_321..=1_322_360 | 1_322_601..=1_322_640 | 1_323_281..=1_323_320)
+ }
+ 
+ pub fn ours(seed: u64) -> bool {

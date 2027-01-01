@@ -1821,6 +1821,14 @@
       "use": "Two more numbers in the council's models, staying in against a bet with two or more others in and against a raise of his own bet (docs/research/runs/council/rest/how_many_in/README.md), $0: 1,323,001 the screen, 1,323,002 and 1,323,003 the ruler's evenings, 1,323,040 practice, never counted.",
       "registered_in": "docs/research/runs/council/rest/how_many_in/README.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "two-friends",
+      "milestone": "later",
+      "seeds": [1323281, 1323320],
+      "use": "Two friends at the told door (docs/research/runs/council/alone/told_cheat/friends/README.md), $0, real files: 1,323,281 all counted evenings, 1,323,282 the fresh ones if the first reading is between, 1,323,283 to 1,323,290 the mend's price, 1,323,320 practice, never counted.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/friends/README.md",
+      "date": "2027-01-01"
     }
   ]
 }
