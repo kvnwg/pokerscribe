@@ -60,7 +60,7 @@ Decisions in pots of two, one at a time, five of the outside bot, of `second` an
 **Point 4 in figures (added at 13:24 UTC, before a counted hand of it, and with no block of points 1 and 2 finished).** It doesn't wait for points 1 and 2: all four forms are in the same rows, so a machine that is free can begin.
 
 - **The flop and the turn** ([`known.sh`](known.sh), `SET=hand`): a to d, 3,200 hands a table on the flop and 6,400 on the turn, every fifth round of two, other hands than KNOWN.md's (its table numbers 4 to 11, and 4 to 19). Errors of about 0.2 and 0.5. Read once by `python3 -B -I known_read.py FOLDER set=hand`, by MORE_TRUST.md's lines on [KNOWN.md](KNOWN.md): what he wins more than from today's thinking on the flop, on the turn and on the river (three quarters without the brake: -6.17 ± 0.41) added up; less 2 errors not over 0 is no more open than today, over 0 by 2 errors goes to the owner, over +5 by 2 errors goes into no exam.
-- **The river's rare moves** ([`brake.sh`](brake.sh), `SET=mend`): three quarters of the trust without the brake; that with the repair; and that without the moves under 5, 10 and 20 in 100. 20,000 fresh hands a table (hands 100,000 to 119,999 of [BRAKE.md](BRAKE.md)'s seeds). On the river the form leaves out its moves under the limit that wins the most, if that wins clearly more than the repair alone; if none does, none are left out. What he who knows wins more from it is added to the sum above. Read once by `known_read.py FOLDER set=mend`.
+- **The river's rare moves** ([`brake.sh`](brake.sh), `SET=mend`): three quarters of the trust without the brake; that with the repair; and that without the moves under 5, 10 and 20 in 100. 20,000 fresh hands a table (hands 100,000 to 119,999 of [BRAKE.md](BRAKE.md)'s seeds). On the river the form leaves out its moves under the limit that wins the most, if that wins clearly more than the repair alone; if none does, none are left out. What he who knows wins more from it is added to the sum above. Read once by `known_read.py FOLDER set=mend`. **Changed at 17:30 UTC on 1 January 2027, before a row of it was read:** eleven of its twelve blocks are there, and the twelfth, the outside bot's last 5,000 hands, began at 17:18 UTC on a slow machine. The second set waits for nothing else, so the river is read now with 15,000 hands at the outside bot's table, and the twelfth block is left out whatever it says.
 - `lean-least=` can name its rounds (`lean-least=0.05:flop`), since each round has its own answer.
 
 **What becomes of the plans beside it.** [FLOP.md](FLOP.md)'s rule 4 (half the trust, `lean-ends=files`) and [ENDS.md](ENDS.md) ask the same question with the classes. By hand is the better way to ask it, and the machines' hours go there first; their blocks come after these, and if by hand says yes on a round, that round's blocks are left out, unread.
@@ -96,6 +96,36 @@ Decisions in pots of two, one at a time, five of the outside bot, of `second` an
 - I had expected c less a to be +0.4. Two things are in it that these rows don't tell apart: the prices hand by hand, and that he is one of the files for the whole round. In a he follows them at each of his moves with a chance of three quarters, so over three moves only with four tenths; half by hand (b) wins about what three quarters do there.
 - It now wins more than half of what the files' own move wins (+2.08 of +3.73), and it mixes its moves, which that one doesn't.
 - [FLOP.md](FLOP.md)'s rule 4 (half the trust, `lean-ends=files`) is left out unread: its blocks that hadn't begun are off the list.
+
+## What came out on the turn
+
+**Read once, 1 January 2027, 17:28:04 UTC: BY HAND GOES ON HERE TOO.** 36,000 hands a table, 14,970 decisions, one at a time, bb/100 over today's thinking:
+
+| Form | Outside bot | `second` | `small` | Together | Other moves in 100 hands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| a: three quarters, as in MORE_TRUST.md, with the mend | +0.19 ± 0.45 | +1.24 ± 0.48 | +1.15 ± 0.42 | **+0.86 ± 0.26** | 3.4 |
+| b: half, by hand | +0.24 ± 0.30 | +1.68 ± 0.40 | +1.02 ± 0.34 | +0.98 ± 0.20 | 2.8 |
+| **c: three quarters, by hand** | +0.41 ± 0.43 | +1.97 ± 0.50 | +1.98 ± 0.43 | **+1.46 ± 0.26** | 3.6 |
+| **... without its moves under 10 in 100** | +0.51 ± 0.44 | +2.13 ± 0.51 | +2.16 ± 0.43 | **+1.60 ± 0.27** | 3.6 |
+| d: nine tenths, by hand | +0.59 ± 0.54 | +2.36 ± 0.67 | +2.49 ± 0.51 | +1.82 ± 0.33 | 4.5 |
+| the files' own move, any lead (a look) | +1.02 ± 0.53 | +1.51 ± 0.68 | +3.40 ± 0.47 | +1.98 ± 0.33 | 4.9 |
+
+c less a **+0.60 ± 0.15** (+0.23 ± 0.25, +0.73 ± 0.28, +0.83 ± 0.24), b less a +0.12 ± 0.18, d less c +0.36 ± 0.20: by the rule c goes on, b and d don't. Rare moves left out: under 5 in 100 +0.11 ± 0.01, under 10 in 100 +0.14 ± 0.02, both yes. [ENDS.md](ENDS.md)'s blocks stay unread, and those that hadn't begun are off the list. With our solve this close to the files' own move, little more can be won on the turn from files like these.
+
+## What came out of the river's rare moves
+
+**Read once, 17:30:14 UTC (eleven blocks, as said above).** What we win more without the rare moves than with the repair alone, and what he who knows wins more from it:
+
+| Left out | Outside bot | `second` | `small` | The three alike | He who knows, over today's bot |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| nothing (the repair alone) | | | | | -6.65 ± 0.40 |
+| under 5 in 100 | +0.20 ± 0.02 | +0.11 ± 0.02 | +0.31 ± 0.02 | +0.21 ± 0.01 | -5.94 ± 0.40 |
+| **under 10 in 100** | +0.27 ± 0.03 | +0.12 ± 0.03 | +0.49 ± 0.03 | **+0.29 ± 0.02** | **-4.61 ± 0.40** |
+| under 20 in 100 | +0.40 ± 0.06 | +0.16 ± 0.07 | +0.70 ± 0.06 | +0.42 ± 0.04 | -0.83 ± 0.39 |
+
+**By the rule above it would be 20 in 100, the limit that wins the most. I take 10 in 100, and say so:** the last step wins 0.13 more and gives somebody who knows us 3.8 more, and the engine has one limit for all three rounds, which on the flop and the turn was asked up to 10. It is the safer of the two and gives away about an eighth of a blind.
+
+**So the form for the exam** is three quarters of the trust without the brake on all three streets, by hand on the flop and the turn, with the repairs, without the moves under 10 in 100. One move at a time it is ahead of MORE_TRUST.md's form by 1.25 on the flop, 0.74 on the turn and 0.29 on the river. Whether that adds up in whole evenings is the [second set](evenings/README.md)'s question, on the machines since 17:32 UTC.
 
 ## What it can't say
 
