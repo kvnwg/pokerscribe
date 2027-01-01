@@ -127,6 +127,37 @@ The rows are in [`rows/`](rows), packed, without the fields that nobody reads he
 
 **So my advice is no, against the letter of my own rule:** six files more, for a lead that the five already have in kind and that is gone as soon as somebody knows the size. If big re-raises are wanted, `elder` says so alone.
 
+## To the manager: what this means for the list before the flop, and for `five` itself
+
+**A look at rows that had been read, yours ([BEFORE.md](https://github.com/kvnwg/pokerscribe/blob/claude/gifted-hypatia-gvgjrh/docs/research/runs/strong_map/BEFORE.md), 03:42 UTC) and mine. Nothing here is a result by a rule.**
+
+**1. Most of the +2.78 that asking wins is big re-raises too, and the choice among our own moves takes away exactly that part.** Your three tables, facing a raise, the five files of `asked-raised`; the last two columns are my three tables, as if the five others were a file that knows our sizes and wasn't asked:
+
+| Only moves that our file makes at least | All its moves | by big re-raises | by the rest | the outside bot / `second` / `small` by big re-raises | if they were `careful` | if they were `caller` |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| ever (`asked-raised`) | +2.78 ± 0.13 | +1.88 ± 0.10 | +0.91 ± 0.08 | +0.83 / +2.77 / +2.03 | +0.03 ± 0.10 | +0.13 ± 0.10 |
+| once in 100 | +2.10 ± 0.11 | +1.09 ± 0.07 | +1.02 ± 0.08 | +0.38 / +1.77 / +1.11 | +0.02 ± 0.08 | +0.62 ± 0.09 |
+| 3 in 100 | +2.01 ± 0.10 | +1.02 ± 0.07 | +1.00 ± 0.07 | +0.36 / +1.60 / +1.10 | +0.07 ± 0.08 | +0.63 ± 0.09 |
+| 10 in 100 | +1.61 ± 0.08 | +0.68 ± 0.04 | +0.92 ± 0.07 | +0.25 / +1.03 / +0.77 | +0.05 ± 0.07 | +0.73 ± 0.08 |
+
+- **This speaks for `equal3` and `equal10`:** the part that isn't about sizes stays whole, and against a file that knows the sizes nothing is lost, rather a little won.
+- **The W of [REAL.md](https://github.com/kvnwg/pokerscribe/blob/claude/gifted-hypatia-gvgjrh/docs/research/runs/book/REAL.md) can't see it.** Of its three tables `second` and `small` have the gap. X asks another thing: what somebody wins who knows the page. **Proposal:** one table more beside W as a look, five of `careful` or `caller` (on this container, 36 card groups, `five`'s tree, 5 and 7 bb/100 behind `five`, never asked by a page). A page that wins at the strangers' and is behind there by 2 errors lives on the gap alone.
+- The lab had seen the same hole: "the one thing that both strangers' ideas share is a bigger re-raise, and that is a hole in how they read sizes" ([README.md](https://github.com/kvnwg/pokerscribe/blob/claude/gifted-hypatia-gvgjrh/docs/research/runs/strong_map/README.md)).
+
+**2. The same gap may be a good part of what `five` is ahead of `big-tree` by.** Our file makes big re-raises by itself in about 2 of 100 hands. What they win over the largest size that isn't big, with the same hands, bb/100:
+
+| At the table of five | Really | As `five` sees it | As `careful` sees it |
+| --- | ---: | ---: | ---: |
+| the outside bot (your rows) | +0.66 ± 0.10 | +0.41 ± 0.07 | |
+| `second` (yours, mine) | +2.16 ± 0.20, +1.96 ± 0.22 | +0.47 ± 0.08, +0.41 ± 0.07 | +0.06 ± 0.07 |
+| `small` (yours, mine) | +1.45 ± 0.17, +1.90 ± 0.20 | +0.47 ± 0.07, +0.38 ± 0.08 | +0.01 ± 0.08 |
+| `big-tree` (mine) | +2.12 ± 0.19 | +0.37 ± 0.07 | +0.05 ± 0.06 |
+
+- The four tables alike that is about +1.6. `five`'s lead over `big-tree` at these very four was +1.56 ± 0.13 ([the fourth exam](../../exam/fourth/RESULTS.md)). Against somebody who knows the sizes the big re-raises are worth 0 to 0.4.
+- **It isn't shown that the lead is the gap.** It is one decision at a time, and a file without these sizes would have learned to play its other moves differently, so the true share is smaller. At the outside bot the lead was as large (+1.45) and the gap is only +0.66. And the win is real against everybody who has the gap.
+- **Why it matters:** the strongest opponents work out an answer to any size, so they have no such gap. Before "ahead among strong files" is read as strength against them, it is worth knowing how much is left at a table without the gap.
+- **How it could be measured for $0:** whole hands of `five` and of `big-tree` in the same seat among five of `careful` or `caller`, beside the same at `small`. No engine change, a few hours on one container. Relatives of ours sit there, so it would say how much is the gap, never who is stronger. I can do it after step 4 at 50 blinds, or before, if you want it sooner.
+
 ## What it can't say
 
 - Before the flop it is one decision at a time: everything after the changed move is played by the file. On the river it is the whole river. Nothing about the flop, the turn, three or more in, or whole evenings.
