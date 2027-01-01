@@ -1,6 +1,6 @@
 # Whom does the tighter line shut out, and could they come in without the cheat?
 
-**Status, 1 January 2027, 09:22 UTC: who it shuts is read ([below](#what-came-out-1-january-0921-utc)).** It is the loose ones of the folk, by what they do after the flop and by the cards they show; a few of them make up nearly all of the cost. Of the three remedies B (floors) is out. A (a fifth kind) and C (each kind's own spread) let the folk back in at no more than 0.6 bb/100, and now have to show that the costume stays out. `gut` is being played. Before that the plan, as it stood on 31 December, 22:51 UTC: $0, the lab's files, this container, after the weak rounds of [README.md](README.md) (about midnight, or about 01:15 UTC if their errors ask for 16 rounds more). For the owner's choice between 10 + 0.2, 0.15 and 0.1.
+**Status, 1 January 2027, 09:22 UTC: who it shuts is read ([below](#what-came-out-1-january-0921-utc)).** It is the loose ones of the folk, by what they do after the flop and by the cards they show; a few of them make up nearly all of the cost. Of the three remedies B (floors) is out. A (a fifth kind) and C (each kind's own spread) let the folk back in at no more than 0.6 bb/100, and now have to show that the costume stays out. **`gut` is read ([below](#gut-and-the-lock-read-once-at-1440-utc-1-january)): a tighter line costs little more there, but today's own line already takes 68 ± 7 bb/100 at five `gut`.** Before that the plan, as it stood on 31 December, 22:51 UTC: $0, the lab's files, this container, after the weak rounds of [README.md](README.md) (about midnight, or about 01:15 UTC if their errors ask for 16 rounds more). For the owner's choice between 10 + 0.2, 0.15 and 0.1.
 
 **Like you're five:** the door asks "do you play like any weak player I know?" The robot knows four sorts. Some real people play like none of the four, so a stricter door sends them away, and we lose their money. Who are they? And if the robot gets to know a fifth sort, or allows each sort the slips that are natural to it, do they come in, and does the man in the costume stay out?
 
@@ -117,6 +117,32 @@ Wild or tame matters little. 45% of the people are never over 10 + 0.1; the tent
 - **A and C are set on the folk here,** so "given back" says nothing yet; it says that there is a line at which they let the folk in and the weak kinds with them (condition 2 holds for both, for C with much room). **What decides is the costume.** Next: 40 of his evenings beside `second` with the silent reader in our chair, for the two numbers that his rows don't have. Then each of them gets the line under which he is as often as under 10 + 0.1 (28.5% of his hands), and only that line's figures at the folk count.
 
 **How that is read (09:24 UTC, before the first of those evenings):** the first 40 of the 352 evenings are played again, the same cards and the same council, now with the silent reader and its five kinds behind our chair ([`reads.patch`](reads.patch) for the costume's program). His sums have to be those of the old rows to 0.01 bits in every hand, or nothing is read. Then, on these 40, A gets the largest rate and C the most spreads at which he is under the line in no more of his hands than under 10 + 0.1 on the same 40, and `shut.py equal` says once what these two lines do at the folk and at the weak kinds. Condition 1 and 2 are read there. Whoever fails is out. Whoever passes still owes condition 3, the best costume for the new rule, and condition 4, `gut`.
+
+## `gut` and the lock, read once at 14:40 UTC, 1 January
+
+**Like you're five:** `gut` plays like nobody the robot knows, and he loses a lot of money. The robot could win it. But the lock says "I don't know you, so I take no risk with you", and so most of that money stays on the table. Making the lock a little tighter hardly changes that: it is shut for him already.
+
+64 evenings of five `gut`, 128 of one among four strong strangers, 64 of one of the folk among the same strangers; today's bot (`next`, deals=1, margin=1), the lab's file, bb/100 ± one standard error, the council playing on in the prices.
+
+| | five `gut` | one `gut` among strangers | one of the folk among strangers |
+|---|---:|---:|---:|
+| without any lock we win over our plain file | +159.0 ± 13.1 | +19.2 ± 2.7 | +9.1 ± 1.4 |
+| **today's line, 10 + 0.2, takes of that** | **68.0 ± 7.0** | **13.1 ± 2.2** | 1.7 ± 0.8 |
+| ... the door's lock (`fits=`) | 12.3 ± 2.1 | 11.0 ± 1.9 | 1.8 ± 0.8 |
+| ... the plan's lock (`trust=`) | **55.7 ± 6.4** | 2.2 ± 0.6 | -0.1 ± 0.1 |
+| 10 + 0.15, the door alone, takes more than today's | +0.6 ± 0.5 | +1.0 ± 0.4 | +0.5 ± 0.4 |
+| 10 + 0.15, both locks | +1.4 ± 0.6 | +1.1 ± 0.4 | +0.5 ± 0.4 |
+| 10 + 0.1, the door alone | +0.8 ± 0.6 | +1.7 ± 0.6 | +1.4 ± 0.5 |
+| 10 + 0.1, both locks | +2.6 ± 0.8 | +1.7 ± 0.6 | +1.4 ± 0.5 |
+
+- **By the rule every one of the four "costs little":** at the worse of the two `gut` tables 0.6 to 2.6 more than today's, and the upper end is at most 4.1 (6 allowed). `gut` doesn't speak against the tighter line.
+- **The large figure is the one that was never asked for: today's line itself.** At five `gut` it shuts us out in 14% of the hands in which we would be open and takes the plan in 73%; together 68 ± 7 bb/100, more than two fifths of all that there is to win. Among strangers it takes two thirds. It differs much from evening to evening (one in ten costs less than 7, one in ten more than 143 at five `gut`).
+- **It fits what was known:** `exam/told/PLANNING.md` on main has the plan without a lock worth +62.5 ± 13.0 at five `gut` on the real file. The lock takes nearly all of that away again.
+- **No exam sees this.** At the exam's three weak kinds the same line takes almost nothing, because the council's kinds were made to look like them. Somebody in the world who plays like none of our kinds is rather like `gut`.
+- **What it can't say:** whether the lock is worth its price. That is what it keeps from the cheats, and it isn't measured here. `gut` is one way to play, written by feeling, and no proof of how many people are like him. The open folk, made from real hands, lose 13% of their hands to the line and not 41%. The lab's file, not the real one.
+- The new form (deals=2, margin=0.7) at `gut` wasn't played; with more at stake in each move its price can hardly be smaller.
+
+**For the owner,** beside the prices in [README.md](README.md): `gut` is no reason against 10 + 0.15. But if the lock is ever looked at again, the plan's lock is where the money is, and the question is whether it can let strangers in without the costume. Remedies A and C are read on exactly that next: how many of the hands of `gut` they would give back.
 
 ## The rule
 
