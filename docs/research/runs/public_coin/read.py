@@ -12,7 +12,7 @@ import tarfile
 FIRST = 1000        # the first evening's number
 ARMS = ("the chart", "the chart and the least fifth raise")
 TABLES = {"public": "the public coin", "private": "a coin of our own", "mended": "a coin of our own and the mend for the fifth raise"}
-HOLE, HOLDS, SURE, UPPER = 5.0, 2.0, 2.5, 2.0       # the lines in bb/100; so many errors over the first, and the figure with so many errors on top under a line
+HOLE, HOLDS, SURE, UPPER, APART = 5.0, 2.0, 2.5, 2.0, 3.0       # the lines in bb/100; so many errors over the first, and the figure with so many errors on top under a line; the two ways of counting so many errors apart: no verdict
 
 
 def files(place):
@@ -69,7 +69,7 @@ def main(places, practice):
     plan = words["evenings"]
     print("set {}, {} evenings of {} hands a table planned".format(words["set"], plan, next((r["hands"] for t in rows.values() for r in t.values()), "?")))
     whole = not practice and all(set(t) == set(range(FIRST, FIRST + plan)) for t in rows.values())
-    got = {}
+    got, odd = {}, False
     for t in rows:
         name = TABLES[t]
         if len(rows[t]) < 2:
@@ -80,8 +80,12 @@ def main(places, practice):
         for a, arm in enumerate(ARMS):
             m, e = got[t, a] = mean(list(figures(rows[t], a).values()))
             own = mean(list(figures(rows[t], a, 1).values()))
+            gap = mean([x - y for x, y in zip(figures(rows[t], a, 1).values(), figures(rows[t], a).values())])
+            wrong = abs(gap[0]) > APART * gap[1]
+            odd |= wrong
+            verdict = "NO VERDICT, the two ways of counting are {:+.2f} ± {:.2f} apart".format(*gap) if wrong else says(m, e)
             shown = "{:+.2f} ± {:.2f} (with his own hand alone {:+.2f} ± {:.2f})".format(m, e, *own) if whole or practice else "error {:.2f}".format(e)
-            print("    {}: {}, noise of one evening {:.1f}{}".format(arm, shown, e * math.sqrt(len(rows[t])), ". " + says(m, e) if whole else ""))
+            print("    {}: {}, noise of one evening {:.1f}{}".format(arm, shown, e * math.sqrt(len(rows[t])), ". " + verdict if whole else ""))
     if not whole:
         print("  IT SAYS NOTHING: practice" if practice else "  NOT WHOLE: no figure is shown")
     if whole or practice and len(got) == 2 * len(rows):
@@ -95,7 +99,7 @@ def main(places, practice):
         if ("private", 0) not in got:
             return
         m, e = got["private", 0]
-        print("  THE COIN'S MEND {}".format("HOLDS" if m + UPPER * e < HOLDS else "DOESN'T HOLD, or it isn't shown: {:+.2f} with {:.0f} errors on top, {:.0f} allowed".format(m + UPPER * e, UPPER, HOLDS)))
+        print("  THE COIN'S MEND {}".format("HAS NO VERDICT" if odd else "HOLDS" if m + UPPER * e < HOLDS else "DOESN'T HOLD, or it isn't shown: {:+.2f} with {:.0f} errors on top, {:.0f} allowed".format(m + UPPER * e, UPPER, HOLDS)))
 
 
 if __name__ == "__main__":
