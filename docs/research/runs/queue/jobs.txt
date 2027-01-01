@@ -164,3 +164,5 @@ public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f
 night-kit | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | edf3e7483026459cbe6451560895f90e0b749736 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
 # 10. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
 latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
+# 11. A crowd remembered from earlier evenings (../council/crowd/README.md): 17 packs of every line and table, nearly four hours each
+crowd | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d51f8edf1cf83b4b46efbd7242b2428015b5240c | @crowd {N}/17

@@ -1456,11 +1456,11 @@
    "name": "learn-the-crowd-from-earlier-evenings",
    "worth": "big",
    "what": "The council learns from earlier evenings, without names, how the people of a place usually play, and starts the next evening with it",
-   "figure": "the right crowd's open books would bring +25.7 ± 2.5 bb/100 in the one-bet game, +17.6 ± 1.6 in whole evenings over the bot before; what can be learned from watching isn't known",
-   "where": "docs/research/runs/review_2026_12_31/readers/council.md, 10b",
+   "figure": "one-bet game of the lab: +12.7 ± 1.8 bb/100 after 100 hands from a table learned on ten earlier evenings; in whole evenings I expect +5 (+1 to +9). Goes on from +5 at 3 errors. A bot that does this needs the owner's yes",
+   "where": "docs/research/runs/council/crowd/README.md",
    "state": "running",
-   "who": "the manager's council reader, in the one-bet game (until about 03:30 UTC)",
-   "look_again": "2027-01-01"
+   "who": "the queue, 17 packs of nearly four hours; the manager reads it once",
+   "look_again": "2027-01-02"
   },
   {
    "name": "library-of-strong-files",
