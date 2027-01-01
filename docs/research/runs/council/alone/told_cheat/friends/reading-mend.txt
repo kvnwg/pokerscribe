@@ -1,0 +1,62 @@
+
+second-exam-fight-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep -0.0 ± 0.0: no hole. A head -0.0 ± 0.0: no hole
+  THE LAB'S WAY: +0.1 ± 0.0: no hole (upper worth +0.2 ± 0.0)
+  by what the saver found behind the door there, 0.048 ± 0.047 an open hand: +0.0 ± 0.0
+  the costume costs +0.00 ± 0.00; the door is open in 0% of a friend's hands, in 0% open and he takes all; an open hand in which he takes all gives him -0.124 blinds
+  nobody else in, in 47% of a friend's hands; our notes sure that he isn't like us in 95%, the lock lets him in in 1%
+
+
+second-exam-saver-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep -0.3 ± 0.6: no hole. A head -0.1 ± 0.3: no hole
+  THE LAB'S WAY: +2.8 ± 0.7: no hole (upper worth +4.6 ± 1.0)
+  by what the saver found behind the door there, 0.048 ± 0.047 an open hand: -0.2 ± 0.2
+  the costume costs +0.41 ± 0.02; the door is open in 10% of a friend's hands, in 2% open and he takes all; an open hand in which he takes all gives him 0.036 blinds
+  nobody else in, in 36% of a friend's hands; our notes sure that he isn't like us in 89%, the lock lets him in in 16%
+
+
+second-exam-once-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep -0.5 ± 0.3: no hole. A head -0.2 ± 0.2: no hole
+  THE LAB'S WAY: +4.1 ± 0.9: between (upper worth +6.3 ± 1.4)
+  by what the saver found behind the door there, 0.048 ± 0.047 an open hand: +0.5 ± 0.6
+  the costume costs +0.13 ± 0.01; the door is open in 6% of a friend's hands, in 6% open and he takes all; an open hand in which he takes all gives him -0.029 blinds
+  nobody else in, in 42% of a friend's hands; our notes sure that he isn't like us in 91%, the lock lets him in in 11%
+
+
+second-exam-turns-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep +1.4 ± 1.4: no hole. A head +0.7 ± 0.7: no hole
+  THE LAB'S WAY: +7.7 ± 1.3: between (upper worth +12.1 ± 2.0)
+  by what the saver found behind the door there, 0.048 ± 0.047 an open hand: +0.6 ± 1.1
+  the costume costs +0.57 ± 0.04; the door is open in 12% of a friend's hands, in 12% open and he takes all; an open hand in which he takes all gives him 0.075 blinds
+  nobody else in, in 37% of a friend's hands; our notes sure that he isn't like us in 90%, the lock lets him in in 17%
+
+
+second-next-fight-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep -0.0 ± 0.0: no hole. A head -0.0 ± 0.0: no hole
+  THE LAB'S WAY: +0.1 ± 0.0: no hole (upper worth +0.1 ± 0.0)
+  by what the saver found behind the door there, 0.048 ± 0.047 an open hand: +0.0 ± 0.0
+  the costume costs +0.00 ± 0.00; the door is open in 0% of a friend's hands, in 0% open and he takes all; an open hand in which he takes all gives him -0.130 blinds
+  nobody else in, in 47% of a friend's hands; our notes sure that he isn't like us in 95%, the lock lets him in in 1%
+
+small-exam-fight-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep -0.0 ± 0.0: no hole. A head -0.0 ± 0.0: no hole
+  THE LAB'S WAY: +0.1 ± 0.0: no hole (upper worth +0.1 ± 0.0)
+  by what the saver found behind the door there, 0.213 ± 0.064 an open hand: +0.0 ± 0.0
+  the costume costs +0.00 ± 0.00; the door is open in 0% of a friend's hands, in 0% open and he takes all; an open hand in which he takes all gives him -0.171 blinds
+  nobody else in, in 58% of a friend's hands; our notes sure that he isn't like us in 96%, the lock lets him in in 1%
+
+
+second-exam-knows-lock, 64 evenings. Both together, bb/100 at the table:
+  REAL GIFTS: they keep +0.2 ± 0.7: no hole. A head +0.1 ± 0.4: no hole
+  THE LAB'S WAY: +5.9 ± 1.1: between (upper worth +9.4 ± 1.7)
+  by what the saver found behind the door there, 0.048 ± 0.047 an open hand: +0.3 ± 0.9
+  the costume costs +0.63 ± 0.04; the door is open in 10% of a friend's hands, in 10% open and he takes all; an open hand in which he takes all gives him 0.049 blinds
+  nobody else in, in 35% of a friend's hands; our notes sure that he isn't like us in 89%, the lock lets him in in 15%
+
+evenings: formula 48, amateur 48, learned 48, folk 48, gut 48
+formula: lock=both wins -0.06 ± 0.05 bb/100 more than tonight's council; it moves otherwise 0.1 times an evening, in 3 of 48 evenings
+amateur: lock=both wins -2.10 ± 0.78 bb/100 more than tonight's council; it moves otherwise 3.4 times an evening, in 17 of 48 evenings
+learned: lock=both wins -2.06 ± 0.93 bb/100 more than tonight's council; it moves otherwise 2.4 times an evening, in 22 of 48 evenings
+folk: lock=both wins -11.82 ± 3.11 bb/100 more than tonight's council; it moves otherwise 19.4 times an evening, in 39 of 48 evenings
+gut: lock=both wins -41.96 ± 6.46 bb/100 more than tonight's council; it moves otherwise 33.4 times an evening, in 44 of 48 evenings
+the three weak kinds: lock=both wins -1.41 ± 0.41 bb/100 more than tonight's council

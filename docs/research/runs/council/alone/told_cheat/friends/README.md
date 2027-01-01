@@ -1,8 +1,8 @@
 # Two friends: what do two cheats who belong together keep at the told door?
 
-**Status, 1 January 2027, 09:40 UTC: HOLE, and the mend DOES NOT CLOSE it by the bar written here.** It shuts out the two friends who shove at each other (their door is open in 0.15% of their hands, was 98%). But two friends who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts), and a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7). That is about what one cheat alone already finds behind the same lock (+6.2 ± 0.5). The price is playing. $0, one container. It adopts nothing.
+**Status, 1 January 2027, 16:28 UTC: HOLE. The mend DOES NOT CLOSE it by the bar written here, and it is dear at the oddest weak players.** It shuts out the two friends who shove at each other (their door is open in 0.15% of their hands, was 98%). Two who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts), a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one cheat alone finds behind the same lock (+6.2 ± 0.5). **Its price: 1.4 ± 0.4 bb/100 at the exam's three weak kinds, 11.8 ± 3.1 at the folk, 42.0 ± 6.5 at `gut`.** `next` and the other ways still play. $0, one container. It adopts nothing.
 
-**Like you're five:** our robot is brave against clumsy players and careful with good ones. A door keeper watches everybody at the table, also in rounds that our robot sits out. Now two friends come who share one purse. Whenever only the two of them are left in a round, they throw all their money at each other. It costs them nothing, because it stays in the same purse. The door keeper sees two very silly players who give everything away, and lets them in for the whole evening. Then they take our robot's money. Our house has two doors, and only the new one has a lock. They walk through the old one. So we put the same lock on the old door. Now being friends doesn't help them any more. But the lock itself was never perfect: a patient cheat could always get past it now and then, and one of the two still can.
+**Like you're five:** our robot is brave against clumsy players and careful with good ones. A door keeper watches everybody at the table, also in rounds that our robot sits out. Now two friends come who share one purse. Whenever only the two of them are left in a round, they throw all their money at each other. It costs them nothing, because it stays in the same purse. The door keeper sees two very silly players who give everything away, and lets them in for the whole evening. Then they take our robot's money. Our house has two doors, and only the new one has a lock. They walk through the old one. So we put the same lock on the old door. Now being friends doesn't help them any more. But the lock itself was never perfect: a patient cheat could always get past it now and then, and one of the two still can. And the lock has a price: the clumsiest people of all, who give away the most, look so strange that it shuts them out too.
 
 ## The answer so far
 
@@ -125,6 +125,25 @@ The manager asked for it at 05:33 UTC, and it is written here before the price's
 - **Who is booked for a present doesn't matter any more here:** our notes are sure of them in 90% of their hands, and only the lock keeps them out. What would bring `turns` down is a tighter line: at `fits=10:0.1` the lone saver keeps +3.1 ± 0.3 by the lab's way instead of +6.2. That has its own price, and it is the owner's choice, not a part of this mend.
 - **Practice fooled me:** 8 evenings said -0.3 for `turns`. A few evenings in which the door stays open all night make the figure, and eight are too few to meet them.
 
+### The price, read once (16:25 UTC)
+
+48 evenings of 300 hands at each table, the real file `five`. What tonight's council with `lock=both` wins more than without it, bb/100:
+
+| | with the lock on both doors | it moves otherwise | how many evenings differ at all |
+| --- | --- | --- | --- |
+| `formula` | -0.06 ± 0.05 | 0.1 times an evening | 3 of 48 |
+| `amateur` | -2.1 ± 0.8 | 3.4 | 17 |
+| `learned` | -2.1 ± 0.9 | 2.4 | 22 |
+| **the exam's three weak kinds** | **-1.4 ± 0.4** | | |
+| **the folk** | **-11.8 ± 3.1** | 19.4 | 39 |
+| **`gut`** (a look) | **-42.0 ± 6.5** | 33.4 | 44 |
+
+- **The exam would hardly see it, people who play by feeling would be let go.** For size: an earlier brave council, `bold-fitted`, won about +23 more than our file at the three kinds, +25 at the folk and +64 at `gut` (`docs/research/runs/council/bold/rented/RESULTS.md`; other evenings, no told door). Measured by that, the lock gives back about a sixteenth, a half and two thirds.
+- **Why so dear:** whoever plays so strangely that none of our four kinds explains him is often just who gives the most away. He had paid the old door's price long ago, and that door was the only one still open to him.
+- A few evenings carry much of it: at the folk the three worst are -97, -70 and -59, the middle one -1.8. At `gut` the middle one is -30.
+
+**An idea from these rows, on paper only, not played:** the old door may have a looser line than the told one. The two who shove gather about 3.2 bits a hand, `gut`'s strangest twentieth about 1. A line of 10 + 1.5 x hands at the old door would leave it open to the shoving pair in 0.5% of their hands, and should shut out few of `gut`. But that counts the pair as it played here. One that knows the line would shove more quietly and may still get itself booked as a giver, so it needs its own attack first. I have not begun it.
+
 ### An attack that knows the mend (`knows`)
 
 The manager's second addition, written here after the reading above and before its own first counted hand.
@@ -156,7 +175,7 @@ The manager's second addition, written here after the reading above and before i
 | by head | +0.1 ± 0.4 | +3.0 ± 0.5 | kept |
 
 - **Knowing the mend brought him nothing new:** +5.9 ± 1.1 here, +7.7 ± 1.3 for plain `turns` on other evenings, +6.2 ± 0.5 for one cheat alone. All three are what the lock itself lets through.
-- **The work on the mend stops here,** as the plan says. Only its price still plays.
+- **The work on the mend stops here,** as the plan says.
 
 **What it can't say:** a pair that finds a better plan than these. The costume of kind D was the best of the four against one lone cheat, and nobody has looked for a better one for two.
 
@@ -169,4 +188,4 @@ The manager's second addition, written here after the reading above and before i
 
 ## How it is played
 
-[`play.sh`](play.sh), [`read.py`](read.py). The program `friends`: the engine at fd0f6d12f with [`../saver/striker.patch`](../saver/striker.patch) and then [`friends.patch`](friends.patch); for the mend also [`mend-lab.patch`](mend-lab.patch), which holds the two other words of the practice too, and for the attack that knows it [`knows.patch`](knows.patch).
+[`play.sh`](play.sh), [`read.py`](read.py). The rows are in [`rows/`](rows/), the readings of the mend and its price word for word in [`reading-mend.txt`](reading-mend.txt). The program `friends`: the engine at fd0f6d12f with [`../saver/striker.patch`](../saver/striker.patch) and then [`friends.patch`](friends.patch); for the mend also [`mend-lab.patch`](mend-lab.patch), which holds the two other words of the practice too, and for the attack that knows it [`knows.patch`](knows.patch).
