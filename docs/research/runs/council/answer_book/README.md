@@ -1,6 +1,6 @@
 # The answer book: a second book, only for playing against bad players ($0, lab files)
 
-**Status (1 January 2027, 02:20 UTC): the files are trained and the plain files are played, unread. Part b) plays since 02:19 UTC, about ten hours.**
+**Status (1 January 2027, 16:35 UTC): part b) is read: both books are far ahead, +40.58 ± 0.88 (p = 0.5) and +49.94 ± 1.04 (p = 0.9) over the five tables. By the rule 0.9 goes on, and part c) plays with it. But 0.9 is behind at the amateurs, so it may well fail c).**
 
 **Like you're five:** our robot's book was written for playing against good players. This is a second book, written only for playing against bad ones. The robot may open it only when the lock says that everybody still in the hand is a bad player. Here we ask whether such a book would be worth having at all.
 
@@ -58,6 +58,35 @@ The discounts end after 27% of the rounds that I expect in 20 minutes (measured 
 3. Else **NO.** Each part is read once, when all of it is there. `read.py` refuses before, and no count is made longer.
 
 **Beside it, no rule:** `fcpa6` and `trap6` against each file without a council, 100,000 deals (1,322,831): what a cheat could win who gets the book opened.
+
+## Part b), read once on 1 January 2027, 16:31 UTC
+
+`next`'s council without its planning on both files, 1,000 sessions a table, bb/100:
+
+| Table | p | The base's plain file | The book's plain file, over it | The council wins on the base | On the book | Open hands, base and book | **Left, with the council on both** |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| formula | 0.5 | +28.02 ± 0.33 | +37.50 ± 0.48 | +44.61 ± 1.40 | +42.74 ± 1.62 | 78%, 89% | **+35.64 ± 1.81** |
+| formula | 0.9 | +28.02 ± 0.33 | +137.78 ± 0.81 | +44.61 ± 1.40 | +15.98 ± 1.94 | 78%, 84% | **+109.16 ± 2.33** |
+| amateur | 0.5 | +10.69 ± 0.40 | +18.54 ± 0.58 | +16.60 ± 1.25 | +9.28 ± 1.40 | 82%, 92% | **+11.22 ± 1.77** |
+| amateur | 0.9 | +10.69 ± 0.40 | -62.71 ± 0.93 | +16.60 ± 1.25 | +67.52 ± 1.96 | 82%, 95% | **-11.78 ± 2.41** |
+| learned | 0.5 | +32.94 ± 0.39 | +87.73 ± 0.77 | +4.29 ± 0.42 | +4.16 ± 1.28 | 7%, 87% | **+87.60 ± 1.53** |
+| learned | 0.9 | +32.94 ± 0.39 | +114.51 ± 0.90 | +4.29 ± 0.42 | +1.68 ± 1.32 | 7%, 85% | **+111.89 ± 1.64** |
+| folk | 0.5 | +14.64 ± 0.46 | +10.72 ± 0.82 | +37.84 ± 1.47 | +46.86 ± 1.42 | 76%, 88% | **+19.74 ± 2.00** |
+| folk | 0.9 | +14.64 ± 0.46 | -24.77 ± 0.93 | +37.84 ± 1.47 | +65.00 ± 1.50 | 76%, 85% | **+2.39 ± 2.17** |
+| gut | 0.5 | +23.41 ± 0.58 | +59.51 ± 0.92 | +77.94 ± 2.11 | +67.15 ± 2.03 | 79%, 84% | **+48.72 ± 2.54** |
+| gut | 0.9 | +23.41 ± 0.58 | +22.56 ± 1.19 | +77.94 ± 2.11 | +93.41 ± 1.98 | 79%, 80% | **+38.02 ± 2.86** |
+
+| | The five tables together | The folk and `gut` |
+| --- | ---: | ---: |
+| p = 0.5 | **+40.58 ± 0.88** | +34.23 ± 1.62 |
+| p = 0.9 | **+49.94 ± 1.04** | +20.21 ± 1.79 |
+
+**By the rule p = 0.9 goes on to c).** Two warnings, written down before any row of c) was read:
+
+1. **At the amateurs the 0.9 book is 11.78 ± 2.41 behind,** 4.9 errors. c) allows at most 2 at any table. So if the planning doesn't change that, c) says NO, although the five together are far ahead. The 0.5 book is ahead at all five.
+2. **At `learned` the real lock would hardly ever open.** With our own file under it the council's door is open there in 7% of the hands only, on the books in 85 to 87%. That is the weakness named under "What it can't tell": a council on the book asks whether a player is like the *book*. A real one keeps asking about our own file, so most of the +88 and +112 there is out of its reach. Without `learned` the other four together are at +28.83 ± 1.03 (0.5) and +34.45 ± 1.23 (0.9).
+
+**Added now, outside the rule:** after c) and the attackers the 0.5 book plays the same 100 sessions of c) too. That decides nothing: whether anything follows from it is the manager's to say, and it would want cards of its own.
 
 ## What it can't tell
 
