@@ -64,7 +64,7 @@ def rows(d, folder, worth, leave_out=None):
         if (t, n) == leave_out:
             continue
         x = [worth(f, t) for f in d.forms]
-        x = [0.0] + [0.0 if a is None else a + (-1) ** n for a in x]
+        x = [0.0] + [0.0 if a is None else a + (-1) ** (n >> i % 4) for i, a in enumerate(x)]
         cells = ["5", "1", "0", "3", "0", "1", "1.0", "10.0", "20.0", "|".join("f" for _ in x), "|".join(f"{a:.4f}" for a in x), "|".join("0.1" for _ in x), "".join(chr(97 + i) for i in range(len(x)))]
         (folder / f"{t}-{n}.csv").write_text("# base " + " ".join(d.forms) + "\n" + ",".join(cells) + "\n")
 
@@ -85,6 +85,11 @@ def test_the_reader_reads_only_what_is_whole_and_keeps_to_the_rule(look, tmp_pat
     assert "THE CHAIR AGREES" in said
     assert "GO ON to the second look: hedge=0, margin=0.5\n" in said      # G's double say loses at gut, T's wins less than 1
     assert "hedge=0 loosens the safety" in said and "TO THE EXAM" not in said
+    assert "SECOND=hedge=0~~margin=0.5~~margin=0.5&hedge=0\n" in said      # and the cross of the two, which nobody asked yet
+    worth.update({"margin=0.35": 8, "margin=0.35&hedge=0": 15, "margin=0.35&hedge=0&door=0.01": 15.1})
+    rows(d, tmp_path, each)
+    d.read(tmp_path)
+    assert "SECOND=margin=0.35&hedge=0~~hedge=0~~margin=0.35~~margin=0.5\n" in capsys.readouterr().out      # the door adds nothing to the two
 
 
 def test_the_second_look_names_one(look, tmp_path, capsys):
