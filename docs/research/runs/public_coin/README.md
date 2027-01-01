@@ -24,7 +24,7 @@ The one with the habits always looks things up with the public coin. He has no o
 
 ## What is counted
 
-**What he wins more than our plain file in the same chair, on the same cards.** The plain file needs no row of its own, because it is taken off exactly: as long as he has made no move that the file never makes, he is the file, and both win the same. So only what follows such a move is counted (`forks`, `--from-new yes`). That is about forty times cheaper than playing all three and comparing them.
+**What he wins more than our plain file in the same chair, on the same cards.** The plain file needs no row of its own, because it is taken off exactly: as long as he has made no move that the file never makes, he is the file, and both win the same. So only what follows such a move is counted (`forks`, `--from-new yes`). That is more than ten times cheaper than playing all three and comparing them. **Held against the long way** (the whole bot, council and thinking, lab file, three evenings of 40 hands): the same figure to a hundredth of a chip, in every one and by both ways of counting. Among five of its council alone (four whole evenings): the same to the last digit, and the council never moved otherwise than the file.
 
 Two ways of counting come out of every evening: over every hand that the one who decides could hold (**this is the figure of the rule**, it is calmer), and with his own hand alone (the check).
 
