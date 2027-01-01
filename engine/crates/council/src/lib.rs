@@ -11,6 +11,7 @@
 //! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
 //! - [`population`]: the same models as weak players at the trainer's practice table.
 //! - [`ledger`] writes down what every kind says of every candidate, for measurements, and [`surprise`] how well each kind foretold the player (a switch, off).
+//! - [`crowd`]: a crowd learned on earlier evenings as one kind more, only in a trial.
 //! - [`second`] is a second file for hands against players who are surely unlike us (a switch, off).
 //! - [`flat`]: a third answer for the notes, "strong, but not one of us", so far only measured.
 //! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
@@ -22,6 +23,7 @@ pub mod account;
 pub mod agent;
 pub mod amateur;
 pub mod cards;
+pub mod crowd;
 pub mod deals;
 pub mod diary;
 pub mod dice;

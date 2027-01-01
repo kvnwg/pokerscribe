@@ -6,6 +6,7 @@ use std::sync::{Arc, OnceLock};
 use nlhe::{Action, Card, State, Street};
 
 use crate::amateur::{Amateur, Holds};
+use crate::crowd;
 use crate::cards::{self, draw_of, mask, seen_by_amateur, Laid, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
 use crate::doubles::{self, furthest, Doubles, Holding, Style, Styles};
@@ -91,6 +92,8 @@ pub enum Model {
     Shy(Arc<Model>, Shy),
     /// For measurements only ([`Halves`]).
     Halves(Arc<Halves>),
+    /// A player of a crowd that was learned on earlier evenings ([`crate::crowd`]). Only in a council that a trial gives tables of one, which reads the hands with it in its own way.
+    Crowd(Arc<crowd::Player>),
 }
 
 /// A model that is told a part of the truth about its player: what a council would win if that part of its models were right. **For measurements only,** as [`OpenBook`]
@@ -317,6 +320,7 @@ impl Model {
             Model::Wrong(w) => w.before(&o.at, o.did),
             Model::Person(m) => m.before(o),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Crowd(_) => unreachable!("{BY_ITSELF}"),
             Model::Shy(m, _) => m.before(o),
             Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
@@ -460,6 +464,7 @@ impl Model {
             Model::Wrong(w) => w.weigh(&o.at, b, o.did, weights),
             Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
             Model::Open(_) | Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Crowd(_) => unreachable!("{BY_ITSELF}"),
             Model::Shy(..) => unreachable!("it was asked above"),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
@@ -484,6 +489,54 @@ impl Model {
         weights.iter_mut().zip(&folds).zip(place).for_each(|((w, &fold), &x)| *w *= 1.0 - (1.0 - fold) * left(c, x as f64));
     }
 }
+
+/// Our four kinds as they are, asked for the blank average of [`crate::crowd`].
+impl Model {
+    /// The chances of folding and of raising at the spot of `o`, by starting hand before the flop and by [`OnBoard::alike`] after it.
+    pub(crate) fn fold_and_raise_alike(&self, boards: &Boards, o: &Seen) -> [Vec<f64>; 2] {
+        match o.street {
+            0 => self.fold_and_raise(boards, o, &[1.0; STARTS]),
+            street => self.alike_both(boards.on(street), o).expect(PLAIN),
+        }
+    }
+
+    /// The same at `s` of each of these models, all with the same hand: its `place` to an invented player (0 the best before the flop, 1 after it) and its `draw`, what it is to an
+    /// `amateur`, its `column` in the learned tables, and what the doubles see of it.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn folds_and_raises(models: &[Model], s: &State, f: &Facts, place: f64, draw: u8, amateur: &Holds, column: u8, double: &Holding) -> Vec<[f64; 2]> {
+        let (situation, river, doubles) = (doubles::situation(s), s.street() == Street::River, &files().doubles);
+        // Each with the least chance that it has where all hands are asked at once.
+        let both = |all: [f64; 4], least: f64| {
+            let of = |did: Did, may: bool| if may { all[did as usize].max(least) } else { 0.0 };
+            [of(Did::Fold, !f.free()), of(Did::Raise, f.can_raise)]
+        };
+        let of = |model: &Model| match model {
+            Model::Invented(m) => both(m.chances(f, if f.preflop { place } else { m.worth(place, draw) }), LEAST),
+            Model::Amateur(m) => both(m.chances(f, amateur, river), 0.0),
+            Model::Learned(file, t) => both(types(*file).types[*t].chances(s, column), LEAST),
+            Model::Double(person) => {
+                let [fold, _, raise] = doubles.chances(&doubles.spot_part(&situation, *person), double, !f.free(), f.can_raise);
+                [fold, raise].map(|x| (x as f64).max(LEAST))
+            }
+            _ => unreachable!("{PLAIN}"),
+        };
+        models.iter().map(of).collect()
+    }
+
+    /// Its bet or raise at `s`, whatever made it raise.
+    pub(crate) fn raises_to(&self, s: &State, f: &Facts, amateur: &Holds, dice: &mut Dice) -> Action {
+        match self {
+            Model::Invented(m) => m.raise(s, f, dice.unit()),
+            Model::Amateur(m) => m.raise(s, f, amateur, dice),
+            Model::Learned(file, _) => sizes(*file).raise(s, f, dice),
+            _ => files().doubles.sizes.raise(s, f, dice),
+        }
+    }
+}
+
+const PLAIN: &str = "a plain model of our four kinds";
+/// A player of a crowd is no model that is asked like the others: [`crate::fixed::Followed`] has its own reading, and [`crate::deals::Dealt`] plays it out.
+const BY_ITSELF: &str = "a crowd reads and plays by itself";
 
 /// An open book is read from the hand itself ([`Model::weigh_at`]).
 const NEEDS_STATE: &str = "an open book needs the whole spot";
@@ -525,6 +578,7 @@ impl Model {
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
             Model::Person(m) => m.chance(o, people::sort(Starts::get().hands[i], if o.street == 0 { &[] } else { boards.cards(o.street) })),
             Model::Open(_) | Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Crowd(_) => unreachable!("{BY_ITSELF}"),
             Model::Shy(m, shy) => {
                 let chance = m.chance(boards, o, i);
                 let left = shy.at(&o.facts).map_or(1.0, |c| left(c, boards.on(o.street).place[i] as f64));
@@ -611,6 +665,7 @@ impl Model {
             Model::Person(_) => What::Sort(people::sort(hand, board)),
             Model::Open(_) | Model::Wrong(_) => What::Open(hand),
             Model::Fitted(..) | Model::Shy(..) | Model::Halves(_) => unreachable!("a corrected model of a corrected model"),
+            Model::Crowd(_) => unreachable!("{BY_ITSELF}"),
         }
     }
 

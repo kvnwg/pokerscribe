@@ -2069,6 +2069,14 @@
       "use": "Before the flop at three tables of strong strangers: five files of ours are asked what every move is worth (1,323,201 to 203 the tables, practice 36 higher).",
       "registered_in": "docs/research/runs/strong_map/BEFORE.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "crowd-evenings",
+      "milestone": "later",
+      "seeds": [1323401, 1323440],
+      "use": "A crowd remembered from earlier evenings, tested in whole evenings (docs/research/runs/council/crowd/README.md), $0. Cards: 1,323,401 to 405 the counted evenings (formula, amateur, learned, folk, gut), 1,323,421 to 425 the evenings that teach the tables, 1,323,431 to 435 practice, never counted. People: counted judging people 1,316,746 (folk's open 1,317,854), teachers tuning people 1,316,697 (folk 1,317,856, gut 1,316,697), practice tuning people 1,316,698 (folk 1,317,858). 1,316,747 to 755 are held for a repeat. Nobody opens a book on judging people.",
+      "registered_in": "docs/research/runs/council/crowd/README.md",
+      "date": "2027-01-01"
     }
   ]
 }
