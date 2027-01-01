@@ -104,6 +104,10 @@ trust-bot-4 | 1 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes
 trust-second-4 | 4 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=second EVENINGS=80 MACHINE=4/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 trust-small-4 | 8 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=small EVENINGS=80 MACHINE=4/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 trust-think-4 | 12 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=think EVENINGS=80 MACHINE=4/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+trust-thinker-1 | 13 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=thinker EVENINGS=80 MACHINE=1/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+trust-thinker-2 | 14 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=thinker EVENINGS=80 MACHINE=2/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+trust-thinker-3 | 7 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=thinker EVENINGS=80 MACHINE=3/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+trust-thinker-4 | 3 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | SET=inside TURN=yes ARMS=trust-flop SEED_AT=1323641 TABLES=thinker EVENINGS=80 MACHINE=4/4 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 # 2b''. The turn without the brake, and the same word for its end (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, an hour or so each
 ends-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 ends-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn

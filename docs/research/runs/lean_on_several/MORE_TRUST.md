@@ -25,4 +25,5 @@ This form doesn't wait for it, because nothing that is ready lies idle: it goes 
 - **Before any exam:** the same form is asked what somebody wins who knows it by heart on the flop and the turn (KNOWN.md, with its lines), what the attacker wins who knows our file
   ([ATTACKER.md](ATTACKER.md)), and whether it is harmless at the three weak kinds with the council in front (evenings/README.md's rule).
 - **What I expect:** D about +2 (the look was the best of three, so rather +1.5, and the flop adds half a blind); at the thinking strangers about half a blind less than f.
+- **Tried at the fifth table** (10:37 UTC, four practice evenings, nothing counts): 780 to 985 seconds of one core an evening, and the bot says the same when it is asked as when it plays.
 - **Cost:** about 24 machine hours, nothing else. Read once, when all packs are there: `python3 -B evenings/read.py PACKS`; until then `read.py noise PACKS` says only how many there are, and the errors.
