@@ -479,6 +479,60 @@ fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
     }
 }
 
+/// `inside=`: the same rare moves are left out as without the word, but the solves of the streets it names knew of it, so what is left there isn't just the
+/// free solve's rest. On a street that it doesn't name everything stays as it was, to the last digit.
+#[test]
+fn the_brake_inside_the_solves_of_every_street() {
+    let bp = Arc::new(blueprint());
+    let play = |known: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000{known}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
+    };
+    let says = |who: &Over<TableBlueprint<Category>>, public: &PublicState<'_>, hole| {
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(who, public, hole, &mut out);
+        out
+    };
+    let (free, after) = (play(""), play("&known=0.19"));
+    let (all, late) = (play("&known=0.19&inside=flop+turn+river"), play("&known=0.19&inside=turn+river"));
+    for cards in [3, 4] {
+        let state = deal(cards);
+        let public = PublicState::new(&state);
+        let (mut left_out, mut moved, mut compared) = (0, 0, 0);
+        for c in (0..1326).step_by(11) {
+            let hole = combo_cards(c);
+            if state.board().iter().any(|b| hole.contains(b)) {
+                continue;
+            }
+            let (file, after, all, late) = (says_of(&*bp, &public, hole), says(&after, &public, hole), says(&all, &public, hole), says(&late, &public, hole));
+            if cards == 3 {
+                assert_eq!(late.as_slice(), after.as_slice(), "the flop isn't named");
+            }
+            if [&after, &all].iter().any(|x| x.as_slice() == file.as_slice()) {
+                continue;
+            }
+            compared += 1;
+            assert!((all.total() - 1.0).abs() < 1e-5);
+            for &(a, p) in says(&free, &public, hole).as_slice() {
+                if file.prob(a) < 0.19 {
+                    assert_eq!((after.prob(a), all.prob(a)), (0.0, 0.0), "{cards} cards, {a:?}");
+                    left_out += usize::from(p > 0.01);
+                }
+                moved += usize::from((all.prob(a) - after.prob(a)).abs() > 0.02);
+            }
+        }
+        println!("{cards} cards: {compared} hands compared, {left_out} rare moves left out, {moved} others moved");
+        assert!(compared > 40 && left_out > 20 && moved > 10, "{cards} cards: {compared}, {left_out}, {moved}");
+    }
+}
+
+fn says_of(who: &dyn lbr::Strategy, public: &PublicState<'_>, hole: [nlhe::Card; 2]) -> lbr::ActionProbs {
+    let mut out = lbr::ActionProbs::new();
+    who.action_probs(public, hole, &mut out);
+    out
+}
+
 /// Where the file can't follow the hand it only checks or calls, and `known=0.01` takes that for the only moves that aren't rare. The file knows 20 big blinds.
 ///
 /// - **The fault that was mended:** four have 60, a raise to 20 is the file's all-in, it is called, and the hand goes on. There the searcher plays what it has worked

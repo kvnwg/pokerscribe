@@ -32,6 +32,8 @@ use crate::second::{self, first_decision, Played, Purses, Second};
 use crate::ledger::Player as Read;
 use crate::{diary, ledger, unlike, File};
 
+mod dials;
+
 /// Its name in `arena/agents.json`.
 pub const PREFIX: &str = "council:";
 /// Models of each kind asked about each player, as in the audit's program.

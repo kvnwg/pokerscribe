@@ -50,7 +50,7 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in+tiny-first&map=1&patch=MEN
 | Mixed tables, two or three weak ones of five: a clear win in both tests | **+13.71 ± 0.81** (+15.60 ± 1.14 and +11.81 ± 1.15) |
 | Five strong strangers (0.75 behind allowed, error included) | +0.03 ± 0.10 |
 | Five weak ones: `formula`, `amateur`, `learned` | +44.06 ± 3.40, +36.94 ± 3.05, +18.87 ± 2.29 |
-| Attackers who know our file | `fcpa6` wins 1.38 ± 0.54 less than from the bot before, `wide-t` 22.5 ± 3.1 less than from the fixed file |
+| Attackers who know our file | `fcpa6` wins 1.38 ± 0.54 less than from the bot before, `wide-t` 22.5 ± 3.1 less than from the bot before too |
 
 **What the owner was told before his yes:**
 

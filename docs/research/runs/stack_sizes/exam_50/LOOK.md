@@ -12,6 +12,8 @@
 
 **The line was: two errors or more behind, and the exam isn't played. It is 2.5 errors behind.** In both chairs sat the best bot of 30 December, council and thinking on. The file under a second name read exactly 0 and no bot said something else than it played, so nothing speaks against the count itself.
 
+**Added at 20:21 UTC on 31 December: the first suspect below, the thinking on the flop, was wrong.** It was looked for on fresh cards and the answer stands in [`WHY.md`](WHY.md): the bot bets less on the flop with the new book.
+
 **It is the second time.** The free check saw the same table a day earlier with the thinking alone, other cards and other people: -1.36 ± 1.10 ([`../training/free_check/README.md`](../training/free_check/README.md)). My guess for the plan was that the council would make up for that. It doesn't.
 
 ## Where it is lost

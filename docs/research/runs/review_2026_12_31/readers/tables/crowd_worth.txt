@@ -1,0 +1,62 @@
+folk: the player's own book in both programs differs by 0.0e+00
+== folk: 1138 decisions, 28 evenings. Knows the player by heart +68.5 ± 6.9
+   after   0 hands: today's average +40.0 ± 6.6 | the right crowd +59.6 ± 7.0 | the crowd less today's +19.6 ± 2.7
+   after  30 hands: today's average +44.9 ± 5.9 | the right crowd +62.4 ± 6.8 | the crowd less today's +17.5 ± 2.2
+   after 100 hands: today's average +45.2 ± 6.2 | the right crowd +61.9 ± 6.7 | the crowd less today's +16.7 ± 2.4
+   after 300 hands: today's average +46.5 ± 6.3 | the right crowd +60.8 ± 6.8 | the crowd less today's +14.3 ± 2.4
+   folds to our raises, off by (mean of absolute): after 0 hands today's 0.106, the crowd's 0.076
+   folds to our raises, off by (mean of absolute): after 300 hands today's 0.103, the crowd's 0.071
+   gap: today after 300 hands to the person: +21.9 ± 2.1
+   (a) the crowd alone over today: +13.1 ± 2.0
+   (b) learning the person in 300 hands on top: +1.2 ± 1.4
+   (c) never in 300 hands: +7.7 ± 1.2
+   (b') in 30 hands: +2.8 ± 1.0
+   (b'') in 100 hands: +2.3 ± 0.9
+amateur: the player's own book in both programs differs by 0.0e+00
+== amateur: 956 decisions, 24 evenings. Knows the player by heart +104.5 ± 10.1
+   after   0 hands: today's average +25.4 ± 9.4 | the right crowd +60.3 ± 7.8 | the crowd less today's +34.9 ± 7.6
+   after  30 hands: today's average +31.8 ± 7.1 | the right crowd +52.1 ± 7.5 | the crowd less today's +20.3 ± 6.4
+   after 100 hands: today's average +32.1 ± 6.9 | the right crowd +51.4 ± 7.7 | the crowd less today's +19.3 ± 7.7
+   after 300 hands: today's average +38.5 ± 7.1 | the right crowd +40.2 ± 9.9 | the crowd less today's +1.7 ± 6.9
+   folds to our raises, off by (mean of absolute): after 0 hands today's 0.205, the crowd's 0.107
+   folds to our raises, off by (mean of absolute): after 300 hands today's 0.160, the crowd's 0.108
+   gap: today after 300 hands to the person: +66.0 ± 7.1
+   (a) the crowd alone over today: +21.8 ± 5.8
+   (b) learning the person in 300 hands on top: -20.1 ± 5.5
+   (c) never in 300 hands: +64.3 ± 5.6
+   (b') in 30 hands: -8.2 ± 4.0
+   (b'') in 100 hands: -8.9 ± 4.2
+formula: the player's own book in both programs differs by 0.0e+00
+== formula: 1017 decisions, 24 evenings. Knows the player by heart +138.7 ± 11.8
+   after   0 hands: today's average +62.3 ± 10.7 | the right crowd +101.6 ± 10.9 | the crowd less today's +39.3 ± 6.7
+   after  30 hands: today's average +64.5 ± 10.9 | the right crowd +113.1 ± 10.3 | the crowd less today's +48.6 ± 6.4
+   after 100 hands: today's average +65.1 ± 10.8 | the right crowd +106.9 ± 11.1 | the crowd less today's +41.8 ± 11.4
+   after 300 hands: today's average +65.8 ± 11.2 | the right crowd +103.9 ± 11.2 | the crowd less today's +38.1 ± 11.3
+   folds to our raises, off by (mean of absolute): after 0 hands today's 0.257, the crowd's 0.138
+   folds to our raises, off by (mean of absolute): after 300 hands today's 0.206, the crowd's 0.091
+   gap: today after 300 hands to the person: +72.9 ± 6.5
+   (a) the crowd alone over today: +35.8 ± 7.7
+   (b) learning the person in 300 hands on top: +2.4 ± 8.2
+   (c) never in 300 hands: +34.8 ± 9.0
+   (b') in 30 hands: +11.5 ± 4.4
+   (b'') in 100 hands: +5.3 ± 7.3
+learned: the player's own book in both programs differs by 0.0e+00
+== learned: 1121 decisions, 24 evenings. Knows the player by heart +137.7 ± 11.8
+   after   0 hands: today's average +102.0 ± 12.0 | the right crowd +136.4 ± 11.8 | the crowd less today's +34.3 ± 1.6
+   after  30 hands: today's average +101.7 ± 12.0 | the right crowd +136.8 ± 11.8 | the crowd less today's +35.1 ± 1.9
+   after 100 hands: today's average +103.2 ± 11.7 | the right crowd +137.0 ± 11.8 | the crowd less today's +33.8 ± 2.0
+   after 300 hands: today's average +104.4 ± 11.8 | the right crowd +137.1 ± 11.7 | the crowd less today's +32.7 ± 2.6
+   folds to our raises, off by (mean of absolute): after 0 hands today's 0.108, the crowd's 0.025
+   folds to our raises, off by (mean of absolute): after 300 hands today's 0.112, the crowd's 0.014
+   gap: today after 300 hands to the person: +33.3 ± 2.6
+   (a) the crowd alone over today: +32.0 ± 2.6
+   (b) learning the person in 300 hands on top: +0.7 ± 0.3
+   (c) never in 300 hands: +0.6 ± 0.2
+   (b') in 30 hands: +0.4 ± 0.2
+   (b'') in 100 hands: +0.6 ± 0.2
+all 4 alike, gap: today after 300 hands to the person: +48.5 ± 2.5
+all 4 alike, (a) the crowd alone over today: +25.7 ± 2.5
+all 4 alike, (b) learning the person in 300 hands on top: -4.0 ± 2.5
+all 4 alike, (c) never in 300 hands: +26.8 ± 2.7
+all 4 alike, (b') in 30 hands: +1.6 ± 1.5
+all 4 alike, (b'') in 100 hands: -0.2 ± 2.1

@@ -22,8 +22,6 @@ both:hands=posterior@river:council:FILE&patch=MEND&...|over:streets=flop+turn+ri
 | Three more bet sizes on the turn and the river | `&more-turn=...&more-river=...` | [`../exam/thinker/more_sizes/`](../exam/thinker/more_sizes/README.md) |
 | A second file is asked, and where it and ours agree on a move, that is played | `&adviser=FILE2?tables=DIR2` and `adviser-...` | `../strong_map/` on claude/mixed-pots-1 |
 | The second file rests while the council is open | `&adviser-when=shut` beside it (`always` if it is left out) | here |
-| More files than one are asked, and how all of them are heard | `&adviser-and=FILE3?tables=DIR3` beside it, once for each; `&adviser-form=agree` (if it is left out), `mean` or `least` | `../strong_map/` on claude/mixed-pots-1; `least` here |
-| The thinking leans on files: on the river the other one is taken for one of them with a chance | `&lean=0.75&lean-on=FILE2?tables=DIR2`, `lean-on=` once for each; `&lean-streets=turn+river` for the turn too; `&lean-when=shut`: not while the council is open | `../lean_on_several/` on claude/search-road-1 |
 
 With all of the first seven at once:
 
@@ -69,8 +67,6 @@ The first five were written before the first join (05:14 UTC), the others before
 12. **With other stacks than the file's own** 10 and 11 hold without the word, as the brake's rest does.
 13. **A shelf of books** takes every word but `adviser=`, which is refused there with a reason: a second file knows one depth, so each book would need its own.
 14. **`adviser-when=shut` (new, 11:40 UTC): the second file is asked only while the council isn't open.** Both files believe that the others play as files do. Where the council is sure that they don't, the second file's word has no ground, on any street. Open is what the council itself calls open, by all its gates (`door=`, `fits=`, `rise=`, the account), against everybody still in, at this decision of ours, with the notes that it had when the hand began. Whether it then changes the file's move or leaves it doesn't matter. It is looked at anew at each decision: if somebody unknown folds, it can open within a hand. The word needs a council, so a searcher by itself is refused with it; `hands=` it doesn't need.
-15. **More files than one (new, 12:50 UTC, for [the panel](../strong_map/panel/README.md)):** they are asked where the second one is and nowhere else, so 6 to 8, 11, 13 and 14 hold for all of them. In every form a bet that no file knows is nobody's advice, and an all-in never is.
-16. **Leaning (new, 16:55 UTC, for the panel):** it changes the solve itself, so it goes with every other word: files that are asked beside it (`adviser=`) judge the leaning mix, and `lean-when=shut` means the same as `adviser-when=shut`. Where the council tells the river's hands (`hands=`), nobody leans; with three or more in, nor. It is refused in one name with `step=` or `anchor=` on the same street, so also with a gear that has them, and on a shelf of books.
 
 **Which words the gear should have is open.** At 08:35 UTC claude/yardstick-2 wrote that every form that leans on the file (`step=4`, `anchor=4`) lost at the lab's strong tables, and that the doubt alone (`blind-river=0.05`) won nothing there. The engine takes any of them, and none is the bot without a gear.
 
@@ -118,18 +114,6 @@ So among strangers the word changes nothing, and at weak tables the second file 
 
 ## How long it thinks
 
-**Measured 31 December 2026, 20:00 to 20:55 UTC, $0,** on 4 cores with nothing else running, with lab files (1.2 to 3.7 GB each): four bots asked at the same decisions, each with notes of its own, 5 sessions of 300 hands at each table, timed from hand 60 on (`whole_clock`, seed 1,321,658, the engine of the panel, fa935e3da). Seconds a decision after the flop:
+The clock of `next` with the second file and `adviser-when=shut` runs next, and its figures come here.
 
-| | five strong: middle | 95 of 100 | 99 | slowest | with two weak ones: middle | 95 of 100 | 99 | slowest |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `next`, our best bot | 0.18 | 1.61 | 2.50 | 3.23 | 0.16 | 1.59 | 2.37 | 3.71 |
-| with a second file, `adviser-when=shut` | 0.22 | 1.62 | 2.47 | 3.43 | 0.17 | 1.60 | 2.29 | 3.79 |
-| leaning 0.5 on our own file (the panel's k) | 0.16 | 1.46 | 2.04 | 2.38 | 0.15 | 1.50 | 2.22 | 3.74 |
-| leaning 0.5 on four files and our own (f) | 0.26 | 1.43 | 2.11 | 2.53 | 0.22 | 1.53 | 2.19 | 3.85 |
-
-- **None of the three costs time that anybody would notice.** The second file and the four files that are leant on cost less than a tenth of a second in the middle. The slowest move of all took 3.85 s.
-- **Leaning is a little faster on the turn** (95 of 100 within 1.35 and 1.43 s among strong ones, against 2.50): probably because a solve against somebody who is half known settles sooner. With two weak ones there is hardly a difference.
-- 651 and 669 decisions for each bot, so the 99th of 100 hangs on six or seven of them, and the slowest on one. The second file was asked at 509 and 292 of them, and at 83 at the second table it wasn't, as the council was open.
-- There was no time limit in this measurement, so no move was cut short and none was late. The two that lean do it on the turn and the river, only while the council is shut. Not measured on the real files, and not for the panel's forms with a mean.
-
-**The one before** (05:14 UTC, with two gears, more sizes and `many=`, without the second file): in the middle 0.57 s after the flop, 95 of 100 within 13.8, 99 within 17.5, the slowest 22.4, against 0.16, 1.59, 2.48 and 3.68 for the bot of 30 December. All that is slow is `many=`: a flop of three takes 13 seconds in the middle.
+The one before (05:14 UTC, with two gears, more sizes and `many=`, without the second file): in the middle 0.57 s after the flop, 95 of 100 within 13.8, 99 within 17.5, the slowest 22.4, against 0.16, 1.59, 2.48 and 3.68 for the bot of 30 December. All that is slow is `many=`: a flop of three takes 13 seconds in the middle.

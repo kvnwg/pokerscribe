@@ -112,6 +112,10 @@ pub struct Problem<'a> {
     /// measure, the solve's stop in a restricted problem, keeps to them. Set with
     /// [`Problem::restrict`]. The leaves' picks are never restricted.
     pub restricted: Vec<Option<subgame::Restriction>>,
+    /// Moves that hands don't have at a node (`[combo][action]`, true: barred; empty when no
+    /// node has any), as `subgame::Game::barred`: part of the game for the player whose hands
+    /// they are, his own best response included. Set with [`Problem::bar`].
+    pub barred: Vec<Option<Vec<bool>>>,
     /// What values the [`Leaf::Net`] leaves (`None` when there are none).
     pub net: Option<NetSource<'a>>,
     /// The rake, in the hand's chips ([`subgame::Rake::NONE`] for none): the player who
@@ -153,6 +157,34 @@ impl Problem<'_> {
     /// Whether any node is restricted.
     pub fn has_restriction(&self) -> bool {
         self.restricted.iter().any(|r| r.is_some())
+    }
+
+    /// Takes moves away from hands at decision node `node`: `rows` is `[combo][action]`, true
+    /// for a move that the hand doesn't have. Every hand keeps one at least; a frozen or
+    /// restricted node can't be barred.
+    pub fn bar(&mut self, node: usize, rows: Vec<bool>) {
+        let Kind::Decision { player, actions, .. } = &self.tree.nodes[node].kind else { panic!("only a decision node can be barred: {node}") };
+        assert_eq!(rows.len(), self.combos[*player].len() * actions.len());
+        assert!(rows.chunks_exact(actions.len()).all(|r| r.iter().any(|&x| !x)), "a hand without a move");
+        assert!(self.frozen.get(node).and_then(|f| f.as_ref()).is_none() && self.restricted_at(node).is_none());
+        if self.barred.len() < self.tree.nodes.len() {
+            self.barred.resize(self.tree.nodes.len(), None);
+        }
+        self.barred[node] = Some(rows);
+    }
+
+    pub fn barred_at(&self, node: usize) -> Option<&[bool]> {
+        self.barred.get(node).and_then(|b| b.as_deref())
+    }
+}
+
+/// Regret matching over the moves that a hand has: what the barred ones got goes to the
+/// others in proportion, evenly if those have nothing.
+fn without(barred: &[bool], k: usize, rows: &mut [f64]) {
+    for (row, bar) in rows.chunks_exact_mut(k).zip(barred.chunks_exact(k)).filter(|x| x.1.contains(&true)) {
+        let sum: f64 = row.iter().zip(bar).filter(|x| !x.1).map(|x| *x.0).sum();
+        let left = bar.iter().filter(|&&b| !b).count() as f64;
+        row.iter_mut().zip(bar).for_each(|(x, &b)| *x = if b { 0.0 } else if sum > 1e-300 { *x / sum } else { 1.0 / left });
     }
 }
 
@@ -962,6 +994,9 @@ impl<'a> Solver<'a> {
             if let Some((q, fixed)) = p.restricted_at(id) {
                 mix_in(q, fixed, &mut rows);
             }
+            if let Some(barred) = p.barred_at(id) {
+                without(barred, actions.len(), &mut rows);
+            }
             sigma.node[id] = rows;
         }
         for (d, to) in self.leaf[player].iter().zip(&mut sigma.leaf[player]) {
@@ -1243,6 +1278,7 @@ impl<'a> Solver<'a> {
                             Mode::Held => p.restricted_at(id),
                             _ => None,
                         };
+                        let barred = p.barred_at(id);
                         for (h, x) in v.iter_mut().enumerate() {
                             *x = match (mode, held) {
                                 (Mode::Held, Some((q, fixed))) => {
@@ -1259,7 +1295,9 @@ impl<'a> Solver<'a> {
                                 }
                                 (Mode::Best | Mode::Held, _) if !frozen => children
                                     .iter()
-                                    .map(|&c| values[c][h])
+                                    .enumerate()
+                                    .filter(|x| barred.is_none_or(|b| !b[h * k + x.0]))
+                                    .map(|(_, &c)| values[c][h])
                                     .fold(f64::MIN, f64::max),
                                 _ => children
                                     .iter()
@@ -1762,6 +1800,7 @@ mod tests {
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
+            barred: Vec::new(),
         }
     }
 
@@ -1916,6 +1955,7 @@ mod tests {
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
+            barred: Vec::new(),
         }
     }
 
@@ -2691,6 +2731,52 @@ mod tests {
                 let b = solve(&zero, 0.02, 400, parallel);
                 assert_same_bits(&a, &b, &format!("{what} to a target"));
             }
+        }
+    }
+
+    /// Nothing barred is the old solve bit for bit. Barred moves aren't played, the solve converges for a player who has to do without them, and somebody who
+    /// knows the finished play wins less from it than from the free solve with the same moves cut out afterwards.
+    #[test]
+    fn moves_that_a_hand_does_not_have_on_the_flop() {
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| 0.02 * (c0 as f64 - c1 as f64));
+        for (choices, table) in [([1, 1], None), ([LANES, LANES], Some(&f as Table<'_>))] {
+            // Each of IP's hands lacks the moves that the model makes with it less often than `least`; its likeliest one stays.
+            let without_rare = |least: f64| {
+                let mut p = problem(&s, choices, table);
+                for id in nodes_of(&p, 1) {
+                    let Kind::Decision { actions, .. } = &p.tree.nodes[id].kind else { unreachable!() };
+                    let gone = |row: &[f64]| {
+                        let top = row.iter().copied().fold(0.0, f64::max);
+                        row.iter().map(|&x| x < least && x < top).collect::<Vec<bool>>()
+                    };
+                    let rows = model_rows(&p, id).chunks_exact(actions.len()).flat_map(gone).collect();
+                    p.bar(id, rows);
+                }
+                p
+            };
+            let plain = problem(&s, choices, table);
+            for parallel in [false, true] {
+                let (a, b) = (solve(&plain, 0.02, 400, parallel), solve(&without_rare(0.0), 0.02, 400, parallel));
+                assert_same_bits(&a, &b, &format!("{choices:?} parallel {parallel}"));
+            }
+
+            let target = 0.005;
+            let p = without_rare(0.2);
+            let (free, sol) = (solve(&plain, target, 3_000, false), solve(&p, target, 3_000, false));
+            assert!(sol.exploitability <= target, "{choices:?}: {} after {}", sol.exploitability, sol.iterations);
+            let (mut cut, inside, mut gone) = (sigma_of(&free), sigma_of(&sol), 0);
+            for id in nodes_of(&p, 1) {
+                let (bars, k) = (p.barred_at(id).unwrap(), cut.node[id].len() / p.combos[1].len());
+                without(bars, k, &mut cut.node[id]);
+                gone += bars.iter().filter(|&&b| b).count();
+                assert!(inside.node[id].iter().zip(bars).all(|(&x, &b)| !b || x == 0.0));
+            }
+            // What OOP wins who knows IP's play, in chips a deal.
+            let taken = |play: &Sigma| Solver::new(&plain).best_response_to(0, play);
+            let (cut, inside) = (taken(&cut), taken(&inside));
+            println!("{choices:?}: {gone} moves barred; who knows the play wins {cut:.4} from the cut one, {inside:.4} from the one solved without them");
+            assert!(gone > 100 && inside < cut - 0.01, "{choices:?}: {inside} and {cut}, {gone} barred");
         }
     }
 

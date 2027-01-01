@@ -43,42 +43,54 @@ pub struct Words {
     pub known: Option<f64>,
     /// Only while the council beside it isn't open against those still in.
     pub shut_only: bool,
+    /// `lean-lost=out`: a file that can't follow the hand to a decision is left out there. Without the word it counts as somebody who checks or calls with
+    /// everything (`docs/research/runs/review_2026_12_31/REPORT.md`, B1). Where no file can follow, all are read as without the word.
+    pub lost_out: bool,
 }
 
 impl Words {
     /// `SHARE`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x <= 1.0).ok_or(format!("{value}: a share over 0 and up to 1, such as 0.5"))?;
-        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false })
+        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false })
     }
 
     /// One of the words beside it, `key` without its `lean-`.
     pub fn read(&mut self, key: &str, value: &str) -> Result<(), String> {
         match key {
             "on" => self.on.push(a_file(value)?),
-            "streets" => {
-                let named = ["flop", "turn", "river"].map(|x| value.split('+').any(|y| y == x));
-                let whole: Vec<&str> = ["flop", "turn", "river"].into_iter().zip(named).filter(|x| x.1).map(|x| x.0).collect();
-                if value.is_empty() || whole.join("+") != value {
-                    return Err(format!("{value}: river, or any of flop, turn and river in their order with a + between them"));
-                }
-                self.streets = named;
-            }
+            "streets" => self.streets = streets_named(value)?,
             "known" => self.known = Some(value.parse().ok().filter(|x| (0.0..0.2).contains(x)).ok_or(format!("{value}: a share under 0.2, such as 0.01, or 0"))?),
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
-            _ => return Err("the words are lean=, lean-on=, lean-streets=, lean-known= and lean-when=".into()),
+            "lost" => self.lost_out = match value { "calls" => false, "out" => true, _ => return Err(format!("{value}: calls or out")) },
+            _ => return Err("the words are lean=, lean-on=, lean-streets=, lean-known=, lean-when= and lean-lost=".into()),
         }
         Ok(())
     }
 
     /// Whether the solves of `street` lean.
     pub fn on_street(&self, street: Street) -> bool {
-        match street {
-            Street::Preflop => false,
-            Street::Flop => self.streets[0],
-            Street::Turn => self.streets[1],
-            Street::River => self.streets[2],
-        }
+        is_named(&self.streets, street)
+    }
+}
+
+/// The flop, the turn and the river that `value` names.
+pub(crate) fn streets_named(value: &str) -> Result<[bool; 3], String> {
+    let named = ["flop", "turn", "river"].map(|x| value.split('+').any(|y| y == x));
+    let whole: Vec<&str> = ["flop", "turn", "river"].into_iter().zip(named).filter(|x| x.1).map(|x| x.0).collect();
+    if value.is_empty() || whole.join("+") != value {
+        return Err(format!("{value}: river, or any of flop, turn and river in their order with a + between them"));
+    }
+    Ok(named)
+}
+
+/// Whether `street` is among the flop, the turn and the river that are named.
+pub(crate) fn is_named(streets: &[bool; 3], street: Street) -> bool {
+    match street {
+        Street::Preflop => false,
+        Street::Flop => streets[0],
+        Street::Turn => streets[1],
+        Street::River => streets[2],
     }
 }
 
@@ -106,6 +118,9 @@ impl Lean {
     pub fn hands(&self, start: &PublicState<'_>, seat: usize) -> Option<Hands> {
         let mask = card_mask(start.board());
         let says = self.files.iter().enumerate().filter_map(|(i, file)| {
+            if self.words.lost_out && !keeps_up(file, start) {
+                return None;
+            }
             let mut w = reach(start, &|s| s == seat, file).swap_remove(seat);
             w.iter_mut().enumerate().filter(|x| blocked(x.0, mask)).for_each(|x| *x.1 = 0.0);
             (w.iter().sum::<f64>() > 1e-9 && normal(&mut w)).then_some((i, w))
@@ -134,7 +149,16 @@ impl Lean {
         // By node and hand: how much all files together weigh there, and the plain sum of their rows for a hand that none of them brings.
         let mut weight: Vec<Vec<f64>> = out.iter().map(|x| if x.is_empty() { vec![] } else { vec![0.0; combos.len()] }).collect();
         let mut plain = out.clone();
-        for (i, w) in &hands.0 {
+        // By node: which of the files in `hands` can't follow the hand there, unless none can.
+        let mut lost: Vec<Vec<bool>> = vec![vec![]; tree.nodes.len()];
+        for id in (0..out.len()).filter(|&id| self.words.lost_out && !out[id].is_empty()) {
+            let at = PublicState::new(&tree.nodes[id].state);
+            lost[id] = hands.0.iter().map(|(i, _)| !keeps_up(&self.files[*i], &at)).collect();
+            if lost[id].iter().all(|&x| x) {
+                lost[id].clear();
+            }
+        }
+        for (nth, (i, w)) in hands.0.iter().enumerate() {
             let file = &self.files[*i];
             // By node, what is left of the file's hands there. Parents come first.
             let mut left: Vec<Vec<f64>> = vec![vec![]; tree.nodes.len()];
@@ -147,7 +171,7 @@ impl Lean {
                     continue;
                 }
                 let rows = rows_as_read(&*file.plays, file.reads.as_deref().map(|r| r as _), tree, extras, id, combos);
-                for (h, row) in rows.chunks_exact(actions.len()).enumerate() {
+                for (h, row) in rows.chunks_exact(actions.len()).enumerate().filter(|_| lost[id].get(nth) != Some(&true)) {
                     weight[id][h] += here[h];
                     for (a, &x) in row.iter().enumerate() {
                         out[id][h * actions.len() + a] += here[h] * x;
@@ -172,6 +196,10 @@ impl Lean {
     }
 }
 
+fn keeps_up(file: &Them, at: &PublicState<'_>) -> bool {
+    file.reads.as_ref().is_none_or(|r| r.keeps_up(at))
+}
+
 /// Makes `w` sum to 1; `false` if there is nothing in it.
 fn normal(w: &mut [f64]) -> bool {
     let sum: f64 = w.iter().sum();
@@ -189,12 +217,12 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("0.5").unwrap();
-        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false });
-        for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut")] {
+        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false });
+        for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut"), ("lost", "out")] {
             words.read(key, value).unwrap();
         }
         let on = vec![("a/second.bps".to_string(), "cards/k60".to_string()), ("b".into(), "c".into())];
-        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true });
+        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true });
         assert_eq!([Street::Preflop, Street::Flop, Street::Turn, Street::River].map(|s| words.on_street(s)), [false, false, true, true]);
         for (value, streets) in [("flop", [true, false, false]), ("flop+river", [true, false, true]), ("flop+turn+river", [true; 3])] {
             words.read("streets", value).unwrap();
@@ -203,7 +231,7 @@ mod tests {
         for wrong in ["", "0", "-0.5", "1.1", "half"] {
             assert!(Words::parse(wrong).is_err(), "{wrong:?}");
         }
-        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("off", "1")] {
+        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("lost", "in"), ("off", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
     }

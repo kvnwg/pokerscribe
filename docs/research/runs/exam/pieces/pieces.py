@@ -33,7 +33,6 @@ ME = "docs/research/runs/exam/pieces"
 KIT = [os.path.join(HERE, "pieces.py"), os.path.join(HERE, "settings.json"), *T.KIT]
 READERS = [os.path.join(HERE, "pieces.py"), *T.READERS]
 B.SIZES["four-flopturn"] = "1.3 GB"
-B.SIZES.update(near="0.23 GB", elder="0.18 GB", other="0.05 GB", coarse="0.12 GB")
 FAR = T.FAR
 CLOCKS = 6          # so many machines ask the clock before they play
 
@@ -473,9 +472,7 @@ def start_script():
 
 
 def start_text(cfg, commit_, branches):
-    """The one text for all machines. Files that no bot of this line and no table uses aren't in it."""
-    asked = {x for p in line(cfg).values() for x in needs(cfg, p)}
-    return T.start_text({**cfg, "files": {k: v for k, v in cfg["files"].items() if k in asked}}, commit_, branches).replace("~/told-exam", "~/pieces-exam")
+    return T.start_text(cfg, commit_, branches).replace("~/told-exam", "~/pieces-exam")
 
 
 # --- reading ---------------------------------------------------------------------------------------------

@@ -1,0 +1,26 @@
+# The queue's list (queue.sh, README.md):  ID | MACHINES | COMMIT | WHAT
+# 1. The brake inside the thinking (../lean_on_several/INSIDE.md): twelve blocks of 5,000 rivers
+inside-outside-0 | 1 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers outside 0 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-outside-5000 | 2 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers outside 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-outside-10000 | 10 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers outside 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-outside-15000 | 17 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers outside 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-second-0 | 3 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers second 0 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-second-5000 | 4 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers second 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-second-10000 | 5 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers second 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-second-15000 | 6 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers second 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-small-0 | 7 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers small 0 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-small-5000 | 8 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers small 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-small-10000 | 11 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers small 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+inside-small-15000 | 12 | ff4562c816295ac22b35dd8d3b943b9c5cd988ff | @rivers small 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+# 2. Our players made of real people, asked in the mood of their evening (../council/rest/more_planning/MOODS.md)
+folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
+folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4
+folk-3 | 14 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 3/4
+folk-4 | 15 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 4/4
+# 3. Does leaning also beat a strong player who thinks? (../lean_on_several/THINKING_STRANGER.md)
+thinks-0 | 7 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 0 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+thinks-5000 | 8 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+thinks-10000 | 11 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+thinks-15000 | 12 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+# 5. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
+latecomers | all | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh

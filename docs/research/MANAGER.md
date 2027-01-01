@@ -72,6 +72,9 @@ history belongs in `experiments.md`, not here. Updated 30 Dec 2026, 20:26 UTC.
   best bot in the world are the biggest, by the pages' figures, and who is on each right now? (A scheduled task into the manager's session was refused:
   it is tied to the owner's computer.) (3) Every four days, and after every new best bot, a fresh session that knows only the goal and the repo
   looks for what is being missed.
+- **The queue for the free machines** (added 1 Jan 2027, `docs/research/runs/queue/README.md`). The seventeen stood still whenever the manager was busy, because each
+  waited for its next order. Now they take it themselves from one list, `docs/research/runs/queue/jobs.txt` on the manager's branch, read anew before every job. So a closed
+  kit goes onto the list at once, and the list never runs empty while something free is ready.
 - **Branches that carry the same code drift apart** (added 25 Dec 2026). Two helpers' branches had taken a new rule of the council before its last
   repair, and played an older variant for half a day (3 of 20 sessions differ). So whoever starts a counted run says which commit it
   was built from, and the manager's message about a change in `engine/` goes to everybody who plays it.
@@ -182,6 +185,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
   Its files are openly licensed. Building on them is a choice for the owner.
 
 ## Approved and waiting
+
+**"Store helper playbooks" (31 December, about 21:16 UTC; 4:16 pm his time),** the owner's answer to "Can I store the four helper playbooks as locked copies in your private GitHub storage?". It covers `near`, `elder`, `other` and `coarse` (`runs/strong_map/ADVISERS.md`), small forms only, each under a pass of its own that stands in no file, page, commit or log. Done at 21:17 UTC.
 
 **"Store locked copies" (31 December, 00:46 UTC; 30 December, 19:46 his time),** the owner's answer to "Can I store locked copies of our four new playbooks and their test opponents in your private GitHub storage?". It covers: `free50` with its test opponents `mwi50` and `odd50` (they lie on claude/next-tree-1's machine), `six-25` and `two-50` with theirs, `mwi25`, `odd25`, `odd2` and `third2` (claude/bold-rented-1), and the two-player book for 100 blinds, called `two-100` there (claude/trainer-average-1). Small forms only, each under a pass of its own that stands in no file, page, commit or log. These three helpers may write them to the main branch of his private storage, by the locking program that lies in it, and nothing else there. The storage's name isn't written on this public page.
 
