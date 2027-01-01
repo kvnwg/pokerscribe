@@ -182,7 +182,8 @@ once, at the end of their hands. What is settled early saves hours only for a bo
 
 **Two faults that only these tries showed:** the queue leaves the name of its own folder in the environment when it asks a kit for its `look`, and the kit looked there (it listens to `KIT_W` now); and a session that was played twice took the seconds of whoever pushed first, so two collectors could split the hours a little differently.
 
-@FAULTS@
+**Faults put in on purpose:** 65 of them, one at a time, in copies of the kit: a limit turned round, a machine that forgets what it has pushed, an exam that isn't fair and goes on all the same, a crash that is counted as played. Every one of them is noticed by a test now. 15 weren't at first and got tests of their own. Once the tries found
+a real one: a piece that ended while a machine was packing its rows stood in its list without its row. And once a test cried wolf: it took `again-bot-2` for `bot-2` and said that a piece had been played twice.
 
 @REAL@
 

@@ -14231,6 +14231,17 @@ November's heads-up attacker wins 56.6 ± 7.6 from it with two bets and 175.0 ±
 - **Built and locked:** the limits in four looks too. On the same rows that would need 187 of the 645 core hours, and a bot right on a limit's line would get through at most 2.7 times in 100 (2.6 with one reading). It refuses to run without the owner's yes.
 - **Mended on the way:** the first rule for short hours widened every error alike. In an example made of the pieces' plan it passed a bot with half of its lead 61 times in 100, the new rule 98 times (made-up exams).
 
+## 1 January 2027: the next exam's kit, from a bot's name to the verdict by itself ($0, no counted hand)
+
+[`runs/exam/kit/README.md`](runs/exam/kit/README.md). Who the new bot is goes into one file; seventeen machines then play the whole exam from one line of their list.
+
+- **New against the exam of 31 December,** which a bot that won clearly failed because one attacker's part was too small: a practice of every part comes first and measures the noise with the candidate's own words, `fcpa6` plays at least 100,000 hands, and the exam doesn't close if a candidate exactly as good as the base would be refused more than 15 times in 100 by one limit or 25 by any. Every bar and limit stays.
+- **What that costs** (estimated, a candidate like the last one): 658 core hours of counted tables instead of 270. On 17 machines the first counted hand comes 1.3 hours after the start line and the last page after about 14; on 10 machines after about 24.
+- **Nobody can read a figure before the end.** One machine joins the rows and tells the others only what goes on; a test gives it the same luck with the candidate far ahead and far behind, and it says the same to the letter.
+- **Tried** with three pretended machines and a made-up engine on one disk: settled after round 1, never settled, a machine lost in round 2, a collector that is stopped and one that never comes back, a table that crashes everywhere, an exam that wouldn't be fair, a bot that plays something else than it says. 65 faults planted in copies are all noticed by a test.
+- **Shown beside it, and no limit hangs on it:** a table of five strong strangers who think as we do.
+- **Left open on purpose:** the candidate, its expected leads and `ready-to-go`.
+
 ## 1 January 2027: the machines take their jobs by themselves, the brake inside on every street, what a perfect library would bring ($0, nothing adopted)
 
 - **A free machine takes its next job by itself** ([queue](runs/queue/README.md)): one list on the manager's branch, read anew before every job. Until now each of the seventeen waited until the manager gave it the next one. First on it, once the pieces' exam is through: the twelve blocks of the brake inside the thinking ([INSIDE.md](runs/lean_on_several/INSIDE.md)), and the evenings of real people priced again in the mood of their evening ([MOODS.md](runs/council/rest/more_planning/MOODS.md)).
