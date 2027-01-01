@@ -1,0 +1,18 @@
+diff --git a/docs/research/runs/council/rest/more_planning/more_price.rs b/docs/research/runs/council/rest/more_planning/more_price.rs
+index acf832ef1..472a6b9dc 100644
+--- a/docs/research/runs/council/rest/more_planning/more_price.rs
++++ b/docs/research/runs/council/rest/more_planning/more_price.rs
+@@ -373,9 +373,12 @@ impl Beside {
+         let them: Vec<Option<&Them>> = asked.iter().map(Option::as_ref).collect();
+         let mut here = self.here.clone();
+         let counts: Vec<i8> = here.iter().map(|x| *x as i8).collect();
+-        self.write(&s, us, &moves.iter().map(|m| Some(*m)).collect::<Vec<_>>(), &them, &took, &counts, (self.deals, self.seed(&s)), true);
+         let leads = moves[self.leads];
+         let parts: Vec<usize> = (1..moves.len()).filter(|&k| here[k] && moves[k] != leads).collect();
++        // Where nobody but number 0 would do something else there is nothing to price, and no row.
++        if !parts.is_empty() {
++            self.write(&s, us, &moves.iter().map(|m| Some(*m)).collect::<Vec<_>>(), &them, &took, &counts, (self.deals, self.seed(&s)), true);
++        }
+         if !parts.is_empty() {
+             let held = held(&s, us, &them).0;
+             for draw in 0..self.ways {
