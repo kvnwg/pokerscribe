@@ -64,7 +64,7 @@
 //!   `both:` alone: only while the council there isn't open. `adviser-many=on`, `only`: also, or only, on a street that began with three or more in, where this searcher plays the
 //!   strategy ([`crate::adviser::Many`]); not beside `many=`. `adviser-before=on`, `raised`: also before the flop, or there only where somebody has raised ([`crate::adviser::Before`]);
 //! - `lean=SHARE`: a river (or a turn) solve in which the other player, with this chance, holds and plays what our file would, and else plays as he likes ([`crate::lean`]).
-//!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=`, `lean-when=`, `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-share=`, `lean-ends=` and `lean-pick=` (the last three again for each round that they name, as in `lean-ends=files:flop`) go with it. Not with `step=`, `anchor=`
+//!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=`, `lean-when=`, `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-share=`, `lean-ends=` and `lean-pick=` (the last four again for each round that they name, as in `lean-ends=files:flop`) go with it. Not with `step=`, `anchor=`
 //!   or `safe=` on the same street, nor with `told=` or `menu=`;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
@@ -202,8 +202,8 @@ impl Named {
         let (mut lean, mut about_lean, mut nowhere) = (None::<lean::Words>, Vec::new(), false);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
-            // `adviser-and=` and `lean-on=` may come again, once for each file, and `lean-ends=`, `lean-pick=` and `lean-share=` once for each round that they name.
-            if seen.contains(&key) && !["adviser-and", "lean-on"].contains(&key) && !(["lean-ends", "lean-pick", "lean-share"].contains(&key) && value.contains(':')) {
+            // `adviser-and=` and `lean-on=` may come again, once for each file, and `lean-ends=`, `lean-least=`, `lean-pick=` and `lean-share=` once for each round that they name.
+            if seen.contains(&key) && !["adviser-and", "lean-on"].contains(&key) && !(["lean-ends", "lean-least", "lean-pick", "lean-share"].contains(&key) && value.contains(':')) {
                 return Err(format!("{key}= is given twice"));
             }
             seen.push(key);
@@ -1196,8 +1196,8 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         self.keep_known(&mut s, &menus, &inputs, floor, rule);
                     }
                 }
-                if let Some((lean, _)) = lean.as_ref().filter(|l| l.0.words().least > 0.0) {
-                    without_rare(&mut s, player, lean.words().least, &inputs.frozen);
+                if let Some((lean, _)) = lean.as_ref().filter(|l| l.0.words().least_at(street) > 0.0) {
+                    without_rare(&mut s, player, lean.words().least_at(street), &inputs.frozen);
                 }
                 Ok(s)
             };
