@@ -4,6 +4,8 @@
 
 **05:33 UTC, before a hand of it was read:** [FREE.md](FREE.md) lets half the trust go on and nothing over it, so the two bots here are `next` and that one form. If the next version also gets a new way of playing the flop or a book before the flop, he is asked again about the form that goes to the exam.
 
+**07:48 UTC, before a hand of it was played:** a third bot sits beside them on the same cards, `equals`: [EQUALS.md](EQUALS.md)'s whole form (half the trust without the brake on the flop too, he goes on from the flop's end as our file does, and the books choose among our own moves on all three streets). It is the form that the next bot probably has, and a bot that always takes the one move its books like is easier to read, so he is asked now and not a day later. The rule below is the same for it. Whatever else the next bot gets, he is asked again about the whole.
+
 **Like you're five:** Last night's new robot was better nearly everywhere and still failed. There is a bully who knows our playbook by heart, and he may win at most a little more from the new robot than from the old one. He played so few hands that nobody could tell. The next robot trusts its playbooks in another way. So we let him play against it now, five times as long, before we spend a whole night on its exam.
 
 ## What happened
