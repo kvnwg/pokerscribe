@@ -1446,11 +1446,11 @@
    "name": "lean-by-whom-he-plays-like",
    "worth": "big",
    "what": "Leaning on several files counts every file the same at the start of each round. Weigh them by how likely his moves were by each file, in this hand and in his earlier ones, with a floor for each",
-   "figure": "the lab says no (11:48 UTC, 1 January): +0.31 ± 0.14 over equal weights among three strangers, 2.2 errors where 2.5 were asked; who steers us takes 2.3 to 9.3 more. Real files: twelve river blocks, five there",
+   "figure": "NO, in the lab and with the real files: -0.27 ± 0.07 bb/100 against leaning on all five alike (read 1 January 2027, 18:11 UTC)",
    "where": "docs/research/runs/siblings/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "the queue's machine 18 (docs/research/runs/strong_map/WHOM.md); the manager reads it once. claude/yardstick-2's part is done",
+   "who": "the manager",
    "look_again": "2027-01-02"
   },
   {
@@ -1585,9 +1585,9 @@
    "name": "a-book-before-the-flop-that-leans",
    "worth": "middle",
    "what": "Instead of asking several files before the flop, practise one answer book that wins most from a mix of them, with so much of our own file in it that nobody can take much from it",
-   "figure": "unknown; asking wins +1.96 ± 0.21 in the lab and gives +8.79 ± 0.30 to whoever knows it by heart",
+   "figure": "in the lab three quarters of trust is the pick (W +1.70 ± 0.04, X +3.56 ± 0.16; claude/mixed-pots-1, 1 January 2027); with the real files half the trust goes on (the-real-book-before-the-flop)",
    "where": "docs/research/runs/book/README.md on claude/mixed-pots-1",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/mixed-pots-1 (lab)",
    "look_again": "2027-01-02"
@@ -1617,12 +1617,12 @@
    "name": "the-real-book-before-the-flop",
    "worth": "big",
    "what": "The helper files' advice before the flop as a list beside our best bot's own file, asked once and for all, or practised so that it can't be turned against us: what does it win in whole hands, and what does somebody win who knows it?",
-   "figure": "one move at a time +3.18 +- 0.14; a page made in 15 minutes +1.71 +- 0.23 in whole hands among its own teachers. Strangers' tables and the price come from four machines today",
+   "figure": "lean 0.5 goes on: W +1.35 ± 0.02 over our file among strangers, X 1.82 ± 0.13 (2.5 allowed), read 1 January 2027, 17:45 UTC; all others fail by X",
    "where": "docs/research/runs/book/REAL.md",
    "state": "running",
-   "who": "the queue, machines 18, 16, 17 and 10; the manager reads it once",
+   "who": "the machines' list: book-lean50-s on 17, a second training on 18 (book-lean50b*); then whole evenings on machine 17, or everywhere once the owner lets the page be stored",
    "waits_for": [],
-   "look_again": "2027-01-01"
+   "look_again": "2027-01-03"
   },
   {
    "name": "players-who-come-and-go",
@@ -1799,11 +1799,11 @@
    "name": "by-hand",
    "worth": "big",
    "what": "Whoever is one of our five files pays each hand of ours by itself, without the classes of twenty hands: leaning on the flop and the turn with exact prices for the files' part",
-   "figure": "YES on the flop (+1.12 ± 0.14 over the form that passed), on the turn (+0.60 ± 0.15) and for the river's rare moves (+0.29 ± 0.02), read on 1 January 2027; what somebody wins who knows it by heart is nearly played",
+   "figure": "YES on the flop (+1.12 ± 0.14 over the form that passed), on the turn (+0.60 ± 0.15) and for the river's rare moves (+0.29 ± 0.02); who knows it by heart wins 12.7 ± 1.0 less than from today's bot; it is in the arm `everything` (1 January 2027)",
    "where": "docs/research/runs/lean_on_several/BY_HAND.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "the machines' list (heart-*); the manager reads it once",
+   "who": "the manager",
    "look_again": "2027-01-02"
   },
   {
@@ -1826,6 +1826,17 @@
    "waits_for": [],
    "who": "claude/mixed-pots-1 built it, the machines played it, the manager read it",
    "look_again": "2027-01-01"
+  },
+  {
+   "name": "more-trust-on-the-flop-alone",
+   "worth": "middle",
+   "what": "Nine tenths or 0.8 of the trust on the flop alone (`lean-share=`), three quarters on the turn and the river",
+   "figure": "one move at a time nine tenths win 0.52 ± 0.14 more on the flop than three quarters; real strong players' flops are foretold best with 0.81 ± 0.02 of the books; who knows us by heart wins 7.8 more on the flop from nine tenths",
+   "where": "docs/research/runs/real_strong/LEANING.md",
+   "state": "waiting",
+   "waits_for": [],
+   "who": "the manager, whole evenings straight against `everything` after the next exam",
+   "look_again": "2027-01-04"
   }
  ]
 }

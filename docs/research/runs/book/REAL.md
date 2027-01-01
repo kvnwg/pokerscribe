@@ -4,6 +4,29 @@
 
 **Like you're five.** Our bot learned its first moves by heart, playing only against copies of itself. Four friends with other books know better what strangers do. We write their advice into a small extra page. Then we look at two things: does the page win at strangers' tables, and could a mean player who has read the page take money from us?
 
+## What came out
+
+**Read once, 1 January 2027, 17:45:19 UTC: one page can go on, the lean with half the trust.** Whole hands, a million at each stranger's table, two million for whoever learns to beat five of us, bb/100:
+
+| Page | Outside bot | `second` | `small` | **W** | **X**, what he wins more from the page | |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| asked | +0.60 ± 0.06 | +4.98 ± 0.06 | +5.80 ± 0.06 | +3.79 ± 0.03 | +41.4 ± 1.4 in the try | no |
+| asked-raised | +1.26 ± 0.04 | +3.54 ± 0.05 | +3.85 ± 0.05 | +2.88 ± 0.03 | the same | no |
+| asked-quarter | +0.99 ± 0.02 | +2.66 ± 0.02 | +2.30 ± 0.02 | +1.98 ± 0.01 | +37.43 ± 0.38 | no |
+| equal1 | +0.49 ± 0.05 | +3.80 ± 0.05 | +4.15 ± 0.05 | +2.81 ± 0.03 | +42.71 ± 0.37 | no |
+| equal3 | +0.49 ± 0.05 | +3.58 ± 0.04 | +3.82 ± 0.05 | +2.63 ± 0.03 | +32.38 ± 0.34 | no |
+| equal10 | +0.51 ± 0.04 | +2.88 ± 0.04 | +3.16 ± 0.04 | +2.19 ± 0.02 | +18.71 ± 0.27 | no |
+| lean 0.9 | +0.79 ± 0.06 | +6.07 ± 0.06 | +6.66 ± 0.06 | +4.51 ± 0.04 | +13.17 ± 0.23 | no |
+| lean 0.75 | +0.21 ± 0.05 | +3.15 ± 0.05 | +3.96 ± 0.05 | +2.44 ± 0.03 | +4.26 ± 0.17 | no |
+| lean 0.75, second training | +0.23 ± 0.05 | +3.21 ± 0.05 | +4.00 ± 0.05 | +2.48 ± 0.03 | +4.10 ± 0.16 | no |
+| **lean 0.5** | +0.24 ± 0.04 | +1.63 ± 0.04 | +2.19 ± 0.04 | **+1.35 ± 0.02** | **+1.82 ± 0.13** | **goes on** |
+
+- **All pages win more than +1.0, and only X decides.** A page that asks is a gift for somebody who learns it, equal moves or not: he takes 19 to 43 from five of us. A page that leans holds him down, and the more trust, the more he gets: 1.8, 4.2, 13.2.
+- **The luck of a training is small:** 0.75 from another seed gives W +0.04 ± 0.04 and X within an error of the same. Lean 0.5 is now trained a second time too, as the rule wants it (seed 1,323,606, machine 18).
+- **Expected:** lean 0.75 would go on with an X under 1. Wrong: its X is 4.
+- **At the outside bot's table nearly nothing is won** (+0.24). Most of it is won from `second` and `small`, and how much of that is big re-raises that they never learned to answer is counted next (`book-lean50-s`).
+- **Then, by rule line 4, the whole bot with the page.** It isn't in the next exam: the page lies on one machine, and the owner's word on its locked copy is open.
+
 ## The pages that are made
 
 Our file is `five`; the friends are `near`, `elder`, `other`, `coarse` and `five` itself, each with the same say. Nobody at whose table a page is judged is a friend.
