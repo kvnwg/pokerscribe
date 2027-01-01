@@ -76,6 +76,15 @@ Loading takes 2 minutes. A share takes 5 kB a place: the five of 3 minutes each,
 - **Somebody who knows it wins a great deal from the asking.** After 15 million rounds he wins 35.0 ± 0.4 bb/100 more from five who play the asking book than from five who play the file, and 29.5 ± 0.3 from five who ask only after a raise. From five leaning books it is 1.0 ± 0.1. One of ours alone among four others, which is how we really sit, isn't measured yet.
 - **The asking wins more among the five mates:** +1.13 ± 0.03 over the file, after a raise only +0.95 ± 0.02, the leaning book +0.50 ± 0.02.
 - **How much the learner trusts the file at the beginning matters:** `--trust 10000` gives +0.50, `--trust 1000` +0.25, from the same rounds.
+- **Which words for a long lean? `--trust 10000 --late 1`** (06:10 UTC; p = 0.5, more than the file among the five mates, 1.2 million hands on the same cards, each ± 0.01 to 0.03):
+
+  | `--trust` | 6 million rounds, `--late 0` | `--late 1` | 24 million rounds, `--late 0` | `--late 1` |
+  | --- | --- | --- | --- | --- |
+  | 3,000 | -0.01 | +0.17 | +0.33 | +0.46 |
+  | 10,000 | +0.21 | +0.31 | +0.42 | **+0.51** |
+  | 30,000 | +0.23 | +0.30 | +0.41 | +0.47 |
+
+  `--late 1` (a round counts in the average by its number) is better in all six pairs. With more rounds the smaller trusts catch up and 30,000 falls back a little, so nothing speaks for more than 10,000 in a long run. What somebody who knows it wins was measured only for `--late 0` (1.0 more at 10,000, 1.3 at 1,000), not yet for `--late 1`.
 
 ## Seeds
 
