@@ -494,7 +494,7 @@ index 1346f14f7..f145bdabd 100644
      let text = format!("file?{words}");
      let named = Named::parse(&text).expect("a name");
 diff --git a/engine/crates/council/tests/reading.rs b/engine/crates/council/tests/reading.rs
-index ba45f919a..bb386bec1 100644
+index ba45f919a..774049de1 100644
 --- a/engine/crates/council/tests/reading.rs
 +++ b/engine/crates/council/tests/reading.rs
 @@ -6,7 +6,7 @@ use std::sync::Arc;
@@ -506,7 +506,7 @@ index ba45f919a..bb386bec1 100644
  use council::invented::LEAST;
  use council::models::{library, Boards, Kind, Model};
  use council::spot::Seen;
-@@ -128,11 +128,38 @@ fn a_name_asks_for_no_better_reading_but_fitted_models() {
+@@ -128,11 +128,39 @@ fn a_name_asks_for_no_better_reading_but_fitted_models() {
          assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
      }
      let named = Named::parse("file?salt=1&home=seat&pull=1:1:0.05").expect("a name").trial;
@@ -540,9 +540,10 @@ index ba45f919a..bb386bec1 100644
 +fn councils_with_more_numbers_play_and_repeat() {
 +    let words = ["", "&several=off&reraised=off", "&several=on", "&reraised=on", "&several=on&reraised=on"].map(|x| format!("{CORE}&agree=off&pull=1:1:0.03{x}"));
 +    let words = words.each_ref().map(|x| x.as_str());
-+    let rows = play(&words, 6, 4);
++    // A raise of one's own bet is rare: it takes more evenings until a move hangs on it.
++    let rows = play(&words, 30, 4);
 +    assert!(rows.iter().all(|r| r.illegal == [0; 5] && r.bb_per_100[0] == r.bb_per_100[1]), "{rows:?}");
-+    assert_eq!(rows, play(&words, 6, 1));
++    assert_eq!(rows[..6], play(&words, 6, 1));
 +    for k in 2..5 {
 +        assert!(rows.iter().any(|r| r.bb_per_100[k] != r.bb_per_100[0]), "{}", words[k]);
 +    }
