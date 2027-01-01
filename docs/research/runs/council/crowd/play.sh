@@ -1,6 +1,7 @@
 #!/bin/bash
 # One pack of the whole evenings of README.md: every table, every line, the same cards and the same people for all lines. It plays and writes rows, it says no figure.
 #   FIVE=... CARDS=... PATCH=... OUT=... bash docs/research/runs/council/crowd/play.sh K/17        the counted evenings of pack K
+#   SHIFT=17 ... play.sh K/17                                                                     the second look: the same tables of the crowd, the next 17 times as many evenings
 #   PRACTICE=1 ... play.sh 18/17                                                                  the same from start to end on practice people and cards, never counted
 #   PRACTICE=hands ... play.sh 18/17                                                              only the practice hands that every machine plays first; their check number is the last line
 # The bot and its words are those of FROZEN_NEXT.md with deals=2 and margin=0.7, without the thinking. Pack K learned from ten evenings of its own a crowd (line K of tables/*.txt; 18 is for practice).
@@ -25,7 +26,7 @@ for table in $CROWDS; do
   arms="$NOW,$NOW&crowd=$W/$table.txt,$NOW&crowd=${all#+},$NOW&crowd=${others#+}"; case $table in folk|gut) ;; *) arms+=",told=answers&by=mean&$NOW" ;; esac
   people=$PEOPLE; [ $table = folk ] && people=$FOLK
   from=$(date +%s)
-  (cd "$W" && "$BIN" --file "$FILE" --table $table --tables $people --seed $((CARD + i)) --first $(((K - 1) * EVENINGS)) --sessions $EVENINGS --hands $HANDS --threads $THREADS --price 60 --arms "$arms" \
+  (cd "$W" && "$BIN" --file "$FILE" --table $table --tables $people --seed $((CARD + i)) --first $(((K - 1 + ${SHIFT:-0}) * EVENINGS)) --sessions $EVENINGS --hands $HANDS --threads $THREADS --price 60 --arms "$arms" \
     --out "$W/$table.csv" --moves "$W/$table.moves") > "$W/said.txt" 2>&1 || { echo "$table FAILED: $(tail -c 400 "$W/said.txt")"; exit 1; }
   # The lines get short names, and the folder of this machine goes out of the rows.
   for x in csv moves; do sed "s#$W/##g" "$W/$table.$x" > "$OUT/$table.$x.part" && mv "$OUT/$table.$x.part" "$OUT/$table.$x"; done

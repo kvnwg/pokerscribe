@@ -137,8 +137,8 @@ def pack(folder, k, lead, noise=2.0, tables=CROWDS, evenings=None, hands=300):
     return folder
 
 
-def all_packs(tmp_path, lead):
-    return [str(pack(tmp_path / f"{k}", k, lead)) for k in range(1, R["PACKS"] + 1)]
+def all_packs(tmp_path, lead, **more):
+    return [str(pack(tmp_path / f"{k}", k, lead, **more)) for k in range(1, R["PACKS"] + 1)]
 
 
 def test_the_reading(tmp_path, capsys):
@@ -193,6 +193,28 @@ def test_the_rule():
     assert rule(fine, (4.9, 1), (0, 1))[0] == "NEITHER", "and five"
     assert rule(fine, (2, 1.4), (0, 1)) == ("DEAD", "NOT SHOWN to be harmless")
     assert rule({**fine, "folk": (-4, 1.9)}, (8, 1.5), (-1, .4)) == ("NEITHER: behind at folk", "harmless")
+    # The first look asks for half an error more in both directions.
+    assert rule(fine, (5.5, 2.1), (0, 1), 1)[0] == "NEITHER" and rule(fine, (5.5, 2.1), (0, 1))[0] == "GOES ON"
+    assert rule(fine, (2, 1.4), (0, 1), 1)[0] == "NEITHER" and rule(fine, (1.4, 1.4), (0, 1), 1)[0] == "DEAD"
+
+
+def test_the_second_look(tmp_path, capsys):
+    """it wants the packs of both, and a pack's tables stay its own"""
+    lead = [0, 36, 16.5, 1.5, 60]
+    first = all_packs(tmp_path, lead, noise=200)
+    R["main"](first)
+    assert "THE LIBRARY: NEITHER: the second look is played (+5.5" in capsys.readouterr().out
+    second = [str(pack(tmp_path / f"{k}", k, lead, noise=200)) for k in range(18, 35)]
+    with pytest.raises(SystemExit, match="NOT YET"):
+        R["main"](first + second[:-1])
+    with pytest.raises(SystemExit, match="NOT YET"):
+        R["main"](second)
+    R["main"](first + second)
+    said = capsys.readouterr().out
+    assert f"formula {2 * R['PACKS'] * R['EVENINGS']}" in said and "THE LIBRARY: GOES ON (+5.5" in said
+    got = R["gather"](first + second)
+    packs = R["by_pack"](R["leads"](got, "folk", R["LIBRARY"], 0))
+    assert sorted(packs) == list(range(R["PACKS"]))
 
 
 def test_the_error_is_the_larger_of_the_two(tmp_path):
@@ -246,6 +268,15 @@ def test_a_pack_asks_for_its_own_evenings_and_no_others(tmp_path):
         assert [R["line_of"](x, table) for x in names.split(",")] == [0, 1, 2, 3] + ([] if table in R["NO_BOOKS"] else [4])
         assert a["--file"] == "/f?tables=/c&read=never-all-in+near-all-in+tiny-first&map=1&patch=/p?from=1.6"
         assert (tmp_path / f"out/{table}.csv").read_text() == "crowd=formula.txt\n", "no folder of the machine in the rows"
+
+
+def test_the_second_look_plays_the_evenings_after_the_first_with_the_same_tables(tmp_path):
+    each = R["EVENINGS"]
+    one, two = (play(tmp_path, "3/17", **more)[1] for more in ({}, {"SHIFT": "17"}))
+    for table in CROWDS:
+        assert two[table]["--first"] == str((2 + 17) * each) and two[table]["--sessions"] == str(each)
+        same = ("--seed", "--tables", "--hands", "--price", "--file")
+        assert [one[table][x] for x in same] == [two[table][x] for x in same]
 
 
 def test_practice_has_people_and_cards_of_its_own(tmp_path):
