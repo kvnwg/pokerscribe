@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""The reading of README.md: whole evenings of our bot with a remembered crowd beside the same evenings without one. Read once, when all 17 packs are there.
+"""The reading of README.md: whole evenings of our bot with a remembered crowd beside the same evenings without one. Two looks, each read once: the first when all 17 packs are
+there, the second, only if the first says NEITHER, when the 17 packs of the evenings after them are there too.
 
-    python3 -I docs/research/runs/council/crowd/read.py PACK...           the reading. PACK: a folder with the rows of a pack, or its tar
+    python3 -I docs/research/runs/council/crowd/read.py PACK...           the reading. PACK: a folder with the rows of a pack, or its tar; for the second look those of the first as well
     python3 -I docs/research/runs/council/crowd/read.py noise PACK...     only how large the errors are and whether the rows are whole, for practice: no figure of any line, and the evenings may be short
 
 A line's lead at a table: what its priced moves won in an evening less what those of the bot as it is won in the same evening, in bb/100. Only the standard library."""
@@ -91,9 +92,14 @@ def gather(packs, hands=HANDS):
     return got
 
 
+def look_of(got):
+    """2 as soon as an evening of the second look is there"""
+    return 2 if any(e >= PACKS * EVENINGS for t in TABLES for e in got[t]) else 1
+
+
 def whole(got):
-    """every evening of every pack is there"""
-    want = list(range(PACKS * EVENINGS))
+    """every evening of every pack of this look is there, and those of the look before it"""
+    want = list(range(look_of(got) * PACKS * EVENINGS))
     missing = [t for t in TABLES if sorted(got[t]) != want]
     if missing:
         raise SystemExit("NOT YET: " + ", ".join(f"{t} has {len(got[t])} of {len(want)} evenings" for t in missing))
@@ -111,10 +117,10 @@ def leads(got, table, line, part):
 
 
 def by_pack(lead):
-    """the mean of each pack's evenings: a pack has tables of its own, taught on evenings of its own"""
+    """the mean of each pack's evenings: a pack has tables of its own, taught on evenings of its own, and keeps them in the second look"""
     packs = {}
     for e, x in lead.items():
-        packs.setdefault(e // EVENINGS, []).append(x)
+        packs.setdefault(e // EVENINGS % PACKS, []).append(x)
     return {k: sum(x) / len(x) for k, x in packs.items()}
 
 
@@ -132,13 +138,14 @@ def figure(got, line, part=0, tables=TABLES):
     return one, (mean, max(evenings, stats(both)[1] if len(both) > 1 else 0.0))
 
 
-def verdict(library, mean, without):
-    """the page's rule: the library's leads by table, its figure, and the figure without tonight's crowd"""
+def verdict(library, mean, without, look=2):
+    """the page's rule: the library's leads by table, its figure, and the figure without tonight's crowd. The first look asks for half an error more in both directions"""
     value, error = mean
+    ahead, under = {1: (3, 2.5), 2: (2.5, 2)}[look]
     behind = [t for t, (x, se) in library.items() if x + 2 * se < 0]
-    if value >= 5 and value >= 2.5 * error and not behind:
+    if value >= 5 and value >= ahead * error and not behind:
         said = "GOES ON"
-    elif value + 2 * error < 5:
+    elif value + under * error < 5:
         said = "DEAD"
     else:
         said = "NEITHER" + (f": behind at {', '.join(behind)}" if behind else "")
@@ -167,7 +174,10 @@ def main(args):
         return
     library, mean = figure(got, LIBRARY)
     _, without = figure(got, WITHOUT)
-    said, harm = verdict(library, mean, without)
+    look = look_of(got)
+    said, harm = verdict(library, mean, without, look)
+    if look == 1 and said.startswith("NEITHER"):
+        said += ": the second look is played"
     print(f"\nTHE LIBRARY: {said} ({mean[0]:+.2f} ± {mean[1]:.2f}, {mean[0] / mean[1]:.1f} errors). WITHOUT TONIGHT'S CROWD: {harm} ({without[0]:+.2f} ± {without[1]:.2f}).")
 
 

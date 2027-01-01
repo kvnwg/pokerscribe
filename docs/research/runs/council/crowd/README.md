@@ -270,19 +270,19 @@ The folk's sealed people stay shut.
 - **The figure** is the mean of the five tables' leads.
 - **The error** is taken by evenings and by packs (each has tables of its own), the larger counts.
 - **How large it will be: about ±2.** By the scatter of single hands in the practice rows ±2.1: an evening's lead scatters by 41 bb/100 at formula, 104 amateur, 44 learned, 62 folk, 61 `gut` (only 300 to 600 hands each, and one pot makes 40% of the amateurs' number; no mean was looked at). The rows of an older, more careful council say ±1.4. So the two bars for GOES ON are about equally high, and "harmless" needs a figure of its own of +1 to +2.
-- **Twice the evenings** (24 a pack, one number in `play.sh`) would give ±1.0 to ±1.5 for twice the hours. That is for the manager to say before the first counted hand, not after.
+- **Twice the evenings** (24 a pack) would give ±1.0 to ±1.5 for twice the hours. The manager's word, 1 January 2027, 05:49 UTC, before the first counted hand: **two looks.** The first is at the 12 evenings a pack of B3. Only if it says "neither" (B5), each pack plays 12 evenings more (`SHIFT=17`: the same tables of the crowd, new cards and new people, evenings 204 to 407), and all 24 are read together, once, as the last word.
 
 ## B5. The rule
 
-- **GOES ON** if the library with the brake (line 3) has a figure of at least +5 **and** at least 2.5 errors over nothing, and is behind by 2 errors at no table.
-- **DEAD** if the figure plus 2 errors is under +5.
-- Anything else is **neither**: no second reading on the same evenings, and no more evenings without the manager's word.
+- **GOES ON** if the library with the brake (line 3) has a figure of at least +5 **and** at least 2.5 errors over nothing (at the first look 3), and is behind by 2 errors at no table.
+- **DEAD** if the figure plus 2 errors (at the first look 2.5) is under +5.
+- Anything else is **neither**: after the first look the second one is played; after the second it stays neither, and there are no more evenings.
 - **Without tonight's crowd** (line 4) it is **harmless** if the figure less 2 errors is over -2. If not, it isn't shown to be harmless; that doesn't say that it does harm.
 - GOES ON means the next tests (strong tables, mixed ones, somebody who holds the file with the tables' numbers), not a place in the bot.
 
 **Also shown, without a bar:** the first 100 hands alone; the lead by thirds of the evening; lines 2 and 5.
 
-**Read once**, by `read.py`, when all 17 packs are there, by nobody before. `read.py noise` says only how large the errors are.
+**Each look is read once**, by `read.py`, when all its 17 packs are there, by nobody before. `read.py noise` says only how large the errors are.
 
 ## B6. What I expect (written before)
 
