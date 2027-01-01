@@ -65,6 +65,7 @@ pub mod agent;
 pub mod agents;
 pub mod anchor;
 pub mod ask;
+pub mod book_maker;
 pub mod borrow;
 pub mod both;
 pub mod council_river;

@@ -110,6 +110,7 @@ const RULES: ReadRules = ReadRules {
     big_between: false,
     small_fifth: false,
     coin: 0,
+    book: None,
 };
 
 struct Seats<P: WeakPlayers> {
