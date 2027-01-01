@@ -53,7 +53,7 @@ Each figure is a form less **a** on the same decisions, bb/100 over all hands, t
 - **The headline:** *yes* if a form goes on at one of the two places; *between* if none does and one is between; else *no*. River and before the flop are two parts of the bot, so each keeps its own answer.
 - **Only after a yes on the river:** what an enemy who knows everything wins from a and from the form that goes on, on the same 20,000 hands a table with `attack` ([`brake.sh`](https://github.com/kvnwg/pokerscribe/blob/claude/gifted-hypatia-gvgjrh/docs/research/runs/lean_on_several/brake.sh)). If he wins more from it by 2 errors, that stands in the headline and the manager decides.
 
-**How many hands,** set from the practice's errors without a look at a mean (800 practice hands at `second`, seed 1,323,272): **the river 20,000 hands a table,** as in BRAKE.md. By the practice that gives an error of about 0.07 for b less a, 0.12 for c and 0.18 for d, the three tables together. Before the flop the number follows from its own practice, and is written here before its first counted hand.
+**How many hands,** set from the practice's errors without a look at a mean (800 practice hands at `second`, seed 1,323,272): **the river 20,000 hands a table,** as in BRAKE.md. By the practice that gives an error of about 0.07 for b less a, 0.12 for c and 0.18 for d, the three tables together. **Before the flop 2,000,000 hands a table,** as in BEFORE.md (written at 06:13 UTC, before its first counted hand): 200,000 practice hands at `second` (seed 1,323,275) give an error of 0.53 for b less a at one table, so ten times as many should give about 0.17, and about 0.10 for the three tables together.
 
 **What I expect:** hardly anything on the river. In the lab the right family of files was worth far more than a wrong one, but the bot counts all files alike, and among eleven the right one has a smaller voice than among five. Before the flop perhaps +0.1 to +0.3 from calmer means.
 
@@ -97,4 +97,4 @@ The rows, one line for every 1,000 hands, are in [`rows/`](rows): `python3 helps
 - **All files are here** and are the right ones by their sha256, and all card groups are the same as the manager's.
 - **The programs:** [`helps.sh`](helps.sh) plays the rows, [`helps_read.py`](helps_read.py) reads them by the rule above. On made-up rows it finds a lead that was put in, and on rows of five files it says the same as the manager's `before_read.py` to the last digit.
 - **The river is played and read,** 04:45 to 06:00 UTC.
-- **Before the flop:** its practice runs, then the counted hands.
+- **Before the flop:** the counted hands begin at 06:13 UTC, one table after the other, `second`, `big-tree`, `small`, an hour or more each. Nobody reads before all three are there.
