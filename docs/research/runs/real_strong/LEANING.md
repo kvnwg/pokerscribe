@@ -89,6 +89,19 @@ The bot of tonight's exam leans by 0.5, which is under all of these. 0.65 would 
 
 ## And on the flop?
 
+**Read once, 1 January 2027, 17:59:25 UTC: THE BOOKS HAVE GROUND ON THE FLOP, and more than on any later street.** D is +0.1230 ± 0.0101 over 3,846 moves, twelve errors over 0.
+
+| Whose moves on the flop, pots of two | Moves | Our thinking | The five books' mean | D | Best part of the books in the mix |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **The five professionals** | 3,238 | 0.5510 | 0.6797 | **+0.1287 ± 0.0105** | 0.83 ± 0.02 |
+| ... nothing to answer | 2,286 | 0.5504 | 0.6967 | +0.1463 ± 0.0114 | |
+| ... a bet to answer | 952 | 0.5523 | 0.6387 | +0.0865 ± 0.0190 | |
+| **Pluribus** | 608 | 0.5729 | 0.6656 | **+0.0927 ± 0.0260** | 0.72 ± 0.06 |
+| **All real players** | 3,846 | 0.5544 | 0.6774 | **+0.1230 ± 0.0101** | **0.81 ± 0.02** |
+
+- **So the trust that real strong players deserve** falls from street to street: 0.81 on the flop, 0.69 on the turn, 0.67 on the river. Three quarters everywhere is near all three.
+- **By the letter of the rule below nine tenths go on on the flop** (0.81 is at least 0.8, and 3 errors over 0.75). They don't go into the bot that is being tested tonight: its set was on the machines when this was read, 0.75 and 0.9 are about equally far from 0.81, and somebody who knows us by heart wins 7.8 more on the flop from nine tenths ([BY_HAND.md](../lean_on_several/BY_HAND.md), point 4). It becomes a piece of its own after the exam: nine tenths and 0.8 on the flop alone (`lean-share=`), whole evenings straight against three quarters.
+
 **Plan, 1 January 2027, 15:58 UTC, before the first figure on the flop.** [BY_HAND.md](../lean_on_several/BY_HAND.md) asks for it: on the flop nine tenths of the trust win 0.5 more from our test files than three quarters. Are real strong players that much like the books there? The same as on the turn: the real hands alone, every third day, every move on the flop in a pot of two, B the mean of the five files, T our own thinking on the flop without the brake (`streets=flop+river&live=98/16/s60`, its other words as on the turn). `STREET=flop leaning.sh`, then `leaning.py OUT flop` and `leaning_mix.py OUT flop`, once.
 
 - **The books have ground on the flop** by the same rule: D over 0 by 2 errors at all real players together.
