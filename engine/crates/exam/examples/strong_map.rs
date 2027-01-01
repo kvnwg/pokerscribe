@@ -14,7 +14,7 @@
 //!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws;
 //!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again; the mixes `c` of `--also` as well, and `ahead`
 //!                              then says how far each helper's pick is ahead of each of these, with the error
-//!      [--leads yes]           `leads`: by helper, how far every move is ahead of the bot's mix, with the error; and every move is paid
+//!      [--leads yes]           `leads`: by helper, how far every move is ahead of the bot's mix, with the error; and every move is paid (`paid`: how far each is ahead there)
 //! ```
 //!
 //! The file sits in seat 0 with the button going round, `--others` in the five other seats. `--helpers` are other strong strategies: each picks a move as well, by
@@ -160,6 +160,7 @@ impl Map {
             line["b"] = json!(b);
             line["bot"] = against(bot, seen_bot, false);
             if self.leads {
+                line["paid"] = json!(every.iter().map(|&a| two(pays.ahead(a, bot))).collect::<Vec<_>>());
                 line["leads"] = json!(helped.iter().map(|h| h.as_ref().map(|h| h.6.iter().map(|&l| two(l)).collect::<Vec<_>>())).collect::<Vec<_>>());
             }
         }

@@ -109,3 +109,31 @@ def test_the_rule_of_the_turn(tmp_path, capsys):
     assert "| a: half, today's brake | +2.00" in said and "| b: a, and he goes on from the end as our file does | +4.00" in said and "| the round's end: b less a | +2.00" in said
     T.main(str(tmp_path), "1", "noise")
     assert "+2.00" not in capsys.readouterr().out
+
+
+BEFORE = importlib.util.spec_from_file_location("before_read", HERE.parents[1] / "strong_map/before_read.py")
+B = importlib.util.module_from_spec(BEFORE)
+BEFORE.loader.exec_module(B)
+
+
+def test_the_rule_before_the_flop(tmp_path, capsys):
+    say = lambda every, raised, less: B.verdict({"all": every, "raised": raised, "all less raised": less})[0]
+    good, little, none, behind = [(1.0, 0.2)] * 3, [(0.6, 0.5)] * 3, [(0.0, 0.1)] * 3, [(2.0, 0.2), (2.0, 0.2), (-0.5, 0.2)]
+    assert say(good, good, none) == "raised GOES ON"
+    assert say([(2.0, 0.2)] * 3, good, good) == "all GOES ON"
+    assert say(behind, good, good) == "raised GOES ON"      # behind at one table
+    assert say(none, none, none) == "NOTHING GOES ON"
+    assert say(none, little, none).startswith("NOT SURE")
+    # One spot that comes in every second hand facing a raise, one in every fourth where nobody has raised; folding is the file's way, and a call or a limp is worth a blind more.
+    row = lambda raises, k, paid, **more: {"raises": raises, "k": k, "came": k, "behind": 100.0, "moves": ["f", "c", "r300", "r10000"], "x": 3, "bot": {"seen": [9.0, 0.1]},
+                                            "leads": [[[0, 0], [1.0, 0.1], [0.5, 0.1], [9.0, 0.1]]] * 5, "paid": [[0, 0], [paid, 0.01], [0.0, 0.01], [5.0, 0.01]], **more}
+    rows = [row(1, 500, 1.0), row(0, 250, -0.4), row(1, 9, 1.0, leads=[None] * 5), {"done": True, "hands": 1000}]
+    for t in B.TABLES:
+        (tmp_path / f"before-{t}.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    B.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| all | 75.0 | +40.00" in said and "| raised | 50.0 | +50.00" in said and "| all less raised |  | -10.00" in said      # all-ins are never picked
+    assert "| a raise | +50.00" in said and "| nothing | -10.00" in said and "raised GOES ON" in said
+    B.main(str(tmp_path), True)
+    said = capsys.readouterr().out
+    assert "+" not in said and "GOES ON" not in said

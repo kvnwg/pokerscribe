@@ -1502,6 +1502,17 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "several-files-before-the-flop",
+   "worth": "big",
+   "what": "Before the flop our bot plays its file and never thinks. In the lab asking several files there wins 2.0 more. Does it with our best bot's own file at the real strangers' tables?",
+   "figure": "+1.96 ± 0.21 in the lab, one move at a time; on the real files unknown; 6 to 25 core hours",
+   "where": "docs/research/runs/strong_map/BEFORE.md",
+   "state": "running",
+   "who": "the queue of the free machines, from about 05:30 UTC on 1 January; the engine: claude/mixed-pots-1 after the coin kit",
+   "waits_for": [],
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "players-who-come-and-go",
    "worth": "big",
    "what": "Whoever sits down after our first hand never gets the bold play. What is left of our lead where people come and go, and a word that gives newcomers credit after 30 hands",
