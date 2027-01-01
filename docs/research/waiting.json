@@ -1517,14 +1517,14 @@
   },
   {
    "name": "choosing-among-equals",
-   "worth": "big",
+   "worth": "middle",
    "what": "Where our bot's own thinking makes two or more moves with a hand, our five books choose which: on the flop, the turn and the river, and before the flop in a list",
-   "figure": "found in rows that were read before, so no result: +2.5 before the flop, +2.5 on the flop, +2.1 on the river, on top of half the trust, one move at a time. But on seven practice rivers somebody who knows the rule won 47 to 61 bb/100 more from it than from today's bot (KNOWN.md): that is asked first, and the evenings that haven't begun wait behind more trust",
+   "figure": "out on the river: somebody who knows the rule wins 63.3 ± 4.1 bb/100 more from it than from today's bot (limit 5), for 3.6 more against strangers who know nothing. Open: the flop and the turn, and the pages before the flop (REAL.md)",
    "where": "docs/research/runs/lean_on_several/EQUALS.md",
    "state": "running",
    "waits_for": [],
-   "who": "the queue (whole evenings, two forms on the same cards: `equals`, 25 packs, and `equals-inside`, which chooses inside the solve and costs no more time); the manager reads them once",
-   "look_again": "2027-01-01"
+   "who": "the manager: KNOWN.md's blocks for the flop and the turn go on the machines' list; only if the choice isn't out there, whole evenings of a choice on that round alone, by a plan of its own",
+   "look_again": "2027-01-02"
   },
   {
    "name": "more-trust-again",
@@ -1787,11 +1787,11 @@
    "name": "how-open-is-our-flop",
    "worth": "middle",
    "what": "What does somebody win on the flop and the turn who knows how we play them: today's thinking, leaning, and the books choosing among our moves? On the river the ruler exists (`truth ... attack`); for the flop and the turn there is one since 1 January (`known`)",
-   "figure": "on the river today's bot gives him 23.3 bb/100, without the brake 7.7; on the flop and the turn unknown",
+   "figure": "the river is read (11:13 UTC, 1 January): today's bot gives him 25.4 ± 2.8 bb/100, half the trust without the brake 15.5 ± 1.4 less, every choice of the books 30 to 68 more; on the flop and the turn unknown",
    "where": "docs/research/runs/lean_on_several/KNOWN.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager: the river's first look is played on his own machine on 1 January, then the flop and the turn go on the machines' list",
+   "who": "the manager: the flop's and the turn's blocks go on the machines' list as soon as their practice is through",
    "look_again": "2027-01-02"
   }
  ]

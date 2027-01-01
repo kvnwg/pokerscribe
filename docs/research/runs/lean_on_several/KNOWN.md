@@ -55,3 +55,22 @@ D is what he wins more from a way than from today's thinking, in bb/100 over all
 - **MORE_TRUST.md's form:** its D on the flop and on the turn added to the river's -6.17 ± 0.41 (FREE.md). Lines 1 to 3, with this form in the place of `equals`.
 
 **What I expect:** on the river `equals` about 8 less than today's thinking (half the trust without the brake is 15.6 less, and the choice gives half of that back). On the turn and on the flop I don't know; I guess between 0 and 3 more on each, so the sum under 0.
+
+## What came out on the river
+
+**Read once on 1 January 2027 at 11:13:27 UTC:** 2,000 hands at each of the three tables, 481 rivers, none that couldn't be worked out. What somebody who knows our play by heart wins more than from today's thinking, bb/100; he wins 25.42 ± 2.75 from that. The last column is what the form itself wins more than today's thinking from the strangers, who know nothing.
+
+| Form | Outside bot | `second` | `small` | The three alike | It wins more itself |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| f: half the trust, with the brake | -0.32 ± 0.85 | +0.44 ± 0.96 | -0.20 ± 0.98 | -0.03 ± 0.54 | +1.85 ± 0.36 |
+| half the trust without it | -13.86 ± 2.05 | -13.62 ± 1.83 | -19.04 ± 3.04 | -15.51 ± 1.37 | +2.49 ± 0.75 |
+| half, and the choice from 1 in 100 on | +58.90 ± 7.07 | +65.91 ± 7.07 | +65.19 ± 7.13 | **+63.33 ± 4.10** | +6.05 ± 1.16 |
+| half, and the choice from 1 in 10 on | +26.73 ± 3.73 | +32.81 ± 4.10 | +31.42 ± 4.59 | **+30.32 ± 2.40** | +5.37 ± 1.02 |
+| three quarters, and the choice from 1 in 100 on | +61.94 ± 7.40 | +71.01 ± 7.59 | +71.34 ± 7.61 | **+68.10 ± 4.35** | +6.70 ± 1.21 |
+| half, and the choice by the exact sums of the play-outs' way | +48.39 ± 6.13 | +54.15 ± 6.26 | +54.32 ± 6.36 | **+52.29 ± 3.61** | +5.67 ± 1.07 |
+
+- **The choice is out on the river, in every form** (line: D less 2 errors over +5). `equals` and `equals-inside` go into no exam as they stand, and the evenings of theirs that hadn't begun are off the list.
+- **Where my guess went wrong.** The solve is indifferent between the moves that it mixes, so choosing among them costs nothing with one hand, against somebody who doesn't change his play. I took that for all hands together. But the mix is what keeps him from knowing which hands bet: once every hand always does the one thing that the books like, he folds and calls exactly right. What is gained from the books is real (3.6 bb/100 over the same trust without the choice), and it is lent by an open door of sixty.
+- **Trust is the cheaper way to the same money,** as [FREE.md](FREE.md) has it: three quarters without the brake won 3.81 ± 0.25 more than today's thinking on these rivers and gave him 6.17 ± 0.41 less.
+- **Half the trust without the brake came out as before** (-15.63 ± 0.39 in [BRAKE.md](BRAKE.md) on 20,000 hands a table).
+- **Still open:** the flop and the turn, where hands change after the round and a choice may give away less. They are asked next.

@@ -2,6 +2,8 @@
 
 **Plan and rule, 1 January 2027, 07:46 UTC, before a single hand was played with it.** $0. It changes no bot: the word is off unless a name has it.
 
+**Where it stands since 11:13 UTC, 1 January 2027: OUT on the river, in every form** ([KNOWN.md](KNOWN.md#what-came-out-on-the-river)). Somebody who knows our play by heart wins 63.33 ± 4.10 bb/100 more there from half the trust with this choice than from today's bot; the limit was 5. So `equals` and `equals-inside` go into no exam as they stand, and their whole evenings are called off: 15 of 25 packs of the first and all twenty of the second were never played. Ten packs of `equals` were; they can't let it in any more and are looked at only after [MORE_TRUST.md](MORE_TRUST.md)'s evenings are read, because they stand on the same cards. What this page says below about "next to nothing" that can be lost was wrong for somebody who knows the rule. The flop and the turn are asked next (KNOWN.md); a choice on one of them alone would need a plan of its own. Point 2 (the turn's rows) and point 3 (before the flop, where REAL.md's rule asks the one who knows it) stay as they are.
+
 **Like you're five.** Our bot thinks, and often it ends up with two or three moves that are equally good to it, so it rolls dice: bet six times in ten, check four times. Against somebody who never makes a mistake it makes no difference which of them comes. But nobody is like that. Our five books say which of the two wins more from players who learned as they did. So we let the books choose, **but only among the moves that the bot itself finds good already**. If the books are wrong about somebody, we have lost next to nothing: we still played one of our own good moves.
 
 ## Where it comes from
