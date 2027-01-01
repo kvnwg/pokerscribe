@@ -66,7 +66,7 @@ The panel's arms have a noise of 8 to 12 an evening, so this is about 15 times c
 Each machine (4 cores, 15 GB of memory, $0) needs `five` with its mend, the panel's four files (`near`, `elder`, `other`, `coarse`, each checked by its sha256) and the file of its table. **The queue starts it** ([`../../queue/README.md`](../../queue/README.md)), one line for all seventeen; `WHERE` says who plays which table:
 
 ```
-big-pots | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | <COMMIT> | MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=7,8,11~~think=6,9,12,13,14,15,16,17 kit docs/research/runs/strong_map/big_pots/play.sh
+big-pots | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=7,8,11~~think=6,9,12,13,14,15,16,17 kit docs/research/runs/strong_map/big_pots/play.sh
 ```
 
 Ten blocks each at the strangers' tables and three or four at our own, where an evening takes about three times as long: about an hour a machine.
