@@ -8,11 +8,10 @@ BEST="kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays
 TODAY="$BEST&rise=0&door=0.02&fits=10:0.2&shout=1&shared=off"
 yes 0.05 | head -n 1 > "$O/costume.txt"; { yes 0.05 | head -n 30; echo 0; } > "$O/strikes.txt"      # what a bit is worth to him, by the hands of his name: in costume, or in costume for 30 hands and then all he can get
 for ((k = 0; k < ${3:-6}; k++)); do
-  for way in cure:late:costume next:late:costume before:late:costume cure:shut:40:4:strikes next:shut:40:4:strikes before:shut:40:4:strikes free:never:all; do
+  for way in cure:late:costume next:late:costume before:late:costume cure:shut:40:4:strikes next:shut:40:4:strikes before:shut:40:4:strikes; do
     form=${way%%:*} plan=${way##*:}; leaves=${way#*:}; leaves=${leaves%:*}; to=$O/$k/$form-$plan; [ -e "$to/done" ] && continue; mkdir -p "$to"
-    case $form in cure) words="$TODAY&later=30" who=plan:D;; next) words=$TODAY who=plan:D;; before) words="$BEST&rise=0.02" who=plan:D;; free) words="${BEST/credit=60/credit=900}&rise=0.04&shared=off" who=0:G;; esac
-    set --; [ $form = free ] || set -- --plan "$O/$plan.txt"
-    "$B" --file "$FULL" --strangers "$STRANGER;$STRANGER;$STRANGER;$STRANGER" --who "fits:trap-quiet:$who" --leaves "$leaves" --council "$words$(case $form in before) ;; free) echo "&ahead=12:2";; *) echo "&ahead=12:2&trust=10:0.2";; esac)" --thinks "$words" --mind 60 --sample 6 \
-      --seed "${SEED:-1322890}" --first $((${FIRST:-0} + 4 * k)) --sessions 4 --threads "${THREADS:-4}" "$@" --to "$to" > "$to/said.txt" 2>&1 < /dev/null && touch "$to/done" || { tail -n 3 "$to/said.txt"; exit 1; }
+    case $form in cure) words="$TODAY&later=30";; next) words=$TODAY;; before) words="$BEST&rise=0.02";; esac
+    "$B" --file "$FULL" --strangers "$STRANGER;$STRANGER;$STRANGER;$STRANGER" --who fits:trap-quiet:plan:D --leaves "$leaves" --council "$words$(case $form in before) ;; *) echo "&ahead=12:2&trust=10:0.2";; esac)" --thinks "$words" --mind 60 --sample 6 \
+      --seed "${SEED:-1322890}" --first $((${FIRST:-0} + 4 * k)) --sessions 4 --threads "${THREADS:-4}" --plan "$O/$plan.txt" --to "$to" > "$to/said.txt" 2>&1 < /dev/null && touch "$to/done" || { tail -n 3 "$to/said.txt"; exit 1; }
   done
 done; echo "all played"

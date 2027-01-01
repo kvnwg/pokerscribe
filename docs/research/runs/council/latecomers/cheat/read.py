@@ -37,7 +37,6 @@ if __name__ == "__main__":
     got = {f"{f}-{w}": {s: of(r, f"{f}-{w}") for k in range(rounds) for s, r in evenings(f"{folder}/{k}", f"{f}-{w}").items()} for w in WAYS for f in FORMS}
     if any(len(x) != 4 * rounds for x in got.values()):
         sys.exit(f"NOT YET: {', '.join(f'{w} {len(x)}' for w, x in got.items())} of {4 * rounds} evenings")
-    loud = [float(r["gave"]) for k in range(rounds) for rows in evenings(f"{folder}/{k}", "free-all").values() for r in rows if r["open"] == "1"]
     say = lambda x: "%+.1f ± %.1f" % mean([100 * y for y in x])
     for w, name in WAYS.items():
         print(name)
@@ -46,4 +45,3 @@ if __name__ == "__main__":
             print(f"  from {bot:15} he keeps {say(e[0] for e in x)} (at most {say(e[1] for e in x)}); open to him in {100 * mean([e[3] for e in x])[0]:.0f}% of his hands, costume {100 * mean([e[4] for e in x])[0]:.1f}, names {mean([e[5] for e in x])[0]:.1f}; gifts in the lab {say(e[2] for e in x)}")
         for a, b in (("cure", "next"), ("next", "before")):
             print(f"  from {FORMS[a]} more than from {FORMS[b]}: {say(got[f'{a}-{w}'][s][0] - got[f'{b}-{w}'][s][0] for s in got[f'{a}-{w}'])}")
-    print(f"a strike in the lab: {100 * sum(loud) / len(loud):.1f} bb/100 in a hand that is open to the one who takes all")
