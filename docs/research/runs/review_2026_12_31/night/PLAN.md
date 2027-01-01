@@ -1,6 +1,6 @@
 # The night kit: four questions of an outside reader
 
-31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed on 1 January 2027, 00:39 UTC. Nothing here adopts anything.**
+31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed on 1 January 2027, 00:39 UTC, and once more at 00:52 UTC so that the machines' queue can start it (how it starts and says that it is through; no size, seed or verdict changed, one check more: the practice hands' numbers, below). Tried under the queue's own program on made-up files: played, killed in the middle, started again, and it went on where it was. Nothing here adopts anything.**
 
 **Like you're five.** Our newest robot wins a lot from weak players. But who are these weak players? We made most of them ourselves, and our robot's helper learned from cousins of theirs. That is like winning at hide and seek in your own house. So tonight the robot plays in other houses: with pretend people made out of real people's habits, with our own weak players after the helper has forgotten their cousins, and with a strong stranger whom it has never met.
 
