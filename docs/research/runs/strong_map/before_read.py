@@ -17,11 +17,11 @@ def all_in(move, x):
     return move[0] not in "fxc" and (float(move[1:]) >= 9999 or x["behind"] * 100 <= float(move[1:]))
 
 
-def mean(x, who):
-    """The move with the largest mean lead over the files in `who`, or None: the file's own mix. As `average` in more.py, which the lab's reader uses."""
+def mean(x, who, least=0.0):
+    """The move with the largest mean lead over the files in `who`, or None: the file's own mix. As `average` in more.py, which the lab's reader uses. `least`: only a lead of so many blinds."""
     lead = {m: sum(x["leads"][i][m][0] for i in who) / len(who) for m, a in enumerate(x["moves"]) if not all_in(a, x)}
     best = max(lead, key=lead.get, default=None)
-    return best if best is not None and lead[best] > sqrt(sum(x["leads"][i][best][1] ** 2 for i in who)) / len(who) else None
+    return best if best is not None and lead[best] >= least and lead[best] > sqrt(sum(x["leads"][i][best][1] ** 2 for i in who)) / len(who) else None
 
 
 FORMS = {
@@ -29,6 +29,7 @@ FORMS = {
     "raised": lambda x: mean(x, range(len(FILES))) if x["raises"] else None,
     "five alone": lambda x: mean(x, [OURS]),
     "the four without five": lambda x: mean(x, [i for i in range(len(FILES)) if i != OURS]),
+    **{f"raised, with a lead of {least} blinds": lambda x, least=least: mean(x, range(len(FILES)), least) if x["raises"] else None for least in (0.1, 0.25, 0.5)},
     "who knows the table by heart (all-ins too)": lambda x: x["x"] if x["bot"]["seen"][0] > x["bot"]["seen"][1] else None,
 }
 

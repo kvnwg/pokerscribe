@@ -16,7 +16,7 @@ Why it is worth a few hours: after the flop our bot already listens to four help
 | **all** | the move with the largest mean lead over the five files, wherever it is ahead of the file's mix |
 | **raised** | the same, but only where somebody has raised before it; else the file |
 
-Beside them, as a look: `five` alone as the adviser (what it could find out about itself), the four without `five`, and whoever knows the table by heart.
+Beside them, as a look: `five` alone as the adviser (what it could find out about itself), the four without `five`, `raised` only where the mean lead is 0.1, 0.25 or 0.5 blinds (do a few moves bring most of it?), and whoever knows the table by heart.
 
 ## The rule
 
@@ -29,4 +29,8 @@ Figures in bb/100 over today's mix, the three tables alike ([`before_read.py`](b
 
 **What it can't say.** This is one move at a time: everything after the changed move is played by the file. The lab's form moved otherwise in 31 of 100 hands, which a strong player could turn against us. So a yes here is a yes to building it, and whole evenings decide. Nobody here looks at what such a bot would lose to somebody who knows it.
 
-I expect about half of the lab's figure for `raised`, +0.8, because `five` has practised far longer than the lab file, and nothing for `five` alone.
+## What follows a yes: whole hands
+
+The engine can ask there since 01:20 UTC (`adviser-before=raised` or `on`, off unless named; `streets=none`: a bot that asks and never thinks, [`../pieces/README.md`](../pieces/README.md)). [`before_hands.sh`](before_hands.sh) plays both forms over whole hands at the same three tables: our file with the helpers asked at each of its moves before the flop, 4,000 play-outs a move, and the file from the flop on, less the file itself on the same cards (`forks`, 150 pairs a changed move). Seeds 1,323,211 to 1,323,213; how many hands is written here from the practice's noise, before the first counted one, for an error of 0.25 over the three tables. **The form goes into the next candidate** if it is ahead by 2.5 errors, by at least +0.5, and behind by 2 errors at no table. Whole evenings of the whole bot would be too dear for this (every changed move before the flop means 150 hands thought through to their end), so after that the next exam judges it with everything else. What somebody wins who knows that we do this is measured before anybody is asked to adopt it.
+
+I expect about half of the lab's figure for `raised`, +0.8 one move at a time, because `five` has practised far longer than the lab file, and nothing for `five` alone.
