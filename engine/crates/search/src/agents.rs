@@ -404,17 +404,23 @@ pub fn needs_no_council(name: &str) -> Result<(), String> {
     }
 }
 
+/// A searcher's words without those of its adviser. One that thinks nowhere (`streets=none`) is nothing without them: then the river's thinker stands for it, and the
+/// adviser, once it is put back in, says that it doesn't think.
+fn without_the_adviser(options: &str) -> String {
+    let left = options.split('&').filter(|o| !o.starts_with("adviser=") && !o.starts_with("adviser-"));
+    left.map(|o| if o == "streets=none" { "streets=river" } else { o }).collect::<Vec<_>>().join("&")
+}
+
 /// The name of the searcher that `name` is but for its `adviser=` and the words beside it, and that adviser, if it has them: [`crate::over::Over::advised_by`] makes the
 /// one of the other, and the two think only once.
 pub fn over_without_adviser(name: &str) -> Option<Result<(String, Arc<crate::adviser::Adviser>), String>> {
     let rest = name.strip_prefix(crate::over::PREFIX)?;
     let (options, base) = rest.split_once('@')?;
-    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("adviser=") && !o.starts_with("adviser-")).collect();
     let open = || {
         let words = crate::over::Named::parse(rest)?.adviser.ok_or("adviser= is missing")?;
-        Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), Arc::new(adviser_on(words, base, &strategy_as_it_is(base)?)?)))
+        Ok((format!("{}{}@{base}", crate::over::PREFIX, without_the_adviser(options)), Arc::new(adviser_on(words, base, &strategy_as_it_is(base)?)?)))
     };
-    (left.len() < options.split('&').count()).then(|| open().map_err(|e: String| format!("{name}: {e}")))
+    options.split('&').any(|o| o.starts_with("adviser=") || o.starts_with("adviser-")).then(|| open().map_err(|e: String| format!("{name}: {e}")))
 }
 
 /// The name of the searcher that `name` is but for its `unless=odd`, if it has that word: [`crate::over::Over::resting`] makes the one of the other, and
@@ -1281,4 +1287,25 @@ pub fn visible_state(view: &View<'_>) -> State {
         state.apply(m.action).expect("the history was legal");
     }
     state
+}
+
+#[cfg(test)]
+mod tests {
+    use super::without_the_adviser;
+    use crate::over::Named;
+
+    /// The program that plays forks opens a searcher without its adviser first and puts the adviser on afterwards: what is left has to be a name.
+    #[test]
+    fn what_is_left_without_the_adviser_is_a_searchers_name() {
+        for (whole, left) in [
+            ("streets=river&iters=5/5&adviser=a?tables=b&adviser-form=mean", "streets=river&iters=5/5"),
+            ("streets=none&adviser=a?tables=b&adviser-and=c?tables=d&adviser-streets=none&adviser-before=on", "streets=river"),
+            ("streets=turn+river&stop=0.01", "streets=turn+river&stop=0.01"),
+        ] {
+            assert_eq!(without_the_adviser(whole), left);
+            for name in [whole, left] {
+                assert!(Named::parse(&format!("{name}@blueprint:x?tables=y")).is_ok(), "{name}");
+            }
+        }
+    }
 }
