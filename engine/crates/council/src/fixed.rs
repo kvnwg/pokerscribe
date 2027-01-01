@@ -24,6 +24,8 @@ use crate::rule::{moves, pick, Suspects, HEDGE_HANDS, KEPT, LOOKS};
 use crate::spot::{Seen, SEATS};
 use crate::File;
 
+pub mod dials;
+
 /// The same hand with the button in the first chair, so that no chair's number counts.
 pub fn turned(s: &State) -> State {
     let (n, button) = (s.num_players(), s.button());

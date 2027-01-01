@@ -47,3 +47,8 @@ path = "src/bin/exam.rs"
 name = "more_price"
 path = "../../../docs/research/runs/council/rest/more_planning/more_price.rs"
 test = true
+
+# Many small dials of one council behind one chair, from play-outs that are made once (docs/research/runs/council/rest/dials/README.md).
+[[example]]
+name = "dials"
+path = "../../../docs/research/runs/council/rest/dials/dials.rs"

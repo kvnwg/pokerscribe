@@ -17,6 +17,7 @@ use council::cards::{mask, Starts};
 use council::dice::{mix, Dice};
 use council::seated::AsSeated;
 use council::spot::Did;
+use exam::forks::Anew;
 use exam::open_book::Open;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, EvalRanker, State};
@@ -28,15 +29,19 @@ static MISSED: AtomicU64 = AtomicU64::new(0);
 
 /// One of the players at the table.
 #[derive(Clone)]
-enum Them {
+pub enum Them {
     Book(Open),
     Folk(folk::Person),
+    /// Who goes by feeling (`engine/crates/gut`). Nobody can read their chances, so they are asked what they would do with each hand, once each. At the table every decision of theirs
+    /// is made as if they had just sat down to the hand ([`Anew`]), or they would think otherwise there than when they are asked.
+    Gut(Anew<gut::Gut>),
 }
 
 impl Them {
     fn table(kind: &str, players: u64, session: u64) -> Vec<Them> {
         match kind {
             "folk" => folk::persons(players, session, 5).expect("an open seed").into_iter().map(Them::Folk).collect(),
+            "gut" => (0..5).map(|seat| Them::Gut(Anew(gut::Gut::new(gut::tables::traits(players, session, seat))))).collect(),
             kind => Open::table(exam::Kind::named(kind).expect("a kind"), players, session).expect("a tuning seed").into_iter().map(Them::Book).collect(),
         }
     }
@@ -45,7 +50,7 @@ impl Them {
     fn agent(self, session: u64, place: usize) -> Agent {
         match self {
             Them::Book(x) => x.agent("weak"),
-            Them::Folk(x) => Agent::of("folk", Moody(x, (session, place))),
+            x => Agent::of("moody", Moody(x, (session, place))),
         }
     }
 
@@ -53,16 +58,18 @@ impl Them {
         match self {
             Them::Book(x) => x.act(view),
             Them::Folk(x) => x.clone().act(view),
+            Them::Gut(x) => x.clone().act(view),
         }
     }
 
-    /// Multiplies each hand's weight by the chance that the player of `seat`, whose turn it is at `s`, does `did` with it.
-    fn weigh(&self, s: &State, seat: usize, did: Did, weights: &mut [f64]) {
+    /// Multiplies each hand's weight by the chance that the player of `seat`, whose turn it is at `s`, does `did` with it: for somebody of feeling 1 or 0, whatever he does with it
+    /// this once by `dice`.
+    fn weigh(&self, s: &State, seat: usize, did: Did, weights: &mut [f64], dice: u64) {
         match self {
             Them::Book(x) => x.weigh(&View::new(s, seat, 0), did as usize, weights),
-            Them::Folk(x) => {
+            Them::Folk(_) | Them::Gut(_) => {
                 let others = (0..s.num_players()).filter(|&p| p != seat).fold(mask(s.board()), |m, p| m | mask(&s.hole_cards(p)));
-                for (w, hand) in weights.iter_mut().zip(&Starts::get().hands).filter(|(w, _)| **w > 0.0) {
+                for (number, (w, hand)) in weights.iter_mut().zip(&Starts::get().hands).enumerate().filter(|(_, (w, _))| **w > 0.0) {
                     if mask(hand) & mask(s.board()) != 0 {
                         *w = 0.0;
                         continue;
@@ -89,11 +96,16 @@ impl Them {
                         }
                     }
                     let at = s.with_deal(deal).expect("different cards");
-                    let [out, call, raise] = x.chances(&View::new(&at, seat, 0));
-                    *w *= match did {
-                        Did::Fold | Did::Check => out,
-                        Did::Call => call,
-                        Did::Raise => raise,
+                    *w *= match self {
+                        Them::Folk(x) => {
+                            let [out, call, raise] = x.chances(&View::new(&at, seat, 0));
+                            match did {
+                                Did::Fold | Did::Check => out,
+                                Did::Call => call,
+                                Did::Raise => raise,
+                            }
+                        }
+                        x => (Did::of(x.act(&View::new(&at, seat, mix(mix(dice, s.history().len() as u64), number as u64)))) == did) as u8 as f64,
                     };
                 }
             }
@@ -101,57 +113,67 @@ impl Them {
     }
 }
 
-/// The folk as they were when the hand began that is played now, by evening and place.
-static MOODS: Mutex<BTreeMap<(u64, usize), folk::Person>> = Mutex::new(BTreeMap::new());
+/// Whoever has moods as they were when the hand began that is played now, by evening and place.
+static MOODS: Mutex<BTreeMap<(u64, usize), Them>> = Mutex::new(BTreeMap::new());
 
-/// One of the folk, who leaves a copy at the start of every hand.
+/// One of those with moods, who leaves a copy at the start of every hand.
 #[derive(Clone)]
-struct Moody(folk::Person, (u64, usize));
+struct Moody(Them, (u64, usize));
+
+impl Moody {
+    fn player(&mut self) -> &mut dyn Player {
+        match &mut self.0 {
+            Them::Folk(x) => x,
+            Them::Gut(x) => x,
+            Them::Book(_) => unreachable!("a book has no moods"),
+        }
+    }
+}
 
 impl Player for Moody {
     fn begin_session(&mut self, session: u64) {
-        self.0.begin_session(session)
+        self.player().begin_session(session)
     }
     fn begin_hand(&mut self, view: &View<'_>) {
-        self.0.begin_hand(view);
+        self.player().begin_hand(view);
         MOODS.lock().unwrap().insert(self.1, self.0.clone());
     }
     fn act(&mut self, view: &View<'_>) -> Action {
-        self.0.act(view)
+        self.player().act(view)
     }
     fn end_hand(&mut self, view: &View<'_>) {
-        self.0.end_hand(view)
+        self.player().end_hand(view)
     }
 }
 
 /// The five others of an evening.
-struct Table {
+pub struct Table {
     them: Vec<Them>,
     session: u64,
 }
 
 impl Table {
-    fn new(kind: &str, players: u64, session: u64) -> Table {
+    pub fn new(kind: &str, players: u64, session: u64) -> Table {
         Table { them: Them::table(kind, players, session), session }
     }
 
-    fn agents(self) -> Vec<Agent> {
+    pub fn agents(self) -> Vec<Agent> {
         self.them.into_iter().enumerate().map(|(place, x)| x.agent(self.session, place)).collect()
     }
 
     /// Whom the ruler asks at `v`, by seat: everybody but us, whoever has moods in that of this hand. There is no other way to them.
-    fn asked(&self, v: &View<'_>) -> Vec<Option<Them>> {
+    pub fn asked(&self, v: &View<'_>) -> Vec<Option<Them>> {
         let moods = MOODS.lock().unwrap();
         let one = |place: usize| match &self.them[place] {
-            Them::Folk(_) => Them::Folk(moods[&(self.session, place)].clone()),
-            x => x.clone(),
+            x @ Them::Book(_) => x.clone(),
+            _ => moods[&(self.session, place)].clone(),
         };
         (0..v.num_players()).map(|p| (p != v.seat()).then(|| one(v.player_id(p).expect("a session") as usize - 1))).collect()
     }
 }
 
 /// What everybody but us can hold at `s`, by their own ways: the summed weights by hand.
-fn held(s: &State, us: usize, them: &[Option<&Them>]) -> (Vec<Vec<f64>>, u32) {
+fn held(s: &State, us: usize, them: &[Option<&Them>], dice: u64) -> (Vec<Vec<f64>>, u32) {
     let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button()).expect("a hand that is played");
     let mut at = State::new(&config, *s.deal()).expect("the same cards");
     let dead = mask(&s.hole_cards(us)) | mask(s.board());
@@ -160,7 +182,7 @@ fn held(s: &State, us: usize, them: &[Option<&Them>]) -> (Vec<Vec<f64>>, u32) {
     for m in s.history() {
         let seat = m.seat as usize;
         if let Some(them) = them[seat] {
-            them.weigh(&at, seat, Did::of(m.action), &mut all[seat]);
+            them.weigh(&at, seat, Did::of(m.action), &mut all[seat], mix(dice, seat as u64));
         }
         at.apply(m.action).expect("a legal move");
     }
@@ -203,14 +225,14 @@ fn drawn(s: &State, us: usize, held: &[Vec<f64>], dice: &mut Dice) -> State {
 }
 
 /// Who plays on for us.
-enum On {
+pub enum On {
     File(Arc<Council>),
     Council(AsSeated),
 }
 
 /// What each of `moves` brings us in chips, in the mean of `n` deals, and one standard error of what it brings more than the first.
-fn price(s: &State, us: usize, moves: &[Action], n: u64, seed: u64, them: &[Option<&Them>], on: &On) -> (Vec<f64>, Vec<f64>, u32) {
-    let (held, odd) = held(s, us, them);
+pub fn price(s: &State, us: usize, moves: &[Action], n: u64, seed: u64, them: &[Option<&Them>], on: &On) -> (Vec<f64>, Vec<f64>, u32) {
+    let (held, odd) = held(s, us, them, seed);
     let (mut sums, mut squares) = (vec![0.0; moves.len()], vec![0.0; moves.len()]);
     let mut probs = ActionProbs::new();
     for k in 0..n {
@@ -269,7 +291,7 @@ struct Beside {
     out: Arc<Mutex<std::fs::File>>,
 }
 
-fn word(a: &Action) -> String {
+pub fn word(a: &Action) -> String {
     match a {
         Action::Fold => "f".into(),
         Action::Check => "k".into(),
@@ -279,7 +301,7 @@ fn word(a: &Action) -> String {
 }
 
 /// The different ones among `moves`.
-fn different<'a>(moves: impl Iterator<Item = &'a Action>) -> Vec<Action> {
+pub fn different<'a>(moves: impl Iterator<Item = &'a Action>) -> Vec<Action> {
     let mut each: Vec<Action> = vec![];
     moves.for_each(|m| if !each.contains(m) { each.push(*m) });
     each
@@ -377,7 +399,7 @@ impl Beside {
         let leads = moves[self.leads];
         let parts: Vec<usize> = (1..moves.len()).filter(|&k| here[k] && moves[k] != leads).collect();
         if !parts.is_empty() {
-            let held = held(&s, us, &them).0;
+            let held = held(&s, us, &them, self.seed(&s)).0;
             for draw in 0..self.ways {
                 let dice = mix(mix(self.seed(&s), 0x7761_7973), draw);
                 let dealt = drawn(&s, us, &held, &mut Dice::new(dice));
@@ -640,11 +662,11 @@ mod tests {
 
     /// Every move of an evening, asked again of those whom [`Table::asked`] names in the hand. `start`: of the people as the evening found them instead. How many of the moves of somebody who is
     /// 30 big blinds down or more come out otherwise, and how many there are.
-    fn otherwise(start: bool) -> (u64, u64) {
-        let (players, count) = (1317845, Mutex::new((0, 0, [0i64; 6])));
+    fn otherwise(kind: &str, players: u64, start: bool) -> (u64, u64) {
+        let count = Mutex::new((0, 0, [0i64; 6]));
         let seen = |x: arena::SessionSeen<'_>| {
             let mut count = count.lock().unwrap();
-            let (table, s) = (Table::new("folk", players, x.session), &x.hand.state);
+            let (table, s) = (Table::new(kind, players, x.session), &x.hand.state);
             let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button()).expect("a hand that was played");
             let mut at = State::new(&config, *s.deal()).expect("the same cards");
             let us = x.ids.iter().position(|&id| id == 0).expect("we sit somewhere");
@@ -666,7 +688,7 @@ mod tests {
             }
         };
         let config = SessionConfig { hands: 200, threads: 1, first: start as u64, ..SessionConfig::new(1322440, 1) };
-        play_sessions(&config, &[Agent::new("calls", || Box::new(Calls) as Box<dyn Player>)], &|s| Table::new("folk", players, s).agents(), &seen).expect("a table");
+        play_sessions(&config, &[Agent::new("calls", || Box::new(Calls) as Box<dyn Player>)], &|s| Table::new(kind, players, s).agents(), &seen).expect("a table");
         let count = count.into_inner().unwrap();
         (count.0, count.1)
     }
@@ -674,10 +696,12 @@ mod tests {
     /// Whoever's evening has gone badly is asked in that mood: every move comes out as it was made at the table.
     #[test]
     fn who_has_lost_is_asked_in_that_mood() {
-        let (other, all) = otherwise(false);
-        assert!(other == 0 && all > 100, "{other} of {all} moves come out otherwise");
-        // And it matters: asked as if the hand were their first, they move otherwise here and there.
-        let (other, all) = otherwise(true);
-        assert!(other > 0, "none of {all} moves hangs on the mood: this test proves nothing");
+        for (kind, players) in [("folk", 1317845), ("gut", 1317344)] {
+            let (other, all) = otherwise(kind, players, false);
+            assert!(other == 0 && all > 100, "{kind}: {other} of {all} moves come out otherwise");
+            // And it matters: asked as if the hand were their first, they move otherwise here and there.
+            let (other, all) = otherwise(kind, players, true);
+            assert!(other > 0, "{kind}: none of {all} moves hangs on the mood: this test proves nothing");
+        }
     }
 }
