@@ -27,7 +27,7 @@ Real hands up to the round, our file in our seat and five of a stranger in the o
 
 D is what he wins more from a way than from today's thinking, in bb/100 over all hands, the three tables alike.
 
-**Changed at 09:40 UTC, before a counted hand:** the choice is now made inside the solve ([EQUALS.md](EQUALS.md#the-second-form-the-choice-inside-the-solve)), so the rows that choose are `lean-pick=` and no longer the play-outs' way: from 1 in 100 on and from 1 in 10 on; on the flop and the turn also with the other one going on as the books do, on the river also over three quarters of the trust. On the river the exact sums of the play-outs' way stand beside them. With play-outs a single flop would take an hour of a core and more. `equals` in the rule below is then the form that goes on. The row for f with the choice on top is left out: f keeps its brake, and the choice needs a plan without one.
+**Changed at 09:40 UTC, before a counted hand:** the choice is now made inside the solve ([EQUALS.md](EQUALS.md#the-second-form-the-choice-inside-the-solve)), so the rows that choose are `lean-pick=` and no longer the play-outs' way: from 1 in 100 on and from 1 in 10 on; on the flop he goes on from the round's end as the book does that he is (half the trust alone too), because that is how the arm `equals-inside` plays it, and once as our file does; on the turn once as the book does that he is; on the river also over three quarters of the trust. On the river the exact sums of the play-outs' way stand beside them. With play-outs a single flop would take an hour of a core and more. `equals` in the rule below is then the form that goes on. The row for f with the choice on top is left out: f keeps its brake, and the choice needs a plan without one.
 
 ## The rule
 
