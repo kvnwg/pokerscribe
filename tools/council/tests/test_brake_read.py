@@ -123,9 +123,13 @@ def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, c
 
 def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
     pack = evening_packs(tmp_path / "all", E.panel.TABLES, ["everything"], {"everything": 0.02}, less="half-free")
-    E.main([pack])
-    assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and "GOES INTO THE NEXT EXAM" in said
-    E.main(["noise", pack])
+    E.main([pack])      # not without the fifth table, five strangers who think
+    assert "NOT YET: everything lacks 4 at thinker" in (said := capsys.readouterr().out) and "+" not in said and "EXAM" not in said
+    for share in (0.01, -0.01):
+        fifth = evening_packs(tmp_path / f"fifth-{share}", [E.THINKER], ["everything"], {"everything": share}, less="half-free")
+        E.main([pack, fifth])      # they don't count in the sum, but it mustn't be behind there
+        assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and ("GOES INTO THE NEXT EXAM" in said) == (share > 0) and ("2 errors behind at thinker" in said) == (share < 0)
+    E.main(["noise", pack, fifth])
     assert "+" not in (quiet := capsys.readouterr().out) and "EXAM" not in quiet
     # The books choosing among our moves: twice as many evenings at `think` as at the others, and only together.
     three = evening_packs(tmp_path / "three", [t for t in E.panel.TABLES if t != "think"], ["equals"], {"equals": 0.02})

@@ -98,7 +98,8 @@ def main(places):
     assert len(weak) == 1 and not any(set(t) & set(panel.WEAK) and set(t) & set(panel.TABLES) for t in rows.values()), "strong tables and weak ones are read one set at a time"
     trust = bool(set(rows) & set(TRUST))
     assert not trust or set(rows) <= set(TRUST), "the forms of MORE_TRUST.md are read by themselves"
-    at = panel.WEAK if weak == {True} else tuple(panel.TABLES) + ((THINKER,) if trust else ())
+    fifth = trust or any(a.startswith("everything") for a in rows)      # README.md, "The second set", 12:59 UTC: five strangers who think, beside the four tables
+    at = panel.WEAK if weak == {True} else tuple(panel.TABLES) + ((THINKER,) if fifth else ())
     equals = bool(set(rows) & set(EQUALS))
     assert not equals or set(rows) <= set(EQUALS), "equals is read by itself or with its other form: they have more evenings at one table"
     a_table = evenings // 2 if equals and weak == {False} else evenings      # ../EQUALS.md: twice as many at `think` as at the others
