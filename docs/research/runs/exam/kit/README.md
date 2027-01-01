@@ -6,14 +6,14 @@ An exam asks: is the new bot better than the old one? Until now somebody had to 
 the luck is with this very bot. From that the box works out how many hands are needed so that a bot that is just as good as the old one isn't thrown out by bad luck. If that can't be done, it says so and stops. Otherwise the real exam begins, in four rounds. After every round one computer, the collector, puts all cards on
 a pile, looks by itself and tells the others only one thing: which tables may stop and who plays what next. It never says who is ahead, and it can't.
 
-**Status: ready since 1 January 2027, 18:05 UTC. It waits for the candidate's four leads, and then it takes minutes (section 1). No counted hand was played.** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
+**Status: ready since 1 January 2027, 20:20 UTC, with the candidate, its leads and its try. Nothing is open. What starts it is one line on the machines' list (section 1, 5). No counted hand was played.** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
 
 **What is new since that exam was read** (1 January 2027: a bot that won clearly was refused, because one attacker's part was too small, and nobody had noticed before): the practice comes first, `fcpa6` plays at least 100,000 hands, and the exam doesn't close if a candidate that is exactly as good as the base would be
 refused more than 15 times in 100 by one limit, or 25 times by any.
 
 ## 1. From a name to the start
 
-On one machine that has the files, in a tree of the newest commit. **On a machine with the files and a built engine that is a quarter of an hour,** nearly all of it the try (13.5 minutes, measured on 4 cores). For `everything` steps 1 and 2 are done, but for the leads: what is left is minutes. A try counts for one engine and these two bots: after a change of either it has to be done again.
+On one machine that has the files, in a tree of the newest commit. **On a machine with the files and a built engine that is a quarter of an hour,** nearly all of it the try (13.5 minutes, measured on 4 cores). For `everything` steps 1 to 4 are done. A try counts for one engine and these two bots: after a change of either it has to be done again.
 
 1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`. If it plays a page of its own before the flop, `book=page` stands among its words and `page` under `files`, with its
    place and its sha256 (no `cards`). If it reads our own file otherwise than the base, `reads` says how, in the engine's words.
@@ -30,9 +30,10 @@ On one machine that has the files, in a tree of the newest commit. **On a machin
 Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the verdict. Before the exam is over and every row is on a branch it refuses. If the practice didn't close the exam, it says that and why.
 
 **The candidate is filled in** (the manager, 1 January 2027, 17:35 UTC: "final, unless tonight's whole evenings refuse it"): `everything`, which is `next` with the words in `settings.json`. They are letter S of [`arms.txt`](../../lean_on_several/evenings/arms.txt), compared word for word with the program that plays its evenings. `lock=both` and a page
-before the flop aren't in it. **Its leads are for the sums only so far** (4 at the strong tables, at the weak kinds what the pieces' exam measured). The real ones come when its evenings are read: then the four numbers, `ready-to-go`, one commit and the line.
+before the flop aren't in it. **Its leads are careful ones** (the manager, 1 January 2027, 20:09 UTC): 4 at the three strangers' tables and 2.5 among five of ours who think, which makes 3.6 over the four
+strong tables, the one number the kit has for them; at the weak kinds 21.2, 8.4 and 10.7, what the pieces' exam measured for the form before it, whose council is the same. In whole evenings it won +4.96 ± 0.75 over that form at the four strong tables (the manager, same message).
 
-**Left open on purpose:** the leads and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
+**Left open on purpose:** nothing any more. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
 **What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, a page before the flop, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know stands in `new words` with its place. There already, for the next form:
 `lock=` in the council; `book=`, `adviser-many=` (other files asked where three or more are in), `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-ends=` and `lean-share=` in the thinking (`lean-known=` was known). The last three may come once for each round that they name, as in `lean-ends=hand:flop lean-ends=hand:turn lean-share=0.5:flop`.
@@ -75,7 +76,7 @@ hand.** An attacker's hands stand from then on, so his noise counts one error up
 Where they go: `formula` 278 (its limit is -2 bb/100 and one of its hands is off by 3.4 blinds, so it takes 313,000 hands), `amateur` 162, `learned` 83, `fcpa6` 74 (166,000 hands), the strong tables 55, `wide-t` 6. The four limits "not two errors behind" refuse an equal candidate 2.3% of the time each, whatever is played: that is 9
 of the 25. What the extra hands buy besides: the same candidate passes 98 times in 100 if its true lead is half of the expected one, and 97 times with a quarter of it.
 
-**For `everything`,** with the four leads for the sums (4, 21, 8 and 11) and the noise of the last exam, `ready-to-go` says the same **658 core hours**, and beside them 103 for the crossed seats, the looks at itself and the shown table, and 55 for the practice; an equal candidate is refused 24 times in 100 at most, 9 of them by
+**For `everything`,** with its four leads (3.6, 21, 8 and 11) and the noise of the last exam, `ready-to-go` says the same **658 core hours** (with 2.5 or 4 in the place of 3.6 too), and beside them 103 for the crossed seats, the looks at itself and the shown table, and 55 for the practice; an equal candidate is refused 24 times in 100 at most, 9 of them by
 `formula`. It is the same because what an equal candidate takes decides the sizes here, and not the leads. What can still move it is the noise: `everything` plays more moves otherwise than the last candidate did, so its own may be higher. The practice measures it, and 1,200 is the end.
 
 `fcpa6` gets more than the 100,000 hands of the order here because his hands are cheap: every hand of his lets the weak tables play fewer. 100,000 is his floor. If he was asked about the candidate before the exam ([`ATTACKER.md`](../../lean_on_several/ATTACKER.md)) and that page wants more hands for him, they
@@ -167,7 +168,7 @@ No bet size, no thinking time and no bar is changed for speed.
 | | all of its leads | 1.3 | 14.2 (12.7 to 15.9) | 2% | 909 | always 4 |
 | | half, and the collector is lost after 5 hours and another machine after 6 | 1.3 | 15.3 (13.7 to 17.2) | 2% | 914 | always 4 |
 | | half, on 10 machines | 1.9 | 23.6 (21.2 to 26.3) | 1% | 909 | always 4 |
-| **`everything`**, 17 machines of which 8 and 15 are two thirds as fast and 16 half | half of its leads (4, 21, 8 and 11) | 1.4 | **15.2 (13.8 to 16.9)** | 2% | 909 | always 4 |
+| **`everything`**, 17 machines of which 8 and 15 are two thirds as fast and 16 half | half of its leads (4, 21, 8 and 11; with 3.6 in the place of 4 the sizes are the same) | 1.4 | **15.2 (13.8 to 16.9)** | 2% | 909 | always 4 |
 | | all of its leads | 1.4 | 15.2 (13.8 to 16.9) | 2% | 909 | always 4 |
 | changes the council alone | half of its leads | 1.3 | 12.4 (11.1 to 14.0) | 2% | 789 | always 4 |
 | changes the thinking alone | half of its leads | 1.5 | 17.0 (16.4 to 18.4) | 1% | 1,094 | always 4 |
@@ -204,7 +205,7 @@ a real one: a piece that ended while a machine was packing its rows stood in its
 | --- | --- |
 | `everything`, word for word, at the seven parts of `try` | all ran, 13.5 minutes. Others of the same kind stood in for `second` and the four files it leans on, because this machine doesn't have those |
 | An earlier guess at the candidate, with `lock=both`, a real page before the flop and `lean-least=` for one round, at every part, each opened with the counted seeds and asked for no hand | 14 parts ran; then the final candidate was named, and I stopped it |
-| `everything` at every part, in the same way | plays since 18:07 UTC; what it says comes here. The night's practice does the same on all machines, with the real files |
+| `everything` at every part, in the same way | **all 42 parts ran,** each opened with the counted seeds and asked for no hand, 2 hours 10 minutes. The same stand-ins. The night's practice does it again on all machines, with the real files |
 
 Those tries found two gaps that made-up files couldn't show: the kit didn't know `adviser-many=`, and it took `lean-least=` for one round alone as a mistake.
 
