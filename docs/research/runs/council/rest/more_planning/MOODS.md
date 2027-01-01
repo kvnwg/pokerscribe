@@ -32,6 +32,8 @@ It prints the folk's reading as it stands on the page and the new one below it.
 
 **DARING.md can't be priced anew.** Its rows follow each council on its own way, and which way that is hangs on what the others do there, so the councils would have to think again. Its folk evenings have to be played with the mended program from the start; the three kinds' stay.
 
+**Who does what (the manager's word, 31 December, 23:57 UTC):** the manager runs MORE_DICE_REAL's folk evenings with `again.sh` on the exam's machines and reads them; claude/council-judge-1 does MORE_DICE and MORE_PLANNING on its own machine; DARING.md has a note on its page. So the empty column below is filled there, not here. What the same fault was worth on this branch, where it could be put right ([../../alone/told_cheat/fits/README.md](../../alone/told_cheat/fits/README.md)): the price of a tighter line at the folk went from -0.33 ± 0.15 to -0.33 ± 0.14 and from -0.08 ± 0.37 to +0.02 ± 0.38, so nearly nothing.
+
 ## Old and new, bb/100 at the folk
 
 | Page | Form | As it stood | In the mood of the evening |

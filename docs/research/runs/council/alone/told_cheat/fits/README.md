@@ -117,6 +117,8 @@ How often the door is open to him if he does the same all evening:
 
 ## A tighter line for the told door (the plan, 31 December, 16:16 UTC, before its first figure)
 
+**ANSWER, 1 January 2027, 16:59 UTC (the plan and all readings stand below as they were written).** On our side one tighter line passes: **10 + 0.15 with the door's lock alone,** the plan's lock left at 10 + 0.2. It costs the exam's new form 0.87 ± 0.26 bb/100 at the three kinds and 0.93 ± 0.46 at the folk (1 allowed), today's bot 0.59 ± 0.19 and 0.22 ± 0.23. It is a close pass. 10 + 0.1 is a no at the new form (2.25 ± 0.45) and one for the owner at today's bot (1.41 ± 0.28). Moving the plan's lock along is a no everywhere (2.2 to 8.7). **On his side it isn't shown:** the cheat who saves up keeps +6.3 at 10 + 0.15 by the sums (5 allowed) and was never played there. So by the manager's rule, which asks for both sides, no tighter line is "worth taking" yet; 10 + 0.15 can go before the owner with both prices. Whom a line shuts out, `gut`, and why no remedy helps: [WHOM_IT_SHUTS.md](WHOM_IT_SHUTS.md).
+
 The manager's order of 15:49 UTC: the next exam may bring a more daring council, and at 10 + 0.2 the line has no room left. So: **10 + 0.15 and 10 + 0.1, no others,** everything else as in `next` (told, planning ahead). Two questions, each with a rule of its own. $0, the lab's files, this container.
 
 **Like you're five:** the door asks "do you play like any weak player I know?" We could ask more strictly. Then the cheat in his costume gets in less often. But some real weak players would be sent away too, and we live on them. How many, and what do we lose?
@@ -234,7 +236,20 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 - **10 + 0.1 is a no** in both versions. By the ruler before it would have gone before the owner with 1.32. That ruler was too kind to every tighter line, because it didn't count what the council wins later in the hand.
 - **His side of 10 + 0.15** is known from sums only. D at 0.05 all evening keeps +1.3, inside both bars in 99.8% of the draws. The saver keeps +6.3 (+9.8) by the backwards sum, over the bars of 5 and 7.5; today's line gives him +8.4 (+13.1) by the same sum, which is rather too high than too low. He was never played at 10 + 0.15. **So on our side the line may be taken, on his side it isn't shown that it holds.** By the sums it takes a quarter off what the saver keeps (and nearly three quarters off what D at 0.05 keeps), for about 0.9 bb/100 of ours.
 - What the new form wins over our file here, the folk included, stands in `tighter.py ours` (our file playing on, so rather too low): `formula` +103.9 ± 5.6, `amateur` +65.7 ± 3.6, `learned` +63.7 ± 2.1, the folk +49.8 ± 3.1.
-- **What it can't say:** the lab's file, five weak ones of one kind at the table, our own kinds and the folk. `gut`, whom none of our kinds explains, comes next ([WHOM_IT_SHUTS.md](WHOM_IT_SHUTS.md), section 3). `next`'s own evenings get the new price last; they decide nothing any more.
+- **What it can't say:** the lab's file, five weak ones of one kind at the table, our own kinds and the folk. `gut`, whom none of our kinds explains, comes next ([WHOM_IT_SHUTS.md](WHOM_IT_SHUTS.md), section 3). `next`'s own evenings got the new price last:
+
+**Today's bot by the new price, read at 16:58 UTC** (64 evenings of each kind, the council playing on), and the other way to the new form's figure that was promised on 31 December (`next` plus the difference on the 64 evenings that both forms played):
+
+| bb/100 | door alone, 10 + 0.15 | door alone, 10 + 0.1 | both locks, 10 + 0.15 | both locks, 10 + 0.1 |
+|---|---:|---:|---:|---:|
+| today's bot, the three kinds | +0.59 ± 0.19 | +1.41 ± 0.28 | +2.24 ± 0.45 | +6.52 ± 0.77 |
+| today's bot, the folk | +0.22 ± 0.23 | +1.03 ± 0.43 | +3.14 ± 0.89 | +5.39 ± 1.35 |
+| the new form the other way, the three kinds | +0.66 ± 0.29 | +1.92 ± 0.43 | +2.67 ± 0.64 | +8.33 ± 1.08 |
+| the new form the other way, the folk | **+1.27 ± 0.68** | +1.38 ± 0.83 | +3.38 ± 1.32 | +6.18 ± 1.93 |
+
+- **The void figures of 00:41 are put right:** with the council playing on, losing the plan costs today's bot 3.1 and 5.4 at the folk, where the ruler before had it winning 3.2 and 6.4.
+- **The other way the pass at the folk would be a 1.27,** one for the owner. What was fixed beforehand is the new form's own evenings (0.93), so the pass stands, but it is as close as it looks.
+- The rows of all these evenings: [line-rows.tar.xz](line-rows.tar.xz) (`weak3` today's bot, `daring3` the new form, `gut2`, and the costume's 40 evenings with the silent reader; without the decisions that cost nothing and the times; the empty `-starts` files only name the evenings). `tighter.py braver weak3 daring3` and `tighter.py gut gut2` give the prices again; the readings as printed: [line-readings.txt](line-readings.txt).
 
 ### The rule (the manager's)
 
