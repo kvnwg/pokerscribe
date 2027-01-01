@@ -1,6 +1,8 @@
 """The review's night kit (docs/research/runs/review_2026_12_31/night): who plays what, and what its reader says."""
+import io
 import json
 import sys
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -61,3 +63,16 @@ def test_the_rules_to_the_letter():
     assert night.relatives((30, 9), (10, 2)) == "HANGS ON RELATIVES" and night.relatives((30, 0), (10, 3)).startswith("NOT SHOWN")
     assert night.stranger((0, 0.3)) == "HOLDS" and night.stranger((0, 0.4)) == "DOES NOT HOLD"
     assert night.ahead((10, 5)) == "AHEAD" and night.ahead((9.9, 5)) != "AHEAD"
+
+
+def test_machines_whose_practice_differs_are_named(tmp_path):
+    for m, said in ((1, b"week 1"), (2, b"week 1"), (3, b"week 2")):
+        with tarfile.open(tmp_path / f"machine-{m}-of-3.tar.xz", "w:xz") as z:
+            info = tarfile.TarInfo("./practice.txt")
+            info.size = len(said)
+            z.addfile(info, io.BytesIO(said))
+    with pytest.raises(SystemExit, match="PRACTICE HANDS DIFFER.*machine-3-of-3"):
+        night.read(tmp_path)
+    (tmp_path / "machine-3-of-3.tar.xz").unlink()
+    with pytest.raises(SystemExit, match="NOT WHOLE"):
+        night.read(tmp_path)

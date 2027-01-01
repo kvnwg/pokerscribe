@@ -5,9 +5,10 @@ night.py sizes [N]            core hours, and the hours of N machines
 night.py share M N            the blocks of machine M of N in their order: WHAT FIRST COUNT, one a line
 night.py play WHAT FIRST COUNT   plays a block, rows on stdout. BIN, FIVE, CARDS, MEND and WEEK (GROUPS@FILE) name the files
 night.py same FILE            whether two bots that need no file did at the folk's tables 0 to 19 what they did on 25 December (exam/after/known.json)
-night.py try                  two hands of every part, never counted; says nothing if all is well
+night.py try                  two hands of every part, never counted, and a check number for each: the same on every machine
 night.py read FOLDER          the one reading, when everything is there (FOLDER: rows of all machines, packed or not). It reads nothing before
 """
+import hashlib
 import json
 import math
 import os
@@ -92,23 +93,36 @@ def command(what, first, count, hands=None, seed=None):
     return [str(x) for x in [os.path.join(env['BIN'], out[0])] + out[1:] + where]
 
 
-def play(what, first, count, **more):
-    return subprocess.call(command(what, first, count, **more), stdin=subprocess.DEVNULL)
+def play(what, first, count):
+    return subprocess.call(command(what, first, count), stdin=subprocess.DEVNULL)
+
+
+def practice(what):
+    """The sha256 of two practice hands' row, without the seconds in it."""
+    out = subprocess.run(command(what, 0, 1, hands=2, seed=PRACTICE), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, check=True).stdout
+    d = json.loads(out)
+    d.pop('seconds', None)
+    for arm in d.get('arms', []):
+        arm.pop('thinking', None), arm.pop('pricing', None)
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()
 
 
 # --- the reading ---------------------------------------------------------------------------------------
 
 def rows(folder):
     """{what: {evening: bb/100}} and the same for the chips beside a price. Every evening once, and nothing that isn't in the plan."""
-    texts = []
+    texts, checks = [], {}
     for at, _, files in sorted(os.walk(folder)):
         for f in sorted(files):
             path = os.path.join(at, f)
             if f.endswith('.tar.xz'):
                 with tarfile.open(path) as z:
+                    checks[f] = ''.join(z.extractfile(m).read().decode() for m in z.getmembers() if os.path.basename(m.name) == 'practice.txt')
                     texts += [(os.path.basename(m.name), z.extractfile(m).read().decode()) for m in z.getmembers() if m.isfile() and m.name.endswith('.jsonl')]
             elif f.endswith('.jsonl'):
                 texts.append((f, open(path, encoding='utf-8').read()))
+    if len(set(checks.values())) > 1:
+        sys.exit('THE PRACTICE HANDS DIFFER, so nothing is read: ' + ', '.join(f'{f} {hashlib.sha256(x.encode()).hexdigest()[:8]}' for f, x in sorted(checks.items())))
     main, chips, odd = {}, {}, 0
     for name, text in texts:
         what = name[:-len('.jsonl')].rsplit('.', 1)[0]
@@ -228,8 +242,7 @@ def main(args):
             sys.exit("the folk's tables are not those of the older rows")
     elif args == ['try']:
         for what in PIECES:
-            if play(what, 0, 1, hands=2, seed=PRACTICE):
-                sys.exit(f'{what} does not play')
+            print(what, practice(what), flush=True)
     elif args[:1] == ['read'] and len(args) == 2:
         read(args[1])
     else:

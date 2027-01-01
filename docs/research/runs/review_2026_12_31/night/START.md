@@ -1,3 +1,21 @@
+**How it starts on 1 January 2027: by the queue** ([`../../queue/`](../../queue/README.md)), with this line in `jobs.txt` and no start text at all:
+
+```
+night-kit | all | COMMITHASH | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
+```
+
+If a machine is gone, another one (here 3) takes its share (here 5) by one more line. `ROWS_OF` is the branch of the machine that is gone: what it pushed isn't played again.
+
+```
+night-kit-5 | 3 | COMMITHASH | MACHINE=5/17 COMMIT={COMMIT} ROWS_OF=claude/big-pots-1 kit docs/research/runs/review_2026_12_31/night/play.sh
+```
+
+Every machine needs `five` and its mend and nothing else, so it doesn't matter which one plays which share.
+
+**When all shares are there,** put the row files of all machines into one folder and run `python3 docs/research/runs/review_2026_12_31/night/night.py read FOLDER`, once. It refuses if anything is missing, or if the practice hands weren't the same everywhere.
+
+## By hand, for a machine without the queue
+
 You are one of 17 free machines that play the review's night kit, for $0: four questions of an outside reader about our best bots. CLAUDE.md holds. Your number is **NUMBER** of 17. Start when tonight's exam (the pieces') is through on your machine, helping included.
 
 **Your job:** play your share and push its rows unread. Nobody reads a row, a figure or a mean before all are there: don't look into them. Push only to your own branch. No pull request, no messages, nothing paid. Times from `date -u`. Save tokens: short outputs, never rows on the screen.
@@ -24,5 +42,3 @@ You are one of 17 free machines that play the review's night kit, for $0: four q
 3. **It pushes by itself,** every 15 minutes, one file: `docs/research/runs/review_2026_12_31/night/rows/machine-NUMBER-of-17.tar.xz`. Keep a background wait open so that the container stays awake (`sleep 3000`, again and again), and look every 50 minutes: `bash docs/research/runs/review_2026_12_31/night/play.sh look`. If it says IT DOESN'T RUN and the last line isn't its end, give the start line again. If that fails twice, push a commit with the headline `NIGHT KIT, MACHINE NUMBER: STOPPED` and the last five lines.
 
 4. **The end** is the headline `NIGHT KIT, MACHINE NUMBER OF 17: ALL ITS ROWS ARE THERE`. The program writes and pushes it itself. Then you are through: three lines, no more.
-
-**For the manager.** With another number of machines, say `MACHINE=1/12` to `12/12`: the shares are cut anew, and all must use the same number. If a machine is gone, any other takes its share after its own: the same line with the number that is missing, its own branch, `W=~/night-kit-2` and `ROWS_OF=claude/the-branch-that-is-gone`. When all shares are there: put the row files of all machines into one folder, `python3 docs/research/runs/review_2026_12_31/night/night.py read FOLDER`, once. It refuses if anything is missing.
