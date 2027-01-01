@@ -1,6 +1,6 @@
 # The night kit: four questions of an outside reader
 
-31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed on 1 January 2027, 00:39 UTC. Nothing here adopts anything.**
+31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed on 1 January 2027, 00:39 UTC, and once more at 00:52 UTC so that the machines' queue can start it (how it starts and says that it is through; no size, seed or verdict changed, one check more: the practice hands' numbers, below). Tried under the queue's own program on made-up files: played, killed in the middle, started again, and it went on where it was. Nothing here adopts anything.**
 
 **Like you're five.** Our newest robot wins a lot from weak players. But who are these weak players? We made most of them ourselves, and our robot's helper learned from cousins of theirs. That is like winning at hide and seek in your own house. So tonight the robot plays in other houses: with pretend people made out of real people's habits, with our own weak players after the helper has forgotten their cousins, and with a strong stranger whom it has never met.
 
@@ -87,7 +87,7 @@ Core seconds for an evening of 300 hands, measured on practice files on 4 cores 
 - **Order of play:** 1, then 3, then 2, the longest blocks first. Every machine gets a mix, block by block to whoever has the least to do (`night.py share`).
 - **Nobody reads a row before all are there.** `night.py read` refuses to start before that, and it reads once.
 - **Seeds** 1,322,841 to 1,322,880 (`docs/research/seeds.json`): 41 the cards of part 1's ruler at the folk, 48 `gut`'s people and the cards of its plain chips (42 was meant for them and is set aside: while the reader was tried in the lab, at 23:12 UTC, it showed the mean of four of the 200 evenings that `B0` had played there. So there are new people, and `B0` played anew, unread), 43 the cards of the ruler there, 44 part 3, 45 to 47 part 2, 80 what is only tried. The plain chips at the folk use the cards of the older rows.
-- **Before it counts,** each machine lets two old bots that need no file play tables 0 to 19 of the folk, and holds them against the rows of 25 December, to the last digit. Then every part plays two hands of practice.
+- **Before it counts,** each machine lets two old bots that need no file play tables 0 to 19 of the folk, and holds them against the rows of 25 December, to the last digit. Then every part plays two hands of practice, and the rows carry their check numbers (`practice.txt`). They must be the same on all machines: if one machine's differ, `night.py read` names it and reads nothing, and its share is played again elsewhere.
 
 ## What was tried
 
