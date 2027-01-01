@@ -34,7 +34,7 @@
 //! How it goes together with the other words of a name: `docs/research/runs/pieces/README.md`.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
+//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1` (errors over nothing), `adviser-blinds=0` (`0.5`: and ahead by half a blind or more), `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
 //! `adviser-when=always` (or `shut`: only while the council isn't open), `adviser-many=off` (or `on`, or `only`: where three or more are in), `adviser-before=off` (or `raised`, or `on`; then `adviser-streets=none` asks there alone) and `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
@@ -68,6 +68,8 @@ pub struct Words {
     pub cards: String,
     pub plays: usize,
     pub lead: f64,
+    /// And ahead by at least so many blinds.
+    pub blinds: f64,
     pub least: f64,
     pub salt: u64,
     /// The flop, the turn, the river.
@@ -135,7 +137,7 @@ impl Words {
     /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = a_file(value)?;
-        Ok(Words { file, cards, plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off, before: Before::Off, alone: false })
+        Ok(Words { file, cards, plays: 1000, lead: 1.0, blinds: 0.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off, before: Before::Off, alone: false })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -144,6 +146,7 @@ impl Words {
         match key {
             "plays" => self.plays = value.parse().ok().filter(|n| (100..=1_000_000).contains(n)).ok_or(format!("{value}: a number of play-outs from 100 on"))?,
             "lead" => self.lead = share(10.0).ok_or(format!("{value}: a number of errors, such as 1"))?,
+            "blinds" => self.blinds = share(100.0).ok_or(format!("{value}: a lead in blinds, such as 0.5"))?,
             "least" => self.least = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
             "cores" => self.cores = value.parse().ok().filter(|n| (1..=256).contains(n)).ok_or(format!("{value}: a number of cores"))?,
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
@@ -159,7 +162,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form=, adviser-many= and adviser-before=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-blinds=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form=, adviser-many= and adviser-before=".into()),
         }
         Ok(())
     }
@@ -530,7 +533,7 @@ impl Adviser {
             Form::Agree => {
                 let picks = |(file, seed)| {
                     let (best, (lead, error)) = self.played(public, own, file, &moves, seed)?.pick(&mix_now)?;
-                    (fits(best) && lead > self.words.lead * error).then_some(best)
+                    (fits(best) && lead > self.words.lead * error && lead >= self.words.blinds).then_some(best)
                 };
                 // Where one of them has nothing to say, the next needn't be asked.
                 let first = picks(files.next()?)?;
@@ -548,7 +551,7 @@ impl Adviser {
                     sums.iter_mut().zip(&may).for_each(|(sum, &a)| { let (lead, error) = draws.ahead(a, &mix_now); *sum = (sum.0 + lead, sum.1 + error * error) });
                 }
                 let (&best, (lead, squares)) = may.iter().zip(sums).max_by(|x, y| x.1.0.total_cmp(&y.1.0))?;
-                (lead > self.words.lead * squares.sqrt()).then(|| moves[best])
+                (lead > self.words.lead * squares.sqrt() && lead >= self.words.blinds * (self.others.len() + 1) as f64).then(|| moves[best])
             }
             Form::Least => {
                 // The moves that everybody so far has ahead by more than the errors asked for, each with its smallest lead.
@@ -559,7 +562,7 @@ impl Adviser {
                         return None;
                     }
                     let draws = self.played(public, own, file, &moves, seed)?;
-                    good.retain_mut(|(a, least)| { let (lead, error) = draws.ahead(*a, &mix_now); *least = least.min(lead); lead > self.words.lead * error });
+                    good.retain_mut(|(a, least)| { let (lead, error) = draws.ahead(*a, &mix_now); *least = least.min(lead); lead > self.words.lead * error && lead >= self.words.blinds });
                 }
                 good.into_iter().max_by(|x, y| x.1.total_cmp(&y.1)).map(|(a, _)| moves[a])
             }
@@ -575,10 +578,10 @@ mod tests {
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("a/second.bps?tables=cards/k60").unwrap();
         assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 1, [true; 3]));
-        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
+        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("blinds", "0.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();
         }
-        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.01, 7, [true, true, false], 4));
+        assert_eq!((words.plays, words.lead, words.blinds, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.5, 0.01, 7, [true, true, false], 4));
         assert_eq!((words.and.len(), words.form, words.many, words.before), (0, Form::Agree, Many::Off, Before::Off));
         for (value, many) in [("on", Many::On), ("only", Many::Only), ("off", Many::Off)] {
             words.read("many", value).unwrap();
@@ -599,7 +602,7 @@ mod tests {
         }
         assert_eq!((words.and, words.form), (vec![("a/third.bps".into(), "cards/k40".into()), ("b".into(), "c".into())], Form::Mean));
         let mut words = Words::parse("a?tables=b").unwrap();
-        for (key, value) in [("when", "open"), ("many", "3"), ("before", "flop"), ("streets", "none+flop"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
+        for (key, value) in [("when", "open"), ("many", "3"), ("before", "flop"), ("streets", "none+flop"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("blinds", "-0.5"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {

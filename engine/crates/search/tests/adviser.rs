@@ -210,7 +210,9 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
     // More cores for a move change nothing, on the river alone nothing changes before it, and a brake holds back what our file hardly makes.
     let (cores, river) = (searcher(&ours).advised_by(advisers(&ours, &[&second, &third], &[("form", "mean"), ("cores", "3")])), today.advised_by(advisers(&ours, &[&second, &third], &[("form", "mean"), ("streets", "river")])));
     let braked = advisers(&ours, &[&second, &third], &[("form", "mean"), ("least", "0.2")]);
-    let (mut fewer, mut both, mut said, mut alone, mut held) = (0, 0, 0, 0, 0);
+    // Ahead by half a blind or more: the same move, or none.
+    let far = advisers(&ours, &[&second, &third], &[("form", "mean"), ("blinds", "0.5")]);
+    let (mut fewer, mut both, mut said, mut alone, mut held, mut farther) = (0, 0, 0, 0, 0, 0);
     play(&bot, 4_900, if cfg!(debug_assertions) { 12 } else { 40 }, |public, hand, two| {
         let was = ask(&today, public, hand);
         let p = ask(&bot, public, hand);
@@ -234,7 +236,10 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
             assert!(own.prob(a) >= 0.2 && !all_in(public, a), "{a} {own:?}");
             held += 1;
         }
-        let Some(action) = mean.says(public, hand, &was, &[]) else { return };
+        let (any, half) = (mean.says(public, hand, &was, &[]), far.says(public, hand, &was, &[]));
+        assert!(half.is_none() || half == any, "{half:?} {any:?}");
+        farther += usize::from(half.is_some());
+        let Some(action) = any else { return };
         assert!(!all_in(public, action), "{action}");
         assert_ne!(mean.says(public, hand, &was, &[action]), Some(action), "a bet that only the thinking has is nobody's advice");
         said += 1;
@@ -244,12 +249,13 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
         let leads = on_average(public, hand, &ours, &[&ours, &second, &third], &moves, &was, 99 + said as u64);
         let (lead, error) = leads[moves.iter().position(|&a| a == action).unwrap()];
         assert!(lead > -5.0 * error - 0.7, "{action}: {lead} ± {error}");
+        assert!(half.is_none() || lead > -5.0 * error, "{action}: ahead by half a blind or more, but {lead} ± {error}");
         for (&a, &(other, its)) in moves.iter().zip(&leads).filter(|x| !all_in(public, *x.0)) {
             assert!(other - lead < 5.0 * (error + its) + 0.7, "{a} {other} ± {its} but {action} {lead} ± {error}");
         }
     });
-    println!("{both} moves of all three, {fewer} of the two alone; the mean gives {said}, {alone} of them not the pair's; {held} with the brake");
-    assert!(both > 0 && fewer > 0 && said > 5 && alone > 0 && held > 0);
+    println!("{both} moves of all three, {fewer} of the two alone; the mean gives {said}, {alone} of them not the pair's; {held} with the brake, {farther} by half a blind or more");
+    assert!(both > 0 && fewer > 0 && said > 5 && alone > 0 && held > 0 && farther > 0 && farther < said);
 }
 
 /// `adviser-many=`: on a street that began with three or more in our bot plays its file, and there the files may be asked too, or there alone.
