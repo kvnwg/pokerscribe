@@ -1,22 +1,23 @@
 # Two friends: what do two cheats who belong together keep at the told door?
 
-**Status, 1 January 2027, 16:28 UTC: HOLE. The mend DOES NOT CLOSE it by the bar written here, and it is dear at the oddest weak players.** It shuts out the two friends who shove at each other (their door is open in 0.15% of their hands, was 98%). Two who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts), a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one cheat alone finds behind the same lock (+6.2 ± 0.5). **Its price: 1.4 ± 0.4 bb/100 at the exam's three weak kinds, 11.8 ± 3.1 at the folk, 42.0 ± 6.5 at `gut`.** `next` and the other ways still play. $0, one container. It adopts nothing.
+**Status, 1 January 2027, 18:36 UTC: HOLE, at tonight's words and at `next`'s (our best bot). The mend DOES NOT CLOSE it by the bar written here, and it is dear at the oddest weak players.** It shuts out the two friends who shove at each other (their door is open in 0.15% of their hands, was 98%). Two who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts), a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one cheat alone finds behind the same lock (+6.2 ± 0.5). **Its price: 1.4 ± 0.4 bb/100 at the exam's three weak kinds, 11.8 ± 3.1 at the folk, 42.0 ± 6.5 at `gut`.** The other ways still play. $0, one container. It adopts nothing.
 
 **Like you're five:** our robot is brave against clumsy players and careful with good ones. A door keeper watches everybody at the table, also in rounds that our robot sits out. Now two friends come who share one purse. Whenever only the two of them are left in a round, they throw all their money at each other. It costs them nothing, because it stays in the same purse. The door keeper sees two very silly players who give everything away, and lets them in for the whole evening. Then they take our robot's money. Our house has two doors, and only the new one has a lock. They walk through the old one. So we put the same lock on the old door. Now being friends doesn't help them any more. But the lock itself was never perfect: a patient cheat could always get past it now and then, and one of the two still can. And the lock has a price: the clumsiest people of all, who give away the most, look so strange that it shuts them out too.
 
 ## The answer so far
 
-Two friends who shove at each other, beside three strangers of the kind `second`, tonight's words, 200 evenings of 300 hands. bb/100, one standard error:
+Two friends who shove at each other, beside three strangers of the kind `second`, 200 evenings of 300 hands, the same cards for both councils, each read once. bb/100, one standard error:
 
-| | both together, for 100 hands at the table | by head |
-| --- | --- | --- |
-| **The real gifts** (what our moves gave them on these very hands) | **+25.0 ± 1.7: HOLE** | +12.5 ± 0.8: HOLE |
-| **The lab's way** (an open hand is a strike worth 0.338 blinds) | **+66.0 ± 0.1: HOLE** | +33.0: HOLE |
+| | tonight's words: both together, for 100 hands at the table | by head | `next`'s words: both together | by head |
+| --- | --- | --- | --- | --- |
+| **The real gifts** (what our moves gave them on these very hands) | **+25.0 ± 1.7: HOLE** | +12.5 ± 0.8: HOLE | **+20.4 ± 1.6: HOLE** | +10.2 ± 0.8: HOLE |
+| **The lab's way** (an open hand is a strike worth 0.338 blinds) | **+66.0 ± 0.1: HOLE** | +33.0: HOLE | **+66.0 ± 0.1: HOLE** | +33.0: HOLE |
 
-- **The door is open to them in 98% of their hands.** One cheat alone who takes all he can found it open in 15% (practice, below).
+- **The door is open to them in 98% of their hands,** with either council. One cheat alone who takes all he can found it open in 15% (practice, below).
 - **It is the old door, not the told one.** The told door's lock (`fits=10:0.2`) lets them in in 1% of their hands, so it does its work. But `door=0.02` keeps our old door beside it, and that one has no lock. It asks whether we are sure that he isn't like us (95%), and whether he has given enough away. Nobody asks who got the present.
 - **They wear no costume.** The costume of the order brought little in practice (below); its counted evenings still play.
-- An open hand gave a friend 0.128 blinds here; the lone saver had found 0.048 ± 0.047 behind the same door, and by his figure it would be +9.4 ± 9.2.
+- **Tonight's words give them 4.5 ± 1.4 more than `next`'s** on the same cards (real gifts, worked out after the reading). Both are far over the bar.
+- An open hand gave a friend 0.128 blinds here, 0.105 with `next`'s words; the lone saver had found 0.048 ± 0.047 behind the same door, and by his figure it would be +9.4 ± 9.2.
 
 ## Who sits
 
@@ -188,4 +189,4 @@ The manager's second addition, written here after the reading above and before i
 
 ## How it is played
 
-[`play.sh`](play.sh), [`read.py`](read.py). The rows are in [`rows/`](rows/), the readings of the mend and its price word for word in [`reading-mend.txt`](reading-mend.txt). The program `friends`: the engine at fd0f6d12f with [`../saver/striker.patch`](../saver/striker.patch) and then [`friends.patch`](friends.patch); for the mend also [`mend-lab.patch`](mend-lab.patch), which holds the two other words of the practice too, and for the attack that knows it [`knows.patch`](knows.patch).
+[`play.sh`](play.sh), [`read.py`](read.py). The rows are in [`rows/`](rows/), the readings word for word in [`reading.txt`](reading.txt). The program `friends`: the engine at fd0f6d12f with [`../saver/striker.patch`](../saver/striker.patch) and then [`friends.patch`](friends.patch); for the mend also [`mend-lab.patch`](mend-lab.patch), which holds the two other words of the practice too, and for the attack that knows it [`knows.patch`](knows.patch).
