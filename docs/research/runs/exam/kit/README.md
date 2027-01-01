@@ -204,7 +204,7 @@ a real one: a piece that ended while a machine was packing its rows stood in its
 | --- | --- |
 | `everything`, word for word, at the seven parts of `try` | all ran, 13.5 minutes. Others of the same kind stood in for `second` and the four files it leans on, because this machine doesn't have those |
 | An earlier guess at the candidate, with `lock=both`, a real page before the flop and `lean-least=` for one round, at every part, each opened with the counted seeds and asked for no hand | 14 parts ran; then the final candidate was named, and I stopped it |
-| `everything` at every part, in the same way | plays since 18:05 UTC; what it says comes here. The night's practice does the same on all machines, with the real files |
+| `everything` at every part, in the same way | plays since 18:07 UTC; what it says comes here. The night's practice does the same on all machines, with the real files |
 
 Those tries found two gaps that made-up files couldn't show: the kit didn't know `adviser-many=`, and it took `lean-least=` for one round alone as a mistake.
 

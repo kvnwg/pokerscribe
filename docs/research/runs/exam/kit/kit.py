@@ -765,6 +765,11 @@ def door(cfg, part, bins, threads):
         raise B.Crashed(f"{part['name']} doesn't open with the counted seeds: " + (out.stderr[-300:].strip() or "it dealt a hand, though it was asked for none"))
 
 
+def try_folder(cfg):
+    """A new one after every change of the settings: rows that were begun otherwise are refused, and a try is quickly done again."""
+    return "try-" + hashlib.sha256(json.dumps([tried(cfg), K.made_by(cfg)], sort_keys=True).encode()).hexdigest()[:8]
+
+
 def try_all(cfg, every=False):
     """A few practice hands, both bots word for word, by the engine that lies here. Seven parts show that it knows every word, before seventeen machines begin; that every part can be played is shown by the practice of the
     night. ``every``: all parts here, and each is opened with the counted seeds too."""
@@ -966,7 +971,7 @@ def main(what="", *rest):
             sys.exit("still open: the seeds")
         right(cfg)
         cfg = with_stand_ins(cfg)
-        os.environ.update(PRACTICE="1", W=os.path.join(K.work(), "try-" + hashlib.sha256(json.dumps(tried(cfg), sort_keys=True).encode()).hexdigest()[:8]))
+        os.environ.update(PRACTICE="1", W=os.path.join(K.work(), try_folder(cfg)))
         os.makedirs(K.work(), exist_ok=True)
         older_cards()
         left = try_all(cfg, bool(rest))

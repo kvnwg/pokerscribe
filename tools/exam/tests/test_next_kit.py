@@ -357,6 +357,15 @@ def test_a_try_may_have_stand_ins_and_says_so(said, tmp_path, monkeypatch, capsy
             X.with_stand_ins(cfg)
 
 
+def test_a_try_after_changed_settings_has_a_folder_of_its_own(said, monkeypatch, tmp_path):
+    """The first real try of everything stopped at its first part: the short one before it had left rows that were begun with other leads, and no row is carried on with other settings than it was begun with."""
+    cfg = on(said)
+    at = X.try_folder(cfg)
+    assert X.try_folder(json.loads(json.dumps(cfg))) == at
+    others = {**cfg, "speed": {"8": 0.5}}, {**cfg, "session": cfg["session"] + 1}, {**cfg, "stand-ins": ["near"]}
+    assert len({at, *map(X.try_folder, others)}) == 4 and all(X.tried(x) == X.tried(cfg) for x in others)
+
+
 def lists(n, **more):
     return {j: {"machine": j, "at": 99_990.0, "playing": None, "died": [], "cannot": [], "done": [], **more.get(f"m{j}", {})} for j in range(1, n + 1)}
 
