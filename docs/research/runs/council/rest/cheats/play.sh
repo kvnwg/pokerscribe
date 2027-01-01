@@ -1,6 +1,6 @@
 #!/bin/bash
 # play.sh [NAME...]: the cheats that we know at the forms NAME (../CHEATS.md), $0, lab files only. The same line goes on after a stop; a form named later joins on the same cards. `both` comes first, the others are held against it.
-# TO (24): rounds, more of them only for an error that is too large (../CHEATS.md). FILES: the folder with the two lab files and their card groups; BIN: the folder with calm, fill, lone and search (calm.patch, back.patch, fcpa6.patch, each alone on this commit's engine); OUT: where the rows go; AT: how many pieces at a time.
+# TO (24) rounds, and COSTUME (8) pieces of the striker in costume: more only for an error that is too large (../CHEATS.md). FILES: the folder with the two lab files and their card groups; BIN: the folder with calm, fill, lone and search (calm.patch, back.patch, fcpa6.patch, each alone on this commit's engine); OUT: where the rows go; AT: how many pieces at a time.
 S=${FILES:?the folder of the lab}; export BIN=${BIN:?the programs} S; mkdir -p "${OUT:?a folder for the rows}"; cd "$OUT" || exit 1
 export OURS="$S/lab/mwi-1.bps?tables=$S/lab/k60&read=never-all-in+near-all-in" x="$S/lab2/lean-1.bps?tables=$S/lab2/k30&read=never-all-in+near-all-in&map=1"
 # The council of our best bot to the letter (exam/told/FROZEN_NEXT.md), and what the cheat takes it for in the play-outs that price our moves: the same without its plan. Each form adds its words to both.
@@ -19,8 +19,10 @@ one() { read -r job form first <<< "$1"; w=$(words "$form") || exit 255; o=$job-
   esac > "$o/said.txt" 2>&1 < /dev/null; e=$?; [ $e = 0 ] && touch "$o/done"; echo "$(date -u +%T) $o $e" >> steps.txt; }
 export -f words one
 forms=("$@"); [ "${1:-}" = both ] && [ $# -ge 2 ] || { echo "both first, and another form"; exit 1; }
-for ((r = ${FROM:-0}; r < ${TO:-24}; r++)); do for form in "${forms[@]}"; do
-  echo "calm $form $((4 * r))"; echo "newname $form $((4 * r))"; [ $r -ge 8 ] || echo "costume $form $((2 * r))"; [ $r -ge 4 ] || echo "fcpa6 $form $((250 * r))"
+n=${TO:-24} c=${COSTUME:-8}
+for ((r = 0; r < (n > c ? n : c); r++)); do for form in "${forms[@]}"; do
+  [ $r -ge $c ] || echo "costume $form $((2 * r))"; [ $r -ge 4 ] || echo "fcpa6 $form $((250 * r))"; [ $r -lt $n ] || continue
+  echo "calm $form $((4 * r))"; echo "newname $form $((4 * r))"
   [ "$form" = both ] || for k in 0 1; do echo "strike $form $((4 * r + 2 * k))"; done
 done; done | xargs -P "${AT:-4}" -I{} bash -c 'one "{}"'
 echo "$(date -u +%T) end: ${forms[*]}" >> steps.txt

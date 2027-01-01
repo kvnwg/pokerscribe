@@ -1,4 +1,4 @@
-"""The one reading of ../CHEATS.md: python3 -I read.py errors|read FOLDER FORM [ROUNDS], where FOLDER holds play.sh's pieces or a pack of them (rows.tar.xz). Standard library only.
+"""The one reading of ../CHEATS.md: python3 -I read.py errors|read FOLDER FORM [ROUNDS [PIECES OF THE STRIKER IN COSTUME]], where FOLDER holds play.sh's pieces or a pack of them (rows.tar.xz). Standard library only.
 errors: how large the errors of the differences are and nothing else, while it plays. read: once, when every piece is there. What a cheat keeps, in bb/100 of an evening, and how much more from FORM than from `both` on the same cards."""
 import csv, glob, math, os, sys, tarfile, tempfile
 from collections import defaultdict
@@ -7,13 +7,15 @@ from statistics import mean, stdev
 MIDDLE, UPPER, STRIKES = 5.0, 7.5, 77          # the bars of ../../alone/told_cheat/dice/README.md, and its strikes in an evening of 300 hands at the lock of `next`
 # What each keeps at `both` by the pages so far, its error, and how many errors the upper figure takes (dice/README.md, the dearer stranger; the new name at today's bot: latecomers/README.md, section 4).
 JOBS = {"calm": ("the calm one in costume", 2.2, 2.1, 1), "costume": ("the striker in costume", -2.1, 0.7, 1), "newname": ("a new name after every strike", 1.9, 1.7, 1), "strike": ("the dearest strike", -1.8, 4.23, 1.96)}
-PIECES = {"calm": (1, 4), "costume": (1 / 3, 2), "newname": (1, 4), "strike": (2, 2), "fcpa6": (1 / 6, 250)}      # pieces a round, and what a piece holds
+PIECES = {"calm": (1, 4), "costume": (0, 2), "newname": (1, 4), "strike": (2, 2), "fcpa6": (1 / 6, 250)}      # pieces a round, and what a piece holds
 
 
 def count(job, rounds):
-    """More rounds than 24 bring no more of the striker in costume and of fcpa6"""
+    """`rounds` is the calm one's, the new name's and the strike's; the striker in costume has pieces of his own number (COSTUME of play.sh), and fcpa6 always four"""
     share = PIECES[job][0]
-    return round((rounds if share >= 1 else min(rounds, 24)) * share)
+    return COSTUME if job == "costume" else round((rounds if share >= 1 else min(rounds, 24)) * share)
+
+COSTUME = 8
 
 def rows(path):
     with open(path) as f:
@@ -74,7 +76,9 @@ def line(job, more):
     (d, e), m = more, known + more[0]
     return m, m + times * math.hypot(error, e)
 
-def main(what, folder, form, rounds=24):
+def main(what, folder, form, rounds=24, costume=8):
+    global COSTUME
+    COSTUME = int(costume)
     got, fc, missing = gather(folder, form, int(rounds))
     if what == "errors":
         return print("; ".join(f"{job}: {len(x)}, error {est([b - a for a, b in x])[1]:.1f}" for job, x in got.items()), f"; {len(missing)} pieces missing")

@@ -13,7 +13,7 @@ spec.loader.exec_module(C)
 def make(folder, more, other=False, rounds=6):
     """Every piece of both and each. `more`: blinds a hand that the form gives more than both"""
     for job, (pieces, size) in C.PIECES.items():
-        for k in range(round(rounds * pieces)):
+        for k in range(2 if job == "costume" else round(rounds * pieces)):
             for f in ["each"] if job == "strike" else ["both", "each"]:
                 d = folder / f"{job}-{f}-{k * size}"
                 d.mkdir()
@@ -34,29 +34,30 @@ def make(folder, more, other=False, rounds=6):
 def test_nothing_is_shown_before_all_pieces_are_there(tmp_path, capsys):
     make(tmp_path, 0.0)
     (tmp_path / "newname-each-8" / "done").unlink()
-    C.main("read", str(tmp_path), "each", 6)
+    C.main("read", str(tmp_path), "each", 6, 2)
     assert capsys.readouterr().out.startswith("NOT YET: 1 pieces are missing, newname-each-8")
-    C.main("errors", str(tmp_path), "each", 6)
+    C.main("errors", str(tmp_path), "each", 6, 2)
     out = capsys.readouterr().out
     assert "calm: 24, error 0.0" in out and "+" not in out
 
 
 def test_the_differences_are_taken_on_the_same_cards(tmp_path, capsys):
     make(tmp_path, 0.01)
+    C.COSTUME = 2
     got, fc, missing = C.gather(str(tmp_path), "each", 6)
     assert not missing and len(got["calm"]) == len(got["newname"]) == len(got["strike"]) == 24 and len(got["costume"]) == 4
     more = {job: C.est([b - a for a, b in x]) for job, x in got.items()}
     # Half of the calm one's hands have no figure of his: they count as nothing.
     assert more["calm"] == pytest.approx((0.5, 0), abs=1e-9) and more["costume"] == pytest.approx((1.0, 0), abs=1e-9)
     assert more["strike"][0] == pytest.approx(0.01 * 77 / 3)
-    C.main("read", str(tmp_path), "each", 6)
+    C.main("read", str(tmp_path), "each", 6, 2)
     out = capsys.readouterr().out
     assert "one and the same bot" in out and "each: HOLDS" in out
 
 
 def test_a_form_that_gives_more_breaks_a_bar_and_another_bot_is_said(tmp_path, capsys):
     make(tmp_path, 0.05, other=True)
-    C.main("read", str(tmp_path), "each", 6)
+    C.main("read", str(tmp_path), "each", 6, 2)
     out = capsys.readouterr().out
     assert "each: BREAKS" in out and "ANOTHER BOT" in out
 
