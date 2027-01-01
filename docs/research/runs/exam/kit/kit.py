@@ -107,6 +107,8 @@ def chosen(said, word=None):
     cfg = {**said, "two": {k: said[k] for k in ("base", "candidate")}, "base": "next", "candidate": "D", "pieces": said["candidate"]["words"]}
     for word, where in cfg["new words"].items():
         if word != "about":
+            where, _, more = where.partition(", ")
+            BY_ROUND.update([word] * (more == "by round"))
             place = {"council": "IN_THE_COUNCIL", "thinking": "IN_THE_THINKING", "front": "IN_FRONT"}[where]
             setattr(P, place, tuple(dict.fromkeys((*getattr(P, place), word))))
     mine = cfg["by case"].get(case_of(cfg), {}) if open_name(cfg, "base") != open_name(cfg, "candidate") else {}
@@ -129,17 +131,21 @@ def reads(cfg, who):
     return out
 
 
-_words_in = P.words_in
+_words_in, BY_ROUND = P.words_in, set()
 
 
 def words_in(line):
-    """As before, and lean-ends= may come once for each round that it names: lean-ends=files:flop lean-ends=on:turn."""
-    each = line.split()
-    rounds = [x for x in each if re.fullmatch(r"lean-ends=[a-z]+:[a-z]+", x)]
-    if len({x.split(":")[1] for x in rounds}) < len(rounds):
-        sys.exit("lean-ends= names a round twice")
-    plain = [x for x in each if x not in rounds]
-    _words_in(" ".join(plain + ["lean-ends=on"] * (bool(rounds) and not any(x.startswith("lean-ends=") for x in plain))))
+    """As before; and a word that says something "by round" (the settings) may come once for each round that it names: lean-ends=hand:flop lean-ends=hand:turn."""
+    each, plain, seen = line.split(), [], []
+    for x in each:
+        word, _, value = x.partition("=")
+        what = re.fullmatch(r"([a-z0-9.]+):((?:flop|turn|river)(?:\+(?:flop|turn|river))*)", value) if word in BY_ROUND else None
+        if not what:
+            plain.append(x)
+            continue
+        if twice := [r for r in what[2].split("+") if (word, r) in seen or seen.append((word, r))]:
+            sys.exit(f"{word}= names the {twice[0]} twice")
+    _words_in(" ".join(plain + [f"{w}=on" for w in sorted({w for w, _ in seen} - {x.partition("=")[0] for x in plain})]))
     return [tuple(x.split("=", 1)) for x in each]
 
 
@@ -680,9 +686,10 @@ def right(cfg):
     def code(*paths):
         return "".join(open(at, encoding="utf-8").read() for x in paths for at in sorted(glob.glob(os.path.join(K.ROOT, "engine/crates", x))))
     knows = {"thinking": code(*(f"search/src/{x}.rs" for x in ("over", "adviser", "lean"))), "council": code("council/src/*.rs"), "front": code("search/src/gears.rs", "search/src/both.rs")}
+    own = {x: code(f"search/src/{x}.rs") for x in ("adviser", "lean")}         # these two know their words by what comes after the -
     for word in sorted({w for x in cfg["two"].values() for w, _ in P.words_in(x["words"])}):
-        where = "council" if word in P.IN_THE_COUNCIL else "front" if word in P.IN_FRONT else "thinking"
-        if not any(f'"{x}"' in knows[where] or f'"{x}=' in knows[where] or f"`{x}=" in knows[where] for x in (word, re.sub(r"^(adviser|lean)-", "", word))):
+        where, (family, _, short) = "council" if word in P.IN_THE_COUNCIL else "front" if word in P.IN_FRONT else "thinking", word.partition("-")
+        if not any(x in knows[where] for x in (f'"{word}"', f'"{word}=', f"`{word}=")) and f'"{short}"' not in own.get(family, ""):
             sys.exit(f"the engine of this commit doesn't know {word}= in the {where}")
     for word in {x for who in cfg["two"] for x in reads(cfg, who)}:
         if f'"{word}"' not in code("blueprint/src/*.rs"):

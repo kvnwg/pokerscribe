@@ -135,7 +135,7 @@ def test_a_bot_that_somebody_types_whole(said):
         X.bots(on(said, bots={**said["bots"], "mine": {"name": typed.replace("FILE_near", "FILE_nobody")}}, candidate={"name": "mine", "strong": "mine", "weak": "mine", "words": ""}))
 
 
-NEXT = "lock=both deals=2 margin=0.7 lean=0.5 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-lost=out lean-ends=files book=page"
+NEXT = "lock=both deals=2 margin=0.7 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-blank=today lean-lost=out lean-least=0.05 lean-share=0.5:flop lean-ends=hand:flop lean-ends=hand:turn book=page"
 PAGE = {"page": {"at": "~/bots/five/page.book", "sha256": "0" * 64, "how": "comes through the manager"}}
 
 
@@ -144,7 +144,7 @@ def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
     cfg = on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT))
     b, p, at = X.bots(cfg), X.parts(cfg), X.K.place_of(cfg, "page")[0]
     council, thinking = b["both"].split("|over:")
-    assert "&lock=both" in council and council.startswith("both:hands=") and all(f"&{x}&" in f"{thinking.split('@')[0]}&" for x in ("lean-known=0", "lean-lost=out", "lean-ends=files", "lean-streets=flop+turn+river", f"book={at}"))
+    assert "&lock=both" in council and council.startswith("both:hands=") and all(f"&{x}&" in f"{thinking.split('@')[0]}&" for x in ("lean=0.75", "lean-known=0", "lean-blank=today", "lean-lost=out", "lean-least=0.05", "lean-share=0.5:flop", "lean-ends=hand:flop", "lean-ends=hand:turn", "lean-streets=flop+turn+river", f"book={at}"))
     assert b["both"].count(at) == 1 and at.endswith("/bots/five/page.book") and b["bare"].count(at) == 1          # a file, without cards
     assert X.case_of(cfg) == "both" and X.books(cfg) == ["page"] and X.advisers(cfg) == ["near", "elder", "other", "coarse"]
     for x in p.values():
@@ -154,10 +154,11 @@ def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
     assert "page" in X.needs(cfg, p["fcpa6"]) and "page" in X.needs(cfg, p["formula-1"]) and "page" not in X.needs(cfg, p["check-bad"])
     alone = on(said, files={**said["files"], **PAGE}, candidate=who(said, "book=page"))
     assert X.case_of(alone) == "b" and X.bots(alone)["both"].replace(f"&book={at}", "") == X.bots(alone)["rival"]
-    # lean-ends= may come once for each round that it names, and nothing else gets a colon by that.
-    each = X.bots(on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT.replace("lean-ends=files", "lean-ends=files:flop lean-ends=on:turn"))))["both"]
-    assert each == b["both"].replace("&lean-ends=files", "&lean-ends=files:flop&lean-ends=on:turn")
-    for wrong, why in (("lean-ends=files:flop lean-ends=on:flop", "names a round twice"), ("lean-ends=files lean-ends=on", "stands twice"), ("lean-lost=out:flop", "a sign that would end"), ("lean-ends=files:flop&x=1", "a sign that would end")):
+    # Two words may come once for each round that they name, and nothing else gets a colon by that.
+    each = X.bots(on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT.replace("lean-ends=hand:flop lean-ends=hand:turn", "lean-ends=on"))))["both"]
+    assert each == b["both"].replace("&lean-ends=hand:flop&lean-ends=hand:turn", "&lean-ends=on")
+    for wrong, why in (("lean-ends=files:flop lean-ends=on:flop", "names the flop twice"), ("lean-share=0.5:flop+turn lean-share=0.9:turn", "names the turn twice"), ("lean-ends=files lean-ends=on", "stands twice"), ("lean-lost=out:flop", "a sign that would end"),
+                       ("lean-ends=files:flop&x=1", "a sign that would end"), ("lean-ends=hand:preflop", "a sign that would end"), ("lean-share=0.5:flop:turn", "a sign that would end")):
         with pytest.raises(SystemExit, match=why):
             X.bots(on(said, candidate=who(said, f"lean=0.5 {wrong}")))
     with pytest.raises(SystemExit, match="and no lean="):
@@ -173,7 +174,7 @@ def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
 
 def test_a_word_is_looked_for_where_it_belongs(said, tmp_path, monkeypatch):
     """The engine of a commit that hasn't got a word yet is found out before anybody starts: the same word elsewhere in it is no help."""
-    for x, text in (("search/src/over", '"book"'), ("search/src/seat6", ""), ("search/src/lean", '"known" "lost" "ends"'), ("council/src/agent", '"lock"'), ("blueprint/src/table_play", '"small-fifth"')):
+    for x, text in (("search/src/over", '"book" "lean"'), ("search/src/seat6", ""), ("search/src/lean", '"known" "lost" "ends"'), ("search/src/adviser", '"least"'), ("council/src/agent", '"lock"'), ("blueprint/src/table_play", '"small-fifth"')):
         os.makedirs(os.path.dirname(at := tmp_path / f"engine/crates/{x}.rs"), exist_ok=True)
         at.write_text(text)
     frozen = {x: {**y, "page": os.path.join(ROOT, KIT, y["page"])} for x, y in said["bots"].items() if x != "about"}
@@ -187,6 +188,9 @@ def test_a_word_is_looked_for_where_it_belongs(said, tmp_path, monkeypatch):
         with pytest.raises(SystemExit, match=f"the engine of this commit doesn't know {word}= in the {place}"):
             X.right(cfg("lock=both book=page"))
         (tmp_path / f"engine/crates/{at}.rs").write_text(text)
+    X.right(cfg("lean=0.5 lean-lost=out lean-ends=on:flop"))
+    with pytest.raises(SystemExit, match="doesn't know lean-least= in the thinking"):        # the adviser has a word least
+        X.right(cfg("lean=0.5 lean-least=0.05"))
     with pytest.raises(SystemExit, match="can't read a file with big-between"):
         X.right(cfg("lock=both book=page", "big-between"))
 
@@ -536,9 +540,14 @@ def test_it_doesnt_close_where_a_bot_as_good_as_the_base_would_be_refused(said):
     some, any_ = X.S.refusals(design)
     assert max(p for _, _, p in some) <= 0.15 and any_ <= 0.25 and f"{any_:.0%} of the time at most" in words
     assert len(some) == len(X.design_of(cfg)["limits"]) == 12 and all(f"| {name} |" in page for name, _, _ in some)
+    design_ = design
     for cap in (270, 600):
         design, page, words = X.closing(on(said, level={**said["level"], "hours": cap}), noise)
         assert design is None and f"{cap} are allowed" in words and re.search(r"Most of them: five of formula 3\d\d,\d00 hands \(\d{3} core hours\)", words) and "the four strong tables" in page and "five of amateur" in page
+    # What his own test before the exam asks for him is typed in as his sessions: he may get more, never less.
+    assert X.design_of(cfg)["tables"]["fcpa6"]["once"] == 5000 < design_["tables"]["fcpa6"]["once"] < 12500
+    floor, _, _ = X.closing(on(said, sessions={**said["sessions"], "fcpa6": 12500}), noise)
+    assert floor["tables"]["fcpa6"]["once"] == 12500 and X.S.refusals(floor)[1] <= 0.25
     loud = X.closing(cfg, {"noise": {**TONIGHT, "fcpa6": 200.0}, "seconds": {}})
     assert loud[0] is None and re.search(r"Most of them: fcpa6, more than from the base [\d,]+ hands", loud[2])
     old = X.design_of(on(said, sessions={**said["sessions"], "fcpa6": 1000}, **{"by case": {**said["by case"], "both": {**said["by case"]["both"], "noise": {**said["by case"]["both"]["noise"], **TONIGHT}}}}))
