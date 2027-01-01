@@ -160,6 +160,20 @@ Wild or tame matters little. 45% of the people are never over 10 + 0.1; the tent
 
 **For the owner,** beside the prices in [README.md](README.md): `gut` is no reason against 10 + 0.15. But if the lock is ever looked at again, the plan's lock is where the money is, and the question is whether it can let strangers in without the costume. Remedies A and C were to be read on that too, but they let the costume in (above), so they weren't.
 
+## By the way: what the lock on both doors would cost (15:37 UTC, no rule, nobody asked for it here)
+
+Main has a new word since noon, `lock=both` ([`../friends/README.md`](https://github.com/kvnwg/pokerscribe/blob/main/docs/research/runs/council/alone/told_cheat/friends/README.md), off): whoever none of our kinds explains finds the untold door shut as well. Its price is being measured on the real file with a rule of its own. These rows have it already for the lab's file: a hand over 10 + 0.2 is then our file's to the end, so our file plays on in the prices, as it should (`tighter.py both`). What it costs **more than the same council without the word,** bb/100:
+
+| | today's bot | the exam's new form |
+|---|---:|---:|
+| `formula`, `amateur`, `learned` | +0.03 ± 0.02, +0.3 ± 0.5, +2.5 ± 0.8 | +0.2 ± 0.1, +0.4 ± 0.2, +1.5 ± 0.4 |
+| **the three kinds** | +1.0 ± 0.3 | +0.7 ± 0.2 |
+| **five of the open folk** | **+10.9 ± 2.6** | **+10.6 ± 1.8** |
+| **five `gut`** | **+66.9 ± 9.3**, on top of the 68 that today's line takes | not played |
+| one `gut`, one of the folk among strangers | +2.2 ± 1.0, 0.0 ± 0.1 | not played |
+
+So it is cheap at the exam's three kinds and dear at everybody else: it takes a fifth of what the new form wins over our file at the folk, and with it only about a seventh of what could be won at five `gut` is left. I read these after the question came up, without a rule set before; the test on the real file decides, not this.
+
 ## The rule
 
 **A remedy is worth building** if, on these equal terms,

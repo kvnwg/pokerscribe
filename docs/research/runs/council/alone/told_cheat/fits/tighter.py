@@ -1,4 +1,4 @@
-"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors] | gut GUT [EVENINGS|errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors] | gut GUT [EVENINGS|errors] | both ROWS...: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
 
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
 sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/COSTUME/LINE/second/PASS/told, COSTUME plain or saver.
@@ -258,5 +258,20 @@ def gut(folder, evenings=64):
         print(f"{name}, at the worse of the two gut tables: " + ("costs little", "gut doesn't say", "GUT SPEAKS AGAINST IT")[max(word)])
 
 
+def both(*folders):
+    """What `lock=both` costs more than the same council without the word: whoever is over the line finds the untold door shut too, so the hand is our file's to the end and the file plays on in the prices. At `gut` the chair has no lock, so what today's line takes already goes off."""
+    for folder in folders:
+        names = sorted({p.name[:-11].rsplit("-", 1)[0] for p in Path(folder).glob("*-starts.csv")}, key=lambda k: KINDS.index(k) if k in KINDS else 9)
+        parts = {}
+        for kind in names:
+            d = [rows_of(folder, p.name[:-11]) for p in sorted(Path(folder).glob(f"{kind}-*-starts.csv"))]
+            free = kind not in KINDS
+            x = np.array([100 / 300 * ((e[:, 1] * (e[:, 3] > TODAY)).sum() - takes(e, TODAY, TODAY).sum() if free else (e[:, 1] * ((e[:, 2] == 1) & (e[:, 3] > TODAY))).sum()) for e in d])
+            parts[kind] = x
+            print(f"{Path(folder).name} {kind}, {len(x)} evenings: lock=both costs {{:+.2f}} ± {{:.2f}}; decisions it shuts {np.mean(np.concatenate([(e[:, 2] == 1) & (e[:, 3] > TODAY) for e in d])):.1%}".format(*mean_of([x])))
+        if all(k in parts for k in KINDS[:3]):
+            print(f"{Path(folder).name} the three kinds {{:+.2f}} ± {{:.2f}}".format(*mean_of([parts[k] for k in KINDS[:3]])))
+
+
 if __name__ == "__main__":
-    {"costume": costume, "pick": pick, "sum": cheat, "live": cheat, "ours": ours, "braver": braver, "gut": gut}[sys.argv[1]](*sys.argv[2:])
+    {"costume": costume, "pick": pick, "sum": cheat, "live": cheat, "ours": ours, "braver": braver, "gut": gut, "both": both}[sys.argv[1]](*sys.argv[2:])
