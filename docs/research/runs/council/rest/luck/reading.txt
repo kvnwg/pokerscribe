@@ -1,0 +1,18 @@
+645 spots. By how much of 100 the error of a move's gain falls:
+1. the last bet:   9.4 ± 0.5 (566) DROP
+   by street: before the flop   6.0 ± 0.3 (322); flop   7.6 ± 0.6 (126); turn  13.0 ± 1.2 (74); river  39.0 ± 3.7 (44)
+   by table: formula   8.5 ± 0.8 (171); amateur   9.4 ± 0.8 (152); learned   8.7 ± 0.9 (134); folk  12.0 ± 1.3 (109)
+   one other in:  13.2 ± 0.9 (245)  more:   6.7 ± 0.4 (321)
+   with 96 deals:   9.9 ± 0.5 (586)  if the means were known exactly:  10.5 ± 0.5 (566)
+2. many boards:   9.9 ± 0.6 (566) DROP
+   by street: before the flop  16.3 ± 0.4 (322); flop   4.0 ± 1.7 (126); turn   0.3 ± 0.7 (74); river   0.0 ± 0.0 (44)
+   by table: formula  10.9 ± 0.7 (171); amateur   8.6 ± 1.3 (152); learned  11.3 ± 1.0 (134); folk   8.7 ± 1.5 (109)
+   one other in:   4.0 ± 1.0 (245)  more:  14.7 ± 0.4 (321)
+   with 96 deals:  10.2 ± 0.6 (586)  if the means were known exactly:   9.9 ± 0.6 (566)
+3. both, and the simple plans:  23.0 ± 0.7 (566) IN BETWEEN
+   by street: before the flop  23.8 ± 0.5 (322); flop  14.4 ± 1.6 (126); turn  20.2 ± 1.6 (74); river  55.6 ± 2.6 (44)
+   by table: formula  21.3 ± 0.9 (171); amateur  22.3 ± 1.4 (152); learned  22.4 ± 1.1 (134); folk  27.7 ± 2.0 (109)
+   one other in:  21.8 ± 1.3 (245)  more:  24.0 ± 0.6 (321)
+   with 96 deals:  22.9 ± 0.7 (586)  if the means were known exactly:  24.7 ± 0.7 (566)
+ms a spot, all kinds: 2,000 last bets 28; 2,000 deals of the simple plans 44, with 40 boards 72; of the dear plan 3795
+in errors, must be near 0 and 1: last bets mean -0.02, spread 0.98, 27131; many boards mean -0.02, spread 1.01, 6277
