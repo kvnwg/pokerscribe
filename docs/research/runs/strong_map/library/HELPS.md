@@ -48,4 +48,6 @@ Each figure is a form less **a** on the same decisions, bb/100 over all hands, t
 
 ## Where it stands
 
-- **`small` isn't on this container** (sha256 ae30338d...). `second` and the four came from the private store and are the right ones by their sha256. Everything that doesn't need `small` goes ahead; its table is played when the file is here.
+- **All files are here** and are the right ones by their sha256: `small` since 03:19 UTC, `second` and the four before it. The missing card groups are being built.
+- **The programs:** [`helps.sh`](helps.sh) plays the rows (the manager's two scripts with other files, forms, tables and seeds), [`helps_read.py`](helps_read.py) reads them by the rule above. On made-up rows it finds a lead that was put in, and on rows of five files it says the same as the manager's `before_read.py` to the last digit. [`spread.sh`](spread.sh) and [`spread_read.py`](spread_read.py) settle which two files are in d.
+- Next: the card groups, the spread, then practice hands for the errors, then the first counted hand.
