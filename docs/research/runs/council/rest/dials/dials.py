@@ -23,13 +23,13 @@ COUNCIL = 'salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=n
 PLAN, TOLD, BASE = 'ahead=12:2&trust=10:0.2', 'shared=off', 'deals=2&margin=0.7'
 SINGLES = ('margin=1', 'margin=0.5', 'margin=0.35', 'hedge=0', 'hedge=0.15', 'door=0.01', 'fits=10:0.3', 'rise=0.01',
            'say=G:2', 'say=G:0.5', 'say=T:2', 'say=T:0.5', 'say=D:2', 'say=D:0.5', 'say=R:2', 'say=R:0.5')
-CROSSED = ()                                             # the three best thin dials of the lab's proof, README.md
-CROSSES = tuple('&'.join(x for i, x in enumerate(CROSSED) if n >> i & 1) for n in (3, 5, 6, 7)) if CROSSED else ()
+CROSSED = ('margin=0.35', 'hedge=0', 'door=0.01')         # the three best dials of the lab's proof, each at its best value (README.md)
+CROSSES = tuple('&'.join(x for i, x in enumerate(CROSSED) if n >> i & 1) for n in (3, 5, 6, 7))
 FORMS = SINGLES + CROSSES
 PEOPLE = {'formula': 1316651, 'amateur': 1316651, 'learned': 1316651, 'folk': 1317853, 'gut': 1323251}
-FIRST = {'cards': 1323241, 'number': 9000, 'rounds': 100}      # the first look
-AGAIN = {'cards': 1323246, 'number': 9500, 'rounds': 60}       # the winners' second look
-SECONDS = {'formula': 600, 'amateur': 600, 'learned': 600, 'folk': 600, 'gut': 600}      # of a core for an evening
+FIRST = {'cards': 1323241, 'number': 9000, 'rounds': 110}      # the first look
+AGAIN = {'cards': 1323246, 'number': 9500, 'rounds': 70}       # the winners' second look
+SECONDS = {'formula': 470, 'amateur': 430, 'learned': 370, 'folk': 400, 'gut': 180}      # of a core for an evening: the lab's with 100 deals a price, and a third more for the bigger file
 HANDS, DEALS = int(os.environ.get('HANDS', 300)), int(os.environ.get('DEALS', 100))
 PRACTICE = {'cards': 1323279, 'people': 1323280, 'hands': 12, 'deals': 20}
 KNOWN = (-4.80, 0.52)      # `margin=1` under this base bot on the real file: MORE_DICE_REAL.md
@@ -43,6 +43,7 @@ LOOSER = ('margin=0.5', 'margin=0.35', 'hedge=0', 'hedge=0.15', 'door=0.01', 'fi
 
 second = tuple(os.environ.get('SECOND', '').split())
 LOOK = dict(AGAIN if second else FIRST)
+PART = 0.67 if second else 1      # of those seconds: fewer forms, fewer moves to price
 LOOK['rounds'] = int(os.environ.get('ROUNDS', LOOK['rounds']))      # the lab's tries play fewer
 forms = second or FORMS
 
@@ -56,7 +57,7 @@ def share(m, n):
     load, mine = [0.0] * n, []
     for t, number in evenings():
         k = min(range(n), key=lambda i: (load[i], i))
-        load[k] += SECONDS[t]
+        load[k] += PART * SECONDS[t]
         if k == m - 1:
             mine.append((t, number))
     return mine, load
@@ -167,13 +168,22 @@ def parts(form):
     return form.split('&')
 
 
-def choose(won, by, got):
-    """Of those that hold again the one that wins most at the weak kinds; a cross only if it is also 2 errors ahead of each form that holds and is a part of it."""
+def worth_it(won, got):
+    """Those of `won` in their order, but a cross only if it is also 2 errors ahead of each other winner that is a part of it."""
     def ahead(form, other):
         x = figures(got, form, other)['weak']
         return x[0] >= 2 * x[1]
-    fair = [f for f in won if all(ahead(f, g) for g in won if set(parts(g)) < set(parts(f)))]
-    return max(fair, key=lambda f: by[f]['weak'][0]) if fair else None
+    return [f for f in won if all(ahead(f, g) for g in won if set(parts(g)) < set(parts(f)))]
+
+
+def asked_again(won, got):
+    """The second look: the best of `won`, its parts that won by themselves, then the next best until there are four; and the best margin crossed with the best hedge, if that cross wasn't asked yet."""
+    fair = worth_it(won, got)
+    out = fair[:1] + [g for g in won if fair and g in parts(fair[0]) and g != fair[0]]
+    out += [f for f in fair if f not in out][:max(0, 4 - len(out))]
+    best = [next((f for f in won if f.startswith(x) and '&' not in f), None) for x in ('margin=', 'hedge=')]
+    cross = '&'.join(best) if all(best) else None
+    return out + ([cross] if cross and cross not in forms else [])
 
 
 def say(p):
@@ -200,13 +210,15 @@ def read(folder):
         other = [sum(e[2][i][k] for (t, _), e in got.items() if t in WEAK) for k in (0, 1)]
         deals = math.sqrt(sum(sum(e[1][i] for (t, _), e in got.items() if t == w) / LOOK['rounds'] ** 2 for w in WEAK)) / 3
         print(f'{f:<34}' + ''.join(f'{say(by[f][t]):>15}' for t in names) + f'   {100 * other[1] / max(1, other[0]):4.1f}%, {deals:.2f}')
-    won = [f for f in sorted(forms, key=lambda f: -by[f]['weak'][0]) if holds(by[f], errors)]
+    won = [f for f in sorted(forms, key=lambda f: -by[f]['weak'][0]) if holds(by[f], errors)]      # the best first
     print(f'\n{"HOLD AGAIN" if second else "GO ON to the second look"}: ' + (', '.join(won) or 'none'))
     for f in won:
         for x in unsafe(f):
             print(f'  {f} loosens the safety: {x}')
     if second and won:
-        print('TO THE EXAM: ' + str(choose(won, by, got)))
+        print('TO THE EXAM: ' + worth_it(won, got)[0])      # a single form is always there, or a cross without one
+    elif won:
+        print(f'The words for the second look: SECOND={"~~".join(asked_again(won, got))}')
     counts = [sum(e[3][k] for e in got.values()) for k in range(3)]
     n = sum(e[2][0][0] for e in got.values())
     print(f'\nOdd ranges: {counts[0]}. {n / len(got):.0f} open decisions an evening, {counts[1] / max(1, n):.0f} ms for the play-outs and {counts[2] / max(1, n):.0f} ms for the prices at each')
