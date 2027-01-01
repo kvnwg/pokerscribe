@@ -179,3 +179,17 @@ If 1 or 2 fails, the figure for today's bot isn't read before the reason is foun
 **Paused again at 03:12 UTC** with one block of its first check played and nothing read: the manager's next question goes first ([`HELPS.md`](../../strong_map/library/HELPS.md)). The rule stays as it is.
 
 **Goes on since 1 January 2027, 08:17 UTC:** that question is answered. The rule is unchanged, nothing has been read, and the block that was played counts. All of it is there at about 15:30 UTC.
+
+**The ruler passes its check (read once at 13:09 UTC, when its last block was there).** Its bot is the one of 30 December; bb/100 that the new book is ahead of the old one, one of it among five `formula`:
+
+| | Sessions | New less old |
+| --- | ---: | ---: |
+| 1. The same bot with other dice: has to be 0 | 120 | -0.41 ± 0.86 |
+| 2. The old book moves, the new one plays on | 300 | -2.52 ± 0.77 |
+| The other way round | 300 | -2.06 ± 0.73 |
+| One less the other, the same sessions: has to be 0 | 300 | -0.46 ± 0.89 |
+| *Both ways together* | 300 | *-2.29 ± 0.60* |
+
+Both lie within 2.5 errors of 0, in fact within 0.6. And it finds what whole hands had found (-3.06 ± 0.96 for the whole bots, -2.43 ± 0.82 for the council alone up to the flop). Where the council is shut for both nothing is lost (-0.24 ± 0.23 and +0.07 ± 0.21); the loss sits where it is open, most of it before the flop (-2.28 ± 0.44 and -1.40 ± 0.45).
+
+**So today's bot may be read.** Its 240 sessions have been running since 13:08 UTC; nothing of them has been looked at.
