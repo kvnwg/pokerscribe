@@ -1,19 +1,19 @@
 """After the one reading of ../LEANING.md; no rule hangs on it. Which part of the books in the mix, s books + (1 - s) thinking, foretells the river moves best?
-python3 -B leaning_mix.py OUT"""
+python3 -B leaning_mix.py OUT [turn]"""
 import json
 import math
 import os
 import sys
 
-from leaning import NAMES, RIVER, mark
+from leaning import NAMES, RIVER, TURN, mark
 
 
-def moves(path):
-    """Every river move in a pot of two: (session, side, kind, the chances by each file, by the thinking)."""
+def moves(path, asked):
+    """Every move on the street that is asked in a pot of two: (session, side, kind, the chances by each file, by the thinking)."""
     for line in open(path):
         session = json.loads(line)
         for _, street, side, kind, _, chances, left, _ in session["moves"]:
-            if street == RIVER and left == 2:
+            if street == asked and left == 2:
                 yield session["session"], side, kind, chances[:-1], chances[-1]
 
 
@@ -37,9 +37,9 @@ def line(name, x):
     return f"{name}: {len(x)} moves, best part {best(x):.2f} ± {error:.2f}; marks at 0, 0.5, 0.65, 0.75, 1: " + ", ".join(f"{at(s):.4f}" for s in (0, 0.5, 0.65, 0.75, 1))
 
 
-def main(folder):
+def main(folder, asked):
     for t in ("real", "outside", "second", "small", "thinks"):
-        rows = list(moves(os.path.join(folder, t + ".jsonl")))
+        rows = list(moves(os.path.join(folder, t + ".jsonl"), asked))
         sides = [("Pluribus", [0]), ("the five professionals", [1]), ("all real players", [0, 1])] if t == "real" else [(t, [1])]
         for who, which in sides:
             for what, pick in (("five books", lambda f: [sum(x[k] for x in f) / len(NAMES) for k in range(3)]), ("our own alone", lambda f: f[0])):
@@ -47,4 +47,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], TURN if "turn" in sys.argv[2:] else RIVER)
