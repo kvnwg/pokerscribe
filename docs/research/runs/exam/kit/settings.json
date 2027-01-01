@@ -51,6 +51,7 @@
  "awake": false,
  "tries before": ["`next`, 31 December 2026: passed (../told/RESULTS.md)"],
  "judging": {"deals": 1323401, "players": [1316746, 1316747]},
+ "seeds spent": [],
  "later": ["tries before", "two about", "noise", "seconds", "tried", "by case"],
  "tried": null
 }

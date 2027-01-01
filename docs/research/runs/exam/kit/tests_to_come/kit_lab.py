@@ -67,7 +67,7 @@ def closed(folder, change):
     """The kit's programs as they lie here, committed or not, in a repository of their own, and settings that the kit itself has tried and closed. Made once for the same ``change``."""
     if (key := json.dumps(change, sort_keys=True)) in _made:
         return _made[key]
-    seed, home, env = os.path.join(folder, "seed"), os.path.join(folder, "home"), {**ENV, "SETTINGS": os.path.join(folder, "settings.json"), "HOME": os.path.join(folder, "home"), "W": os.path.join(folder, "home", "w"), "BIN": os.path.join(folder, "bin"), "PAUSE": "1"}
+    seed, home, env = os.path.join(folder, "seed"), os.path.join(folder, "home"), {**ENV, "SETTINGS": os.path.join(folder, "settings.json"), "HOME": os.path.join(folder, "home"), "KIT_W": os.path.join(folder, "home", "w"), "BIN": os.path.join(folder, "bin"), "PAUSE": "1"}
     tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "docs/research/runs/exam", "engine/crates/search/src", "engine/crates/council/src", "engine/crates/exam/src"], capture_output=True, text=True).stdout.split("\n")
     for x in TAKEN + [x for x in tracked if x.startswith("engine/") or x.startswith("docs/") and x.count("/") < 8 and x.endswith((".py", ".sh", ".json", ".md")) and os.path.getsize(os.path.join(ROOT, x)) < 200_000]:
         os.makedirs(os.path.dirname(to := os.path.join(seed, x)), exist_ok=True)
@@ -93,7 +93,7 @@ def programs(folder, fake):
     write(os.path.join(folder, "fake.json"), {"leads": {}, "noise": {}, "seconds": {}, "sleep": 0.1, **fake})
 
 
-ENV = {**{k: v for k, v in os.environ.items() if k not in ("PRACTICE", "SMALL", "SETTINGS", "W", "BIN", "BRANCH", "BRANCHES", "MACHINE", "COMMIT", "REMOTE", "WHERE", "EXAM", "N", "T")},
+ENV = {**{k: v for k, v in os.environ.items() if k not in ("PRACTICE", "SMALL", "SETTINGS", "W", "KIT_W", "BIN", "BRANCH", "BRANCHES", "MACHINE", "COMMIT", "REMOTE", "WHERE", "EXAM", "N", "T")},
        "GIT_AUTHOR_NAME": "lab", "GIT_AUTHOR_EMAIL": "lab@lab", "GIT_COMMITTER_NAME": "lab", "GIT_COMMITTER_EMAIL": "lab@lab", "GIT_CONFIG_GLOBAL": "/dev/null"}
 WORDS_OF_THE_LINE = {"PRACTICE": "1", "PAUSE": "0.3", "EVERY": "3", "LATE": "4", "DEAD": "12", "PATIENCE": "5"}
 
@@ -116,7 +116,7 @@ class Lab:
         return os.path.join(self.folder, f"home-{j}")
 
     def machine(self, j):
-        return {**self.env, "HOME": self.home(j), "W": os.path.join(self.home(j), "w"), "MACHINE": f"{j}/{self.n}", "BRANCH": self.branches[j - 1], "COMMIT": self.at, "REMOTE": "origin"}
+        return {**self.env, "HOME": self.home(j), "KIT_W": os.path.join(self.home(j), "w"), "MACHINE": f"{j}/{self.n}", "BRANCH": self.branches[j - 1], "COMMIT": self.at, "REMOTE": "origin"}
 
     def checkout(self, j):
         """Machine j's own: a home with its files, and a checkout of the exam's commit."""
@@ -146,10 +146,34 @@ class Lab:
 
     def file(self, j, name):
         """A file of machine j's branch, or nothing."""
-        return subprocess.run(["git", "-C", self.bare, "show", f"refs/heads/{self.branches[j - 1]}:{KIT}/rows/lab-practice/{name}"], capture_output=True, text=True).stdout
+        return self.git("show", f"refs/heads/{self.branches[j - 1]}:{KIT}/rows/lab-practice/{name}")
+
+    def git(self, *what, **env):
+        return subprocess.run(["git", "-C", self.bare, *what], capture_output=True, text=True, env={**ENV, **env}).stdout
 
     def heads(self, j):
-        return subprocess.run(["git", "-C", self.bare, "log", "--format=%s", f"{self.at}..refs/heads/{self.branches[j - 1]}"], capture_output=True, text=True).stdout.splitlines()
+        return self.git("log", "--format=%s", f"{self.at}..refs/heads/{self.branches[j - 1]}").splitlines()
+
+    def branch(self, name, files):
+        """A branch with these files and nothing else."""
+        index = {"GIT_INDEX_FILE": os.path.join(self.folder, "index-of-the-list")}
+        for path, text in files.items():
+            blob = subprocess.run(["git", "-C", self.bare, "hash-object", "-w", "--stdin"], input=text, capture_output=True, text=True, check=True).stdout.strip()
+            self.git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", **index)
+        self.git("update-ref", f"refs/heads/{name}", self.git("commit-tree", self.git("write-tree", **index).strip(), "-m", name).strip())
+
+    def queue(self, j, its_list):
+        """The machines' queue on machine j, working off this list."""
+        tree = self.checkout(j)
+        sh("git", "-C", tree, "fetch", "-q", "origin", its_list)
+        self.git("update-ref", f"refs/heads/{self.branches[j - 1]}", self.at)            # a machine's own branch is there before its first job
+        with open(at := os.path.join(self.folder, f"queue-{j}.sh"), "w") as f:
+            f.write(sh("git", "-C", tree, "show", "FETCH_HEAD:docs/research/runs/queue/queue.sh") + "\n")
+        env = {k: v for k, v in self.machine(j).items() if k not in ("KIT_W", "COMMIT", "BRANCHES", "PRACTICE", "EVERY")}
+        sh("bash", at, cwd=tree, env={**env, "MACHINE": str(j), "LIST": its_list, "PAUSE": "0.5"})
+
+    def kit(self, j, *what, **more):
+        return subprocess.run([sys.executable, "-B", os.path.join(self.folder, f"tree-{j}", KIT, "kit.py"), *what], capture_output=True, text=True, env={**self.machine(j), **more})
 
     def state(self):
         """The newest word of any collector."""
@@ -168,12 +192,13 @@ class Lab:
         self.until(lambda: all("ALL ITS ROWS ARE THERE" in self.play(j, "look") for j in machines or range(1, self.n + 1)), seconds)
 
     def last(self, j=1):
-        return subprocess.run([sys.executable, "-B", os.path.join(self.folder, f"tree-{j}", KIT, "kit.py"), "last", *self.branches], capture_output=True, text=True, env={**self.machine(j), "W": os.path.join(self.folder, "reading")})
+        return self.kit(j, "last", *self.branches, KIT_W=os.path.join(self.folder, "reading"))
 
     def end(self):
         for j in range(1, self.n + 1):
-            try:
-                with open(os.path.join(self.home(j), "w", "pid")) as f:
-                    os.killpg(int(f.read()), signal.SIGKILL)
-            except (OSError, ValueError):
-                pass
+            for at in ("queue", "w", "exam-kit/lab"):
+                try:
+                    with open(os.path.join(self.home(j), at, "pid")) as f:
+                        os.killpg(int(f.read()), signal.SIGKILL)
+                except (OSError, ValueError):
+                    pass

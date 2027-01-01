@@ -481,12 +481,22 @@ def in_a_row(got, name):
 
 # --- before the first hand -----------------------------------------------------------------------------------------
 
+def spent(cfg):
+    """Which of its seeds have dealt an exam before: what the settings say, and every other exam's own settings."""
+    old = [cfg["seeds spent"]]
+    for path in glob.glob(os.path.join(HERE, "..", "*", "settings.json")):
+        if os.path.realpath(path) != os.path.join(HERE, "settings.json"):
+            old.append([x for x in ((read_json(path) or {}).get("judging") or {}).values()])
+    flat = lambda x: {y for z in x for y in flat(z)} if isinstance(x, list) else {x}
+    return sorted(flat(list((cfg["judging"] or {}).values())) & flat(old))
+
+
 def still_open(cfg):
     two, out = cfg["two"], []
     out += ["the exam's name (small letters, numbers and -)"] * (not re.fullmatch(r"[a-z0-9][a-z0-9-]*", cfg["exam"]) or cfg["exam"].endswith("-practice"))
     out += [f"the {who}'s name" for who in two if not two[who]["name"]]
     out += ["what the candidate has that the base hasn't"] * (open_name(cfg, "base") == open_name(cfg, "candidate"))
-    out += ["the seeds"] * (not cfg["judging"]) + ["the attackers' known figures against this base (README.md, \"Another base\")"] * (cfg["attackers of"] != two["base"])
+    out += ["the seeds"] * (not cfg["judging"]) + [f"other seeds: {', '.join(f'{x:,}' for x in spent(cfg))} dealt an exam before"] * bool(spent(cfg)) + ["the attackers' known figures against this base (README.md, \"Another base\")"] * (cfg["attackers of"] != two["base"])
     out += [f"the sha256 of {k}" for k, f in cfg["files"].items() if k != "about" and not re.fullmatch("[0-9a-f]{64}", f.get("sha256") or "")]
     if "what the candidate has that the base hasn't" not in out:
         out += [f"the {what} of {k}" for what in ("seconds", "noise") for k in sorted({P.key_of(cfg, p) for p in _parts(cfg).values() if what == "seconds" or p["by"] in ("strong", *cfg["weak"]) or p["kind"] == "attack"} - set(cfg[what]))]
@@ -696,7 +706,7 @@ for name_, own_ in {"HERE": HERE, "chosen": chosen, "case_of": case_of, "adviser
 
 def settings():
     cfg = K.settings()
-    os.environ.setdefault("W", os.path.expanduser(f"~/exam-kit/{cfg['exam'] or 'open'}"))
+    os.environ["W"] = os.environ.get("KIT_W") or os.path.expanduser(f"~/exam-kit/{cfg['exam'] or 'open'}")
     os.makedirs(K.work(), exist_ok=True)
     return cfg
 

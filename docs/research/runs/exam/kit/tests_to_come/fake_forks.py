@@ -1,5 +1,5 @@
 """The game program of the kit's tests (test_next_kit.py): rows as examples/forks writes them, made up and the same for everybody who asks for the same sessions. Run as examples/forks it reads ``fake.json`` beside
-the programs: "leads" and "noise" by what a part asks, "seconds" a hand, "sleep" in seconds for a piece, "fail": words of a command that crash it. Run as abstraction-build it writes three card tables."""
+the programs: "leads" and "noise" by what a part asks, "seconds" a hand, "sleep" in seconds for a piece, "fail": what crashes, "odd": where a bot says something else than it played. Run as abstraction-build it writes three card tables."""
 import json
 import os
 import random
@@ -48,7 +48,7 @@ def main():
 
         def arm(i, a):
             x = 0.0 if a == "same" else (won + 7 if i == 0 else 7.0 if i == 1 else 6.0) if what in ("fcpa6", "wide-t") else won
-            return {"chips": hands * x, "ways": [0.0, hands * x, hands * x], "forks": 0 if a == "same" else 3, "odd": 0, "thinking": 1.0, "pricing": 1.0}
+            return {"chips": hands * x, "ways": [0.0, hands * x, hands * x], "forks": 0 if a == "same" else 3, "odd": int(what in plan.get("odd", [])), "thinking": 1.0, "pricing": 1.0}
         print(json.dumps({"number": number, "hands": hands, "seconds": hands * plan["seconds"].get(what, 1.0), "arms": [arm(i, a) for i, a in enumerate(arms)], "each": []}))
 
 

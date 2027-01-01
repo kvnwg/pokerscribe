@@ -56,6 +56,8 @@ def step(cfg, said, rows, **who):
         if any(len(rows.get(t, ())) < n for t, n in said["play"].items()):
             raise Short("a row that was pushed didn't come")
         new, page = S.noise_look(cfg["design"], rows)
+        for k in new["kinds"].values():         # the last digits of a sum depend on the mean: they stay here
+            k.update({x: float(f"{k[x]:.6g}") for x in ("noise", "seconds")})
         state = L.State(new)
         more = {"round": 0, "split": new, "play": state.to_play(1), "ahead": state.to_play(L.ROUNDS, sure=True), "over": False}
         return X.spoken(cfg, stage=1, **more, **who), {"noise.md": page + "\n"}, "ROUND 1 IS WHOLE. The hours are split anew, and nobody has looked at who is ahead"

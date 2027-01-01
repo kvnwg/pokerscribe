@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 J=docs/research/runs/exam/kit; export PYTHONDONTWRITEBYTECODE=1
 NAME=$(python3 -c 'import json, os, sys; print(json.load(open(os.environ.get("SETTINGS") or sys.argv[1], encoding="utf-8"))["exam"])' $J/settings.json)
-export W="${W:-$HOME/exam-kit/$NAME}"; mkdir -p "$W"
+W=${KIT_W:-$HOME/exam-kit/$NAME}; export W KIT_W=$W; mkdir -p "$W"      # KIT_W and not W: the queue's own W is still set when it asks for a look
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "kit/play.sh run"; }
