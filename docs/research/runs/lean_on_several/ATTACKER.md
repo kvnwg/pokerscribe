@@ -1,0 +1,44 @@
+# Does the attacker who knows our book win more from the next version? Asked before its exam
+
+**Plan and rule, 1 January 2027, 03:40 UTC, before any counted hand.** $0. It adopts nothing and it replaces no part of an exam.
+
+**Like you're five:** Last night's new robot was better nearly everywhere and still failed. There is a bully who knows our playbook by heart, and he may win at most a little more from the new robot than from the old one. He played so few hands that nobody could tell. The next robot trusts its playbooks in another way. So we let him play against it now, five times as long, before we spend a whole night on its exam.
+
+## What happened
+
+The [exam of 31 December](../exam/pieces) was clearly won among strong and among weak players, and fcpa6 refused it: he won +4.50 ± 3.40 bb/100 more, and 5 are allowed with the error. He had 20,000 hands. His rows, opened after the exam was read:
+
+| | He wins more from that form than from today's best bot |
+| --- | ---: |
+| All | +4.50 ± 3.40 |
+| by what happens on the turn | +2.96 ± 1.78 |
+| on the river | +1.54 ± 3.00 |
+
+- In half of his sessions of 20 hands (504 of 1,000) the two bots came out alike. A few big pots make the error: with every session capped at the size of the fiftieth largest, the same rows would say ± 1.88.
+- [BRAKE.md](BRAKE.md) asks an enemy who knows everything, and only on the river. There the forms without the brake give him **less** than today's bot. **Nobody has asked on the turn.** That is the hole in what we know, and it is what this page is for.
+
+## What is asked
+
+fcpa6 alone among five of our bot, sessions of 20 hands, played and priced exactly as in that exam (`forks --table fcpa6`), **100,000 hands**, all bots on the same cards:
+
+1. today's best bot, `next`;
+2. the share of trust without the brake that [FREE.md](FREE.md) lets go on, and with it 0.5 if that is another one.
+
+Each form has the council's two words from that exam (`deals=2`, `margin=0.7`); the council is shut against him, so they change nothing. Program: [attacker.sh](attacker.sh), read once with [attacker_read.py](attacker_read.py). Seeds 1,323,521, practice +36. Tonight's own form isn't among them: whether it gets a second test is the owner's to say.
+
+## The rule
+
+D is what he wins more from a form than from `next`, e one standard error.
+
+- **Goes on** if D is at most +2.4. **The exam then gives him as many hands as a form with exactly this D needs to pass four times in five**, at least 100,000 (D = 1: 130,000; D = 2: 220,000).
+- **Out as it is** if D is over +2.4: the exam would rather refuse it than not, and making it longer doesn't help. Then the smaller share goes on if it passes, else the turn is asked apart.
+- **A hole** if D less 2 errors is over 5.
+
+The exam asks him again on its own cards, with its own limit. Nothing here counts there.
+
+**What I expect:** about 0 ± 2 for 0.5 and up to +1 for more trust. On the river the know-all says it gets better, on the turn the exam's rows look a little worse, but that form had the brake laid over the plan, which is the very thing that opened the river.
+
+## What it can't say
+
+- fcpa6 knows our file by heart. He doesn't know whom we lean on or how much. He folds, calls, bets the pot or shoves, and looks one street ahead. A cleverer one is [BRAKE.md](BRAKE.md)'s know-all, and him we can ask on the river alone.
+- He isn't told that the bot leans. Nobody in the exam is.

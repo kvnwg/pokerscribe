@@ -48,9 +48,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             engine/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut5-part5-${{ steps.deps.outputs.sources }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut6-part5-${{ steps.deps.outputs.sources }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut5-part5-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut6-part5-
 
       # As in rust.yml: cargo rebuilds only what changed since the cached build.
       - name: Date the unchanged sources back

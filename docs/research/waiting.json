@@ -191,7 +191,7 @@
   },
   "the-pieces-exam-read": {
    "what": "The pieces' exam of 31 December is read (runs/exam/pieces/RESULTS.md)",
-   "happened": null
+   "happened": "2027-01-01"
   },
   "the-owner-on-real-people": {
    "what": "The owner says whether players made of real people and crowds written blind may count in future exams (the review of 31 December, decision D1)",
@@ -199,7 +199,7 @@
   },
   "free-read": {
    "what": "FREE.md is read: how much trust without the brake, also at a stranger who thinks and at weak players (runs/lean_on_several/FREE.md)",
-   "happened": null
+   "happened": "2027-01-01"
   }
  },
  "items": [
@@ -389,12 +389,12 @@
    "name": "the-next-whole-bot",
    "worth": "big",
    "what": "One exam for our next whole bot, with every part in it that has passed a test of its own by then",
-   "figure": "`next` is our best bot since 31 December. The pieces' exam (runs/exam/pieces/) plays since 31 December, 22:27 UTC: `next` against `next` with `deals=2 margin=0.7` (yes on the real file) and `lean=0.5` on our four helper files, turn and river (yes in the panel, +1.61 ± 0.22). The lock stays 10:0.2 in both chairs. Afterwards, each once it has passed its own test: the brake inside the thinking, credit for newcomers, a book against weak players only, leaning by resemblance. The smooth kind D passed and gets an exam of its own later",
+   "figure": "`next` is our best bot since 31 December. The pieces' exam (runs/exam/pieces/RESULTS.md, read once on 1 January, 03:27 UTC) is a NO: `next` with `deals=2 margin=0.7` and `lean=0.5` on our four helper files is clearly ahead among strong files (+1.58 ± 0.18) and at the weak tables (+13.42 ± 0.76), but fcpa6 wins +4.50 ± 3.40 more (limit 5, error included; 20,000 hands were too few, and a level bot would have been refused 72 times in 100). The next whole bot carries the same parts, its leaning without the brake and with the trust that FREE.md lets go on, and `lean-lost=out`. Its exam gives fcpa6 at least 100,000 hands, and ATTACKER.md asks him before it. Afterwards, each once it has passed its own test: several files before the flop, credit for newcomers, a book against weak players only, leaning by resemblance. The smooth kind D passed and gets an exam of its own later",
    "where": "docs/research/runs/exam/NEXT_VERSION.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager keeps the list; claude/shared-tree-lines-4 collects and reads the exam once; 17 machines play it",
-   "look_again": "2027-01-01"
+   "who": "the manager keeps the list; claude/trainer-average-1 builds the exam's kit; the queue plays what has to be known before",
+   "look_again": "2027-01-02"
   },
   {
    "name": "many-books",
@@ -1216,12 +1216,12 @@
    "name": "leaning-while-the-council-is-shut",
    "worth": "big",
    "what": "On the river, and later on the turn and the flop, our bot's solve lets the others follow several files with some chance (`lean=`), only while the council is shut",
-   "figure": "both streets stand on the real files, one decision at a time (31 December). The river: lean 0.5 on several files +1.14 ± 0.07 bb/100 over today's thinking, 0.75 +2.02 ± 0.10; the turn: 0.5 +0.53 ± 0.11, 0.75 +0.87 ± 0.16. On our own file alone 0.5 wins +0.77 ± 0.07 and +0.32 ± 0.10. An enemy who knows everything wins +2.21 ± 0.11 more on the river from 0.5 and +11.20 ± 0.23 from 0.75, so 0.5 goes on and 0.75 is out as our bot's form. In whole evenings (31 December, 22:00 UTC): 0.5 on our four helper files +1.61 ± 0.22 over four strong tables, on our own file alone +1.00 ± 0.24. In tonight's exam. Still open: the enemy with our own file alone (its rows are there, unread) and the flop",
+   "figure": "both streets stand on the real files, one decision at a time (31 December). The river: lean 0.5 on several files +1.14 ± 0.07 bb/100 over today's thinking, 0.75 +2.02 ± 0.10; the turn: 0.5 +0.53 ± 0.11, 0.75 +0.87 ± 0.16. On our own file alone 0.5 wins +0.77 ± 0.07 and +0.32 ± 0.10. An enemy who knows everything wins +2.21 ± 0.11 more on the river from 0.5 and +11.20 ± 0.23 from 0.75, so 0.5 goes on and 0.75 is out as our bot's form. In whole evenings (31 December, 22:00 UTC): 0.5 on our four helper files +1.61 ± 0.22 over four strong tables, on our own file alone +1.00 ± 0.24. In the pieces' exam, read on 1 January, it is clearly ahead and refused by fcpa6 (+4.50 ± 3.40 with the council's two words, all of it from the leaning). Since 1 January without the brake (BRAKE.md, FREE.md). Still open: the enemy with our own file alone (its rows are there, unread) and the flop",
    "where": "docs/research/runs/lean_on_several/README.md",
    "state": "running",
    "waits_for": [],
    "look_again": "2027-01-01",
-   "who": "claude/search-road-1 after the exam"
+   "who": "the manager: the enemy with our own file alone is read on 1 January; the flop as an item of its own"
   },
   {
    "name": "lost-at-100-blinds",
@@ -1477,23 +1477,22 @@
    "name": "the-brake-inside-the-thinking",
    "worth": "big",
    "what": "`inside=river`: the moves that our book hardly ever makes are held back before the river is solved, not cut out afterwards. Beside it: no brake where the bot leans, or one for bets and raises alone",
-   "figure": "BRAKE.md, read once at 02:24 UTC on 1 January: once the thinking leans it needs no brake at all; three quarters of trust without it win 2.14 +- 0.18 more on the river than tonight's form, and who knows everything wins 6.91 +- 0.40 less. So the brake inside rests; FREE.md plays it once, at three quarters",
+   "figure": "No: at three quarters of trust the brake inside the river's solve wins 1.08 +- 0.14 less than none, and who knows everything wins 0.66 +- 0.23 more. Once the thinking leans it needs no brake (BRAKE.md)",
    "where": "docs/research/runs/lean_on_several/INSIDE.md",
-   "state": "waiting",
-   "waits_for": [
-    "free-read"
-   ],
-   "who": null
+   "state": "done",
+   "waits_for": [],
+   "who": "read on 1 January 2027, 04:48 UTC (FREE.md)"
   },
   {
    "name": "lean-more-without-the-brake",
    "worth": "big",
    "what": "How much trust in our books is best on the river now that no brake is needed (0.5, 0.65, 0.75, 0.85), does it hold at a strong stranger who thinks, and is it harmless at weak players",
-   "figure": "0.75 without the brake is 2.14 +- 0.18 ahead of tonight's form at three strong tables (BRAKE.md); 28 machine hours for the rest",
+   "figure": "Half the trust without the brake goes on, and no more. Strong bots that play from a file lose +1.77 +- 0.19 more to it, +3.81 +- 0.25 at three quarters, but a strong one who thinks gives nothing (-0.03 +- 0.09, -0.31 +- 0.12). Who knows everything wins 15.6 less",
    "where": "docs/research/runs/lean_on_several/FREE.md",
-   "state": "running",
-   "who": "the queue (docs/research/runs/queue) after the exam, 32 blocks; the manager reads them once",
-   "look_again": "2027-01-01"
+   "state": "done",
+   "who": "read on 1 January 2027, 04:48 UTC",
+   "look_again": "2027-01-01",
+   "waits_for": []
   },
   {
    "name": "lean-on-the-turn-to-its-end",
@@ -1510,21 +1509,86 @@
    "name": "whole-evenings-without-the-brake",
    "worth": "big",
    "what": "The whole bot plays whole evenings at four strong tables with the trust that FREE.md lets go on, on the turn and the river, beside tonight's form; who wins is the next exam's bot",
-   "figure": "about 20 machine hours for the arms at 0.65 and 0.75",
+   "figure": "FREE.md lets half the trust without the brake go on (arm v); about 25 machine hours with the weak tables",
    "where": "docs/research/runs/lean_on_several/evenings/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "the queue (docs/research/runs/queue) right behind FREE.md's blocks, 17 machines; the manager reads it once, after FREE.md",
+   "who": "the queue (docs/research/runs/queue): w and x since 03:55 UTC, v at the four strong tables and the three weak kinds behind the flop's blocks; the manager reads the strong tables together, once",
    "look_again": "2027-01-01"
+  },
+  {
+   "name": "the-attacker-before-the-exam",
+   "worth": "big",
+   "what": "fcpa6, who refused the pieces' exam, is asked about the form without the brake before its exam: how much more does he win, and how many hands does the exam have to give him?",
+   "figure": "+4.50 ± 3.40 from the form with the brake; 100,000 hands, about 40 core hours, an hour on the machines. Out if he wins over 2.4 more",
+   "where": "docs/research/runs/lean_on_several/ATTACKER.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the queue, lines attacker-0 to 19, half the trust without the brake alone; the manager reads it once",
+   "look_again": "2027-01-02"
+  },
+  {
+   "name": "leaning-on-the-flop-without-the-brake",
+   "worth": "big",
+   "what": "On the flop leaning was tried with the brake laid over the plan (its rows are there, unread). The same question without the brake, with the trust that goes on from FREE.md",
+   "figure": "a look at a broken-off test: leaning inside the thinking +0.25 to +0.57, the files' own move played outright +3.49 +- 0.31, one move at a time; files that don't think",
+   "where": "docs/research/runs/lean_on_several/FLOP.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the queue, 18 blocks; the manager reads it once",
+   "look_again": "2027-01-01"
+  },
+  {
+   "name": "more-bet-sizes-without-the-brake",
+   "worth": "middle",
+   "what": "Three more bet sizes for our own chair won on paper and nothing in the whole bot. The brake crosses out moves that our book hardly ever makes, and the new sizes are just that. Once more as an arm without the brake",
+   "figure": "+0.36 ± 0.05 on paper, -0.01 ± 0.06 in the bot with the brake (runs/exam/thinker/more_sizes/)",
+   "where": "docs/research/runs/exam/thinker/more_sizes/README.md",
+   "state": "waiting",
+   "waits_for": [],
+   "who": "the manager: an arm of the whole evenings beside the form that FLOP.md and ENDS.md choose",
+   "look_again": "2027-01-02"
+  },
+  {
+   "name": "a-book-before-the-flop-that-leans",
+   "worth": "middle",
+   "what": "Instead of asking several files before the flop, practise one answer book that wins most from a mix of them, with so much of our own file in it that nobody can take much from it",
+   "figure": "unknown; asking wins +1.96 ± 0.21 in the lab and gives +8.79 ± 0.30 to whoever knows it by heart",
+   "where": "docs/research/runs/book/README.md on claude/mixed-pots-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/mixed-pots-1 (lab)",
+   "look_again": "2027-01-02"
+  },
+  {
+   "name": "all-small-dials-behind-one-chair",
+   "worth": "middle",
+   "what": "The council has some twenty small settings that were chosen one by one. One program that prices many of them on the same evenings, so that each costs a tenth",
+   "figure": "a tool; at most 85 core hours for all (the review of 31 December, A3)",
+   "where": "docs/research/runs/review_2026_12_31/REPORT.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/fresh-eyes-1",
+   "look_again": "2027-01-04"
   },
   {
    "name": "several-files-before-the-flop",
    "worth": "big",
    "what": "Before the flop our bot plays its file and never thinks. In the lab asking several files there wins 2.0 more. Does it with our best bot's own file at the real strangers' tables?",
-   "figure": "+1.96 ± 0.21 in the lab, one move at a time; on the real files unknown; 6 to 25 core hours",
+   "figure": "Yes, both forms: asked everywhere +3.18 ± 0.14 over our file's own mix at the three strangers' tables, one move at a time (outside bot +0.80, second +4.50, small +4.24); only after a raise +2.78 ± 0.13; the 2.8 of 100 hands with a lead of a quarter of a blind alone +2.36 ± 0.12. Who knows the asked moves isn't measured yet",
    "where": "docs/research/runs/strong_map/BEFORE.md",
+   "state": "done",
+   "who": "read on 1 January 2027, 03:42 UTC",
+   "waits_for": []
+  },
+  {
+   "name": "the-real-book-before-the-flop",
+   "worth": "big",
+   "what": "The helper files' advice before the flop as a list beside our best bot's own file, asked once and for all, or practised so that it can't be turned against us: what does it win in whole hands, and what does somebody win who knows it?",
+   "figure": "one move at a time +3.18 ± 0.14; whole hands and the price unknown. First a try of its speed on machine 18",
+   "where": "docs/research/runs/strong_map/BEFORE.md, 'What follows now'",
    "state": "running",
-   "who": "the queue of the free machines (18 from about 02:50 UTC, 16 after the exam); the engine asks there since 01:34 UTC (`adviser-before=`, off unless named); whole hands after a yes",
+   "who": "the manager, machine 18 first; the program is claude/mixed-pots-1's",
    "waits_for": [],
    "look_again": "2027-01-01"
   },
@@ -1662,12 +1726,32 @@
    "what": "Two players who pay each other, one of them dressed up as weak in cheap pots, at the told door. At the old door no price stopped them; at the new one nobody has tried",
    "figure": "unknown; 10 to 15 core hours (a guess). A hole if they keep over 5 bb/100 after their costs, by 2.5 errors",
    "where": "docs/research/runs/review_2026_12_31/readers/attack.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/one-bot-1",
+   "look_again": "2027-01-02"
+  },
+  {
+   "name": "he-goes-on-as-the-files-do",
+   "worth": "big",
+   "what": "In the flop's and the turn's thinking the other player turns into a perfect enemy when the round ends. `lean-ends=files`: with the lean's chance he goes on as the helper file does that he is, by its own cards",
+   "figure": "unknown; what is lost today is at most the gap between leaning on the flop (+0.25 to +0.57) and the files' own move (+3.49 +- 0.31)",
+   "where": "docs/research/runs/lean_on_several/FLOP.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the manager builds and tests it",
+   "look_again": "2027-01-01"
+  },
+  {
+   "name": "a-thinking-stranger-in-the-exam",
+   "worth": "big",
+   "what": "The exam's strangers play from a file and never think, and a strong player who thinks gives hardly any of leaning's gain. A table of `second` who thinks sits in the next exam, shown beside the verdict",
+   "figure": "+0.26 +- 0.05 from him where the files give +1.67 +- 0.12 (FREE.md)",
+   "where": "docs/research/runs/lean_on_several/FREE.md",
    "state": "waiting",
-   "waits_for": [
-    "the-review-of-31-december",
-    "the-pieces-exam-read"
-   ],
-   "who": ""
+   "waits_for": [],
+   "who": "the manager, with the next exam's plan",
+   "look_again": "2027-01-02"
   }
  ]
 }
