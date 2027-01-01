@@ -737,7 +737,7 @@ def test_a_collector_that_is_stopped_in_the_middle_goes_on_with_the_same_line(la
     done = json.loads(x.file(1, "machine-1.json"))["done"]
     x.play(1)
     x.over()
-    assert done and not [p for p in done if f"{p[0]}: sessions {p[1]} to" in x.steps(1)]           # and what was pushed isn't played again
+    assert done and not [p for p in done if f"Z {p[0]}: sessions {p[1]} to" in x.steps(1)]          # and what was pushed isn't played again (the whole name after the clock: "again-bot-2" is another part)
     assert x.state()["split"] == split and not x.file(2, "state.json") and not x.file(3, "state.json")
     whole(x, "")
 
