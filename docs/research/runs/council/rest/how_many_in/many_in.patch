@@ -1,0 +1,549 @@
+diff --git a/engine/crates/council/examples/bits.rs b/engine/crates/council/examples/bits.rs
+index c9e555bed..2a94b2a03 100644
+--- a/engine/crates/council/examples/bits.rs
++++ b/engine/crates/council/examples/bits.rs
+@@ -403,7 +403,7 @@ fn main() {
+         .filter(|x| !x.is_empty())
+         .map(|x| {
+             let n: Vec<f64> = x.split(':').map(|x| x.parse().expect("--fit: numbers")).collect();
+-            Pull { before: n[0], after: n[1], floor: n[2], tilt: 0.0, start: 0.0 }
++            Pull { before: n[0], after: n[1], floor: n[2], tilt: 0.0, start: 0.0, more: Default::default() }
+         })
+         .collect();
+     let threads = number("threads", "4") as usize;
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index 27120f0c5..88e788409 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -17,7 +17,7 @@ use outside::plcp::reader::Reader;
+ use crate::account::{paid, paid_apart};
+ use crate::cards::{Starts, HANDS, STARTS};
+ use crate::dice::{mix, Dice};
+-use crate::fitted::{Pull, Way};
++use crate::fitted::{More, Pull, Way};
+ use crate::fixed::{judge_by, spot, turned, Ahead, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
+ use crate::gaps::{unstored, Untold, PLCP, QUIET};
+ use crate::models::{library_with, Kind, Model, Part, Smooth};
+@@ -353,11 +353,12 @@ fn power(p: f64, hands: u32) -> f64 {
+ 
+ impl Trial {
+     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
+-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `shout=X`, `ahead=N:K`, `trust=FREE:RATE`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
++    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]) and with it `several=on|off` and `reraised=on|off` ([`More`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `shout=X`, `ahead=N:K`, `trust=FREE:RATE`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `doubles=rows|large|small` ([`Smooth`]), `bold=PAYS:FROM:WAY+...` ([`Bold`]),
+     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
+     pub fn split(words: &str) -> Result<(Trial, String), String> {
+         let (mut trial, mut rest, mut company, mut tilt, mut start) = (Trial::default(), vec![], None, 0.0, 0.0);
++        let mut more = More::default();
+         for word in words.split('&') {
+             let wrong = || format!("{word}: not a trial");
+             let on = |value: &str| match value {
+@@ -432,14 +433,14 @@ impl Trial {
+                 Some(("pull", x)) => {
+                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
+                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
+-                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)?, tilt: 0.0, start: 0.0 });
++                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)?, tilt: 0.0, start: 0.0, more: More::default() });
+                 }
+                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
+                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
+                 Some(("shy", x)) => trial.shy = Some(ByKind::of_words(x).ok_or_else(wrong)?),
+                 Some(("diary", x)) => trial.diary = x.parse().ok().filter(|n| (0.0..=100.0).contains(n)).ok_or_else(wrong)?,
+                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
+-                // Only for measurements: no agent's name may hold these three.
++                // Only for measurements: no agent's name may hold these five.
+                 Some(("ahead", x)) => {
+                     let (deals, few) = x.split_once(':').ok_or_else(wrong)?;
+                     let deals = deals.parse().ok().filter(|n| (8.0..=96.0).contains(n)).ok_or_else(wrong)?;
+@@ -447,9 +448,18 @@ impl Trial {
+                 }
+                 Some(("tilt", x)) => tilt = x.parse().ok().filter(|m| (0.0..=3.0).contains(m)).ok_or_else(wrong)?,
+                 Some(("start", x)) => start = x.parse().ok().filter(|m| (0.0..=2.0).contains(m)).ok_or_else(wrong)?,
++                Some(("several", x)) => more.several = on(x)?,
++                Some(("reraised", x)) => more.reraised = on(x)?,
+                 _ => rest.push(word),
+             }
+         }
++        if more != More::default() {
++            // A number besides how much a player looks at the cards isn't worked out together with these.
++            if tilt > 0.0 {
++                return Err("several= and reraised= don't go with tilt=".into());
++            }
++            trial.pull.as_mut().ok_or("several= and reraised= are for models that are corrected, with pull=")?.more = more;
++        }
+         if tilt > 0.0 {
+             trial.pull.as_mut().ok_or("tilt=X is for models that are corrected, with pull=")?.tilt = tilt;
+         }
+diff --git a/engine/crates/council/src/fitted.rs b/engine/crates/council/src/fitted.rs
+index b5ea1405c..9462a1f77 100644
+--- a/engine/crates/council/src/fitted.rs
++++ b/engine/crates/council/src/fitted.rs
+@@ -16,7 +16,9 @@ use crate::people::Moods;
+ use crate::spot::{Did, Facts, Seen};
+ 
+ /// What is asked: whether somebody stays in, and whether it raises (or bets), by kind of spot.
+-pub const QUESTIONS: usize = 13;
++pub const USUAL: usize = 13;
++/// With the numbers of [`More`] behind them, by street: staying in against a bet with two or more others in, and against a raise of one's own bet.
++pub const QUESTIONS: usize = USUAL + 6;
+ /// Before the flop: nobody has raised, somebody has. After it: the flop, the turn and the river, each a bet when nobody has, staying in against a bet, raising it.
+ const BEFORE: usize = 4;
+ 
+@@ -32,6 +34,31 @@ fn questions(street: usize, f: &Facts) -> (Option<usize>, Option<usize>) {
+     ((!f.free()).then_some(stay), f.can_raise.then_some(raise))
+ }
+ 
++/// More numbers for how a player answers after the flop. The usual ones learn from every answer as always. Where one of these is asked for, the same answers teach it besides how far this
++/// player is from the usual number there, so with nothing seen it says the same. A raise of one's own bet with two or more others in counts as a raise of one's own bet. Off in every named
++/// council (`docs/research/runs/council/rest/how_many_in/README.md`).
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct More {
++    /// Staying in against a bet with two or more others in, one number a street.
++    pub several: bool,
++    /// Staying in against a raise of one's own bet, one number for all three streets.
++    pub reraised: bool,
++}
++
++impl More {
++    /// The question of these numbers that a spot asks, if it asks one.
++    fn asks(self, street: usize, f: &Facts) -> Option<usize> {
++        if street == 0 || f.free() || !(self.several || self.reraised) {
++            return None;
++        }
++        match (self.reraised && f.reraised, self.several && f.others >= 2) {
++            (true, _) => Some(USUAL + 3 + street - 1),
++            (_, true) => Some(USUAL + street - 1),
++            _ => None,
++        }
++    }
++}
++
+ /// The steps a correction can take, in the logarithm of the odds: from -4 to 4.
+ const STEPS: usize = 17;
+ const STEP: f64 = 0.5;
+@@ -83,6 +110,8 @@ pub struct Pull {
+     pub tilt: f64,
+     /// Where the corrections start: 0 at nothing, as in every named council, 1 where the kind's answers to a bet would be those of the folk's open people ([`FOLK`]).
+     pub start: f64,
++    /// Whether there are more numbers than the usual ones.
++    pub more: More,
+ }
+ 
+ /// By kind (invented, learned, doubles, amateurs) and by street after the flop: the correction of staying in against a bet that makes the kind fold as often as the folk's open people do,
+@@ -99,7 +128,7 @@ impl Pull {
+             Model::Amateur(_) => 3,
+             _ => return [0.0; QUESTIONS],
+         };
+-        std::array::from_fn(|q| if q >= BEFORE && (q - BEFORE) % 3 == 1 { self.start * FOLK[of][(q - BEFORE) / 3] } else { 0.0 })
++        std::array::from_fn(|q| if (BEFORE..USUAL).contains(&q) && (q - BEFORE) % 3 == 1 { self.start * FOLK[of][(q - BEFORE) / 3] } else { 0.0 })
+     }
+ 
+     fn of(&self, question: usize) -> f64 {
+@@ -114,6 +143,8 @@ pub struct Fit {
+     pub floor: f64,
+     /// [`Pull::tilt`].
+     pub tilt: [f64; QUESTIONS],
++    /// Which of the numbers behind the usual ones are asked.
++    pub more: More,
+ }
+ 
+ impl Fit {
+@@ -121,6 +152,7 @@ impl Fit {
+     #[inline]
+     pub fn chances(&self, street: usize, f: &Facts, fold: f64, raise: f64, z: f64) -> [f64; 4] {
+         let (stay, up) = questions(street, f);
++        let stay = self.more.asks(street, f).or(stay);
+         let moved = |p: f64, q: usize| match self.tilt[q] {
+             0.0 => moved(p, self.by[q], z, self.floor),
+             tilt => tilted(p, self.by[q], tilt, z, self.floor),
+@@ -203,6 +235,7 @@ impl Quick {
+     fn new(fit: &Fit, o: &Seen) -> Quick {
+         let of = |q: usize| std::array::from_fn(|k| (fit.by[q] + (fit.by[q].abs() + fit.tilt[q]) * (2.0 * k as f64 / FINE as f64 - 1.0)).exp());
+         let (stay, up) = questions(o.street, &o.facts);
++        let stay = fit.more.asks(o.street, &o.facts).or(stay);
+         Quick { stay: stay.map(of), raise: up.map(of), floor: fit.floor }
+     }
+ 
+@@ -280,21 +313,21 @@ fn cell(p: f64, z: f64) -> usize {
+ 
+ /// How well each step of each question's correction would have foretold a player, as logarithms.
+ #[derive(Clone, Debug, PartialEq)]
+-pub struct Curves(pub [[f32; STEPS]; QUESTIONS], Option<Box<Tilted>>);
++pub struct Curves(pub [[f32; STEPS]; QUESTIONS], Option<Box<Tilted>>, More);
+ 
+ /// The same for every tilt too.
+ type Tilted = [[[f32; STEPS]; TILTS]; QUESTIONS];
+ 
+ impl Default for Curves {
+     fn default() -> Curves {
+-        Curves([[0.0; STEPS]; QUESTIONS], None)
++        Curves([[0.0; STEPS]; QUESTIONS], None, More::default())
+     }
+ }
+ 
+ impl Curves {
+     /// Curves for corrections that are pulled back in this way.
+     pub fn of(pull: &Pull) -> Curves {
+-        Curves([[0.0; STEPS]; QUESTIONS], (pull.tilt > 0.0).then(|| Box::new([[[0.0; STEPS]; TILTS]; QUESTIONS])))
++        Curves([[0.0; STEPS]; QUESTIONS], (pull.tilt > 0.0).then(|| Box::new([[[0.0; STEPS]; TILTS]; QUESTIONS])), pull.more)
+     }
+ 
+     /// The player did `o` with one of the hands of `range`.
+@@ -305,6 +338,9 @@ impl Curves {
+         if let Some(q) = stay {
+             self.answer(q, !folded, weights, floor, places, |i| (1.0, 1.0 - by_hand.fold[i]));
+         }
++        if let Some(q) = self.2.asks(o.street, &o.facts) {
++            self.answer(q, !folded, weights, floor, places, |i| (1.0, 1.0 - by_hand.fold[i]));
++        }
+         if let (Some(q), false) = (up, folded) {
+             self.answer(q, o.did == Did::Raise, weights, floor, places, |i| {
+                 let stays = (1.0 - by_hand.fold[i]).max(1e-9);
+@@ -350,10 +386,10 @@ impl Curves {
+ 
+     /// [`Curves::fit`], where the corrections are pulled back to `start` ([`Pull::start`]).
+     fn fit_from(&self, pull: &Pull, start: &[f64; QUESTIONS]) -> (Fit, f64) {
+-        let mut fit = Fit { floor: pull.floor, ..Fit::default() };
++        let mut fit = Fit { floor: pull.floor, more: pull.more, ..Fit::default() };
+         let mut told = 0.0;
+         if let Some(tilted) = self.1.as_ref().filter(|_| pull.tilt > 0.0) {
+-            for (q, curves) in tilted.iter().enumerate() {
++            for (q, curves) in tilted[..USUAL].iter().enumerate() {
+                 let usual = pull.of(q).max(1e-6);
+                 let before = |t: usize, k: usize| -0.5 * (((step(k) - start[q]) / usual).powi(2) + (tilt(t) / pull.tilt).powi(2));
+                 let all: [[f64; STEPS]; TILTS] = std::array::from_fn(|t| std::array::from_fn(|k| curves[t][k] as f64 + before(t, k)));
+@@ -372,7 +408,7 @@ impl Curves {
+             }
+             return (fit, told);
+         }
+-        for (q, curve) in self.0.iter().enumerate() {
++        for (q, curve) in self.0[..USUAL].iter().enumerate() {
+             let usual = pull.of(q);
+             if usual <= 0.0 {
+                 told += curve[STEPS / 2] as f64;
+@@ -385,8 +421,47 @@ impl Curves {
+             fit.by[q] = all.iter().enumerate().map(|(k, x)| step(k) * (x - top).exp()).sum::<f64>() / sum;
+             told += top + sum.ln() - (0..STEPS).map(|k| before(k).exp()).sum::<f64>().ln();
+         }
++        if pull.more != More::default() {
++            told += self.fit_more(pull, &mut fit);
++        }
+         (fit, told)
+     }
++
++    /// The numbers of [`Pull::more`], once the usual ones are known, and how much better they foretell their answers than the usual ones do, as a logarithm.
++    fn fit_more(&self, pull: &Pull, fit: &mut Fit) -> f64 {
++        let usual: [f64; 3] = std::array::from_fn(|street| fit.by[BEFORE + street * 3 + 1]);
++        // How far the player is from the usual number, over the streets that share the answer.
++        let mut told = 0.0;
++        let mut apart = |from: usize, streets: std::ops::Range<usize>| {
++            let at = |by: f64| streets.clone().map(|street| self.at(from + street, usual[street] + by)).sum::<f64>();
++            let by = if pull.after > 0.0 {
++                let before = |k: usize| -0.5 * (step(k) / pull.after).powi(2);
++                let all: [f64; STEPS] = std::array::from_fn(|k| at(step(k)) + before(k));
++                let top = all.iter().copied().fold(f64::MIN, f64::max);
++                let sum: f64 = all.iter().map(|x| (x - top).exp()).sum();
++                told += top + sum.ln() - (0..STEPS).map(|k| before(k).exp()).sum::<f64>().ln() - at(0.0);
++                all.iter().enumerate().map(|(k, x)| step(k) * (x - top).exp()).sum::<f64>() / sum
++            } else {
++                0.0
++            };
++            streets.clone().for_each(|street| fit.by[from + street] = usual[street] + by);
++        };
++        if pull.more.several {
++            (0..3).for_each(|street| apart(USUAL, street..street + 1));
++        }
++        if pull.more.reraised {
++            apart(USUAL + 3, 0..3);
++        }
++        told
++    }
++
++    /// The curve of question `q` between its steps.
++    fn at(&self, q: usize, by: f64) -> f64 {
++        let x = (by / STEP + (STEPS / 2) as f64).clamp(0.0, (STEPS - 1) as f64);
++        let k = (x as usize).min(STEPS - 2);
++        let part = x - k as f64;
++        (1.0 - part) * self.0[q][k] as f64 + part * self.0[q][k + 1] as f64
++    }
+ }
+ 
+ /// No chance is nearer to 0 or 1 than this while corrections are learned.
+@@ -470,14 +545,14 @@ impl Tailor {
+     /// As words, and back, to the last digit: the way, and by kind how well it did, how many models are asked, and of each its number, how well it
+     /// did and its corrections. What the models learned from isn't in it.
+     pub(crate) fn words(&self) -> String {
+-        let Some(Way { pull: Pull { before, after, floor, tilt, start }, fitted, asked, set }) = self.way else { return String::new() };
+-        assert!(tilt == 0.0 && start == 0.0, "the notes of a council whose models may be tilted, or start elsewhere, have no form on paper yet");
++        let Some(Way { pull: Pull { before, after, floor, tilt, start, more }, fitted, asked, set }) = self.way else { return String::new() };
++        assert!(tilt == 0.0 && start == 0.0 && more == More::default(), "the notes of a council whose models may be tilted, start elsewhere or have more numbers have no form on paper yet");
+         let mut words = format!("{before:?}:{after:?}:{floor:?}:{fitted}:{asked}:{set}");
+         for (told, best) in self.kinds.iter().zip(&self.best) {
+             words += &format!(" {told:?} {}", best.len());
+             for (i, fit, told) in fits(best) {
+                 words += &format!(" {i} {told:?}");
+-                fit.by.iter().for_each(|x| words += &format!(" {x:?}"));
++                fit.by[..USUAL].iter().for_each(|x| words += &format!(" {x:?}"));
+             }
+         }
+         words
+@@ -490,7 +565,7 @@ impl Tailor {
+         }
+         let (way, rest) = words.split_once(' ').unwrap_or((words, ""));
+         let (way, rest) = (&mut way.split(':'), &mut rest.split(' ').filter(|x| !x.is_empty()));
+-        let pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)?, tilt: 0.0, start: 0.0 };
++        let pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)?, tilt: 0.0, start: 0.0, more: More::default() };
+         let way = Way { pull, fitted: next(way)?, asked: next(way)?, set: next(way)? };
+         let mut tailor = Tailor { way: Some(way), ..Tailor::default() };
+         for kind in library {
+@@ -499,7 +574,7 @@ impl Tailor {
+             for _ in 0..next::<usize>(rest)? {
+                 let (i, told): (usize, f64) = (next(rest)?, next(rest)?);
+                 let mut fit = Fit { floor: pull.floor, ..Fit::default() };
+-                for x in &mut fit.by {
++                for x in &mut fit.by[..USUAL] {
+                     *x = next(rest)?;
+                 }
+                 let model = kind.get(i).ok_or(format!("notes: a kind of {} models has no number {i}", kind.len()))?;
+@@ -578,18 +653,137 @@ mod tests {
+         for _ in 0..30 {
+             curves.answer(5, true, &weights, 0.02, &places, |_| (1.0, 0.4));
+         }
+-        let strong = Pull { before: 1.0, after: 1.0, floor: 0.02, tilt: 0.0, start: 0.0 };
++        let strong = Pull { before: 1.0, after: 1.0, floor: 0.02, tilt: 0.0, start: 0.0, more: More::default() };
+         let weak = Pull { after: 0.1, ..strong };
+         let ((free, told), (held, same)) = (curves.fit(&strong), curves.fit(&weak));
+         assert!(free.by[5] > 1.5 && held.by[5] < 0.3 && held.by[5] > 0.0, "{free:?} {held:?}");
+         assert!(told > same && free.by[6].abs() < 1e-9);
+     }
+ 
++    /// A hand on the flop up to a player's answer to a bet, with so many players in; `over`: it is a raise of a bet of its own.
++    fn facing_a_bet(players: usize, over: bool) -> (State, usize) {
++        use nlhe::Action::*;
++        let mut s = State::from_seed(&nlhe::Config::new(&vec![1000; players], 5, 10, 0, 0).expect("a table"), 7);
++        while s.board().is_empty() {
++            s.apply(if s.legal_actions().check { Check } else { Call }).expect("a legal move");
++        }
++        let seat = s.current_player().expect("the flop is played");
++        if over {
++            s.apply(RaiseTo(20)).expect("a bet");
++            s.apply(RaiseTo(80)).expect("a raise");
++            while s.current_player() != Some(seat) {
++                s.apply(Call).expect("a call");
++            }
++        } else {
++            s.apply(RaiseTo(20)).expect("a bet");
++        }
++        let seat = s.current_player().expect("somebody has to answer");
++        (s, seat)
++    }
++
++    /// Which spots ask for a number of their own: after the flop, facing a bet. With both words a raise of one's own bet comes first.
++    #[test]
++    fn a_spot_knows_how_many_are_in_and_whose_bet_was_raised() {
++        let of = |players: usize, over: bool| Facts::of(&facing_a_bet(players, over).0);
++        let more = |several: bool, reraised: bool| More { several, reraised };
++        let [two, four, raised, crowd] = [of(2, false), of(4, false), of(2, true), of(4, true)];
++        assert_eq!([two, four, raised, crowd].map(|f| (f.others, f.reraised)), [(1, false), (3, false), (1, true), (3, true)]);
++        let asks = |m: More| [two, four, raised, crowd].map(|f| m.asks(1, &f));
++        let (a, b) = (Some(USUAL), Some(USUAL + 3));
++        assert_eq!(asks(more(false, false)), [None; 4]);
++        assert_eq!(asks(more(true, false)), [None, a, None, a]);
++        assert_eq!(asks(more(false, true)), [None, None, b, b]);
++        assert_eq!(asks(more(true, true)), [None, a, b, b]);
++        assert_eq!(more(true, true).asks(0, &crowd), None);
++        // Nobody asks who may check, or who has only called before the raise.
++        let (mut s, _) = facing_a_bet(4, false);
++        s.apply(nlhe::Action::Call).expect("a call");
++        s.apply(nlhe::Action::RaiseTo(200)).expect("a raise");
++        s.apply(nlhe::Action::Fold).expect("a fold");
++        assert_eq!((Facts::of(&s).others, Facts::of(&s).reraised), (2, true), "the one who bet first");
++        s.apply(nlhe::Action::Call).expect("a call");
++        assert_eq!((Facts::of(&s).others, Facts::of(&s).reraised), (2, false), "the one who only called");
++    }
++
++    /// Somebody who answers like his model against one other, and gives up more with several in. The usual numbers learn as without the word, to the last digit; the word's own number says how
++    /// far he is from them there, the other streets' stay where the usual ones are, and the model foretold him better.
++    #[test]
++    fn a_number_of_its_own_for_a_bet_with_several_in() {
++        let n = HANDS;
++        let by_hand = ByHand { fold: vec![0.5; n], raise: vec![0.0; n] };
++        let (places, range) = (vec![0.0; n], Range(vec![1.0; n]));
++        let play = |more: More, seen: bool| {
++            let pull = Pull { before: 1.0, after: 1.0, floor: 0.02, tilt: 0.0, start: 0.0, more };
++            let mut curves = Curves::of(&pull);
++            for round in 0..if seen { 40 } else { 0 } {
++                for players in [2, 4] {
++                    let (s, _) = facing_a_bet(players, false);
++                    // Half of the time against one, 9 of 10 with three.
++                    let folds = if players == 2 { round % 2 == 0 } else { round % 10 != 0 };
++                    let o = Seen::new(&s, if folds { nlhe::Action::Fold } else { nlhe::Action::Call });
++                    curves.watch(&by_hand, &o, &places, &range, 0.02);
++                }
++            }
++            curves.fit(&pull)
++        };
++        let (off, on) = (More::default(), More { several: true, reraised: true });
++        for seen in [false, true] {
++            let ((plain, told), (more, better)) = (play(off, seen), play(on, seen));
++            assert_eq!(plain.by[..USUAL], more.by[..USUAL]);
++            assert_eq!(plain.by[USUAL..], [0.0; QUESTIONS - USUAL]);
++            let stay = plain.by[BEFORE + 1];
++            for street in 1..3 {
++                assert!((more.by[USUAL + street] - more.by[BEFORE + street * 3 + 1]).abs() < 1e-9);
++            }
++            assert!((more.by[USUAL + 3] - stay).abs() < 1e-9);
++            if seen {
++                assert!(more.by[USUAL] < stay - 0.7 && better > told + 3.0, "{stay} {more:?} {told} {better}");
++            } else {
++                assert!(more.by[USUAL].abs() < 1e-9 && (better - told).abs() < 1e-9, "{more:?} {told} {better}");
++            }
++        }
++    }
++
++    /// One number for all streets: what he did on the flop when his bet was raised says something about the river too.
++    #[test]
++    fn answers_to_a_raise_count_on_every_street() {
++        let pull = Pull { before: 1.0, after: 1.0, floor: 0.02, tilt: 0.0, start: 0.0, more: More { several: false, reraised: true } };
++        let mut curves = Curves::of(&pull);
++        let (places, weights) = (vec![0.0; HANDS], vec![1.0; HANDS]);
++        for _ in 0..20 {
++            curves.answer(USUAL + 3, false, &weights, 0.02, &places, |_| (1.0, 0.5));
++        }
++        // The river's usual number is another one, and stays apart from what the raises say.
++        for _ in 0..20 {
++            curves.answer(BEFORE + 7, true, &weights, 0.02, &places, |_| (1.0, 0.5));
++        }
++        let (fit, _) = curves.fit(&pull);
++        let [flop, turn, river] = [0, 1, 2].map(|street| fit.by[USUAL + 3 + street] - fit.by[BEFORE + street * 3 + 1]);
++        assert!(flop < -1.0 && flop == turn && (flop - river).abs() < 1e-9 && fit.by[BEFORE + 7] > 1.0, "{fit:?}");
++    }
++
++    /// The quick way and the plain one say the same in every spot, with the numbers behind the usual ones too.
++    #[test]
++    fn a_hand_alone_and_all_hands_ask_the_same_number() {
++        for (players, over) in [(2, false), (4, false), (2, true), (4, true)] {
++            for more in [More::default(), More { several: true, reraised: false }, More { several: false, reraised: true }, More { several: true, reraised: true }] {
++                let fit = Fit { by: std::array::from_fn(|q| 0.1 * q as f64 - 0.7), floor: 0.02, more, ..Fit::default() };
++                let (s, _) = facing_a_bet(players, over);
++                let (fold, raise) = (0.4, 0.15);
++                for (did, action) in [(Did::Fold, nlhe::Action::Fold), (Did::Call, nlhe::Action::Call), (Did::Raise, nlhe::Action::RaiseTo(500))] {
++                    let o = Seen::new(&s, action);
++                    let [quick, plain] = [Quick::new(&fit, &o).chance(did, fold, raise, 0.5), fit.chances(1, &o.facts, fold, raise, 0.5)[did as usize]];
++                    assert!((quick - plain).abs() < 1e-9, "{players} {over} {more:?} {did:?}: {quick} {plain}");
++                }
++            }
++        }
++    }
++
+     /// With nothing seen the corrections stay where they start, each kind's own, and only those of staying in against a bet after the flop; without the word they start at nothing.
+     #[test]
+     fn corrections_start_where_real_people_answer() {
+         let of = |kind: Kind| library(&[kind], 1, None).remove(0).remove(0);
+-        let pull = |start: f64| Pull { before: 1.0, after: 1.0, floor: 0.03, tilt: 0.0, start };
++        let pull = |start: f64| Pull { before: 1.0, after: 1.0, floor: 0.03, tilt: 0.0, start, more: More::default() };
+         for (kind, at) in [(Kind::Invented, 0), (Kind::Learned, 1), (Kind::Doubles, 2), (Kind::Amateurs, 3)] {
+             let model = of(kind);
+             assert_eq!(pull(0.0).starts(&model), [0.0; QUESTIONS]);
+@@ -611,7 +805,7 @@ mod tests {
+         // The model folds the worst hands and calls with the best.
+         let by_hand = ByHand { fold: places.iter().map(|z| soft(-2.5 * z)).collect(), raise: vec![0.0; n] };
+         let of = |tilt: f64| {
+-            let pull = Pull { before: 1.0, after: 1.0, floor, tilt, start: 0.0 };
++            let pull = Pull { before: 1.0, after: 1.0, floor, tilt, start: 0.0, more: More::default() };
+             let mut curves = Curves::of(&pull);
+             let place = |i: usize| Range((0..n).map(|k| (k == i) as u8 as f64).collect());
+             for round in 0..40 {
+diff --git a/engine/crates/council/src/spot.rs b/engine/crates/council/src/spot.rs
+index ab596e3d1..c3e7fe234 100644
+--- a/engine/crates/council/src/spot.rs
++++ b/engine/crates/council/src/spot.rs
+@@ -43,6 +43,10 @@ pub struct Facts {
+     pub most: f64,
+     pub can_raise: bool,
+     pub bb: f64,
++    /// So many others are still in the hand, we too. Only the numbers of [`crate::fitted::More`] look at it.
++    pub others: u32,
++    /// After the flop: this player has bet or raised on this street, and somebody has raised over it. As `others`.
++    pub reraised: bool,
+ }
+ 
+ impl Facts {
+@@ -57,6 +61,10 @@ impl Facts {
+             most: (s.stacks()[p] + s.bets()[p]) as f64,
+             can_raise: s.legal_actions().raise.is_some(),
+             bb: s.big_blind() as f64,
++            others: s.active_mask().count_ones() - 1,
++            reraised: s.street() != Street::Preflop
++                && (1..s.max_bet()).contains(&s.bets()[p])
++                && s.history().iter().rev().take_while(|m| m.street == s.street()).any(|m| m.seat as usize == p && matches!(m.action, Action::RaiseTo(_))),
+         }
+     }
+ 
+diff --git a/engine/crates/council/tests/after_next.rs b/engine/crates/council/tests/after_next.rs
+index 1346f14f7..f145bdabd 100644
+--- a/engine/crates/council/tests/after_next.rs
++++ b/engine/crates/council/tests/after_next.rs
+@@ -23,7 +23,7 @@ fn the_versions_after_the_next() {
+     // (`docs/research/runs/council/alone/README.md`). An exam still refuses them: `NOT_IN_AN_EXAM` in `tools/exam/make_config.py`.
+     let words = format!("{v1b}&kinds=GTDRP&pull=1:1:0.03");
+     let (x2, rest) = Trial::split(&words).expect("a trial");
+-    assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03, tilt: 0.0, start: 0.0 }), ..trial });
++    assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03, tilt: 0.0, start: 0.0, more: Default::default() }), ..trial });
+     assert_eq!(rest, "salt=1&home=seat&pays=0.15&credit=7.5&kinds=GTDRP");
+     let text = format!("file?{words}");
+     let named = Named::parse(&text).expect("a name");
+diff --git a/engine/crates/council/tests/reading.rs b/engine/crates/council/tests/reading.rs
+index ba45f919a..bb386bec1 100644
+--- a/engine/crates/council/tests/reading.rs
++++ b/engine/crates/council/tests/reading.rs
+@@ -6,7 +6,7 @@ use std::sync::Arc;
+ use arena::{play_sessions, SessionConfig, SessionRow};
+ use council::agent::{agent, Council, Named, Trial};
+ use council::cards::{mask, Starts};
+-use council::fitted::{Fit, Pull, QUESTIONS};
++use council::fitted::{Fit, More, Pull, QUESTIONS};
+ use council::invented::LEAST;
+ use council::models::{library, Boards, Kind, Model};
+ use council::spot::Seen;
+@@ -128,11 +128,38 @@ fn a_name_asks_for_no_better_reading_but_fitted_models() {
+         assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
+     }
+     let named = Named::parse("file?salt=1&home=seat&pull=1:1:0.05").expect("a name").trial;
+-    assert_eq!(named, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.05, tilt: 0.0, start: 0.0 }), ..Trial::default() });
++    assert_eq!(named, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.05, tilt: 0.0, start: 0.0, more: Default::default() }), ..Trial::default() });
+     let (trial, rest) = Trial::split("salt=1&within=0.1&between=0.2&pull=0.5:1:0.05").expect("a trial");
+-    let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05, tilt: 0.0, start: 0.0 });
++    let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05, tilt: 0.0, start: 0.0, more: Default::default() });
+     assert_eq!((trial, rest.as_str()), (Trial { within: 0.1, between: Some(0.2), pull, ..Trial::default() }, "salt=1"));
+     assert!(["within=-2", "between=-1", "keep=2", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
+     let usual = Trial::default();
+     assert_eq!((usual.within, usual.between, usual.keep, usual.pull), (1.0, None, 0.0, None));
+ }
++
++/// More numbers for the answers to a bet with several in, and to a raise of one's own bet: words of a trial, never of a name; they need corrected models and don't go with a tilt.
++#[test]
++fn a_trial_may_ask_for_more_numbers() {
++    let more = |words: &str| Trial::split(words).map(|x| x.0.pull.expect("corrected").more);
++    let (none, both) = (More::default(), More { several: true, reraised: true });
++    assert_eq!(more("pull=1:1:0.03"), Ok(none));
++    assert_eq!(more("several=off&pull=1:1:0.03&reraised=off"), Ok(none));
++    assert_eq!(more("several=on&pull=1:1:0.03"), Ok(More { several: true, ..none }));
++    assert_eq!(more("pull=1:1:0.03&reraised=on"), Ok(More { reraised: true, ..none }));
++    assert_eq!(more("pull=1:1:0.03&reraised=on&several=on"), Ok(both));
++    assert!(["several=on", "reraised=on", "several=yes&pull=1:1:0.03", "several=on&tilt=1&pull=1:1:0.03"].iter().all(|x| Trial::split(x).is_err()));
++    assert!(["several=on", "reraised=on", "several=off"].iter().all(|x| Named::parse(&format!("file?salt=1&home=seat&pull=1:1:0.05&{x}")).is_err()));
++}
++
++/// Councils with these numbers play legal moves, the same on any number of threads. With the words off it is the council beside it to the last chip, with them on it isn't.
++#[test]
++fn councils_with_more_numbers_play_and_repeat() {
++    let words = ["", "&several=off&reraised=off", "&several=on", "&reraised=on", "&several=on&reraised=on"].map(|x| format!("{CORE}&agree=off&pull=1:1:0.03{x}"));
++    let words = words.each_ref().map(|x| x.as_str());
++    let rows = play(&words, 6, 4);
++    assert!(rows.iter().all(|r| r.illegal == [0; 5] && r.bb_per_100[0] == r.bb_per_100[1]), "{rows:?}");
++    assert_eq!(rows, play(&words, 6, 1));
++    for k in 2..5 {
++        assert!(rows.iter().any(|r| r.bb_per_100[k] != r.bb_per_100[0]), "{}", words[k]);
++    }
++}
