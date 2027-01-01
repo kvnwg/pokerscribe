@@ -121,7 +121,7 @@ one, estimated). It is in no question, in no limit and in no look; a test holds 
 
 ## 5. Where I chose, because the order couldn't be kept to the letter
 
-- **"`close` works out … from noise measured with this candidate's own words."** That takes about 51 core hours, half a day on one machine. So it isn't a step before the start but the first hour of the night, on all machines, and the collector does the closing. Nobody has to come back for it.
+- **"`close` works out … from noise measured with this candidate's own words."** That takes about 55 core hours, more than half a day on one machine. So it isn't a step before the start but the first hour of the night, on all machines, and the collector does the closing. Nobody has to come back for it.
 - **"`try` really plays every part."** So does the practice, for the same reason. `try` itself is seven parts, so that a typing error doesn't wait for seventeen machines; `try all` is every part on one machine.
 - **"Inside the hours."** The pieces' plan allows 270 core hours, and no such exam would close with that. The hours may grow for an equal candidate alone, up to 1,200 (`level`, one number, mine). Every other question stays under the 270, or takes the hands that are there anyway.
 - **"All together over 25."** The chances are joined as if the limits had nothing to do with each other. Limits that share a table refuse together more often, so the true figure is a little lower. That is the safe side.
@@ -149,18 +149,17 @@ No bet size, no thinking time and no bar is changed for speed.
 
 | The candidate | Truly has | First counted hand, hours after the start line | Last page | Machines waited | Core hours played | Rounds |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| thinks and counts otherwise (like the last one) | nothing anywhere | 1.3 | 12.2 (9.5 to 15.4) | 2% | 780 | 4, 2, 4, 2, 4 |
-| | a quarter of its leads | 1.3 | 13.6 (12.2 to 15.4) | 2% | 877 | always 4 |
-| | half of its leads | 1.3 | 13.7 (12.2 to 15.4) | 2% | 877 | always 4 |
-| | all of its leads | 1.3 | 13.6 (12.2 to 15.4) | 2% | 877 | always 4 |
-| | half, and the collector is lost after 5 hours and another machine after 6 | 1.3 | 14.8 (13.2 to 16.8) | 2% | 881 | always 4 |
-| | half, on 10 machines | 1.8 | 22.7 (20.2 to 25.7) | 1% | 877 | always 4 |
-| changes the council alone | half of its leads | 1.3 | 12.3 (11.0 to 13.8) | 1% | 784 | always 4 |
-| changes the thinking alone | half of its leads | 1.3 | 15.9 (15.3 to 17.3) | 1% | 1,022 | always 4 |
+| thinks and counts otherwise (like the last one) | nothing anywhere | 1.3 | 12.7 (9.9 to 15.9) | 2% | 810 | 4, 2, 4, 2, 4 |
+| | half of its leads | 1.3 | 14.2 (12.7 to 15.9) | 2% | 909 | always 4 |
+| | all of its leads | 1.3 | 14.2 (12.7 to 15.9) | 2% | 909 | always 4 |
+| | half, and the collector is lost after 5 hours and another machine after 6 | 1.3 | 15.3 (13.7 to 17.2) | 2% | 914 | always 4 |
+| | half, on 10 machines | 1.9 | 23.6 (21.2 to 26.3) | 1% | 909 | always 4 |
+| changes the council alone | half of its leads | 1.3 | 12.4 (11.1 to 14.0) | 2% | 789 | always 4 |
+| changes the thinking alone | half of its leads | 1.5 | 17.0 (16.4 to 18.4) | 1% | 1,094 | always 4 |
 
 The nights differ because a practice of 24 sessions measures the noise only roughly, and the exam is sized with what it saw. For the last line there is no measured exam of this kind yet: its noise is the older practice's, which was high.
 
-The 25 minutes for the build are in it, and the 20 and 45 minutes until somebody is missed. Of the core hours about 51 are the practice, 75 the crossed seats and the looks at itself and 80 the attackers. The collector needs about three minutes a round. **A good candidate goes through all four rounds,** because the limits are read
+The 25 minutes for the build are in it, and the 20 and 45 minutes until somebody is missed. Of the core hours about 55 are the practice, 75 the crossed seats and the looks at itself, 28 the table that is only shown and 80 the attackers. The collector needs about three minutes a round. **A good candidate goes through all four rounds,** because the limits are read
 once, at the end of their hands. What is settled early saves hours only for a bot that is clearly no better.
 
 ## 8. The tries
