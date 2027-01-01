@@ -129,6 +129,20 @@ def reads(cfg, who):
     return out
 
 
+_words_in = P.words_in
+
+
+def words_in(line):
+    """As before, and lean-ends= may come once for each round that it names: lean-ends=files:flop lean-ends=on:turn."""
+    each = line.split()
+    rounds = [x for x in each if re.fullmatch(r"lean-ends=[a-z]+:[a-z]+", x)]
+    if len({x.split(":")[1] for x in rounds}) < len(rounds):
+        sys.exit("lean-ends= names a round twice")
+    plain = [x for x in each if x not in rounds]
+    _words_in(" ".join(plain + ["lean-ends=on"] * (bool(rounds) and not any(x.startswith("lean-ends=") for x in plain))))
+    return [tuple(x.split("=", 1)) for x in each]
+
+
 _place_in = P.place_in
 
 
@@ -885,7 +899,7 @@ def line(cfg, commit, branches, where=""):
 
 
 # The older programs ask their own modules for these names: here they get this kit's.
-for name_, own_ in {"HERE": HERE, "chosen": chosen, "case_of": case_of, "advisers": advisers, "bots": bots, "base_of": lambda cfg, part: "weak" if part["kind"] in ("weak", "mixed") and not part.get("priced") else "strong", "names_of": names_of, "parts": parts, "needs": needs, "command": command, "place_in": place_in,
+for name_, own_ in {"HERE": HERE, "chosen": chosen, "case_of": case_of, "advisers": advisers, "bots": bots, "base_of": lambda cfg, part: "weak" if part["kind"] in ("weak", "mixed") and not part.get("priced") else "strong", "names_of": names_of, "parts": parts, "needs": needs, "command": command, "place_in": place_in, "words_in": words_in,
                     "line_of": lambda cfg: cfg["pieces"], "checked": checked, "say": say, "my_list": my_list, "READERS": PROGRAMS + P.READERS, "KIT": [*PROGRAMS, os.path.join(HERE, "settings.json"), *P.KIT]}.items():
     for module in (P, T, B, K):
         if hasattr(module, name_) and not (name_ == "my_list" and module is P):

@@ -154,6 +154,14 @@ def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
     assert "page" in X.needs(cfg, p["fcpa6"]) and "page" in X.needs(cfg, p["formula-1"]) and "page" not in X.needs(cfg, p["check-bad"])
     alone = on(said, files={**said["files"], **PAGE}, candidate=who(said, "book=page"))
     assert X.case_of(alone) == "b" and X.bots(alone)["both"].replace(f"&book={at}", "") == X.bots(alone)["rival"]
+    # lean-ends= may come once for each round that it names, and nothing else gets a colon by that.
+    each = X.bots(on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT.replace("lean-ends=files", "lean-ends=files:flop lean-ends=on:turn"))))["both"]
+    assert each == b["both"].replace("&lean-ends=files", "&lean-ends=files:flop&lean-ends=on:turn")
+    for wrong, why in (("lean-ends=files:flop lean-ends=on:flop", "names a round twice"), ("lean-ends=files lean-ends=on", "stands twice"), ("lean-lost=out:flop", "a sign that would end"), ("lean-ends=files:flop&x=1", "a sign that would end")):
+        with pytest.raises(SystemExit, match=why):
+            X.bots(on(said, candidate=who(said, f"lean=0.5 {wrong}")))
+    with pytest.raises(SystemExit, match="and no lean="):
+        X.bots(on(said, candidate=who(said, "lean-ends=files:flop")))
     monkeypatch.setenv("HOME", str(tmp_path))
     with pytest.raises(SystemExit, match="MISSING: five, patch, near, elder, other, coarse, page. Without that nothing can be played here"):
         X.ready(cfg, "")
@@ -194,6 +202,16 @@ def test_a_bot_that_reads_our_file_otherwise(said):
     for reads, why in (("no-such-word", "can't read a file with no-such-word"), ("small-folds+small-folds", "reads small-folds"), ("tiny-first", "reads tiny-first"), ("x&map=0", "reads x&map=0"), ("book:page", "reads book:page")):
         with pytest.raises(SystemExit, match=re.escape(why)):
             X.right(on(said, candidate=who(said, A, reads=reads)))
+
+
+def test_a_program_that_builds_a_bot_wrongly_is_found_out(said, monkeypatch):
+    """A name from which its words are taken out again has to be the frozen bot, letter for letter: here somebody has broken the function that puts them in."""
+    cfg = on(said, candidate=who(said, A, reads="small-folds"))
+    X.right(cfg)
+    built = X.P.with_pieces
+    monkeypatch.setattr(X.P, "with_pieces", lambda name, words: built(name, words).replace("&lent=1&", "&", 1) if words else built(name, words))
+    with pytest.raises(SystemExit, match="without its words the candidate isn't next any more"):
+        X.right(cfg)
 
 
 def test_the_shown_table(said):
