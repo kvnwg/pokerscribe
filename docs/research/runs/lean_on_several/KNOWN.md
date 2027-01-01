@@ -44,4 +44,14 @@ D is what he wins more from a way than from today's thinking, in bb/100 over all
 - **More practice** (10:17 UTC, the same seven rivers, all ways of SET=equal; what he wins more than from today's thinking): f -0.8 ± 1.1, half the trust without the brake -8.5 ± 4.6, that with the choice from 1 in 100 on inside the solve +60.9 ± 29.0 and by the adviser's sums +46.6 ± 22.9, from 1 in 10 on +21.3 ± 10.5, three quarters of the trust with the choice from 1 in 100 on +73.8 ± 33.7. On every one of the seven rivers each of the four choices gives him more.
 - **What takes its place is known:** more trust without the brake wins as much from the three strangers on the river (0.75: +3.81 ± 0.25 over today's thinking; half the trust with the choice on top about +3.8) and is safer than today's thinking (he wins 6.17 ± 0.41 less). That is what such a solve is made for: of all ways to win a given amount from the books it gives away the least.
 
+**Added at 10:18 UTC, before a counted hand of the flop or the turn: whose moves are asked about there.** The form that the machines play first is now that of [MORE_TRUST.md](MORE_TRUST.md), so the ways of `known.sh` are, each beside today's thinking:
+
+- **Flop:** half the trust without the brake ([FLOP.md](FLOP.md)'s form b); three quarters (MORE_TRUST.md's form); three quarters with the choice from 1 in 100 on, and from 1 in 10; EQUALS.md's second form.
+- **Turn:** f, the form of the refused exam; half the trust without the brake; three quarters; three quarters with both choices; EQUALS.md's second form.
+
+**How they are read:**
+
+- **A choice is out on a round** as soon as its D on that round alone, less 2 errors, is over +5, and that holds for every choice from 1 in 100 on. If it isn't out on the flop or on the turn, it may be asked there in whole evenings, on top of more trust on the other rounds, by a plan of its own, and lines 1 to 3 then hold for the sum of that form.
+- **MORE_TRUST.md's form:** its D on the flop and on the turn added to the river's -6.17 ± 0.41 (FREE.md). Lines 1 to 3, with this form in the place of `equals`.
+
 **What I expect:** on the river `equals` about 8 less than today's thinking (half the trust without the brake is 15.6 less, and the choice gives half of that back). On the turn and on the flop I don't know; I guess between 0 and 3 more on each, so the sum under 0.

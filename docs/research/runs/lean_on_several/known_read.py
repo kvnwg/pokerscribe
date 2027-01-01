@@ -1,4 +1,4 @@
-"""Reads the rows of KNOWN.md once, by its rule, when every block is there: python3 -B -I known_read.py FOLDER [noise]
+"""Reads the rows of KNOWN.md by its rule, each round when its blocks are there: python3 -B -I known_read.py FOLDER [noise]
 
 FOLDER: the river's blocks TABLE-FIRST.jsonl (brake.sh, SET=equal), the flop's and the turn's flop-TABLE-FIRST.jsonl and turn-TABLE-FIRST.jsonl (known.sh), TABLE being outside, second, small and, on the river, thinks.
 All figures are bb/100 over all hands. D: what somebody who knows a way of ours by heart wins more from it than from today's thinking, if he knows that as well. `noise` prints errors alone, never a mean."""
@@ -9,11 +9,12 @@ import os
 import sys
 
 TABLES = ("outside", "second", "small")
-PICKS = ("the choice from 1 in 100 on", "the choice from 1 in 10 on")
+TRUST = "three quarters of the trust without the brake"      # MORE_TRUST.md
 WAYS = {      # in the order in which the kits name them; the one that everything is held against comes first
-    "river": ("today", "f: half the trust, with the brake", "half the trust without it", *PICKS, "the choice over three quarters of the trust", "the choice by the exact sums of the play-outs' way"),
-    "turn": ("today", "f: half the trust, with the brake", "half the trust without it", *PICKS, "the choice, and he goes on as the book does that he is"),
-    "flop": ("today", "half the trust without the brake", *PICKS, "the choice, and he goes on as our file does")}
+    "river": ("today", "f: half the trust, with the brake", "half the trust without it", "half, and the choice from 1 in 100 on", "half, and the choice from 1 in 10 on", "three quarters, and the choice from 1 in 100 on", "half, and the choice by the exact sums of the play-outs' way"),
+    "turn": ("today", "f: half the trust, with the brake", "half the trust without it", TRUST, "three quarters, and the choice from 1 in 100 on", "three quarters, and the choice from 1 in 10 on", "half, and the choice from 1 in 100 on"),
+    "flop": ("today", "half the trust without the brake", TRUST, "three quarters, and the choice from 1 in 100 on", "three quarters, and the choice from 1 in 10 on", "half, the choice from 1 in 100 on, and he goes on as the book does that he is")}
+RIVER = (-6.17, 0.41)      # what he wins more from TRUST than from today's thinking on the river, 20,000 hands a table: FREE.md
 HOLE = 5.0
 
 
@@ -54,39 +55,40 @@ def less(a, b):
     return lambda x: x[a] - x[b]
 
 
-def verdict(by_round, finer):
-    """`by_round`: street -> (D, its error) of the choice from 1 in 100 on; `finer`: street -> what the bar of 1 in 10 takes off it, with its error."""
-    D, e = sum(d for d, _ in by_round.values()), math.sqrt(sum(x * x for _, x in by_round.values()))
-    said = f"the three rounds added up: {D:+.2f} ± {e:.2f}: "
+def verdict(D, e):
+    """The lines of KNOWN.md, for the sum of the rounds."""
     if D - 2 * e > HOLE:
-        return said + "A HOLE: no exam with it as it is"
-    if D - 2 * e <= 0:
-        return said + "NO MORE OPEN THAN TODAY"
-    worst = max(by_round, key=lambda s: by_round[s][0])
-    m, x = finer[worst]
-    return said + f"MORE OPEN THAN TODAY, most on the {worst}; " + (f"there the bar of 1 in 10 takes {m:.2f} ± {x:.2f} off: the evenings are asked about that form" if m > 2 * x else "the bar of 1 in 10 doesn't help there") + "; what is left goes to the owner"
+        return "A HOLE: no exam with it as it is"
+    return "NO MORE OPEN THAN TODAY" if D - 2 * e <= 0 else "MORE OPEN THAN TODAY, which goes to the owner beside the exam's result"
 
 
 def main(folder, noise=False):
-    chosen, finer = {}, {}
     say = lambda x: f"± {x[1]:.2f}" if noise else f"{x[0]:+.2f} ± {x[1]:.2f}"                 # noqa: E731
+    trust, said = {"river": RIVER}, []
     for street, ways in WAYS.items():
         data = {t: spots(folder, street, t) for t in (*TABLES, *(["thinks"] if street == "river" else []))}
         data = {t: d for t, d in data.items() if d[0]}
+        if not data:
+            continue
         assert noise or set(TABLES) <= set(data), f"the {street}: not all tables are there"
         print(f"\n| The {street} (" + "; ".join(f"{t}: {d[0]:,} hands, {len(d[2])} rounds, {d[1]} not worked out" for t, d in data.items()) + ") | " + " | ".join(data) + " | the three alike | costs where nobody knows |\n| --- |" + " ---: |" * (len(data) + 2))
         for w, name in enumerate(ways):
-            of = less(w, 0) if w else (lambda x: x[0])
-            cells = {t: figure(d[0], d[2], of) for t, d in data.items()}
+            cells = {t: figure(d[0], d[2], less(w, 0) if w else (lambda x: x[0])) for t, d in data.items()}
             three = alike([c for t, c in cells.items() if t in TABLES])
             cost = alike([figure(d[0], d[3], less(w, 0)) for t, d in data.items() if t in TABLES])
             print(f"| {name}{', all that he wins' if not w else ''} | " + " | ".join(map(say, cells.values())) + f" | {say(three)} | {say(cost) if w else ''} |")
-            if name == PICKS[0]:
-                chosen[street] = three
-                finer[street] = alike([figure(d[0], d[2], less(w, w + 1)) for t, d in data.items() if t in TABLES])
+            if "the choice" in name:
+                out = three[0] - 2 * three[1] > HOLE
+                said.append(f"On the {street}, {name}: " + ("OUT" if out else "not out by this line") + f" ({say(three)}; less 2 errors over +{HOLE:.0f} is out)")
+            if name == TRUST:
+                trust[street] = three
     print()
-    if not noise:
-        print("By the rule of KNOWN.md: " + verdict(chosen, finer))
+    if noise:
+        return
+    print("\n".join(said))
+    if len(trust) == len(WAYS):
+        D, e = sum(d for d, _ in trust.values()), math.sqrt(sum(x * x for _, x in trust.values()))
+        print(f"{TRUST}, the three rounds added up (the river from FREE.md): {D:+.2f} ± {e:.2f}: {verdict(D, e)}")
 
 
 if __name__ == "__main__":
