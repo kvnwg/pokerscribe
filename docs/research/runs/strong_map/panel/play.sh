@@ -129,7 +129,9 @@ THINK="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&i
 MORE=; [ -z "$WEAK" ] || MORE="&deals=2&margin=0.7"      # what tonight's exam adds to the council (../../exam/pieces)
 # Each arm is this bot with other files asked, or leant on, while its council is shut (SHUT), less the bot itself; all arms on the same cards.
 declare -A WORDS SHUT SHAS HOW
+FIRST_ARM=$(rows_of $F | awk 'NR==1{print $2}')
 while read -r _ arm all; do
+  [[ " $ARMS_HERE${LESS_THAN:-$FIRST_ARM} " == *" $arm "* ]] || continue      # what neither plays here nor stands on the other side needn't be on this machine
   words='' shut='' shas='' how=''
   while read -r form who; do
     street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river; [[ "$form" != *:flop* ]] || street=flop+turn+river
@@ -151,7 +153,7 @@ while read -r _ arm all; do
   WORDS[$arm]=$words SHUT[$arm]=$shut SHAS[$arm]=$shas HOW[$arm]=$how
 done < <(rows_of $F)
 bot() { echo "both:hands=posterior@river:$COUNCIL$MORE|over:${1:+${WORDS[$1]}${SHUT[$1]}&}$THINK"; }      # with an arm, or the bot itself
-LESS=; [ -z "$WEAK" ] || { LESS=${LESS_THAN:-$(rows_of $F | awk 'NR==1{print $2}')}; [[ " $ARMS_HERE" != *" $LESS "* ]] || stop "$LESS is what the others are held against: ARMS= without it"; }
+LESS=; [ -z "$WEAK" ] || { LESS=${LESS_THAN:-$FIRST_ARM}; [[ " $ARMS_HERE" != *" $LESS "* ]] || stop "$LESS is what the others are held against: ARMS= without it"; }
 ARMS=; for a in $ARMS_HERE; do ARMS+="${ARMS:+,}more:$(bot $a) than $(bot $LESS)"; done
 # Who is asked goes into the rows; a machine that has other files than the rows from before doesn't play on.
 who=$(for a in $ARMS_HERE; do echo "{\"arm\":\"$a\",\"how\":\"${HOW[$a]}\",\"asks\":\"${SHAS[$a]}\"}"; done)
