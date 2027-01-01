@@ -86,14 +86,14 @@ use crate::anchor::{known_as, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::floor;
-use crate::lean::{self, Lean};
+use crate::lean::{self, Later, Lean};
 use crate::quality::rest::{by_hand, oddness, Moves, Spot};
 use crate::quality::spots::on_tree;
 use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
 use crate::sizes::{Sizes, Wider};
 use crate::live::{How, LeafWorker};
-use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
+use crate::solve::{solve_late_street, solve_street_with, Ends, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
 use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
 use crate::table::{ActionModel, RoundRoot, TableRanges};
 
@@ -1146,9 +1146,17 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
                         Some((lean.words().share, rows[id].clone()))
                     };
+                    let later = lean.as_ref().map(|l| l.0.later()).unwrap_or_default();
+                    let by_end = |t: &StreetTree, id: usize, c: &[usize]| {
+                        let (lean, hands) = lean.as_ref().expect("only a solve that leans asks");
+                        let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
+                        rows[id].clone()
+                    };
                     if let Some((lean, _)) = &lean {
                         bounded.restrict = Some(&leaned);
-                        bounded.ends = Some((1 - player, lean.words().share)).filter(|_| lean.words().ends && street != Street::River);
+                        let ends = lean.words().ends_at(street);
+                        let files = (ends == Later::Files).then_some((&later[..], &by_end as _));
+                        bounded.ends = Some(Ends { player: 1 - player, chance: lean.words().share, files }).filter(|_| ends != Later::Free);
                     }
                     // The brake inside the solve ([`Rule::inside`]).
                     let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.is_inside(street));

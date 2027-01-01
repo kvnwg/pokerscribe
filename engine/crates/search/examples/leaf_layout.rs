@@ -215,6 +215,7 @@ fn main() {
             ip_tables: Vec::new(),
             barred: Vec::new(),
             plays_on: [0.0; 2],
+            goes_on: Vec::new(),
         };
         let mut ms = Vec::new();
         let mut print = String::new();

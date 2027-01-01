@@ -14,6 +14,8 @@
 //!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws;
 //!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again; the mixes `c` of `--also` as well, and `ahead`
 //!                              then says how far each helper's pick is ahead of each of these, with the error
+//!      [--mixes yes]           with --again: only what each of `--also` does there (`c`, in the order of the row's moves; `t` seconds for all of them). Nobody is asked or paid
+//!                              again, the rows have what every move pays
 //!      [--leads yes]           `leads`: by helper, how far every move is ahead of the bot's mix, with the error; and every move is paid (`paid`: how far each is ahead there)
 //! ```
 //!
@@ -267,6 +269,17 @@ fn main() -> Result<(), String> {
                     for word in row["line"].as_str().expect("its moves").split(' ') {
                         nth += u64::from(state.current_player() == Some(HERO) && state.street() != Street::Preflop);
                         state.apply(action(word)).expect("it was played");
+                    }
+                    if args.get("--mixes") == Some(&"yes") {
+                        let moves: Vec<Action> = row["moves"].as_array().expect("moves").iter().map(|m| action(m.as_str().expect("a move"))).collect();
+                        let (public, began) = (PublicState::new(&state), std::time::Instant::now());
+                        let c: Vec<Vec<f64>> = map.also.iter().map(|its| {
+                            let mut probs = ActionProbs::new();
+                            its.action_probs(&public, state.hole_cards(HERO), &mut probs);
+                            moves.iter().map(|&m| (probs.prob(m) * 1e4).round() / 1e4).collect()
+                        }).collect();
+                        println!("{}", json!({"hand": hand, "line": row["line"], "moves": row["moves"], "c": c, "t": (began.elapsed().as_secs_f64() * 1e3).round() / 1e3}));
+                        return;
                     }
                     // What the bot did there stands in the row (rounded), so it needn't think again.
                     let mixed = |b: &Value| -> Vec<(Action, f64)> {

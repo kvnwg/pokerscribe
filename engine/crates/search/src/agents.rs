@@ -384,18 +384,23 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
 fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Result<crate::adviser::Adviser, String> {
     let others: Vec<_> = std::iter::once((words.file.clone(), words.cards.clone())).chain(words.and.iter().cloned()).collect();
     let (ours, others, menus) = files_beside(&others, base, opened).map_err(|e| format!("adviser= {e}"))?;
-    Ok(crate::adviser::Adviser::new(words, ours, others, Arc::new(menus)))
+    Ok(crate::adviser::Adviser::new(words, ours, others.into_iter().map(|x| x.0).collect(), Arc::new(menus)))
 }
 
 /// The same for the files that its solves lean on ([`crate::lean`]).
 fn lean_on(words: crate::lean::Words, base: &str, opened: &Opened) -> Result<crate::lean::Lean, String> {
     let (ours, others, _) = files_beside(&words.on, base, opened).map_err(|e| format!("lean= {e}"))?;
-    Ok(crate::lean::Lean::new(words, ours, others))
+    let (by_files, (others, tables)) = (words.ends.contains(&crate::lean::Later::Files), others.into_iter().unzip::<_, _, Vec<_>, Vec<Table>>());
+    if by_files && !(1..=crate::leaf::CHOICES).contains(&tables.len()) {
+        return Err(format!("lean-ends=files needs lean-on= beside it, and has room for {} files", crate::leaf::CHOICES));
+    }
+    let lean = crate::lean::Lean::new(words, ours, others);
+    Ok(if by_files { lean.going_on_by(tables.into_iter().map(|t| t as _).collect()) } else { lean })
 }
 
 /// Our own file, `others` read as it is, and our own file's bets, for a searcher on `opened`, which `base` names.
 #[allow(clippy::type_complexity)]
-fn files_beside(others: &[(String, String)], base: &str, opened: &Opened) -> Result<(crate::adviser::Them, Vec<crate::adviser::Them>, abstract_game::TableMenus), String> {
+fn files_beside(others: &[(String, String)], base: &str, opened: &Opened) -> Result<(crate::adviser::Them, Vec<(crate::adviser::Them, Table)>, abstract_game::TableMenus), String> {
     let under = base.strip_prefix(crate::patch::PREFIX).map_or(base, |x| x.rsplit_once('|').map_or(x, |y| y.0));
     let how = under.strip_prefix("blueprint:").ok_or("is for a searcher on one of our own files, blueprint:FILE?tables=DIR, with a patch or without")?;
     let how = how.split_once("?tables=").and_then(|(_, x)| x.find('&').map(|at| &x[at..])).unwrap_or("");
@@ -409,8 +414,8 @@ fn files_beside(others: &[(String, String)], base: &str, opened: &Opened) -> Res
         let name = format!("blueprint:{file}?tables={cards}{how}");
         let other = strategy_as_it_is(&name)?;
         check_ante(&name, other.ante, opened.ante)?;
-        let reads = other.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
-        Ok::<_, String>(them(&other.strategy, reads))
+        let table = other.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
+        Ok::<_, String>((them(&other.strategy, table.clone()), table))
     };
     let others = others.iter().map(|(f, c)| open(f, c)).collect::<Result<Vec<_>, _>>()?;
     Ok((them(&opened.strategy, ours), others, file.game().menus().clone()))

@@ -10,7 +10,8 @@ use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Config, State};
 use search::adviser::Them;
 use search::cards::{blocked, card_mask, combo_cards, eval_card};
-use search::lean::{Lean, Words};
+use search::lean::{Later, Lean, Words};
+use search::live::GoesOn;
 use search::over::{Helper, Named, Over};
 use search::quality::rest::{Asked, Attack, Hands, Moves, Rest};
 use search::real::{config, rebuild};
@@ -74,7 +75,9 @@ fn leaning(ours: &Arc<File>, others: &[&Arc<File>], share: f64, words: &[(&str, 
     let mut its = Words::parse(&share.to_string()).unwrap();
     others.iter().for_each(|_| its.read("on", "another?tables=cards").unwrap());
     words.iter().for_each(|(k, v)| its.read(k, v).unwrap());
-    Arc::new(Lean::new(its, them(ours), others.iter().map(|x| them(x)).collect()))
+    let files = its.ends.contains(&Later::Files);
+    let lean = Lean::new(its, them(ours), others.iter().map(|x| them(x)).collect());
+    Arc::new(if files { lean.going_on_by(others.iter().map(|x| Arc::clone(x) as Arc<dyn GoesOn + Send + Sync>).collect()) } else { lean })
 }
 
 fn ask(bot: &dyn Strategy, public: &PublicState<'_>, hand: [Card; 2]) -> ActionProbs {
@@ -156,6 +159,42 @@ fn it_leans_on_the_streets_it_names_and_nowhere_else() {
     println!("flop {flops:?}, turn {turns:?} and {on} otherwise with the round's end, river {rivers:?}, the brake in {brakes}");
     assert!(on * 2 > turns.0);
     assert!(flops.1 * 2 > flops.0 && flops.0 > 3 && turns.1 * 2 > turns.0 && turns.0 > 3 && rivers.1 * 2 > rivers.0 && rivers.0 > 3 && brakes > 0);
+}
+
+/// `lean-ends=files`: the other player goes on from the end of the flop and of the turn as the file does that he is.
+#[test]
+fn he_goes_on_from_the_rounds_end_as_the_file_does_that_he_is() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let bot = |others: &[&Arc<File>], share: f64, ends: &str| searcher(&ours, THINKS).leaning(leaning(&ours, others, share, &[("streets", "flop+turn+river"), ("ends", ends)]));
+    // All the way, and the only other file is our own once more: whichever he is, he goes on as our file does, and nothing is left for him to choose.
+    let (same, own) = (bot(&[&ours], 1.0, "files"), bot(&[&ours], 1.0, "on"));
+    let (files, on, again) = (bot(&[&second, &third], 0.5, "files"), bot(&[&second, &third], 0.5, "on"), bot(&[&second, &third], 0.5, "files"));
+    // The word for one round alone: the flop is then thought through as with the word for both, or as without it.
+    let (flop_only, turn_only, free) = (bot(&[&second, &third], 0.5, "files:flop"), bot(&[&second, &third], 0.5, "files:turn"), bot(&[&second, &third], 0.5, "free"));
+    let (mut streets, mut apart, mut farthest) = ([0; 3], [0; 3], 0.0f64);
+    play(&on, 4_900, DEALS / 2, |state, hand, two| {
+        let street = state.street().index();
+        if !two || streets[street - 1] >= 6 {
+            return;
+        }
+        streets[street - 1] += 1;
+        let public = PublicState::new(state);
+        let (a, b) = (ask(&same, &public, hand), ask(&own, &public, hand));
+        farthest = a.as_slice().iter().map(|&(x, p)| (p - b.prob(x)).abs()).fold(farthest, f64::max);
+        let by_files = ask(&files, &public, hand);
+        assert_eq!(by_files, ask(&again, &public, hand), "the same question, the same answer");
+        if state.street() == Street::Flop {
+            assert_eq!(by_files, ask(&flop_only, &public, hand));
+            assert_eq!(ask(&free, &public, hand), ask(&turn_only, &public, hand));
+        }
+        // On the river too: it ends with the hand, but our own hands there are those that our solve of the turn brings along.
+        apart[street - 1] += usize::from(by_files != ask(&on, &public, hand));
+    });
+    println!("flop, turn and river {streets:?}, otherwise than with our own file's rest of the hand {apart:?}; our file as its own second apart by up to {farthest:.1e}");
+    // A round that can't be thought through is played by our file, and nobody would hear of it. (A hand that a solve leaves out is its file's too.)
+    assert_eq!(same.counts(), own.counts());
+    assert!([&files, &on].iter().all(|bot| bot.counts().searched > 10 && bot.counts().left <= 2), "{:?} {:?}", files.counts(), on.counts());
+    assert!(farthest < 1e-6 && streets.iter().all(|&n| n > 3) && apart[0] * 2 > streets[0] && apart[1] * 2 > streets[1], "{farthest} {streets:?} {apart:?}");
 }
 
 /// Somebody who knows what the others hold on the river, or is only sure of something there.
@@ -389,6 +428,10 @@ fn the_name_is_read_and_wrong_ones_refused() {
         assert!(Named::parse(&format!("{words}&iters=12/12/12&stop=0.001&lean=0.5@x")).is_ok());
         assert!(Named::parse(&format!("{words}&iters=12/12/12&stop=0.001&lean=0.5&lean-streets={street}@x")).is_err(), "{street} isn't searched");
     }
+    let ends = |words: &str| named(words).unwrap().lean.unwrap().ends;
+    assert_eq!([ends("&lean=0.5"), ends("&lean=0.5&lean-ends=on"), ends("&lean=0.5&lean-ends=files")], [Later::Free, Later::Ours, Later::Files].map(|x| [x; 2]));
+    assert_eq!(ends("&lean=0.5&lean-ends=files:flop&lean-ends=on:turn"), [Later::Files, Later::Ours]);
+    assert!(named("&lean=0.5&lean-ends=theirs").is_err());
     // It goes with a brake and with an adviser, not with another way to stay near the file on the same street.
     assert!(named("&lean=0.5&adviser=a?tables=b").is_ok());
     for wrong in ["&lean=0", "&lean=2", "&lean-on=a?tables=b", "&lean=0.5&lean=0.5", "&lean=0.5&lean-on=a", "&lean=0.5&lean-streets=river+flop", "&lean=0.5&lean-what=1", "&lean=0.5&menu=six-lean"] {

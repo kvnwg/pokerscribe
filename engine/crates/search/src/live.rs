@@ -20,6 +20,7 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::sync::Arc;
 
 use abstract_game::{winnings, Bucketer, TableNext};
 use blueprint::TableBlueprint;
@@ -29,6 +30,7 @@ use outside::plcp::{reader::Reader, small::Stored, walk::Walk};
 use rayon::prelude::*;
 
 use crate::cards::{card_mask, combo_cards, eval_card, mix};
+use crate::flop::WAYS;
 use crate::leaf::{biased, kind, CHOICES, MAX_EDGES, PRIOR_DEALS};
 use crate::street::pot_seats;
 
@@ -46,6 +48,7 @@ const LANES: usize = CHOICES * CHOICES;
 const NONE: u16 = u16::MAX;
 
 /// Hands on drawn turn and river cards: their groups and who beats whom.
+#[derive(Clone)]
 pub struct Runouts {
     /// The combos of each player, as the solve lists them.
     combos: [Vec<usize>; 2],
@@ -62,31 +65,38 @@ pub struct Runouts {
 }
 
 /// The hands of one player on one runout by their groups: hands with the same ones play alike.
-struct Keys {
+#[derive(Clone)]
+struct Keys<G = (u16, u16)> {
     /// By combo; a blocked one has 0.
     of: Vec<u32>,
     /// The turn and the river group of each key.
-    groups: Vec<(u16, u16)>,
+    groups: Vec<G>,
 }
 
-impl Keys {
-    /// With `river` the river's group alone counts.
-    fn new(hands: &[(u16, u16, u16)], river: bool) -> Keys {
+impl<G: Copy + Eq + std::hash::Hash> Keys<G> {
+    fn of(hands: impl ExactSizeIterator<Item = Option<G>>) -> Keys<G> {
         let (mut of, mut groups, mut seen) = (Vec::with_capacity(hands.len()), Vec::new(), HashMap::new());
-        for &(turn, group, _) in hands {
-            if turn == NONE {
-                of.push(0);
-                continue;
-            }
-            let key = if river { (0, group) } else { (turn, group) };
-            of.push(*seen.entry(key).or_insert_with(|| {
-                groups.push(key);
-                groups.len() as u32 - 1
+        for key in hands {
+            of.push(key.map_or(0, |key| {
+                *seen.entry(key).or_insert_with(|| {
+                    groups.push(key);
+                    groups.len() as u32 - 1
+                })
             }));
         }
         Keys { of, groups }
     }
 }
+
+impl Keys {
+    /// With `river` the river's group alone counts.
+    fn new(hands: &[(u16, u16, u16)], river: bool) -> Keys {
+        Keys::of(hands.iter().map(|&(turn, group, _)| (turn != NONE).then_some(if river { (0, group) } else { (turn, group) })))
+    }
+}
+
+/// The same hands by the groups of [`CHOICES`] files at once: hands that are alike for all of them play alike.
+type KeysOfAll = Keys<[(u16, u16); CHOICES]>;
 
 impl Runouts {
     /// On a flop, or on a turn, where only the river is drawn.
@@ -130,6 +140,23 @@ impl Runouts {
         let shares = |&a: &u64| masks[1].iter().enumerate().filter(|(_, &b)| a & b != 0).map(|(j, _)| j as u32).collect();
         let apart = masks[0].par_iter().map(shares).collect();
         Runouts { combos: combos.map(|c| c.to_vec()), cards, hands, keys, masks, apart }
+    }
+
+    /// By runout: `player`'s hands on the flop or turn `on` by the card groups of `files`, with the turn's and by the river's alone ([`CHOICES`] files at most; a place without one has group 0).
+    fn in_groups_of(&self, player: usize, on: &[Card], files: &[&dyn GoesOn]) -> Vec<[KeysOfAll; 2]> {
+        let one = |(hands, &(t, r)): (&Vec<(u16, u16, u16)>, &(Card, Card))| {
+            let board = [on[0], on[1], on[2], t, r];
+            let groups = |(hand, &c): (&(u16, u16, u16), &usize)| {
+                (hand.0 != NONE).then(|| {
+                    let (hole, mut all) = (combo_cards(c), [(0, 0); CHOICES]);
+                    all.iter_mut().zip(files).for_each(|(to, file)| *to = (file.group(hole, &board[..4]) as u16, file.group(hole, &board) as u16));
+                    all
+                })
+            };
+            let all: Vec<Option<[(u16, u16); CHOICES]>> = hands.iter().zip(&self.combos[player]).map(groups).collect();
+            [Keys::of(all.iter().copied()), Keys::of(all.iter().map(|x| x.map(|all| all.map(|(_, river)| (0, river)))))]
+        };
+        self.hands[player].par_iter().zip(&self.cards).map(one).collect()
     }
 
     pub fn len(&self) -> usize {
@@ -261,10 +288,97 @@ pub struct Values {
     pub tables: Vec<Option<Vec<f32>>>,
 }
 
+/// A file that another player goes on by from the end of a round, while the betting stays on our own file's tree
+/// (`lean-ends=files`, [`crate::lean`]): its card groups, and what it does in a real hand. A file that reads a bet it doesn't know by a coin throws it on the cards that lie there; here
+/// that is once for all the cards to come.
+pub trait GoesOn: Sync {
+    fn groups(&self, street: Street) -> u64;
+    fn group(&self, hole: [Card; 2], board: &[Card]) -> u64;
+    /// Its place in its own game at a real hand, and its moves there; `None` once it can't follow the hand, where it checks and calls with everything.
+    fn place(&self, at: &State) -> Option<(u32, Vec<Move>)>;
+    /// Its chances of those moves with a card group.
+    fn play(&self, place: u32, group: u64, out: &mut [f64]);
+}
+
+impl<B: Bucketer + Sync + Send> GoesOn for TableBlueprint<B> {
+    fn groups(&self, street: Street) -> u64 {
+        self.game().bucketer().num_buckets(street)
+    }
+
+    fn group(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        self.game().bucketer().bucket(hole, board)
+    }
+
+    fn place(&self, at: &State) -> Option<(u32, Vec<Move>)> {
+        let (node, own, _) = self.walk(&lbr::PublicState::new(at));
+        let node = node?;
+        Some((node, self.game().tree().actions(node).map(|a| Move::of(&own, a)).collect()))
+    }
+
+    fn play(&self, place: u32, group: u64, out: &mut [f64]) {
+        self.strategy_into(place, group, out);
+    }
+}
+
+/// A move by what it says and not by its chips, so that one file's can be found among another one's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Move {
+    Fold,
+    /// A check or a call.
+    Pass,
+    /// A bet or a raise by this share of the pot after a call.
+    Raise(f64),
+    /// The same with everything that is left.
+    AllIn(f64),
+}
+
+impl Move {
+    /// What `action` says at `at`, where somebody is to act.
+    pub fn of(at: &State, action: nlhe::Action) -> Move {
+        match action {
+            nlhe::Action::Fold => Move::Fold,
+            nlhe::Action::Check | nlhe::Action::Call => Move::Pass,
+            nlhe::Action::RaiseTo(x) => {
+                let seat = at.current_player().expect("somebody acts");
+                let (bet, pot) = (at.max_bet() as f64, (at.pot() + at.max_bet() - at.bets()[seat]) as f64);
+                let all = at.bets()[seat] + at.stacks()[seat];
+                let share = ((x.min(all) as f64 - bet) / pot).max(1e-6);
+                if x >= all { Move::AllIn(share) } else { Move::Raise(share) }
+            }
+        }
+    }
+
+    /// Which of `ours` says the same, or comes nearest to it: the raise whose share of the pot is nearest as a ratio, all in for all in.
+    pub fn among(self, ours: &[Move]) -> usize {
+        let pass = || ours.iter().position(|m| *m == Move::Pass).expect("everybody can check or call");
+        let share = match self {
+            Move::Fold => return ours.iter().position(|m| *m == Move::Fold).unwrap_or_else(pass),
+            Move::Pass => return pass(),
+            Move::AllIn(share) => match ours.iter().position(|m| matches!(m, Move::AllIn(_))) {
+                Some(all) => return all,
+                None => share,
+            },
+            Move::Raise(share) => share,
+        };
+        let far = |m: &Move| match m {
+            Move::Raise(x) | Move::AllIn(x) => Some((x / share).ln().abs()),
+            _ => None,
+        };
+        ours.iter().enumerate().filter_map(|(i, m)| Some((i, far(m)?))).min_by(|a, b| a.1.total_cmp(&b.1)).map_or_else(pass, |x| x.0)
+    }
+}
+
 /// What works a flop solve's leaf values out: `ends` are the hands at the ends of the flop, `choices` the
 /// versions each player picks from.
 pub trait LeafWorker: Sync {
     fn values(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2]) -> Values;
+
+    /// [`LeafWorker::values`] where the other player `him`, who has four ways to go on in `choices`, has [`WAYS`](crate::flop::WAYS): those four, and one for each of `files`, the
+    /// first way over again where there is no such file, or where it can't follow the hand there. `None`: this file doesn't know how.
+    #[allow(clippy::too_many_arguments)]
+    fn values_beside(&self, _how: &How, _flop: &[Card], _combos: [&[usize]; 2], _ends: &[&State], _choices: [usize; 2], _him: usize, _files: &[&dyn GoesOn]) -> Option<Values> {
+        None
+    }
 
     /// Whether the file's own game can follow the hand to this decision ([`crate::anchor::Rule::unless_lost`]).
     fn follows(&self, _public: &lbr::PublicState<'_>) -> bool {
@@ -283,6 +397,37 @@ impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
             let (node, at, _) = self.walk(&lbr::PublicState::new(state));
             Rest::with_real_chips(self, node?, &at, state)
         })
+    }
+
+    fn values_beside(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2], him: usize, files: &[&dyn GoesOn]) -> Option<Values> {
+        assert!(files.len() <= CHOICES && choices[him] == CHOICES, "{CHOICES} files at most beside our own, and his {CHOICES} ways by it");
+        let (draw, on) = drawn(self.game().bucketer(), how, flop, combos);
+        let (classes, sizes) = classes_of(self.game().bucketer(), how, flop, combos, &on);
+        let theirs = on.in_groups_of(him, flop, files);
+        // How many ways we have, and where his way `way` against our `own` lies among them in a pair of classes.
+        let ours = choices[1 - him];
+        let lies = |way: usize, own: usize, ways: usize| if him == 1 { own * ways + way } else { way * ours + own };
+        let one = |i: usize, state: &State| {
+            let (node, at, _) = self.walk(&lbr::PublicState::new(state));
+            let (rest, others) = Rest::beside(self, node?, &at, state, him, files)?;
+            let table = |files: Option<&ByFiles>| pick(rest.table_by(files, &on, [&classes[0], &classes[1]], sizes, &draw, i as u64), choices);
+            let (first, more) = (table(None), table(Some(&ByFiles { him, keys: &theirs, parts: &others })));
+            let mut all = vec![0f32; 2 * first.len()];
+            let cells = first.chunks_exact(CHOICES * ours).zip(more.chunks_exact(CHOICES * ours));
+            for (to, (four, more)) in all.chunks_exact_mut(WAYS * ours).zip(cells) {
+                for own in 0..ours {
+                    for way in 0..CHOICES {
+                        to[lies(way, own, WAYS)] = four[lies(way, own, CHOICES)];
+                        let follows = others.get(way).is_some_and(|x| x.is_some());
+                        to[lies(CHOICES + way, own, WAYS)] = if follows { more[lies(way, own, CHOICES)] } else { four[lies(0, own, CHOICES)] };
+                    }
+                }
+            }
+            Some(all)
+        };
+        let tables: Vec<Option<Vec<f32>>> = ends.par_iter().enumerate().map(|(i, state)| one(i, state)).collect();
+        count_worked(&tables);
+        Some(Values { classes, sizes, tables })
     }
 
     fn follows(&self, public: &lbr::PublicState<'_>) -> bool {
@@ -324,10 +469,27 @@ fn values_by<G: Bucketer + Sync>(
     choices: [usize; 2],
     rest: impl Fn(&State) -> Option<Rest> + Sync,
 ) -> Values {
+    let (draw, on) = drawn(groups, how, flop, combos);
+    let (classes, sizes) = classes_of(groups, how, flop, combos, &on);
+    let tables: Vec<_> = ends
+        .par_iter()
+        .enumerate()
+        .map(|(i, state)| Some(pick(rest(state)?.table(&on, [&classes[0], &classes[1]], sizes, &draw, i as u64), choices)))
+        .collect();
+    count_worked(&tables);
+    Values { classes, sizes, tables }
+}
+
+/// The turn and river cards of one solve, and its hands on them.
+fn drawn<G: Bucketer + Sync>(groups: &G, how: &How, flop: &[Card], combos: [&[usize]; 2]) -> (Draw, Runouts) {
     // The same flop and the same hands draw the same cards, so a match repeats.
     let seed = flop.iter().chain([&99]).fold(0x5eed, |h, &c| mix(h ^ c as u64));
     let draw = Draw { runouts: how.runouts, partners: how.partners, seed };
-    let on = Runouts::new(groups, flop, combos, &draw);
+    (draw, Runouts::new(groups, flop, combos, &draw))
+}
+
+/// Each player's hands by classes, and how many there are ([`How::classes`]).
+fn classes_of<G: Bucketer + Sync>(groups: &G, how: &How, flop: &[Card], combos: [&[usize]; 2], on: &Runouts) -> ([Vec<u32>; 2], [usize; 2]) {
     let made = [0, 1].map(|p| match how.classes {
         Some((alike, most)) => on.classes(p, most, alike),
         None => {
@@ -343,16 +505,12 @@ fn values_by<G: Bucketer + Sync>(
         }
     });
     let sizes = [made[0].1, made[1].1];
-    let classes = made.map(|m| m.0);
-    let tables: Vec<_> = ends
-        .par_iter()
-        .enumerate()
-        .map(|(i, state)| Some(pick(rest(state)?.table(&on, [&classes[0], &classes[1]], sizes, &draw, i as u64), choices)))
-        .collect();
-    let lost = tables.iter().filter(|t| t.is_none()).count();
+    (made.map(|m| m.0), sizes)
+}
+
+fn count_worked(tables: &[Option<Vec<f32>>]) {
     WORKED[0].fetch_add(tables.len() as u64, Relaxed);
-    WORKED[1].fetch_add(lost as u64, Relaxed);
-    Values { classes, sizes, tables }
+    WORKED[1].fetch_add(tables.iter().filter(|t| t.is_none()).count() as u64, Relaxed);
 }
 
 static WORKED: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
@@ -378,13 +536,42 @@ pub struct Rest {
     shares: Vec<[f32; 3]>,
     /// `[player][turn, river][group]`: by end and version, the product of the player's chances on that
     /// street. Player 0 is out of position.
-    parts: [[Vec<Vec<f32>>; 2]; 2],
+    parts: [Arc<Parts>; 2],
     /// Nobody decides on the turn any more, so a hand's turn group says nothing.
     river: bool,
     /// Decision points, for the reports.
     pub decisions: usize,
 }
 
+/// One player's chances on the turn and on the river, by card group: each end and version.
+type Parts = [Vec<Vec<f32>>; 2];
+
+/// The player `him` of a [`Rest`] with [`CHOICES`] files' own play for his versions ([`Rest::table_by`]).
+struct ByFiles<'a> {
+    him: usize,
+    /// His hands by those files' groups ([`Runouts::in_groups_of`]).
+    keys: &'a [[KeysOfAll; 2]],
+    /// By file its chances; a file that isn't there or can't follow the hand never gets anywhere.
+    parts: &'a [Option<Parts>],
+}
+
+impl ByFiles<'_> {
+    /// The chances of a hand with these groups to get to each of the `ends`, by file.
+    fn reach(&self, groups: &[(u16, u16); CHOICES], ends: usize, out: &mut Vec<f32>) {
+        let from = out.len();
+        out.resize(from + ends * CHOICES, 0.0);
+        for (file, (&(turn, river), parts)) in groups.iter().zip(self.parts).enumerate() {
+            let Some([on_turn, on_river]) = parts else { continue };
+            let both = on_turn[turn as usize].chunks_exact(CHOICES).zip(on_river[river as usize].chunks_exact(CHOICES));
+            out[from..].chunks_exact_mut(CHOICES).zip(both).for_each(|(to, (a, b))| to[file] = a[0] * b[0]);
+        }
+    }
+}
+
+/// What was known at a point of a real hand ([`Rest::beside`]): the hand, and our file's moves there.
+type Spot = (State, Vec<Move>);
+
+#[derive(Clone)]
 struct Point {
     /// Where the file is asked: the decision point of its tree, or this point's own number.
     node: u32,
@@ -420,6 +607,13 @@ impl Rest {
     /// real pot (all in stays all in), so the ends pay what the real pot and stacks pay. After a size the file doesn't know the
     /// two differ. `real` is the real hand at the start of the same street.
     pub fn with_real_chips<B: Bucketer + Sync>(bp: &TableBlueprint<B>, node: u32, at: &State, real: &State) -> Option<Rest> {
+        Rest::beside(bp, node, at, real, 0, &[]).map(|x| x.0)
+    }
+
+    /// The same, and how the player `him` (0 out of position) goes on there as each of `files` does, by its own card groups; the betting stays our file's:
+    /// a size that the other file likes and ours doesn't have is ours that comes nearest ([`Move`]). `None` for a file that can't follow the hand to here.
+    #[allow(clippy::type_complexity)]
+    fn beside<B: Bucketer + Sync>(bp: &TableBlueprint<B>, node: u32, at: &State, real: &State, him: usize, files: &[&dyn GoesOn]) -> Option<(Rest, Vec<Option<Parts>>)> {
         let street = at.street();
         if bp.game().tree().node(node).street != street || real.street() != street || !matches!(street, Street::Turn | Street::River) {
             return None;
@@ -428,10 +622,12 @@ impl Rest {
         if !two(at) || !two(real) {
             return None;
         }
-        Some(Rest::from_ends(bp, |points, shares| {
+        let (mut points, mut shares, mut spots) = (Vec::new(), Vec::new(), Vec::new());
+        {
             let seats = [pot_seats(at), pot_seats(real)];
             let (start, pot) = (real.committed()[seats[1][0]] as f64, real.pot() as f64);
-            grow_real(bp, node, [at.clone(), real.clone()], seats, points, &mut |s| {
+            let known = (!files.is_empty()).then_some(&mut spots);
+            grow_real(bp, node, [at.clone(), real.clone()], seats, &mut points, known, &mut |s| {
                 let (all, put) = (s.pot() as f64, s.committed()[seats[1][0]] as f64);
                 let share = |take: f64| ((take * all - put + start) / pot) as f32;
                 shares.push(match (s.is_folded(seats[1][0]), s.is_folded(seats[1][1])) {
@@ -441,15 +637,45 @@ impl Rest {
                 });
                 shares.len() - 1
             });
-        }))
+        }
+        let ours = Rest::of_file(bp, points, shares);
+        let others = files.iter().map(|file| ours.0.going_on_by(*file, him, &ours.1, &spots)).collect();
+        Some((ours.0, others))
+    }
+
+    /// The chances of `him` in this rest of the hand if he goes on as `file` does. `points` and `spots`: its decisions.
+    fn going_on_by(&self, file: &dyn GoesOn, him: usize, points: &[Point], spots: &[Spot]) -> Option<Parts> {
+        file.place(&spots[0].0)?;
+        // By point of his: the file's place, and for each of its moves which of ours it is.
+        let places: Vec<Option<(u32, Vec<usize>)>> = points.iter().zip(spots).map(|(p, (real, ours))| {
+            let (place, moves) = file.place(real).filter(|_| p.player == him)?;
+            Some((place, moves.into_iter().map(|m| m.among(ours)).collect()))
+        }).collect();
+        let numbered: Vec<Point> = points.iter().enumerate().map(|(i, p)| Point { node: i as u32, ..p.clone() }).collect();
+        let play = |point: u32, group: u64, out: &mut [f64]| {
+            out.fill(0.0);
+            match &places[point as usize] {
+                Some((place, to)) => {
+                    let mut own = [0f64; MAX_EDGES];
+                    file.play(*place, group, &mut own[..to.len()]);
+                    to.iter().zip(&own).for_each(|(&t, x)| out[t] += x);
+                }
+                None => out[Move::Pass.among(&spots[point as usize].1)] = 1.0,
+            }
+        };
+        Some(parts_of(&play, &numbered, self.shares.len(), him, [Street::Turn, Street::River].map(|s| file.groups(s))))
     }
 
     fn from_ends<B: Bucketer + Sync>(bp: &TableBlueprint<B>, ends: impl FnOnce(&mut Vec<Point>, &mut Vec<[f32; 3]>)) -> Rest {
         let mut points: Vec<Point> = Vec::new();
         let mut shares: Vec<[f32; 3]> = Vec::new();
         ends(&mut points, &mut shares);
+        Rest::of_file(bp, points, shares).0
+    }
+
+    fn of_file<B: Bucketer + Sync>(bp: &TableBlueprint<B>, points: Vec<Point>, shares: Vec<[f32; 3]>) -> (Rest, Vec<Point>) {
         let groups = [bp.game().bucketer().num_buckets(Street::Turn), bp.game().bucketer().num_buckets(Street::River)];
-        Rest::made(points, shares, groups, &|node, group, out| bp.strategy_into(node, group, out))
+        (Rest::made(&points, shares, groups, &|node, group, out| bp.strategy_into(node, group, out)), points)
     }
 
     /// The same for the outside bot's file, from the real hand at the start of the turn or the river.
@@ -480,7 +706,7 @@ impl Rest {
         };
         grown.grow(walk);
         let Grown { points, shares, held, .. } = grown;
-        Rest::made(points, shares, groups.map(|g| g as u64), &|node, group, out| match &held[node as usize][group as usize] {
+        Rest::made(&points, shares, groups.map(|g| g as u64), &|node, group, out| match &held[node as usize][group as usize] {
             Some(stored) => {
                 let all: f64 = stored[..out.len()].iter().map(|&q| q as f64).sum();
                 out.iter_mut().zip(stored).for_each(|(o, &q)| *o = q as f64 / all);
@@ -491,16 +717,8 @@ impl Rest {
     }
 
     /// `play` writes the chances of the file's moves at a point's place for a card group.
-    fn made(points: Vec<Point>, shares: Vec<[f32; 3]>, groups: [u64; 2], play: &(dyn Fn(u32, u64, &mut [f64]) + Sync)) -> Rest {
-        let parts = [0, 1].map(|player| {
-            [0, 1].map(|river| {
-                (0..groups[river] as usize)
-                    .into_par_iter()
-                    .with_min_len(8)
-                    .map(|g| part(play, &points, shares.len(), player, river == 1, g as u64))
-                    .collect()
-            })
-        });
+    fn made(points: &[Point], shares: Vec<[f32; 3]>, groups: [u64; 2], play: &(dyn Fn(u32, u64, &mut [f64]) + Sync)) -> Rest {
+        let parts = [0, 1].map(|player| Arc::new(parts_of(play, points, shares.len(), player, groups)));
         Rest { shares, parts, river: points.iter().all(|p| p.river), decisions: points.len() }
     }
 
@@ -527,31 +745,39 @@ impl Rest {
     /// The leaf's table on this flop: the share of the pot of the player out of position, by the two
     /// hands' classes and pair of versions, `[class][class][version x 4 + version]`.
     pub fn table(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64) -> Vec<f32> {
-        added(on, sizes, |first| self.piece(on, classes, sizes, draw, salt, first))
+        self.table_by(None, on, classes, sizes, draw, salt)
+    }
+
+    /// With `files` one player's four versions are four files' own play.
+    fn table_by(&self, files: Option<&ByFiles>, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64) -> Vec<f32> {
+        added(on, sizes, |first| self.piece(files, on, classes, sizes, draw, salt, first))
     }
 
     /// The sums and counts of [`PIECE`] runouts from `first` on, eight numbers at a time where the processor can. The results are the
     /// same bit for bit: nothing is multiplied and added in one step.
-    fn piece(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
+    #[allow(clippy::too_many_arguments)]
+    fn piece(&self, files: Option<&ByFiles>, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
         #[cfg(target_arch = "x86_64")]
         if std::arch::is_x86_feature_detected!("avx2") {
             // SAFETY: the processor has AVX2, asked for one line above.
-            return unsafe { self.piece_by_eight(on, classes, sizes, draw, salt, first) };
+            return unsafe { self.piece_by_eight(files, on, classes, sizes, draw, salt, first) };
         }
-        self.piece_plain(on, classes, sizes, draw, salt, first)
+        self.piece_plain(files, on, classes, sizes, draw, salt, first)
     }
 
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2")]
-    fn piece_by_eight(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
-        self.piece_plain(on, classes, sizes, draw, salt, first)
+    #[allow(clippy::too_many_arguments)]
+    fn piece_by_eight(&self, files: Option<&ByFiles>, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
+        self.piece_plain(files, on, classes, sizes, draw, salt, first)
     }
 
     /// Every hand out of position in order, and for each its partners in the order they are drawn. Few of the pairs differ for the
     /// file ([`Keys`]), so what a pair is worth is worked out when it first comes up and then looked up. The values are added
     /// up pair by pair, in the order of the draws: the same sums as with every pair worked out ([`Rest::table_by_pair`]).
     #[inline(always)]
-    fn piece_plain(&self, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
+    #[allow(clippy::too_many_arguments)]
+    fn piece_plain(&self, files: Option<&ByFiles>, on: &Runouts, classes: [&[u32]; 2], sizes: [usize; 2], draw: &Draw, salt: u64, first: usize) -> (Vec<f32>, Vec<f32>) {
         let cells = sizes[0] * sizes[1];
         let width = CHOICES * self.ends();
         let mut sum = vec![0f32; cells * LANES];
@@ -566,23 +792,34 @@ impl Rest {
         let mut row = vec![APART; n];
         // One place more than there are partners: a pair that shares a card is written there and forgotten.
         let mut met = vec![0u32; if draw.partners == 0 { n } else { draw.partners } + 1];
-        let (mut place, mut values, mut new) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut place, mut values, mut new, mut since) = (Vec::new(), Vec::new(), Vec::new(), 1u32);
         let mut lines = Lines::default();
+        // By result: what each end pays, once for each version.
+        let by_result: [Vec<f32>; 3] = std::array::from_fn(|result| self.shares.iter().flat_map(|s| [s[result]; CHOICES]).collect());
         for k in first..(first + PIECE).min(on.len()) {
-            let keys = [0, 1].map(|p: usize| &on.keys[p][k][self.river as usize]);
-            for (p, reach) in [(0, &mut out), (1, &mut inn)] {
+            // By player: the key of each hand, and how many there are.
+            let keys = |p: usize, reach: &mut Vec<f32>| {
                 reach.clear();
-                keys[p].groups.iter().for_each(|&(turn, river)| self.reach(p, turn, river, reach));
-            }
+                if let Some(files) = files.filter(|x| x.him == p) {
+                    let keys = &files.keys[k][self.river as usize];
+                    keys.groups.iter().for_each(|groups| files.reach(groups, self.ends(), reach));
+                    return (&keys.of[..], keys.groups.len());
+                }
+                let keys = &on.keys[p][k][self.river as usize];
+                keys.groups.iter().for_each(|&(turn, river)| self.reach(p, turn, river, reach));
+                (&keys.of[..], keys.groups.len())
+            };
+            let keys = [keys(0, &mut out), keys(1, &mut inn)];
             // The other player's chances times what each end pays, for each result.
             paid.clear();
-            for row in inn.chunks_exact(width) {
-                for result in 0..3 {
-                    paid.extend(row.chunks_exact(CHOICES).zip(&self.shares).flat_map(|(v, s)| [v[0] * s[result], v[1] * s[result], v[2] * s[result], v[3] * s[result]]));
+            paid.resize(3 * inn.len(), 0.0);
+            for (three, row) in paid.chunks_exact_mut((3 * width).max(1)).zip(inn.chunks_exact(width.max(1))) {
+                for (to, share) in three.chunks_exact_mut(width).zip(&by_result) {
+                    to.iter_mut().zip(row.iter().zip(share)).for_each(|(to, (v, s))| *to = v * s);
                 }
             }
             held.clear();
-            held.extend(on.hands[1][k].iter().zip(&on.masks[1]).zip(&keys[1].of).zip(classes[1]).map(|(((h, &mask), &key), &class)| Held {
+            held.extend(on.hands[1][k].iter().zip(&on.masks[1]).zip(keys[1].0).zip(classes[1]).map(|(((h, &mask), &key), &class)| Held {
                 // Blocked by the board: as if it held every card.
                 mask: if h.0 == NONE { u64::MAX } else { mask },
                 strength: h.2 as u32,
@@ -592,11 +829,14 @@ impl Rest {
             strengths.extend(held.iter().map(|g| g.strength));
             codes.clear();
             codes.extend(held.iter().map(|g| if g.mask == u64::MAX { APART } else { g.code }));
-            let wide = 3 * keys[1].groups.len();
-            place.clear();
-            place.resize(keys[0].groups.len() * wide, u32::MAX);
+            let wide = 3 * keys[1].1;
+            // Places count on from one runout to the next: what stands here from those before is under `since`, so nothing is wiped.
+            since += values.len() as u32;
             values.clear();
-            lines.clear(keys[0].groups.len());
+            if place.len() < keys[0].1 * wide {
+                place.resize(keys[0].1 * wide, 0);
+            }
+            lines.clear(keys[0].1);
             for (i, h) in on.hands[0][k].iter().enumerate().filter(|(_, h)| h.0 != NONE) {
                 let (mask, strength) = (on.masks[0][i], h.2 as u32);
                 // Which of the pairs of keys and results it is, and the partner's class.
@@ -629,13 +869,13 @@ impl Rest {
                 }
                 let met = &mut met[..many];
                 // Pairs that didn't come up before on these cards.
-                let key = keys[0].of[i] as usize;
+                let key = keys[0].0[i] as usize;
                 let places = &mut place[key * wide..][..wide];
                 new.clear();
                 for code in met.iter() {
                     let at = &mut places[(code & 0xffff) as usize];
-                    if *at == u32::MAX {
-                        *at = (values.len() + new.len()) as u32;
+                    if *at < since {
+                        *at = since + (values.len() + new.len()) as u32;
                         new.push(code & 0xffff);
                     }
                 }
@@ -649,7 +889,7 @@ impl Rest {
                     counts[class] += 1.0;
                     let to: &mut [f32; LANES] = (&mut sums[class * LANES..][..LANES]).try_into().unwrap();
                     // Whole, not number by number in place: that keeps it eight at a time.
-                    let (mut s, v) = (*to, &values[places[(code & 0xffff) as usize] as usize]);
+                    let (mut s, v) = (*to, &values[(places[(code & 0xffff) as usize] - since) as usize]);
                     for l in 0..LANES {
                         s[l] += v[l];
                     }
@@ -911,6 +1151,7 @@ fn grow_real<B: Bucketer + Sync>(
     at: [State; 2],
     seats: [[usize; 2]; 2],
     points: &mut Vec<Point>,
+    mut spots: Option<&mut Vec<Spot>>,
     end: &mut dyn FnMut(&State) -> usize,
 ) -> usize {
     let tree = bp.game().tree();
@@ -923,6 +1164,9 @@ fn grow_real<B: Bucketer + Sync>(
         river: n.street == Street::River,
         next: Vec::new(),
     });
+    if let Some(spots) = spots.as_deref_mut() {
+        spots.push((real.clone(), Vec::new()));
+    }
     for (i, a) in tree.actions(node).collect::<Vec<_>>().into_iter().enumerate() {
         let same = match a {
             nlhe::Action::RaiseTo(x) => {
@@ -936,14 +1180,23 @@ fn grow_real<B: Bucketer + Sync>(
         };
         let (mut next, mut then) = (abs.clone(), real.clone());
         next.apply(a).expect("the file's own move");
-        then.apply(crate::street::legalize(real, same)).expect("a legal move");
+        let same = crate::street::legalize(real, same);
+        if let Some(spots) = spots.as_deref_mut() {
+            spots[here].1.push(Move::of(real, same));
+        }
+        then.apply(same).expect("a legal move");
         let to = match tree.next(node, i) {
-            TableNext::Node(c) if !then.is_terminal() => Ok(grow_real(bp, c, [next, then], seats, points, end)),
+            TableNext::Node(c) if !then.is_terminal() => Ok(grow_real(bp, c, [next, then], seats, points, spots.as_deref_mut(), end)),
             _ => Err(end(&then)),
         };
         points[here].next.push((kind(a), to));
     }
     here
+}
+
+/// One player's chances on the turn and on the river, with so many groups on each.
+fn parts_of(play: &(dyn Fn(u32, u64, &mut [f64]) + Sync), points: &[Point], ends: usize, player: usize, groups: [u64; 2]) -> Parts {
+    [0, 1].map(|river| (0..groups[river] as usize).into_par_iter().with_min_len(8).map(|g| part(play, points, ends, player, river == 1, g as u64)).collect())
 }
 
 /// One player's chances on one street with one group, by end and version.
@@ -1036,7 +1289,7 @@ mod tests {
                 .map(|_| (0..ends).flat_map(|_| if sure { [1.0; CHOICES] } else { [(rng.next_f64() - 0.4).max(0.0); CHOICES].map(|x| (x * rng.next_f64()) as f32) }).collect())
                 .collect()
         };
-        let parts = [0, 1].map(|_| [chances(groups[0], river), chances(groups[1], false)]);
+        let parts = [0, 1].map(|_| Arc::new([chances(groups[0], river), chances(groups[1], false)]));
         let shares = (0..ends).map(|_| [0; 3].map(|_| (3.0 * rng.next_f64() - 1.0) as f32)).collect();
         Rest { shares, parts, river, decisions: 0 }
     }
@@ -1065,7 +1318,7 @@ mod tests {
                 let (class, sizes) = ([&classes[0].0[..], &classes[1].0[..]], [classes[0].1, classes[1].1]);
                 let want = bits(rest.table_by_pair(&on, class, sizes, &draw, 8));
                 assert_eq!(bits(rest.table(&on, class, sizes, &draw, 8)), want, "{board} cards, {groups:?}, {partners} partners");
-                assert_eq!(bits(added(&on, sizes, |first| rest.piece_plain(&on, class, sizes, &draw, 8, first))), want, "one by one");
+                assert_eq!(bits(added(&on, sizes, |first| rest.piece_plain(None, &on, class, sizes, &draw, 8, first))), want, "one by one");
             }
         }
     }

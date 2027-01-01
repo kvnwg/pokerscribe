@@ -17,17 +17,24 @@
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]), and where our file can't follow the hand, nobody leans. With `lean-when=shut` nor where the council is
 //!   open, as with `adviser-when=shut`.
 //! - On the flop and the turn the other player follows the files only in the moves of the round that is solved. What the hand is worth at the round's end is priced as in today's solve:
-//!   our file plays on there, and he chooses freely among his ways to go on. With `lean-ends=on` he goes on as our file does with the same chance, and chooses with the rest
-//!   (`docs/research/runs/lean_on_several/ENDS.md`).
+//!   both choose freely among four ways to go on by our file ([`crate::solve::LeafChoice`]). With `lean-ends=on` he goes on as our file does with the same chance, and chooses with the
+//!   rest (`docs/research/runs/lean_on_several/ENDS.md`). With `lean-ends=files` he goes on as the file does that he is: each file plays the rest of the hand by its own card groups, on
+//!   our file's betting, and counts for a hand as much as it brought that hand to this end (`docs/research/runs/lean_on_several/FLOP.md`); where he chooses, the files' ways are open to
+//!   him too. What changes is his side alone: we choose among our file's four ways in all three.
 //!
 //! By name, in `over:` ([`crate::over`]): `lean=SHARE`, over 0 and up to 1, and beside it `lean-on=FILE?tables=CARDS`, once for each file more, read as our own is;
-//! `lean-streets=river` (or any of `flop`, `turn` and `river` in their order with a `+` between them, such as `turn+river`); `lean-known=SHARE`, the brake of the leaning solves in place of `known=`, 0 for none; `lean-when=always` (or `shut`); `lean-ends=on`.
+//! `lean-streets=river` (or any of `flop`, `turn` and `river` in their order with a `+` between them, such as `turn+river`); `lean-known=SHARE`, the brake of the leaning solves in place of `known=`, 0 for none; `lean-when=always` (or `shut`); `lean-ends=on` or `files`.
+
+use std::sync::Arc;
 
 use lbr::PublicState;
 use nlhe::Street;
 
 use crate::adviser::{a_file, reach, Them};
 use crate::cards::{blocked, card_mask, NUM_COMBOS};
+use crate::flop::WAYS;
+use crate::leaf::CHOICES;
+use crate::live::GoesOn;
 use crate::over::rows_as_read;
 use crate::street::{Extra, Kind, StreetTree};
 
@@ -47,15 +54,26 @@ pub struct Words {
     /// `lean-lost=out`: a file that can't follow the hand to a decision is left out there. Without the word it counts as somebody who checks or calls with
     /// everything (`docs/research/runs/review_2026_12_31/REPORT.md`, B1). Where no file can follow, all are read as without the word.
     pub lost_out: bool,
-    /// `lean-ends=on`: on the flop and the turn he also plays on from the round's end as our file does, with the same chance ([`crate::solve::Extras::ends`]).
-    pub ends: bool,
+    /// How he plays on from the end of the flop and from that of the turn, with the same chance ([`crate::solve::Extras::ends`]).
+    pub ends: [Later; 2],
+}
+
+/// `lean-ends=`: how the other player goes on from the end of a round that is thought through, as often as he follows the files in it. `lean-ends=files:flop` says it for that round alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Later {
+    /// `free`: he picks freely among his ways, always.
+    Free,
+    /// `on`: as our own file does.
+    Ours,
+    /// `files`: as the file does that he is, each with its own card groups ([`crate::live::GoesOn`]).
+    Files,
 }
 
 impl Words {
     /// `SHARE`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x <= 1.0).ok_or(format!("{value}: a share over 0 and up to 1, such as 0.5"))?;
-        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: false })
+        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2] })
     }
 
     /// One of the words beside it, `key` without its `lean-`.
@@ -66,7 +84,15 @@ impl Words {
             "known" => self.known = Some(value.parse().ok().filter(|x| (0.0..0.2).contains(x)).ok_or(format!("{value}: a share under 0.2, such as 0.01, or 0"))?),
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
             "lost" => self.lost_out = match value { "calls" => false, "out" => true, _ => return Err(format!("{value}: calls or out")) },
-            "ends" => self.ends = match value { "free" => false, "on" => true, _ => return Err(format!("{value}: free or on")) },
+            "ends" => {
+                let (how, rounds) = value.split_once(':').unwrap_or((value, "flop+turn"));
+                let later = match how { "free" => Later::Free, "on" => Later::Ours, "files" => Later::Files, _ => return Err(format!("{value}: free, on or files")) };
+                let named = streets_named(rounds)?;
+                if named[2] {
+                    return Err(format!("{value}: nothing comes after the river"));
+                }
+                self.ends.iter_mut().zip(named).filter(|x| x.1).for_each(|(ends, _)| *ends = later);
+            }
             _ => return Err("the words are lean=, lean-on=, lean-streets=, lean-known=, lean-when=, lean-lost= and lean-ends=".into()),
         }
         Ok(())
@@ -75,6 +101,15 @@ impl Words {
     /// Whether the solves of `street` lean.
     pub fn on_street(&self, street: Street) -> bool {
         is_named(&self.streets, street)
+    }
+
+    /// How he goes on from the end of `street`.
+    pub fn ends_at(&self, street: Street) -> Later {
+        match street {
+            Street::Flop => self.ends[0],
+            Street::Turn => self.ends[1],
+            _ => Later::Free,
+        }
     }
 }
 
@@ -103,6 +138,8 @@ pub struct Lean {
     words: Words,
     /// Our own first.
     files: Vec<Them>,
+    /// Those beside our own as they go on from a round's end, in the same order ([`Later::Files`]).
+    later: Vec<Arc<dyn GoesOn + Send + Sync>>,
 }
 
 /// What the files say about one player's hands at the start of a round: for each file that says something at all, a weight for each of the 1,326 combos, 1 in all.
@@ -111,7 +148,19 @@ pub struct Hands(Vec<(usize, Vec<f64>)>);
 impl Lean {
     pub fn new(words: Words, ours: Them, others: Vec<Them>) -> Lean {
         assert_eq!(others.len(), words.on.len(), "as many files as the words name");
-        Lean { words, files: std::iter::once(ours).chain(others).collect() }
+        Lean { words, files: std::iter::once(ours).chain(others).collect(), later: vec![] }
+    }
+
+    /// With what `lean-ends=files` needs: the files beside our own once more, as they go on from a round's end.
+    pub fn going_on_by(mut self, later: Vec<Arc<dyn GoesOn + Send + Sync>>) -> Lean {
+        assert!(later.len() == self.words.on.len() && later.len() <= CHOICES, "each of the files beside our own, and {CHOICES} at most");
+        self.later = later;
+        self
+    }
+
+    /// The files beside our own by which he goes on from the end of a round, if the words say so.
+    pub fn later(&self) -> Vec<&dyn GoesOn> {
+        self.later.iter().map(|f| &**f as &dyn GoesOn).collect()
     }
 
     pub fn words(&self) -> &Words {
@@ -144,12 +193,14 @@ impl Lean {
     }
 
     /// How somebody who is one of the files plays: for each of `player`'s decisions in the tree a row for each of `combos`, by node; nothing at the others.
-    /// `hands` are his at the tree's start, and `extras` the bets in it that were really made.
+    /// `hands` are his at the tree's start, and `extras` the bets in it that were really made. With [`Later::Files`] also at every end: for each hand how likely he is each of the files
+    /// there, `[combo][`[`WAYS`]`]`, our own first and the others after our own file's four ways.
     pub fn rows(&self, tree: &StreetTree, extras: &[Extra], player: usize, combos: &[usize], hands: &Hands) -> Vec<Vec<f64>> {
         let mut out: Vec<Vec<f64>> = tree.nodes.iter().map(|n| match &n.kind {
             Kind::Decision { player: p, actions, .. } if *p == player => vec![0.0; combos.len() * actions.len()],
             _ => vec![],
         }).collect();
+        let by_file = self.words.ends_at(tree.nodes[0].state.street()) == Later::Files;
         // By node and hand: how much all files together weigh there, and the plain sum of their rows for a hand that none of them brings.
         let mut weight: Vec<Vec<f64>> = out.iter().map(|x| if x.is_empty() { vec![] } else { vec![0.0; combos.len()] }).collect();
         let mut plain = out.clone();
@@ -168,8 +219,15 @@ impl Lean {
             let mut left: Vec<Vec<f64>> = vec![vec![]; tree.nodes.len()];
             left[0] = combos.iter().map(|&c| w[c]).collect();
             for (id, node) in tree.nodes.iter().enumerate() {
-                let Kind::Decision { player: p, actions, children } = &node.kind else { continue };
                 let here = std::mem::take(&mut left[id]);
+                let Kind::Decision { player: p, actions, children } = &node.kind else {
+                    if by_file && matches!(node.kind, Kind::End) {
+                        let way = if *i == 0 { 0 } else { CHOICES + i - 1 };
+                        out[id].resize(combos.len() * WAYS, 0.0);
+                        here.iter().enumerate().for_each(|(h, x)| out[id][h * WAYS + way] += x);
+                    }
+                    continue;
+                };
                 if *p != player {
                     children.iter().for_each(|&child| left[child] = here.clone());
                     continue;
@@ -184,6 +242,14 @@ impl Lean {
                 }
                 for (a, &child) in children.iter().enumerate() {
                     left[child] = here.iter().enumerate().map(|(h, x)| x * rows[h * actions.len() + a]).collect();
+                }
+            }
+        }
+        for (id, _) in tree.nodes.iter().enumerate().filter(|x| matches!(x.1.kind, Kind::End)) {
+            // A hand that no file brings here goes on as ours does.
+            for row in out[id].chunks_exact_mut(WAYS) {
+                if !normal(row) {
+                    row[0] = 1.0;
                 }
             }
         }
@@ -221,21 +287,26 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("0.5").unwrap();
-        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: false });
+        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2] });
         for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut"), ("lost", "out"), ("ends", "on")] {
             words.read(key, value).unwrap();
         }
         let on = vec![("a/second.bps".to_string(), "cards/k60".to_string()), ("b".into(), "c".into())];
-        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true, ends: true });
+        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true, ends: [Later::Ours; 2] });
         assert_eq!([Street::Preflop, Street::Flop, Street::Turn, Street::River].map(|s| words.on_street(s)), [false, false, true, true]);
         for (value, streets) in [("flop", [true, false, false]), ("flop+river", [true, false, true]), ("flop+turn+river", [true; 3])] {
             words.read("streets", value).unwrap();
             assert_eq!(words.streets, streets, "{value}");
         }
+        // For one round alone; the other one keeps what it had.
+        words.read("ends", "files:flop").unwrap();
+        assert_eq!([Street::Flop, Street::Turn, Street::River].map(|s| words.ends_at(s)), [Later::Files, Later::Ours, Later::Free]);
+        words.read("ends", "free:turn").unwrap();
+        assert_eq!(words.ends, [Later::Files, Later::Free]);
         for wrong in ["", "0", "-0.5", "1.1", "half"] {
             assert!(Words::parse(wrong).is_err(), "{wrong:?}");
         }
-        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("lost", "in"), ("off", "1")] {
+        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("lost", "in"), ("ends", "files:river"), ("ends", "files:"), ("ends", "later"), ("off", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
     }
