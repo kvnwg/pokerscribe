@@ -1,0 +1,30 @@
+1. The base bot asked by itself: another move at 0 of 16609 decisions, 0.0 in all: True
+3. margin=0.7 over `next`:  +8.46 ± 1.28, the page has  +6.40 ± 0.80: True. By itself  +7.29 ± 1.32; formula +13.82 ± 3.00, amateur  +4.28 ± 1.80, learned  +7.28 ± 1.60
+4. Shared less by itself, margin=0.7 under `next`:  +1.17 ± 0.86: True
+   margin=0.35 under the base bot, the three weak kinds:  +0.21 ± 0.72 ( +7.14 ± 1.08 and  +6.93 ± 1.02): True
+   margin=0.35 under the base bot, all five tables:  -0.08 ± 0.45 ( +5.14 ± 0.94 and  +5.22 ± 0.93): True
+THE PROOF HOLDS
+
+Beside it, for the choice of the crosses and the sizes: every form over the base bot, the weak kinds, folk, gut; the error that the deals alone make; ms at an open decision
+   margin=1           -6.44 ± 1.21   -0.51 ± 1.24   -3.30 ± 2.68   0.50
+   margin=0.5         +3.81 ± 0.87   -0.37 ± 1.41   +2.70 ± 1.87   0.37
+   margin=0.35        +7.14 ± 1.08   +0.34 ± 1.63   +3.92 ± 2.99   0.52
+   hedge=0           +14.29 ± 2.40   -3.81 ± 2.74  +12.57 ± 5.36   0.85
+   hedge=0.15         +8.42 ± 1.84   -0.39 ± 1.86   +5.91 ± 2.10   0.58
+   door=0.01          +1.67 ± 0.91   -0.26 ± 0.16   +0.02 ± 0.03   0.22
+   fits=10:0.3        +1.32 ± 0.93   +0.25 ± 0.36   +1.36 ± 1.36   0.09
+   rise=0.01          -0.98 ± 0.44   -1.30 ± 1.01   +0.00 ± 0.00   0.13
+   say=G:2            -2.58 ± 1.35   -0.42 ± 1.29   -1.12 ± 1.99   0.55
+   say=G:0.5          +0.11 ± 0.81   -0.70 ± 1.20   -2.54 ± 3.18   0.50
+   say=T:2            +1.32 ± 1.62   +0.02 ± 1.61   -3.33 ± 2.51   0.60
+   say=T:0.5          -3.09 ± 1.22   +0.16 ± 1.01   +0.24 ± 1.33   0.49
+   say=D:2            -1.07 ± 0.88   -3.83 ± 1.58   -0.73 ± 1.87   0.56
+   say=D:0.5          -0.19 ± 1.01   -0.75 ± 1.25   +0.34 ± 2.06   0.45
+   say=R:2            -0.87 ± 1.30   -2.58 ± 1.81   -1.68 ± 3.39   0.60
+   say=R:0.5          -1.87 ± 1.27   -1.72 ± 1.27   -2.73 ± 1.35   0.55
+   own:margin=0.35    +6.93 ± 1.02   +0.72 ± 1.54   +4.58 ± 3.13   0.58
+   formula: 525 open decisions an evening, 164 s for the play-outs, 320 s for the prices
+   amateur: 513 open decisions an evening, 147 s for the play-outs, 287 s for the prices
+   learned: 435 open decisions an evening, 133 s for the play-outs, 236 s for the prices
+   folk: 462 open decisions an evening, 105 s for the play-outs, 275 s for the prices
+   gut: 424 open decisions an evening, 24 s for the play-outs, 207 s for the prices

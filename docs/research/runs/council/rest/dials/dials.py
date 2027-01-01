@@ -31,7 +31,7 @@ FIRST = {'cards': 1323241, 'number': 9000, 'rounds': 110}      # the first look
 AGAIN = {'cards': 1323246, 'number': 9500, 'rounds': 70}       # the winners' second look
 SECONDS = {'formula': 470, 'amateur': 430, 'learned': 370, 'folk': 400, 'gut': 180}      # of a core for an evening: the lab's with 100 deals a price, and a third more for the bigger file
 HANDS, DEALS = int(os.environ.get('HANDS', 300)), int(os.environ.get('DEALS', 100))
-PRACTICE = {'cards': 1323279, 'people': 1323280, 'hands': 12, 'deals': 20}
+PRACTICE = {'cards': 1323279, 'people': 1323280, 'hands': 40, 'deals': 20}
 KNOWN = (-4.80, 0.52)      # `margin=1` under this base bot on the real file: MORE_DICE_REAL.md
 NOT_SAFE = {      # who loosens the safety, and what the pages have for the cheats
     'margin': 'daring: both words of the base bot gave the cheats at most 0.9 ± 1.9 more than `next` (alone/told_cheat/dice/README.md). Below 0.7 nobody has asked them',
@@ -78,15 +78,20 @@ def play(table, number, out, practice=False):
 
 
 def practice(folder):
-    for i, t in enumerate(TABLES):
-        out = os.path.join(folder, f'practice-{t}')
-        if play(t, i, out, True):
-            sys.exit(f'{t}: it stopped')
-        rows = [line.rstrip('\n').split(',') for line in open(out, encoding='utf-8') if line[0] != '#']
-        if not rows or any(r[12][0] != r[12][-1] for r in rows):
-            sys.exit(f'{t}: the base bot asked by itself plays another move, or nothing was open')
+    outs = {t: os.path.join(folder, f'practice-{t}') for t in TABLES}
+    running = {t: subprocess.Popen([str(x) for x in command(t, i, outs[t], True)], stdin=subprocess.DEVNULL) for i, t in enumerate(TABLES)}
+    wrong, seen = [t for t, p in running.items() if p.wait()], 0
+    if wrong:
+        sys.exit(f'it stopped at {wrong}')
+    for t in TABLES:
+        rows = [line.rstrip('\n').split(',') for line in open(outs[t], encoding='utf-8') if line[0] != '#']
+        if any(r[12][0] != r[12][-1] for r in rows):
+            sys.exit(f'{t}: the base bot asked by itself plays another move')
+        seen += len(rows)
         kept = '\n'.join(','.join(r[:6] + r[9:]) for r in rows)
         print(t, len(rows), hashlib.sha256(kept.encode()).hexdigest(), flush=True)
+    if seen < 20:
+        sys.exit(f'only {seen} open decisions in all the practice')
 
 
 # --- the reading ---------------------------------------------------------------------------------------
