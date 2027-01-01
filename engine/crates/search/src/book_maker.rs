@@ -1305,8 +1305,9 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
     }
 
     /// The moves that asking picks: with each hand the move, never an all-in, whose lead over the file's mix is the largest on average over all mates, if that is more than `errors` of its own
-    /// errors and at least `lead` big blinds. `raised`: only where somebody has raised. A place where a mate's leads were tried fewer than `least` times is the file's.
-    pub fn asking(&self, leads: &[Leads], errors: f64, lead: f64, raised: bool, least: u32) -> Fixed {
+    /// errors and at least `lead` big blinds. `among`: only of the moves that the file itself makes at least this often with the hand, which are worth about the same to it against somebody who
+    /// makes no mistakes. `raised`: only where somebody has raised. A place where a mate's leads were tried fewer than `least` times is the file's.
+    pub fn asking(&self, leads: &[Leads], errors: f64, lead: f64, among: f64, raised: bool, least: u32) -> Fixed {
         let stack = self.config.stacks()[0];
         let rows = self.places.iter().enumerate().filter(|(_, at)| !raised || at.raises > 0).filter_map(|(p, at)| {
             let k = at.actions.len();
@@ -1316,7 +1317,8 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                 let Some(each) = leads.iter().map(|l| l.of(p as u32, c, least)).collect::<Option<Vec<_>>>() else { continue };
                 let n = each.len() as f64;
                 let mean = |i: usize| (each.iter().map(|m| m[i].0).sum::<f64>() / n, each.iter().map(|m| m[i].1).sum::<f64>().sqrt() / n);
-                let best = (0..k).filter(|&i| at.actions[i] != Action::RaiseTo(stack)).map(|i| (i, mean(i))).max_by(|a, b| a.1 .0.total_cmp(&b.1 .0));
+                let may = |&i: &usize| at.actions[i] != Action::RaiseTo(stack) && f64::from(out[c * k + i]) >= among;
+                let best = (0..k).filter(may).map(|i| (i, mean(i))).max_by(|a, b| a.1 .0.total_cmp(&b.1 .0));
                 if let Some((i, _)) = best.filter(|b| b.1 .0 > errors * b.1 .1 && b.1 .0 >= lead) {
                     any = true;
                     (0..k).for_each(|j| out[c * k + j] = if i == j { 1.0 } else { 0.0 });

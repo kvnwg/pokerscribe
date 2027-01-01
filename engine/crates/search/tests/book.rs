@@ -164,12 +164,12 @@ fn who_learns_gets_better() {
     assert!(free.iter().all(|f| f.places(1)[0] > 0) && hero.regret(rounds as f64) > 0.0);
     let leads = [0, 1].map(|m| Leads::new(n, r.print(m)));
     leads.iter().enumerate().for_each(|(m, l)| assert_eq!(r.leads(l, m, 22, 0, rounds, FOREVER, 4), rounds));
-    let asking = r.asking(&leads, 1.0, 0.0, false, 30);
+    let asking = r.asking(&leads, 1.0, 0.0, 0.0, false, 30);
     let arms = [&*r.file, &lean, &asking];
     let won = r.value(3, |dice, a| r.among(dice, arms[a], None), Cards::new(23, rounds / 4), 4);
     assert!(won[1][1].0 > 3.0 * won[1][1].1 && won[2][1].0 > 3.0 * won[2][1].1, "{won:?}");
     // Asked only where somebody has raised, it leaves the first move alone.
-    assert!(r.asking(&leads, 1.0, 0.0, true, 30).own().all(|(p, _)| r.places[p as usize].raises > 0));
+    assert!(r.asking(&leads, 1.0, 0.0, 0.0, true, 30).own().all(|(p, _)| r.places[p as usize].raises > 0));
     for alone in [false, true] {
         let him = new(if alone { SEATS } else { 1 });
         r.attack(&him, &r.file, alone, 24, 0, rounds, FOREVER, 4);
@@ -202,7 +202,7 @@ fn shares_and_blocks_add_up() {
     assert!(joined[0].join(read(&parts[2])).is_err(), "another mate");
     assert!(Leads::read(&mut &parts[0][..], n + 1).is_err() && Leads::read(&mut &[][..], n).unwrap().is_none());
     let whole = [read(&share(0, 0, rounds)), read(&parts[2])];
-    let (a, b) = (r.asking(&joined, 1.0, 0.0, false, 30), r.asking(&whole, 1.0, 0.0, false, 30));
+    let (a, b) = (r.asking(&joined, 1.0, 0.0, 0.0, false, 30), r.asking(&whole, 1.0, 0.0, 0.0, false, 30));
     assert!(a.own().count() > 3 && a.own().map(|x| x.0).eq(b.own().map(|x| x.0)));
     for p in (0..n as u32).filter(|&p| whole[0].of(p, 0, 30).is_some()) {
         for (x, y) in (0..169).flat_map(|c| joined[0].of(p, c, 30).into_iter().flatten().zip(whole[0].of(p, c, 30).into_iter().flatten())) {
@@ -211,7 +211,24 @@ fn shares_and_blocks_add_up() {
     }
     // A higher bar for the lead moves fewer hands.
     let moved = |play: &Fixed| play.own().map(|(p, row)| row.iter().zip(&*r.chances(&r.file, p)).filter(|(a, b)| a != b).count()).sum::<usize>();
-    assert!(moved(&r.asking(&whole, 1.0, 0.5, false, 30)) < moved(&b));
+    assert!(moved(&r.asking(&whole, 1.0, 0.5, 0.0, false, 30)) < moved(&b));
+    // Only among the file's own moves: whatever is picked is one of them, and it is the best of all wherever that is one of them.
+    let (among, file) = (r.asking(&whole, 1.0, 0.0, 0.2, false, 30), &r.file);
+    let (mut picked, mut same) = (0, 0);
+    for (p, row) in among.own() {
+        let (k, its, all) = (r.places[p as usize].actions.len(), r.chances(file, p), r.chances(&b, p));
+        for c in (0..169).filter(|c| row[c * k..][..k] != its[c * k..][..k]) {
+            let one = |play: &[f32]| (0..k).find(|&i| play[c * k + i] == 1.0);
+            let i = one(row).expect("one move outright");
+            assert!(its[c * k + i] >= 0.2, "{p} {c}: {}", its[c * k + i]);
+            picked += 1;
+            if let Some(j) = one(&all).filter(|&j| its[c * k + j] >= 0.2) {
+                assert_eq!(i, j, "{p} {c}");
+                same += 1;
+            }
+        }
+    }
+    assert!(picked > same && same > 0 && picked < moved(&b), "{picked} {same}");
 
     let told = std::sync::Mutex::new(Vec::new());
     let tell = |block: u64, won: &[f64]| told.lock().unwrap().push((block, won.to_vec()));

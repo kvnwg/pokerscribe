@@ -2,8 +2,8 @@
 //!
 //! ```text
 //! book lean   --file FILE --mates 'NAME;NAME;...' --p 0.5 --seed N --minutes M [--rounds N] [--least 1000] [--trust 1000] [--late 0] [--often 10] --out BOOK [--report 10] [--threads 4]
-//! book ask    --file FILE --mates ... --seed N --minutes M [--least 300] [--errors 1] [--lead X] [--out BOOK] [--raised BOOK] [--leads SHARE] [--keep N]
-//! book join   --file FILE --leads 'SHARE;SHARE;...' [--least 300] [--errors 1] [--lead X] [--out BOOK] [--raised BOOK]
+//! book ask    --file FILE --mates ... --seed N --minutes M [--least 300] [--errors 1] [--lead X] [--among X] [--out BOOK] [--raised BOOK] [--leads SHARE] [--keep N]
+//! book join   --file FILE --leads 'SHARE;SHARE;...' [--least 300] [--errors 1] [--lead X] [--among X] [--out BOOK] [--raised BOOK]
 //! book attack --file FILE --mates ... --plays 'file;BOOK;...' --seed N --rounds N [--alone yes] [--least 300] [--hands N] [--first N] [--rows FILE] [--out STEM]
 //! book value  --file FILE --mates ... --plays 'file;BOOK;...' --seed N --hands N [--first N] [--rows FILE] [--each yes]
 //! book table  --file FILE --plays 'file;BOOK;...' --others NAME --seed N --hands N [--first N] [--rows FILE]
@@ -15,7 +15,7 @@
 //!   `places`: tried, tried at least `--least` times, and with lists of their own, which a place gets from its 10th visit on (`--often`). `memory`: the program's own, in GB.
 //!   `--trust`: how long it stays with the file's play; `--late 1`: a round counts in the average by its number, so that what was played early fades.
 //! - `ask`: what asking the mates with no end of play-outs would play: with each hand the move with the largest mean lead, if that is more than `--errors` of its errors and at least `--lead` big blinds.
-//!   `--raised`: the same, but only where somebody has raised. `--leads`: keeps the sums, so that the mates, and shares of one mate on other cards (another `--seed`), can be asked on several machines.
+//!   `--among 0.03`: only of the moves that the file itself makes at least 3 times in 100 with the hand. `--raised`: the same, but only where somebody has raised. `--leads`: keeps the sums, so that the mates, and shares of one mate on other cards (another `--seed`), can be asked on several machines.
 //!   It holds the places that were tried at least `--keep` times (`--least` if not given), some 5 kB each; with several shares of one mate, `--keep` has to be smaller than the `--least` of the join.
 //! - `join`: the books from such shares.
 //! - `attack`: for each play, somebody who learns to beat it, always from the same deals; then what he wins, bb/100, from five of it (`--alone yes`: from one of it among four of the mates, whose chair he knows), and how much more than the file in his chair.
@@ -83,7 +83,7 @@ fn main() -> Result<(), String> {
     let books = |leads: &[Leads]| -> Result<(), String> {
         for (key, raised) in [("--out", false), ("--raised", true)] {
             if let Some(out) = args.get(key) {
-                let play = room.asking(leads, number("--errors", Some(1.0))?, number("--lead", Some(0.0))?, raised, number("--least", Some(300.0))? as u32);
+                let play = room.asking(leads, number("--errors", Some(1.0))?, number("--lead", Some(0.0))?, number("--among", Some(0.0))?, raised, number("--least", Some(300.0))? as u32);
                 let book = room.book(&play);
                 book.save(Path::new(out)).map_err(|e| e.to_string())?;
                 println!("{}", json!({"book": out, "places": book.len()}));
