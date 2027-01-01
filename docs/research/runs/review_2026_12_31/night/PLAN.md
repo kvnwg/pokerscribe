@@ -1,6 +1,6 @@
 # The night kit: four questions of an outside reader
 
-31 December 2026, $0. **Status, 22:56 UTC: the plan, written before any counted hand. Nothing here adopts anything.**
+31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed on 1 January 2027, 00:39 UTC. Nothing here adopts anything.**
 
 **Like you're five.** Our newest robot wins a lot from weak players. But who are these weak players? We made most of them ourselves, and our robot's helper learned from cousins of theirs. That is like winning at hide and seek in your own house. So tonight the robot plays in other houses: with pretend people made out of real people's habits, with our own weak players after the helper has forgotten their cousins, and with a strong stranger whom it has never met.
 
@@ -61,22 +61,22 @@ Players who leave and new ones who sit down: a kit of its own, from another sess
 
 ## How long, how sure
 
-Core seconds for an evening of 300 hands, measured on practice files on 4 cores (the real files cost about the same: in the exam of `next` its thinking took 0.85 to 1.05 core seconds a hand among weak players, here 0.7 to 0.9). `night.py sizes 17` adds them up.
+Core seconds for an evening of 300 hands, measured on practice files on 4 cores (the real files cost about the same: in the exam of `next` its thinking took 0.85 to 1.05 core seconds a hand among weak players, here 0.7 to 0.9). Most come from evenings of 150 hands, doubled; four whole evenings at the folk took 446 s each by the ruler, and 234 s for `next` in plain chips. `night.py sizes 17` adds them up.
 
 | Part | An evening costs | Core hours | The error to expect |
 | --- | --- | ---: | --- |
 | 1, the ruler | folk 490 s, `gut` 190 s | 65 | folk ± 1.2, `gut` ± 1.7 at most (big blinds a hand as at the exam's kinds) |
 | 1, plain chips | folk 240, 175 and 175 s (`next`, `B`, `five`), `gut` 135, 110 and 110 s | 85 | folk about ± 4 for `next` less `B`, ± 6 for `next` less `B0`; `gut` ± 5 and ± 8 |
 | 3 | 310 s | 15 | about ± 0.4, a guess |
-| 2 | with cousins 585, 585 and 450 s, without 295 s | 42 | ± 1.8 for the mean of the three |
-| **All** | | **207** | **3.1 hours of 17 machines, with the ends of the blocks about 3.4** |
+| 2 | with cousins 585, 450 and 440 s, without 295, 230 and 210 s | 37 | ± 1.8 for the mean of the three |
+| **All** | | **202** | **3.0 hours of 17 machines, with the ends of the blocks about 3.3** |
 
-- **Part 2 is cut to 60 evenings of each kind,** as the job allows when all takes more than 3 hours (with 100 it would be 3.6 and more). It is still a little over 3, because part 1 costs about twice what the reader thought (150 core hours, not 80). Nothing else is cut.
+- **Part 2 is cut to 60 evenings of each kind,** as the job allows when all takes more than 3 hours (with 100 it would be 3.4 and more, before the ends of the blocks). It is still a little over 3, because part 1 costs about twice what the reader thought (150 core hours, not 80). Nothing else is cut.
 - **If part 2 ends near its line** (the upper end within one error of the half), 60 evenings weren't enough, and the page says that and not "it isn't so".
 
 ## What it can't say
 
-- **The folk aren't strangers to the council either.** They are made with the same small network as the council's doubles (D), by the same maker, from other people's hands. So if `next` does well at them, a part of that may be a cousin's too. `gut` has no cousin.
+- **The folk are distant cousins of two of our models.** The council's types and doubles (T, D) come from recorded real tables of July 2009, and so do the folk: from other people's hands, by another maker and with another network. If `next` does well at the folk, a part of that may be this. `gut` was written blind, by somebody who never saw our council, and learned from no hands.
 - **The ruler is strict with `next`:** the third bot that plays on doesn't plan ahead. At the folk and at `gut` nobody has measured by how much. The plain chips beside it aren't strict, but about four times as noisy. If the two are more than 2.5 errors apart, the page says so.
 - All people here are open ones, for trying things on. No sealed person and no held-out table is played.
 - People with moods go through the evening as it is really played. By the ruler that evening is half `next`'s and half `B`'s.
@@ -86,8 +86,14 @@ Core seconds for an evening of 300 hands, measured on practice files on 4 cores 
 
 - **Order of play:** 1, then 3, then 2, the longest blocks first. Every machine gets a mix, block by block to whoever has the least to do (`night.py share`).
 - **Nobody reads a row before all are there.** `night.py read` refuses to start before that, and it reads once.
-- **Seeds** 1,322,841 to 1,322,880 (`docs/research/seeds.json`): 41 the cards of part 1's ruler at the folk, 42 `gut`'s people and the cards of its plain chips, 43 the cards of the ruler there, 44 part 3, 45 to 47 part 2, 80 what is only tried. The plain chips at the folk use the cards of the older rows.
+- **Seeds** 1,322,841 to 1,322,880 (`docs/research/seeds.json`): 41 the cards of part 1's ruler at the folk, 48 `gut`'s people and the cards of its plain chips (42 was meant for them and is set aside: while the reader was tried in the lab, at 23:12 UTC, it showed the mean of four of the 200 evenings that `B0` had played there. So there are new people, and `B0` played anew, unread), 43 the cards of the ruler there, 44 part 3, 45 to 47 part 2, 80 what is only tried. The plain chips at the folk use the cards of the older rows.
 - **Before it counts,** each machine lets two old bots that need no file play tables 0 to 19 of the folk, and holds them against the rows of 25 December, to the last digit. Then every part plays two hands of practice.
+
+## What was tried
+
+On practice files and practice cards, 31 December, none of it counted: both shares of two machines play every block once; stopped on purpose, the start line goes on; a third machine takes over a share whose machine is gone; a missing file stops it with a headline that names the file; the week bot comes out of the history and its card groups are built to the byte; the reader refuses rows that aren't whole, and reads made-up rows rightly on both sides of every rule. Old rows are the same to the digit with the changed ruler (the exam's three kinds by prices and in plain chips, a mixed table, the folk by the old ruler). Suites of `exam`, `folk`, `gut`, `search` and `council`: 839 passed, 0 failed, 19 left out as always.
+
+**Not tried:** the real strategy file and its card groups, which aren't in the container where the kit was made. Each machine's first quarter of an hour is that try.
 
 ## What is new in the programs
 

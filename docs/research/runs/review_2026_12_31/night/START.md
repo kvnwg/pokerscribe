@@ -16,10 +16,10 @@ You are one of 17 free machines that play the review's night kit, for $0: four q
    1 `claude/exam-four-1`, 2 `claude/shared-tree-1`, 3 `claude/cheaper-safety-1`, 4 `claude/next-tree-lines-2`, 5 `claude/big-pots-1`, 6 `claude/exam-thinker-lines-6`, 7 `claude/one-bot-lines-amateur`, 8 `claude/better-reading-1`, 9 `claude/exam-thinker-review-1`, 10 `claude/quick-bot-1`, 11 `claude/search-road-lines-1`, 12 `claude/search-road-lines-2`, 13 `claude/week-bot-1`, 14 `claude/anchored-1`, 15 `claude/shared-tree-lines-2`, 16 `claude/shared-tree-lines-4`, 17 `claude/search-road-1`. If yours isn't the branch that you may push to, stop and say so in one line.
 
    ```
-   git fetch -q origin COMMITHASH && git checkout -q --detach COMMITHASH && COMMIT=COMMITHASH MACHINE=NUMBER/17 BRANCH=BRANCHNAME bash docs/research/runs/review_2026_12_31/night/play.sh
+   git fetch -q origin a5fbc266b3147db2257fecc72f5e39d3f6c1e7c6 && git checkout -q --detach a5fbc266b3147db2257fecc72f5e39d3f6c1e7c6 && COMMIT=a5fbc266b3147db2257fecc72f5e39d3f6c1e7c6 MACHINE=NUMBER/17 BRANCH=BRANCHNAME bash docs/research/runs/review_2026_12_31/night/play.sh
    ```
 
-   It comes back at once and goes on by itself: about 10 minutes for the engine, the week bot and two hands of every part, then about HOURS hours of play. Nothing else may run on the machine. After any stop, a new container too, the same line goes on where it was: what lies in `~/night-kit` or was pushed isn't played again. If it says `NOT STARTED`, it says why in the same line.
+   It comes back at once and goes on by itself: about 15 minutes for the engine, the week bot and two hands of every part, then about 3.3 hours of play. Nothing else may run on the machine. After any stop, a new container too, the same line goes on where it was: what lies in `~/night-kit` or was pushed isn't played again. If it says `NOT STARTED`, it says why in the same line.
 
 3. **It pushes by itself,** every 15 minutes, one file: `docs/research/runs/review_2026_12_31/night/rows/machine-NUMBER-of-17.tar.xz`. Keep a background wait open so that the container stays awake (`sleep 3000`, again and again), and look every 50 minutes: `bash docs/research/runs/review_2026_12_31/night/play.sh look`. If it says IT DOESN'T RUN and the last line isn't its end, give the start line again. If that fails twice, push a commit with the headline `NIGHT KIT, MACHINE NUMBER: STOPPED` and the last five lines.
 

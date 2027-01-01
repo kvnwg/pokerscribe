@@ -52,9 +52,11 @@ cards() { # the 200 card groups of our file, built if they aren't here (about 20
   for d in "$HOME/abstraction" "$HOME"/{pieces,told,braver,thinker}-exam/cards "$HOME"/{told-alone,real-cheat,two-files,two-files-2}/cards "$HOME"/panel-*/cards "$HOME"/night-kit*/cards "$W/cards"; do is "$d/k200/river.abs" $sha && { echo "$d/k200"; return 0; }; done
   d=$W/cards/new-$(date +%s); mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build --buckets 200 --threads 4 --out "$d") > "$W/cards.txt" 2>&1 &&
     is "$d/river.abs" $sha && mv "$d" "$W/cards/k200" && echo "$W/cards/k200" || { echo "the card groups came out wrong" >&2; return 1; }; }
-week() { # the sealed week bot, from the commit that sealed it: 22 MB, and its card groups in two minutes
-  local d=$W/week from=0acb8f3e46b171b4cbc70788d49f6f07dd60bfb1 play=c9f611e514ed819862ef6ca208357668fb1b09dec7fef705359fc7194234aeaf groups=7f6da186f6424c4d25b7d0e55f5224ad97d21414bf56c5f2aac4ca9e2f0de0a4; mkdir -p "$d"
-  is "$d/weekbot.bin" $play || { git cat-file -e $from^{commit} 2>/dev/null || git fetch -q "${REMOTE:-origin}" $from; } && { is "$d/weekbot.bin" $play || git show $from:docs/research/runs/week_bot/bot/weekbot.bin.xz | xz -dc > "$d/weekbot.bin"; } && is "$d/weekbot.bin" $play || return 1
+week() { # the sealed week bot, out of the commit that sealed it (22 MB, into a repository of its own), and its card groups in two minutes
+  local d=$W/week from=0acb8f3e46b171b4cbc70788d49f6f07dd60bfb1 at=docs/research/runs/week_bot/bot/weekbot.bin.xz play=c9f611e514ed819862ef6ca208357668fb1b09dec7fef705359fc7194234aeaf groups=7f6da186f6424c4d25b7d0e55f5224ad97d21414bf56c5f2aac4ca9e2f0de0a4 repo=.; mkdir -p "$d"
+  is "$d/weekbot.bin" $play || {
+    git cat-file -e $from:$at 2>/dev/null || { repo=$d/repo; git init -q "$repo" && { git -C "$repo" remote add origin "$(git remote get-url "${REMOTE:-origin}")" 2>/dev/null; git -C "$repo" fetch -q --depth 1 --filter=blob:none origin $from; }; } &&
+      git -C "$repo" show $from:$at | xz -dc > "$d/weekbot.bin"; is "$d/weekbot.bin" $play; } || return 1
   is "$d/groups.bin" $groups || { (cd docs/research/runs/week_bot/bot && CARGO_TARGET_DIR=$d/target cargo build -q --release) && "$d/target/release/weekbot" groups "$d/groups.bin" && is "$d/groups.bin" $groups; } || return 1; }
 
 if [ "${1:-}" != run ]; then
