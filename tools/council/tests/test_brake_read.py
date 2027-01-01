@@ -90,15 +90,15 @@ def test_the_rule_of_the_whole_evenings():
     assert any("MAY" in x for x in said) and said[-1] == "most-inside GOES ON"
 
 
-def evening_packs(folder, tables, arms, ahead, less="lean-half"):
+def evening_packs(folder, tables, arms, ahead, less="lean-half", n=4, there=None):
     """Packs as the kit writes them: each arm straight against tonight's form, `ahead[arm]` blinds a hand over it, a little more at every second evening."""
     folder.mkdir()
-    (folder / "set.jsonl").write_text(json.dumps({"set": "inside", "evenings": 4, "made": "no", **({"less": less} if less else {})}) + "\n")
+    (folder / "set.jsonl").write_text(json.dumps({"set": "inside", "evenings": n, "made": "no", **({"less": less} if less else {})}) + "\n")
     (folder / "arms.jsonl").write_text("".join(json.dumps({"arm": a, "how": "lean", "asks": "near=1"}) + "\n" for a in arms))
     for t in tables:
         own = t in E.panel.WEAK      # there our own hands alone are counted, and `all` reads 0
         row = lambda a, n: {"odd": 0, "ways": [0, 15000 * (ahead[a] + 0.001 * (n % 2)) if own else 7, 0 if own else 15000 * (ahead[a] + 0.001 * (n % 2))], "streets": [0, 0, 0, 0]}
-        (folder / f"{t}-1000.jsonl").write_text("".join(json.dumps({"number": n, "hands": 150, "seconds": 9, "arms": [row(a, n) for a in arms]}) + "\n" for n in range(1000, 1004)))
+        (folder / f"{t}-1000.jsonl").write_text("".join(json.dumps({"number": n, "hands": 150, "seconds": 9, "arms": [row(a, n) for a in arms]}) + "\n" for n in range(1000, 1000 + (there or n))))
     return str(folder)
 
 
@@ -127,6 +127,14 @@ def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
     assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and "GOES INTO THE NEXT EXAM" in said
     E.main(["noise", pack])
     assert "+" not in (quiet := capsys.readouterr().out) and "EXAM" not in quiet
+    # The books choosing among our moves: twice as many evenings at `think` as at the others, and only together.
+    three = evening_packs(tmp_path / "three", [t for t in E.panel.TABLES if t != "think"], ["equals"], {"equals": 0.02})
+    for there, says in ((4, "NOT YET: equals lacks 4 at think"), (8, "GOES INTO THE NEXT BOT")):
+        E.main([three, evening_packs(tmp_path / f"think-{there}", ["think"], ["equals"], {"equals": 0.02}, n=8, there=there)])
+        said = capsys.readouterr().out
+        assert says in said and "each less lean-half" in said and "4 evenings a table are asked for, 8 at think" in said and ("EXAM" in said or "BOT" in said) == (there == 8)
+    with pytest.raises(AssertionError, match="read by itself"):
+        E.main([three, evening_packs(tmp_path / "beside", E.panel.TABLES, ["everything"], {"everything": 0.02})])
     with pytest.raises(AssertionError):      # an arm of the first set isn't read by the second one's rule
         E.main([evening_packs(tmp_path / "wrong", E.panel.TABLES, ["most-free"], {"most-free": 0.02}, less="half-free")])
 

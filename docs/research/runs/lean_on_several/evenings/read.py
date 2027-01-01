@@ -1,6 +1,6 @@
 """Reads the evenings of README.md here by its rule: python3 -B read.py [noise] rows/*.tar.xz (or folders with the .jsonl files)
 
-What the arms win more than `lean-half`, tonight's form, evening by evening: they were played straight against it, in one chair; those of the second set against `half-free`. Strong tables
+What the arms win more than `lean-half`, tonight's form, evening by evening: they were played straight against it, in one chair; those of the second set against it or `half-free`. Strong tables
 and weak ones come in packs of their own and are read one set at a time. Figures are shown only when every arm has every evening at every table of the set; until then, and with `noise`, only how many there are and the errors."""
 import importlib.util
 import json
@@ -59,7 +59,7 @@ def harmless(rows):
         yield f"{arm} at the weak kinds: {'HARMLESS' if ok else 'NOT SHOWN HARMLESS: no exam with it'} ({D[0]:+.2f} ± {D[1]:.2f}; less 2 errors over -0.5 is asked)"
 
 
-def adds_up(rows, evenings):
+def adds_up(rows, evenings, less=SECOND):
     """The second set: what is said about each arm that holds several pieces, over the form without them. `equals` has its own rule (../EQUALS.md): it is one piece, and has to bring something."""
     first = evenings <= 80
     for arm, tables in rows.items():
@@ -72,7 +72,7 @@ def adds_up(rows, evenings):
             word = yes
         else:
             word = no if D[0] + 2 * D[1] < least or not first else "NOT CLEAR: 80 evenings more at all four"
-        yield f"{arm} less {SECOND}: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + f"): {word}"
+        yield f"{arm} less {less}: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + f"): {word}"
 
 
 def main(places):
@@ -83,13 +83,16 @@ def main(places):
     less = {json.loads(panel.pack(p)["set.jsonl"]).get("less") for p in packs}
     assert less in ({BASE}, {SECOND}), "these arms weren't held against tonight's form, or not all against the same one"
     less = less.pop()
-    assert set(rows) <= set(SHARE) - {BASE} if less == BASE else not set(rows) & set(SHARE), sorted(rows)
+    news = not set(rows) & set(SHARE)      # an arm of the second set, or `equals`: its own rule, whichever of the two it was held against
+    assert news or less == BASE and set(rows) <= set(SHARE) - {BASE}, sorted(rows)
     weak = {bool(set(t) & set(panel.WEAK)) for t in rows.values()}
     assert len(weak) == 1 and not any(set(t) & set(panel.WEAK) and set(t) & set(panel.TABLES) for t in rows.values()), "strong tables and weak ones are read one set at a time"
     at = panel.WEAK if weak == {True} else tuple(panel.TABLES)
-    due = set(range(panel.FIRST, panel.FIRST + evenings))
-    missing = {a: {k: len(due - set(rows[a].get(k, {}))) for k in at} for a in rows}
-    print(f"{len(packs)} packs, {made} with advisers that their own machine made; {evenings} evenings a table are asked for; the arms, each less {less}: " + ", ".join(f"{a} ({how[a]})" for a in rows))
+    assert "equals" not in rows or len(rows) == 1, "equals is read by itself: it has more evenings at one table"
+    a_table = evenings // 2 if "equals" in rows and weak == {False} else evenings      # ../EQUALS.md: twice as many at `think` as at the others
+    due = {k: set(range(panel.FIRST, panel.FIRST + (evenings if k == "think" else a_table))) for k in at}
+    missing = {a: {k: len(due[k] - set(rows[a].get(k, {}))) for k in at} for a in rows}
+    print(f"{len(packs)} packs, {made} with advisers that their own machine made; {a_table} evenings a table are asked for{'' if a_table == evenings else f', {evenings} at think'}; the arms, each less {less}: " + ", ".join(f"{a} ({how[a]})" for a in rows))
     whole = not any(n for t in missing.values() for n in t.values())
     if not whole:
         print("NOT YET: " + "; ".join(f"{a} lacks " + ", ".join(f"{n} at {k}" for k, n in t.items() if n) for a, t in missing.items() if any(t.values())))
@@ -101,10 +104,10 @@ def main(places):
             print(f"{arm}: " + ", ".join(f"{k} " + (f"{m:+.2f} " if shown else "") + f"± {e:.2f}" for k, (m, e) in {**each, "all": panel.together(list(each.values()))}.items()) + f"; {hours:.1f} machine hours with those beside it")
     if shown and weak == {True}:
         print("\n".join(harmless(rows)))
-    elif shown and less == SECOND:
-        print("\n".join(adds_up(rows, evenings)))
+    elif shown and news:
+        print("\n".join(adds_up(rows, a_table, less)))
     elif shown:
-        print("\n".join(goes_on({BASE: {k: {e: (0.0,) for e in due} for k in at}, **rows})[1]))
+        print("\n".join(goes_on({BASE: {k: {e: (0.0,) for e in due[k]} for k in at}, **rows})[1]))
 
 
 if __name__ == "__main__":

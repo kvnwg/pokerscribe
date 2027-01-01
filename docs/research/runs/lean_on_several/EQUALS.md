@@ -37,6 +37,7 @@ Real files, one move at a time, bb/100 over what is named, the outside bot's tab
 ## What is asked
 
 1. **Whole evenings, the test that counts** ([`evenings/`](evenings/README.md), the arm `equals`): half the trust without the brake on all three streets, on the flop with `lean-ends=on` (FLOP.md's form b), and the books choosing among the thinking's moves from 1 in 100 on, on all three streets. Held straight against v (`half-free`), 80 evenings of 150 hands at each of the four strong tables, cards that nobody has used (1,323,641 to 644). D is what it wins more than v at the four together, e its error.
+   - **Changed at 08:10 UTC, before a hand of it was read:** the first set of whole evenings was read at 08:06, and v may not take f's place ([there](evenings/README.md#what-came-out-of-the-first-set)). So f, the form of the refused exam, stays what everything is held against, and `equals` is held straight against **f** (`lean-half`), not v: what counts is whether the whole new form beats the one we have. `equals` itself stays as it is, without the brake. D is what it wins more than f; the lines below stay. One pack at `small` had begun against v; it isn't read.
    - **It goes on** into the next bot if D is over 0 by 2.5 errors and it is 2 errors behind at no table.
    - **It is dead** if D + 2e is under +0.5, or it is 2 errors behind at a table and still is after 80 evenings more there.
    - In between: 80 evenings more at all four, all read together with 2.7 errors, the last word.
@@ -46,4 +47,4 @@ Real files, one move at a time, bb/100 over what is named, the outside bot's tab
 4. **What somebody who knows everything wins from it on the river,** as [BRAKE.md](BRAKE.md) asked of the leaning (today's thinking +23.3 over the file's +13.0, half the trust without the brake 15.6 less than today's): before any exam. The kit's words are there (`SET=equal` in [brake.sh](brake.sh)); asked hand by hand, with a thousand play-outs for each file and move, it would take days, so the program has to learn to work the leads out for all hands at once first. It may not give him more than today's thinking does.
 5. Then the weak kinds with the council in front, and the attacker of [ATTACKER.md](ATTACKER.md), with everything else that is in the next bot.
 
-**What I expect (the manager):** D about +2.5 for the four tables together: about +4 at the three that play from a file and nothing at `think`.
+**What I expect (the manager):** D about +2.5 for the four tables together: about +4 at the three that play from a file and nothing at `think`. (Held against f: the same, +3 at most, because v was level with f at the four together.)
