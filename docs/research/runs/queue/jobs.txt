@@ -87,6 +87,19 @@ evenings-v-second-3 | 5 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside 
 evenings-v-small-1 | 7 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=1/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-2 | 8 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=2/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-3 | 11 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=3/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+# 2b''. The turn without the brake, and the same word for its end (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, an hour or so each
+ends-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-0 | 8 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-1 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-2 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 # 2b0. The books choose among our own moves, whole evenings at the four strong tables against the form of the refused exam, which stays (../lean_on_several/EQUALS.md, changed when v was read): 25 packs of sixteen evenings, three quarters of an hour each
 choose-bot-1 | 2 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | SET=inside TURN=yes ARMS=equals SEED_AT=1323641 TABLES=bot EVENINGS=80 MACHINE=1/5 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 choose-second-1 | 3 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | SET=inside TURN=yes ARMS=equals SEED_AT=1323641 TABLES=second EVENINGS=80 MACHINE=1/5 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
@@ -134,19 +147,6 @@ inside-think-5 | 9 | 39a3dd4bf666e98b068bc63ec246531d18690766 | SET=inside TURN=
 inside-think-6 | 12 | 39a3dd4bf666e98b068bc63ec246531d18690766 | SET=inside TURN=yes ARMS=equals-inside SEED_AT=1323641 TABLES=think EVENINGS=160 MACHINE=6/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 inside-think-7 | 13 | 39a3dd4bf666e98b068bc63ec246531d18690766 | SET=inside TURN=yes ARMS=equals-inside SEED_AT=1323641 TABLES=think EVENINGS=160 MACHINE=7/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 inside-think-8 | 14 | 39a3dd4bf666e98b068bc63ec246531d18690766 | SET=inside TURN=yes ARMS=equals-inside SEED_AT=1323641 TABLES=think EVENINGS=160 MACHINE=8/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-# 2b''. The turn without the brake, and the same word for its end (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, an hour or so each
-ends-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-small-0 | 8 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-small-1 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-outside-2 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 # 2e. The book before the flop with the real files (../book/REAL.md): the pages that ask on machine 18, and how far may a page lean? Three trainings of four hours on 16, 17 and 10, and 0.75 from a second seed on 18
 book-asked | 18 | 291d74fbde25ad26e2418311d833cfed7b58e963 | @book asked 100 1323601
 book-equal | 18 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | @book equal
