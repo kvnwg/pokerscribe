@@ -177,3 +177,5 @@ If 1 or 2 fails, the figure for today's bot isn't read before the reason is foun
 **Goes on since 1 January 2027, 02:58 UTC:** the library is done and the machine is free. Nothing in the rule above is changed. All of it is there at about 10:00 UTC; it stops at once if something more important comes.
 
 **Paused again at 03:12 UTC** with one block of its first check played and nothing read: the manager's next question goes first ([`HELPS.md`](../../strong_map/library/HELPS.md)). The rule stays as it is.
+
+**Goes on since 1 January 2027, 08:17 UTC:** that question is answered. The rule is unchanged, nothing has been read, and the block that was played counts. All of it is there at about 15:30 UTC.
