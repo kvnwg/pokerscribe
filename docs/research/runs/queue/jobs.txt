@@ -118,6 +118,27 @@ known-turn-second-0 | 1 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | @rivers sec
 known-turn-second-2 | 3 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | @rivers second 2 ccf9b74aa5ebde0ddfb5b4d2d69ed6e8522f889381484653fd9e030a4b626ee8 known turn 2
 known-turn-small-0 | 13 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | @rivers small 0 ccf9b74aa5ebde0ddfb5b4d2d69ed6e8522f889381484653fd9e030a4b626ee8 known turn 2
 known-turn-small-2 | 5 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | @rivers small 2 ccf9b74aa5ebde0ddfb5b4d2d69ed6e8522f889381484653fd9e030a4b626ee8 known turn 2
+# 2d. The attacker who knows our file by heart is asked before the next exam (../lean_on_several/ATTACKER.md): today's best bot and three quarters of the trust without the brake (../lean_on_several/MORE_TRUST.md), 100,000 hands, a quarter of an hour each
+attacker-0 | 1 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 0 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-1 | 2 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-2 | 3 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-3 | 4 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-4 | 5 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 1000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-5 | 6 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 1250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-6 | 7 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 1500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-7 | 8 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 1750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-8 | 9 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 2000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-9 | 10 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 2250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-10 | 11 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 2500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-11 | 12 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 2750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-12 | 13 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 3000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-13 | 14 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 3250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-14 | 15 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 3500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-15 | 16 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 3750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-16 | 17 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 4000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-17 | 1 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 4250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-18 | 2 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 4500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+attacker-19 | 3 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 4750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 # 2b''. The turn without the brake, and the same word for its end (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, an hour or so each
 ends-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 ends-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
@@ -172,27 +193,6 @@ evenings-v-weak-13 | 13 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside 
 evenings-v-weak-14 | 14 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=14/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-15 | 15 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=15/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-17 | 17 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=17/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-# 2d. The attacker who knows our file by heart is asked before the next exam (../lean_on_several/ATTACKER.md): today's best bot and the books choosing among our own moves, 100,000 hands
-attacker-0 | 1 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 0 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-1 | 2 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-2 | 3 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-3 | 4 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-4 | 5 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 1000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-5 | 6 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 1250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-6 | 7 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 1500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-7 | 8 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 1750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-8 | 9 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 2000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-9 | 10 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 2250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-10 | 11 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 2500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-11 | 12 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 2750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-12 | 13 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 3000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-13 | 14 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 3250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-14 | 15 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 3500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-15 | 16 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 3750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-16 | 17 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 4000 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-17 | 1 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 4250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-18 | 2 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 4500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-attacker-19 | 3 | 4506f415f8f6cb3e9a543515e8eeeca36e47f4e0 | FORMS=equals @rivers fcpa6 4750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 # 2b'. The dear form on the flop: he goes on from its end as the book does that he is (../lean_on_several/FLOP.md, rule 4): the hands of the eighteen blocks above once more, about forty minutes each. Behind the attacker since it is only needed if the books don't choose among our moves (../lean_on_several/EQUALS.md)
 files-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
