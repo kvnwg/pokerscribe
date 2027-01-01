@@ -1400,6 +1400,16 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "lean-on-whom",
+   "worth": "small",
+   "what": "Leaning on whom he plays like: the files that the thinking leans on weighed by somebody's moves, in the hand or over the session",
+   "figure": "read 1 January 2027, 11:48 UTC, lab: notes +0.31 ± 0.14 bb/100 over equal weights among three strangers (2.2 errors, 2.5 asked), hand +0.10 ± 0.08, roof +0.67 ± 0.16; an enemy who steers wins 2.3 more with one file all evening, up to 9.3. Neither form goes on by the written rule; equal weights stay. For the manager to decide: leave it, or a new test of `notes` with a higher floor on about 140 fresh sessions a table",
+   "where": "docs/research/runs/lean_on_whom/README.md",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2027-01-08"
+  },
+  {
    "name": "strong-map",
    "worth": "big",
    "what": "A map of strong tables: where our bot still leaves money among strong players, street by street, so that the next work goes where most of it lies",

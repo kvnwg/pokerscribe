@@ -1,6 +1,6 @@
 # Leaning on whom he plays like
 
-**Status, 1 January 2027, 02:55 UTC: the word is in the engine and tested; the enemy who steers is read (part 3: the floor is too low, and little to find); the 60 sessions a table are running and unread.** $0, one container, lab files. A look: it adopts nothing.
+**Status, 1 January 2027, 11:55 UTC: done and read. By the written rule neither form goes on: `notes` +0.31 ± 0.14 bb/100 over equal weights among three strangers (2.2 errors, 2.5 asked), `hand` +0.10 ± 0.08. An enemy who steers the weights gets more than that back (part 3).** $0, one container, lab files. A look: it adopts nothing.
 
 **Like you're five.** When our bot thinks a hand through, it reckons that half the time the other one plays like one of our books, and is as nasty as can be the rest of the time. Today all books count the same, whoever sits there. But if somebody has played like the red book all evening, shouldn't the red book count more?
 
@@ -57,6 +57,24 @@ Our whole best bot (`next`, on the lab file with its mend) with `lean=0.5` on th
 
 **How many (fixed at 23:40 UTC, 31 December 2026, before the first counted hand): 60 sessions at each of the four tables.** The practice (8 sessions a table, seeds 1,322,711 to 714, never counted) ran without an error, at 150 to 450 core seconds a session. From its spread, 60 sessions give the three strangers' tables together an error of about 0.12 bb/100 for `notes` and 0.06 for `hand`, so a gain of about 0.3 for `notes` would be seen; a smaller one can be missed, and the page will say so. That is about 7 hours on this container. Read once, when all are there.
 
+### Read, 1 January 2027, 11:48 UTC
+
+60 sessions of 300 hands a table, all there, read once ([`results/sessions.txt`](results/sessions.txt)). What a form wins more than equal weights, bb/100:
+
+| | A | B | C | **The three alike** | Errors | Ours |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `hand` | +0.09 ± 0.12 | -0.06 ± 0.13 | +0.26 ± 0.16 | **+0.10 ± 0.08** | 1.2 | +0.31 ± 0.19 |
+| `notes` | +0.39 ± 0.18 | +0.41 ± 0.25 | +0.11 ± 0.28 | **+0.31 ± 0.14** | 2.2 | +1.74 ± 0.24 |
+| `roof` | +0.76 ± 0.26 | +0.93 ± 0.25 | +0.30 ± 0.31 | **+0.67 ± 0.16** | 4.2 | (none) |
+| `notes` less `hand` | +0.31 ± 0.18 | +0.48 ± 0.23 | -0.16 ± 0.24 | +0.21 ± 0.13 | 1.7 | +1.43 ± 0.21 |
+
+**By the rule neither form goes on to the real files.** `notes` is 2.2 errors ahead and 2.5 were asked; `hand` is 1.2. Nowhere is either behind.
+
+- **That isn't "no gain".** `notes` is ahead at every table, and the test was known beforehand to miss gains under about 0.3. To see a true gain of 0.3 with a chance of 0.8 it takes about 140 fresh sessions a table, some 21 hours on a container like this one. More sessions are not added to these 60: that would be looking until it passes.
+- **A library that holds his recipe would be worth about twice as much** (+0.67 ± 0.16): part of what is missing is the files, not the telling apart.
+- **At ours' table `notes` wins +1.74 ± 0.24**, but there the library holds exactly the file that sits there. A win over copies of our own file is no strength; it only shows that the weights do find the right file when it is there.
+- **With part 3:** the gain among strangers is about 0.3, and who knows all of it and steers us takes 2.3 more with one file all evening, up to 9.3 if he could steer each river anew. So today equal weights are the better bargain.
+
 ## 3. The enemy who steers
 
 Real rivers of two at A's, B's and C's table worked out over every hand, no luck in them (`truth attack`, as for `lean=`): what somebody who knows our whole way of playing wins from us, with today's thinking, with equal weights, and with **each** `only:K`, K from 0 to 5.
@@ -93,7 +111,7 @@ Equal weights themselves win 2.52 ± 0.19 more than today's thinking here, and g
 
 **What this can't say:** rivers of two only, without the council, on lab files. And "the worst K" tries the six corners, not the weights in between, so it is the steerer's figure as far as it was tried and not a proof that nothing is worse.
 
-The sessions go on as planned; nothing about them was changed.
+The sessions went on as planned; nothing about them was changed.
 
 ## Seeds
 
