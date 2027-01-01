@@ -1445,7 +1445,7 @@
    "where": "docs/research/runs/siblings/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/yardstick-2 (the word and the lab)",
+   "who": "claude/yardstick-2 (the word and the lab); the queue's machine 18 (docs/research/runs/strong_map/WHOM.md, on the real files)",
    "look_again": "2027-01-02"
   },
   {

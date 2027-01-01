@@ -22,5 +22,18 @@ thinks-0 | 7 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 0 f385b
 thinks-5000 | 8 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
 thinks-10000 | 11 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
 thinks-15000 | 12 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+# 4. May the bot trust its books more, with the brake inside? (../lean_on_several/MORE_LEAN.md): twelve blocks of 5,000 rivers
+more-outside-0 | 1 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 0 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-outside-5000 | 2 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-outside-10000 | 10 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-outside-15000 | 17 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-0 | 3 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 0 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-5000 | 4 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-10000 | 5 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-15000 | 6 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-0 | 9 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 0 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-5000 | 13 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-10000 | 14 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-15000 | 15 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
 # 5. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
 latecomers | all | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh

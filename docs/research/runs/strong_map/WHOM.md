@@ -2,6 +2,8 @@
 
 **Status, 31 December 2026, 20:50 UTC: the plan and the rule, before any counted row.** $0, the manager's container. A look at one question for the leaning: it adopts nothing.
 
+**1 January 2027, 00:47 UTC, nothing read:** whom the strangers look like (three files) is played. The twelve river blocks need 9 GB of memory and died twice beside other work in the manager's container, so they go to a machine of the [queue](../queue/README.md), one block a job, with a check number from 300 practice hands. The question, the seeds and the rule stay.
+
 **Like you're five.** Our bot expects a strong player to play a bit like one of five playbooks of ours. Today it counts all five the same, whoever sits there. But after some hands we could say: "he plays most like the fourth one." Then we'd lean on the fourth one more. Does our real bot win more like that?
 
 **Why:** in the lab the right family of files is worth +18.8 ± 1.1 bb/100 and a wrong one +5.4 ± 1.2, and taking whichever file he looks like at once costs nothing where none fits ([`../siblings/README.md`](../siblings/README.md)). There the right file was a real brother of the stranger. Here nobody is: `near`, `elder`, `other` and `coarse` ([`ADVISERS.md`](ADVISERS.md)) were made without a look at the three strangers of our exams.
