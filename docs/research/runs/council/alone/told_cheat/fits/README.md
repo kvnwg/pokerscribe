@@ -207,6 +207,15 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 - **"Both locks" says that we win money when the plan is taken away from us, and that is the ruler's fault.** After each priced move our plain file played on. For a hand that the door shuts that is right, because there the file plays to the end. But a planned move counts on what the council does later, and the file doesn't do it. [`../../../rest/MORE_PLANNING.md`](https://github.com/kvnwg/pokerscribe/blob/main/docs/research/runs/council/rest/MORE_PLANNING.md) on main found the same trap in the morning: with the file playing on, the answer there turned around. I should have seen it before I read the figure. I saw it because of the figure, so this is said here.
 - **The new price** (fixed 00:47 UTC, before any of it is read): over the line, each of our moves is held against what a council with the tighter line would do there (our file's move where the told door alone is open, the move without the plan where the untold one is open too), and **that council plays on for us**, with no plan and its own line at 10 + 0.1, after both moves, on 100 deals (`tighter on`, `gut.sh on`). Then the differences add up to what the line really costs in the hand. That holds for the door's lock too: after about one in five of such decisions the untold door opens later in the hand, and then it isn't the file's to the end either. **So the rule is read on the new price, for both versions;** the door's lock by the ruler before stands beside it.
 - The new form's rows are priced that way first, then `next`'s. The new form was last read at 16 rounds, by the ruler before. At its 48 rounds only the errors were looked at, and the folk's is 0.70 and 0.74 for the door's lock alone, over the mark of 0.65. So 16 rounds more are being played.
+- **Where the new form stands, 07:15 UTC: nothing read yet.** By the new price the errors were, in bb/100:
+
+  | Errors only | the three kinds (mark 0.5) | the folk (mark 0.65) |
+  |---|---:|---:|
+  | 64 rounds, the door's lock alone, 10 + 0.15 and 10 + 0.1 | (not kept), 0.43 | (not kept), 0.72 |
+  | 80 rounds, the door's lock alone | 0.30, 0.53 | 0.55, 0.60 |
+  | 80 rounds, both locks | 0.49, 0.88 | 0.84, 1.17 |
+
+  At 64 rounds the folk's error was over its mark, at 80 the three kinds' is, by 0.03 (a few big hands came in). So 16 rounds more, by the rule, and **96 is the last stop** whatever the error is then (fixed in the chain at 00:47 UTC). To be read at about 08:15 UTC. "Both locks" goes by the same rounds; its own stop was at 64.
 
 ### The rule (the manager's)
 
