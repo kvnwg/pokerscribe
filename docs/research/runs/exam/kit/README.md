@@ -30,7 +30,8 @@ Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the ve
 **Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
 **What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, a page before the flop, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know stands in `new words` with its place. There already, for the next form:
-`lock=` in the council; `book=`, `lean-lost=` and `lean-ends=` in the thinking (`lean-known=` was known). `lean-ends=` may come once for each round that it names, as in `lean-ends=files:flop`. `ready-to-go` refuses a word that the engine of the commit doesn't have at that very place. `lock=` wasn't in the main branch yet when this was written; `book=` is there since that day.
+`lock=` in the council; `book=`, `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-ends=` and `lean-share=` in the thinking (`lean-known=` was known). The last two may come once for each round that they name, as in `lean-ends=hand:flop lean-ends=hand:turn lean-share=0.5:flop`.
+`ready-to-go` refuses a word that the engine of the commit doesn't have at that very place. When this was written, `lean-blank=`, `lean-least=` and `lean-share=` weren't in the main branch yet (the evening of 1 January 2027).
 
 **A page before the flop is its own bot's alone.** `book=` stands in the candidate's name and nowhere else: a test looks through every command, and the strangers, the weak players, the ruler, the prices and whoever attacks get the plain file. A machine without the page says `MISSING: page` and plays nothing.
 
@@ -69,7 +70,8 @@ hand.** An attacker's hands stand from then on, so his noise counts one error up
 Where they go: `formula` 278 (its limit is -2 bb/100 and one of its hands is off by 3.4 blinds, so it takes 313,000 hands), `amateur` 162, `learned` 83, `fcpa6` 74 (166,000 hands), the strong tables 55, `wide-t` 6. The four limits "not two errors behind" refuse an equal candidate 2.3% of the time each, whatever is played: that is 9
 of the 25. What the extra hands buy besides: the same candidate passes 98 times in 100 if its true lead is half of the expected one, and 97 times with a quarter of it.
 
-`fcpa6` gets more than the 100,000 hands of the order here because his hands are cheap: every hand of his lets the weak tables play fewer. 100,000 is his floor.
+`fcpa6` gets more than the 100,000 hands of the order here because his hands are cheap: every hand of his lets the weak tables play fewer. 100,000 is his floor. If he was asked about the candidate before the exam ([`ATTACKER.md`](../../lean_on_several/ATTACKER.md)) and that page wants more hands for him, they
+go into `settings.json` before the start: `sessions`, `fcpa6`, hands divided by 20. The closing may give him more, never less.
 
 ## 3. How a night goes
 
