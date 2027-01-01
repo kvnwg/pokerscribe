@@ -54,6 +54,8 @@ D is what he wins more from a way than from today's thinking, in bb/100 over all
 - **A choice is out on a round** as soon as its D on that round alone, less 2 errors, is over +5, and that holds for every choice from 1 in 100 on. If it isn't out on the flop or on the turn, it may be asked there in whole evenings, on top of more trust on the other rounds, by a plan of its own, and lines 1 to 3 then hold for the sum of that form.
 - **MORE_TRUST.md's form:** its D on the flop and on the turn added to the river's -6.17 ± 0.41 (FREE.md). Lines 1 to 3, with this form in the place of `equals`.
 
+**Added at 11:35 UTC, before a counted hand of the flop or the turn: how many.** 1,600 hands at each of the three tables, every fifth two-player flop and turn of them: about 190 flops and 240 turns. That reads MORE_TRUST.md's form to about 0.3 on the flop and 1 on the turn, and a choice to 4 or so. Practice at `second`, which doesn't count (8 flops and 10 turns; what he wins more than from today's thinking): on the flop half the trust without the brake -3.4 ± 1.3, three quarters -1.4 ± 0.7, the three forms of the choice +38 to +56 (± 15 to 22); on the turn f +4.3 ± 2.4, half -0.5 ± 3.9, three quarters +6.1 ± 4.5, the choices +64 to +116 (± 25 to 45). So the choice looks out on every round, and the turn is where three quarters of the trust has to be looked at.
+
 **What I expect:** on the river `equals` about 8 less than today's thinking (half the trust without the brake is 15.6 less, and the choice gives half of that back). On the turn and on the flop I don't know; I guess between 0 and 3 more on each, so the sum under 0.
 
 ## What came out on the river

@@ -2141,6 +2141,14 @@
       "use": "What somebody who knows how we play a flop or a turn wins from it (docs/research/runs/lean_on_several/KNOWN.md), $0: 1,323,681 to 683 the flop against the outside bot, second and small, 1,323,684 to 686 the turn; 36 more is practice, never counted. The rest is held for a repeat.",
       "registered_in": "docs/research/runs/lean_on_several/KNOWN.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "two-friends",
+      "milestone": "later",
+      "seeds": [1323281, 1323320],
+      "use": "Two friends at the told door (docs/research/runs/council/alone/told_cheat/friends/README.md), $0, real files: 1,323,281 all counted evenings, 1,323,282 the fresh ones if the first reading is between, 1,323,283 to 1,323,290 the mend's price, 1,323,320 practice, never counted.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/friends/README.md",
+      "date": "2027-01-01"
     }
   ]
 }
