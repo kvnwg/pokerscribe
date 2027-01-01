@@ -42,7 +42,7 @@ def settings(**change):
     made = {name: {**f, "sha256": hashlib.sha256(f"the file {name}".encode()).hexdigest(), **({"cards": "k200"} if "cards" in f else {})} for name, f in said["files"].items()}
     said.update(files=made, exam="lab", open=["ready-to-go"], tried=None, hours=1000, judging={"deals": 1, "players": [2, 3]})
     said["first"]["sessions"] = {"strong": 8, "weak": 8, "fcpa6": 16, "wide-t": 4}
-    said["candidate"] = {"name": "the lab's candidate", "strong": "next", "weak": "B", "words": WORDS}
+    said["candidate"] = {"name": "the lab's candidate", "strong": "next", "weak": "B", "words": WORDS, "reads": "small-folds"}
     said["leads"] = {"strong": 40.0, "formula": 40.0, "amateur": 40.0, "learned": 40.0}
     small = {"mixed": 4, "plain": 4, "dice": 4, "ruler": 4, "ruler chips": 4, "shown": 4, "chips": 8, "again": 4, "fcpa6": 8, "wide-t": 4}
     for case in ("a", "b", "both"):
@@ -70,7 +70,7 @@ def closed(folder, change):
     if (key := json.dumps(change, sort_keys=True)) in _made:
         return _made[key]
     seed, home, env = os.path.join(folder, "seed"), os.path.join(folder, "home"), {**ENV, "HOME": os.path.join(folder, "home"), "KIT_W": os.path.join(folder, "home", "w"), "BIN": os.path.join(folder, "bin"), "PAUSE": "1"}
-    tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "docs/research/runs/exam", "engine/crates/search/src", "engine/crates/council/src", "engine/crates/exam/src"], capture_output=True, text=True).stdout.split("\n")
+    tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "docs/research/runs/exam", "engine/crates/search/src", "engine/crates/council/src", "engine/crates/exam/src", "engine/crates/blueprint/src"], capture_output=True, text=True).stdout.split("\n")
     for x in TAKEN + [x for x in tracked if x.startswith("engine/") or x.startswith("docs/") and x.count("/") < 8 and x.endswith((".py", ".sh", ".json", ".md")) and os.path.getsize(os.path.join(ROOT, x)) < 200_000]:
         os.makedirs(os.path.dirname(to := os.path.join(seed, x)), exist_ok=True)
         shutil.copy(os.path.join(ROOT, x), to)

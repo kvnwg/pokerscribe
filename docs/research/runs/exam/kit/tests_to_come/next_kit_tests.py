@@ -135,6 +135,26 @@ def test_a_bot_that_somebody_types_whole(said):
         X.bots(on(said, bots={**said["bots"], "mine": {"name": typed.replace("FILE_near", "FILE_nobody")}}, candidate={"name": "mine", "strong": "mine", "weak": "mine", "words": ""}))
 
 
+def test_a_bot_that_reads_our_file_otherwise(said, tmp_path, monkeypatch):
+    """Another play before the flop is a file beside ours (docs/research/runs/book/), which only its own bot has; and the engine has other words for how our file is read."""
+    page = {"page": {"at": "~/bots/five/page.book", "sha256": "0" * 64, "how": "comes through the manager"}}
+    cfg = on(said, files={**said["files"], **page}, candidate=who(said, "", reads="small-folds+book:page"))
+    b, p, at = X.bots(cfg), X.parts(cfg), X.K.place_of(cfg, "page")[0]
+    was = f"read={said['read']}&"
+    assert was in b["rival"] and b["rival"].replace(was, f"read={said['read']}+small-folds+book:{at}&") == b["both"] and b["rival"].count(was) == b["both"].count(at) >= 2
+    assert X.bots(cfg, "weak")["rival"].replace(was, f"read={said['read']}+small-folds+book:{at}&") == X.bots(cfg, "weak")["both"]
+    assert all(at not in b[x] for x in ("on", "file", "file or council", "other dice", "thinker", "minds"))         # the ruler and everybody else are as they were
+    assert X.case_of(cfg) == "both" and X.lists(cfg) == ["page"] and X.advisers(cfg) == [] and "what the candidate has that the base hasn't" not in X.still_open(cfg)
+    assert all(("page" in X.needs(cfg, x)) == (at in " ".join(X.P.command(cfg, x, 0, 1, cfg["judging"], "", 4))) for x in p.values()) and "page" in X.needs(cfg, p["fcpa6"]) and "page" in X.needs(cfg, p["formula-1"])
+    X.right(on(said, candidate=who(said, A, reads="small-folds")))
+    for reads, why in (("no-such-word", "can't read a file with no-such-word"), ("book:nobody", "the candidate reads book:nobody"), ("small-folds+small-folds", "reads small-folds"), ("tiny-first", "reads tiny-first"), ("x&map=0", "reads x&map=0")):
+        with pytest.raises(SystemExit, match=re.escape(why)):
+            X.right(on(said, candidate=who(said, A, reads=reads)))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with pytest.raises(SystemExit, match="without five, patch, page nothing can be played here"):
+        X.ready(cfg, "")
+
+
 def test_a_word_that_tonights_kit_doesnt_know(said):
     with pytest.raises(SystemExit):
         X.bots(on(said, candidate=who(said, "later=3")))

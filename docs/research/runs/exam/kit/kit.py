@@ -113,9 +113,24 @@ def chosen(said, word=None):
 
 
 def open_name(cfg, who, form="strong", but=()):
-    """A bot's name with the places of its files open. ``form``: the council of the strong tables, or the one that sits where weak players are priced by the old ruler."""
+    """A bot's name with the places of its files open. ``form``: the council of the strong tables, or the one that sits where weak players are priced by the old ruler. Where it reads our file otherwise than the
+    other bot, {FILE} says so: {FILE+book:page}."""
     x = cfg["two"][who]
-    return P.with_pieces(cfg["bots"][x[form]]["name"], [w for w in P.words_in(x["words"]) if not w[0].startswith(but or " ")])
+    name = P.with_pieces(cfg["bots"][x[form]]["name"], [w for w in P.words_in(x["words"]) if not w[0].startswith(but or " ")])
+    return name.replace("{FILE}", "{FILE+%s}" % "+".join(reads(cfg, who))) if reads(cfg, who) else name
+
+
+def reads(cfg, who):
+    """How this bot reads our file, beside what "read" says for everybody: the engine's own words, joined by +. book:NAME is another play before the flop, a file of "files"."""
+    out = [x for x in cfg["two"][who].get("reads", "").split("+") if x]
+    if bad := [x for x in out if not re.fullmatch(r"[a-z][a-z0-9-]*", x) and not (x.startswith("book:") and x[5:] in cfg["files"])] + [x for x in out if out.count(x) > 1 or x in cfg["read"].split("+")]:
+        sys.exit(f"the {who} reads {bad[0]}: a word of the engine's read= that isn't there yet, or book:NAME with a file of the settings")
+    return out
+
+
+def lists(cfg):
+    """The files that one of the two bots has beside ours in the way it reads ours."""
+    return list(dict.fromkeys(x[5:] for who in ("base", "candidate") for x in reads(cfg, who) if x.startswith("book:")))
 
 
 def case_of(cfg):
@@ -147,7 +162,10 @@ def bots(cfg, form="strong"):
     """Everybody word for word, by the names of ../pieces/pieces.py: ``rival`` is the base and ``both`` the candidate."""
     said = T.pieces_of_name(cfg)
     said.update({"FILE_" + x.replace("-", "_"): "{}?tables={}".format(*K.place_of(cfg, x)) for x in cfg["files"] if x != "about" and K.place_of(cfg, x)[1]})
-    fill = lambda name: re.sub(r"\{(\w+)\}", lambda m: said[m[1]] if m[1] in said else sys.exit(f"{{{m[1]}}} stands in a bot's name, and the settings have no such file with cards"), name)
+    for who in ("base", "candidate"):
+        if more := reads(cfg, who):
+            said["FILE+" + "+".join(more)] = said["FILE"].replace(f"read={cfg['read']}&", "read=" + "+".join([cfg["read"], *(f"book:{K.place_of(cfg, x[5:])[0]}" if x.startswith("book:") else x for x in more)]) + "&")
+    fill = lambda name: re.sub(r"\{([^{}]+)\}", lambda m: said[m[1]] if m[1] in said else sys.exit(f"{{{m[1]}}} stands in a bot's name, and the settings have no such file with cards"), name)
     old, new = (fill(open_name(cfg, who, form)) for who in ("base", "candidate"))
     books = lambda who: [x for x in P.words_in(cfg["two"][who]["words"]) if x[0] in P.OTHER_BOOKS]
     how = "apart" if books("base") != books("candidate") else "more"
@@ -600,7 +618,7 @@ def right(cfg):
     for who, x in cfg["two"].items():
         for form in ("strong", "weak"):
             words = P.words_in(x["words"])
-            if P.without(open_name(cfg, who, form), words) != cfg["bots"][x[form]]["name"]:
+            if re.sub(r"\{FILE\+[^{}]*\}", "{FILE}", P.without(open_name(cfg, who, form), words)) != cfg["bots"][x[form]]["name"]:
                 sys.exit(f"without its words the {who} isn't {x[form]} any more")
     plain = {"COUNCIL": cfg["council"], "SEARCH": cfg["searchers"]["D"]["search"], "FILE": f"FILE?tables=DIR&read={cfg['read']}&map=1", "MEND": f"MEND?from={cfg['patch from']:g}"}
     for name in {x[form] for x in cfg["two"].values() for form in ("strong", "weak")}:
@@ -613,10 +631,13 @@ def right(cfg):
             sys.exit(f"NOT PLAYED: one of our bots would carry the file of somebody who sits at a counted table: {', '.join(at)}")
         if f != cfg["file"] and cfg["files"][f]["sha256"] == cfg["files"][cfg["file"]]["sha256"]:
             sys.exit("a second file is our own: two files that are one always agree")
-    code = "".join(open(path, encoding="utf-8").read() for crate in ("search", "council", "exam") for path in sorted(glob.glob(os.path.join(K.ROOT, f"engine/crates/{crate}/src/**/*.rs"), recursive=True)))
+    code = "".join(open(path, encoding="utf-8").read() for crate in ("search", "council", "exam", "blueprint") for path in sorted(glob.glob(os.path.join(K.ROOT, f"engine/crates/{crate}/src/**/*.rs"), recursive=True)))
     for word in {w for x in cfg["two"].values() for w, _ in P.words_in(x["words"])}:
         if not any(f'"{x}"' in code or f'"{x}=' in code or f"{x}=" in code for x in (word, re.sub(r"^(adviser|lean)-", "", word))):
             sys.exit(f"the engine of this commit doesn't know {word}=")
+    for word in {"book:" if x.startswith("book:") else x for who in cfg["two"] for x in reads(cfg, who)}:
+        if f'"{word}"' not in code:
+            sys.exit(f"the engine of this commit can't read a file with {word}")
     L.checked(design_of(cfg))
 
 
@@ -699,7 +720,7 @@ def ready(cfg, bins):
             wrong[f] = f"{at} is another file or another form of {f}: its sha256 is {sha[:8]}... and not {cfg['files'][f]['sha256'][:8]}..."
     for why in wrong.values():
         print(why)
-    if ours := [f for f in (cfg["file"], "patch", *advisers(cfg)) if f in wrong]:
+    if ours := [f for f in (cfg["file"], "patch", *advisers(cfg), *lists(cfg)) if f in wrong]:
         sys.exit(f"without {', '.join(ours)} nothing can be played here")
     no = [name for name, p in parts(cfg).items() if set(needs(cfg, p)) & set(wrong)]
     for at in (K.work(), os.path.join(K.work(), "first")):        # for both halves of the night
@@ -795,7 +816,7 @@ def page(cfg, said, state, rows, got, clocks):
     mixed = over("mixed")
     head = "the exam says nothing" if sick else {"passes": "passes: it may become our best bot, on the owner's word"}.get(verdict, verdict)
     lines = top + [f"# The exam of {two['candidate']['name']}: {head}" + (f". CLEARLY BEHIND AT THE CROSSED SEATS: {mixed}" if not sick and mixed.z <= -2 else ""), "",
-                   f"Against {two['base']['name']}. bb/100, one standard error after the ±. The candidate: `{two['candidate']['strong']}` with `{two['candidate']['words'] or 'its own name'}`; the base: `{two['base']['strong']}`" + (f" with `{two['base']['words']}`" if two["base"]["words"] else "") + ".", "",
+                   f"Against {two['base']['name']}. bb/100, one standard error after the ±. " + "; ".join(f"The {who}: `{two[who]['strong']}`" + (f" with `{two[who]['words']}`" if two[who]["words"] else "") + (f", and it reads our file with `{'+'.join(reads(cfg, who))}` too" if reads(cfg, who) else "") for who in ("candidate", "base")) + ".", "",
                    *K.played_from(cfg, got), T.reader_changed(got), "", "Before it: " + "; ".join(cfg["tries before"]) + ".", "",
                    f"Said before the first counted hand, from the practice's noise: {said['closed']}.", ""]
     if sick:

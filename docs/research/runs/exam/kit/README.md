@@ -15,7 +15,8 @@ refused more than 15 times in 100 by one limit, or 25 times by any.
 
 On one machine that has the files, in a tree of the newest commit. (to come)
 
-1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`.
+1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`. If it reads our own file otherwise than the base, `reads` says how, in the engine's words: `book:page` is another play before the flop
+   ([`../../book/`](../../book)), with `page` as an entry under `files`.
    `python3 kit.py open` says what is still missing, `kit.py names` prints both bots as the engine gets them.
 2. **Build and try:** `(cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks --example whole_clock)`, then `python3 kit.py try`: a few practice hands at seven parts, both bots word for word. It shows that the engine knows every word, and it prints no figure.
    (`try all` plays a few hands at every part on this one machine. The night's own practice does that too, on all machines.)
@@ -27,6 +28,9 @@ On one machine that has the files, in a tree of the newest commit. (to come)
 Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the verdict. Before the exam is over and every row is on a branch it refuses. If the practice didn't close the exam, it says that and why.
 
 **Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
+
+**What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know goes into `new words` with its place. What doesn't fit without work on the engine: a bot that the
+exam's program can't seat. The practice says so before a counted hand. Whoever attacks (`fcpa6`, `wide-t`) always knows the very bot that he sits against, with its list before the flop and the files that it leans on.
 
 ### Another base
 
