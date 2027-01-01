@@ -90,13 +90,13 @@ Written before the first counted hand. The base bot leads (`five` in its small f
 One line in the queue's list, as for the night kit ([play.sh](play.sh) fetches nothing: it needs `five`, its mend and its cards, which the machines have, and builds the cards if they are missing):
 
 ```
-dials | all | COMMIT | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/council/rest/dials/play.sh
+dials | all | b655d59b9d669a588ac5f2fd78226a8aae5ad0d7 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/council/rest/dials/play.sh
 ```
 
 **The second look** is a second line with the same commit, once the first is read; the reader prints what stands for the dots:
 
 ```
-dials-again | all | COMMIT | MACHINE={N}/17 COMMIT={COMMIT} SECOND=... kit docs/research/runs/council/rest/dials/play.sh
+dials-again | all | b655d59b9d669a588ac5f2fd78226a8aae5ad0d7 | MACHINE={N}/17 COMMIT={COMMIT} SECOND=... kit docs/research/runs/council/rest/dials/play.sh
 ```
 
 - Before the first counted hand every machine plays 40 hands of practice at each table: the base bot asked by itself has to play the base bot's moves, and the check numbers of all machines have to be the same, or nothing is read.
