@@ -1,5 +1,7 @@
 # Do real strong players play like our books?
 
+**Read once, 1 January 2027, 02:08 UTC: THE BOOKS HAVE GROUND.** At the best people whose cards we know, the mean of our five files foretells the last-card moves better than our own thinking does: +0.050 ± 0.006 on the mark below, eight errors. But by much less than at our robots (0.12 to 0.16), and about as much as at a robot that thinks (0.040). The answer stands under [What came out](#what-came-out).
+
 **Plan, 1 January 2027, 00:33 UTC, committed before the first figure.** $0, one machine. It changes no bot, and nothing learns from these hands.
 
 **Like you're five.** Our new trick guesses that a strong player moves a bit like our books would, and wins from that guess. Among strong robots it works. But those robots learned poker almost as ours did, so of course they move like our books. Do the best people in the world do so too? We have 10,000 hands that they really played, with all the cards. So we look: who guesses their last-card moves better, our books, or our own thinking?
@@ -33,6 +35,39 @@ Where the real players' D lies between those of our tables is shown beside it, a
 
 **What it can't say:** what leaning wins from real players in chips. And these people sat with five others like them, not with our bot.
 
+## What came out
+
+The manager's guess was wrong: I had expected nothing at the real players.
+
+| Table | River moves | Books | Thinking | D | nothing to answer | a bet to answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **all real players** | 5,991 | 0.664 | 0.614 | **+0.050 ± 0.006** | +0.058 ± 0.008 | +0.032 ± 0.011 |
+| the five professionals | 5,021 | 0.666 | 0.610 | +0.057 ± 0.007 | +0.068 ± 0.009 | +0.031 ± 0.013 |
+| Pluribus | 970 | 0.652 | 0.636 | +0.016 ± 0.017 | +0.007 ± 0.020 | +0.037 ± 0.031 |
+| `second`, who thinks | 5,077 | 0.620 | 0.580 | +0.040 ± 0.008 | +0.053 ± 0.010 | +0.009 ± 0.012 |
+| `second` | 5,078 | 0.690 | 0.569 | +0.122 ± 0.009 | +0.137 ± 0.010 | +0.087 ± 0.013 |
+| the outside bot | 5,677 | 0.735 | 0.602 | +0.133 ± 0.008 | +0.143 ± 0.010 | +0.109 ± 0.011 |
+| `small` | 4,305 | 0.702 | 0.538 | +0.164 ± 0.008 | +0.164 ± 0.010 | +0.162 ± 0.014 |
+
+- **Demonstrated:** leaning starts from a picture that fits real strong players better than the thinking's. For Pluribus alone that isn't decided.
+- **The real players sit beside the robot that thinks, not beside those that don't.** So what leaning wins from people like these is more like the figure of [THINKING_STRANGER.md](../lean_on_several/THINKING_STRANGER.md) (still being played) than like the +1.1 to +2.2 of OWN_LEAN.md. That is a guess from the marks, no figure in chips.
+- **It takes several books.** Alone each of the five foretells the real players worse than the thinking does (0.578 to 0.608 against 0.614). Together they are better, partly because a mean of five pictures is smoother than any one. Leaning uses that same mean.
+
+**After the reading, no rule hangs on it** (`programs/leaning_mix.py`): mixed with the thinking, which part of the books foretells best?
+
+| Table | Five books | Our own alone |
+| --- | ---: | ---: |
+| all real players | 0.65 ± 0.02 | 0.43 ± 0.02 |
+| Pluribus | 0.55 ± 0.06 | 0.27 ± 0.05 |
+| `second`, who thinks | 0.62 ± 0.02 | 0.42 ± 0.02 |
+| `second`, the outside bot, `small` | 0.85, 0.89, 0.97 (± 0.02) | 0.64, 0.71, 0.61 |
+
+The bot of tonight's exam leans by 0.5, which is under all of these. 0.65 would fit the real players; 0.75 and 0.9 ([MORE_LEAN.md](../lean_on_several/MORE_LEAN.md)) fit our robots, and go further than the real players do. The part that foretells best needn't be the part that wins most; the page says so wherever it is used.
+
+## And on the turn?
+
+**Plan, 1 January 2027, 02:12 UTC, before the first figure on the turn.** The bot in tonight's exam leans on the turn too. So the same question is asked there, with the same rule, the same tables and the same hands: every move on the turn in a pot of two, B the mean of the five files, T our own thinking on the turn without the brake (`over:streets=turn&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2`). Only the last table is dealt anew: five of `second` who think the turn through (cards 1,323,125). `STREET=turn leaning.sh`, `leaning.py OUT turn`, read once when all five tables are whole. What I expect: D a little smaller than on the river at every table, still over 0 at the real players.
+
 ## Programs
 
-`real_strong look --hands FILE --foresee ...` (`engine/crates/exam/examples/real_strong.rs`; since today a thinking bot may be named there too, and the rows hold the three chances, how many are in and whether there is a bet to answer), `real_strong deal` for our tables (cards 1,323,121 to 1,323,124), `programs/leaning.sh`, `programs/leaning.py`. The hands and the rows stay on this machine; only tables come here.
+`real_strong look --hands FILE --foresee ...` (`engine/crates/exam/examples/real_strong.rs`; since today a thinking bot may be named there too, and the rows hold the three chances, how many are in and whether there is a bet to answer), `real_strong deal` for our tables (cards 1,323,121 to 1,323,124), `programs/leaning.sh`, `programs/leaning.py`, and after the reading `programs/leaning_mix.py`. The hands and the rows stay on this machine; only tables come here.

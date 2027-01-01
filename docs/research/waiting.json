@@ -1590,11 +1590,10 @@
    "name": "do-real-strong-players-play-like-our-books",
    "worth": "big",
    "what": "Whose picture of a real strong player's river move is better, our five files' or our thinking's? Leaning has ground there only if it is the files'",
-   "figure": "unknown; about 3 core hours",
+   "figure": "Read once, 1 January 2027, 02:08 UTC: the books have ground. Mark of the five files' mean less that of our thinking +0.050 +- 0.006 over Pluribus and the five professionals (5,991 river moves); +0.040 +- 0.008 at a stranger who thinks, +0.12 to +0.16 at those who don't",
    "where": "docs/research/runs/real_strong/LEANING.md",
-   "state": "running",
-   "who": "the manager's own machine",
-   "look_again": "2027-01-01"
+   "state": "done",
+   "who": "the manager's own machine"
   },
   {
    "name": "new-opponents-written-blind",
