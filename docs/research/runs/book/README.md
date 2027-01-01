@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 15:55 UTC: done. By the rule p = 0.5 is BETWEEN ([below](#the-result-for-p--05)); of the three the pick is p = 0.75 ([below](#the-other-two-p)).**
+1 January 2027, $0. **Status, 17:27 UTC: done, read at 10:50 and 15:45 UTC; the full suites of the seven engine crates it touches pass (1,226 tests, none failed, 44 that run only at night or on demand left out). By the rule p = 0.5 is BETWEEN ([below](#the-result-for-p--05)); of the three the pick is p = 0.75 ([below](#the-other-two-p)).**
 
 | bb/100 | Our file | Asking, everywhere | **Leaning, p = 0.75** | Leaning, p = 0.5 |
 | --- | --- | --- | --- | --- |
@@ -8,7 +8,7 @@
 | The same at the coarse stranger's | | +1.35 ± 0.06 | **+0.52 ± 0.06** | -0.10 ± 0.04 |
 | One of ours among four files and somebody who knows its play: more than our file there | | -3.41 ± 0.06 | **+0.55 ± 0.04** | +0.60 ± 0.03 |
 
-So a book that leans at p = 0.75 gets nearly two thirds of what asking gets, costs no time at the table, and still wins when somebody knows it. The asking then loses more than it ever wins.
+So a book that leans at p = 0.75 gets nearly two thirds of what asking gets, costs no time at the table, and still wins when somebody knows it. The asking then loses 3.41, more than it wins among the strong strangers together (2.67).
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 

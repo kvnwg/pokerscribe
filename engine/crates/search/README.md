@@ -1979,3 +1979,8 @@ method.
   on the old code), the cost of reading a flop's tables, and the memory of a table load.
 - `examples/leaf_f16.rs`: what f16 leaf values change, on a solve the size of the 200 big
   blind agent's and on the agent on a small blueprint.
+
+## A book before the flop (`book_maker`)
+
+Learns our whole play before the flop anew beside a finished file, where each of the others is one of several files with chance `p` and else a player who learns to beat us.
+The program is `examples/book.rs` (its head lists the words); a file is read with a book by `read=...+book:PATH`, off unless named. Rule and results: `docs/research/runs/book/README.md`.
