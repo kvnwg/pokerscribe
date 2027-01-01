@@ -39,6 +39,9 @@ def line(name, x):
 
 def main(folder, asked):
     for t in ("real", "outside", "second", "small", "thinks"):
+        if not os.path.exists(os.path.join(folder, t + ".done")):      # the turn was asked at the real hands alone
+            print(f"{t}: not there")
+            continue
         rows = list(moves(os.path.join(folder, t + ".jsonl"), asked))
         sides = [("Pluribus", [0]), ("the five professionals", [1]), ("all real players", [0, 1])] if t == "real" else [(t, [1])]
         for who, which in sides:

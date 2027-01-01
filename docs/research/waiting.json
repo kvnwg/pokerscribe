@@ -810,11 +810,12 @@
    "name": "strong-guess",
    "worth": "big",
    "what": "A better guess of the others' hands among strong strangers, for search",
-   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers)",
+   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers). **Asked once more since 1 January 2027, 15:51 UTC** (runs/real_strong/LEANING.md): real strong players' turn moves are foretold best with 0.69 ± 0.03 of our five books and 0.31 of our own solve, so the hands of whoever is none of our books are read by our own solve of the turn, in chips, at the stranger who thinks",
    "where": "docs/research/runs/strong_guess/README.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2027-01-03"
+   "look_again": "2027-01-02",
+   "who": "the manager: the word for the searcher and the ruler at the stranger who thinks, after BY_HAND.md is read"
   },
   {
    "name": "safe-thinking",
