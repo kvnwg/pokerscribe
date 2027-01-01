@@ -21,6 +21,7 @@ This form doesn't wait for it, because nothing that is ready lies idle: it goes 
   behind at none of the five. **It is out** if D + 2e is under +0.5, or if it is 2 errors behind at one of the five and still is after 80 evenings more there. In between: 80 evenings more at the
   first four, and then 2.7 errors, the last word. The fifth table is always shown by itself, and if he gives less there than for f, that goes to the owner beside everything else, whatever its error.
 - **With the two forms of the choice these are three tries** at 2.5 errors, so luck alone lets one through at most 1.9 times in 100.
+- **(11:13 UTC: the choice is out on the river, [KNOWN.md](KNOWN.md), so this form stands alone. Its lines stay as they were written.)**
 - **If the choice passes as well** (its evenings and KNOWN.md), the one with the larger D goes on, and within one error of each other the one from which somebody who knows the rule wins less.
 - **Before any exam:** the same form is asked what somebody wins who knows it by heart on the flop and the turn (KNOWN.md, with its lines), what the attacker wins who knows our file
   ([ATTACKER.md](ATTACKER.md)), and whether it is harmless at the three weak kinds with the council in front (evenings/README.md's rule).
