@@ -383,6 +383,8 @@ def fair(hours=500.0, **more):
 def test_a_limits_chance_to_refuse_an_equal_is_what_made_up_exams_show():
     """The formula against the program that reads the exam: every limit by itself, and any of them together, which is never more than what is said."""
     d = fair()
+    attacker = next(c for c in d["limits"] if "below" in c)
+    d["limits"].append({**attacker, "name": "the attacker, by way of what is known", "below": attacker["below"] - 6, "known": [[-8.0, 2.2], [2.0, 1.73]]})
     some, any_ = S.refusals(d)
     dice, tries, counted, one = random.Random(4), 4000, dict.fromkeys((n for n, _, _ in some), 0), 0
     for _ in range(tries):
@@ -436,9 +438,21 @@ def test_the_hours_for_an_equal_are_the_fewest():
                 assert all_(other) > all_(mine) + 1e-6 or price(other) > 0.99 * price(mine), (i, k)
 
 
-def test_it_doesnt_close_without_the_hours_and_says_who_needs_them():
-    need = sum(S.hours(S.closing(fair(5000))[0]).values())
+def test_who_costs_most_may_refuse_him_most():
+    """Every limit the same chance would be simple and dear."""
+    d = fair(50_000)
+    d["kinds"]["a"]["seconds"] *= 50
+    d = S.level(d)
+    free = {c["name"]: c for c in d["limits"] if "level error" in c}
+    chances = {n: S.refuses(c, c["level error"]) for n, c in free.items()}
+    assert max(chances, key=chances.get) == "five of a" and chances["five of a"] > 1.5 * max(p for n, p in chances.items() if n != "five of a")
+
+
+def test_it_doesnt_close_without_the_hours_and_says_who_needs_them(monkeypatch):
+    closed = S.hours(S.closing(fair(5000))[0])
+    need = sum(closed.values())
     assert S.closing(fair(need + 1))[0]
+    assert S.closing(fair(need - 0.5 * closed["x"]))[0] is None          # the attacker's hours are hours too
     new, page, words = S.closing(fair(0.5 * need))
     assert new is None and re.search(r"that takes \d+ core hours; [\d.]+ are allowed\. Most of them: five of a [\d,]+ hands \(\d+ core hours\)$", words) and all(x in page for x in ("five of a ", "five of b ", "the strangers' limit ", "the attacker "))
     never = fair()
@@ -447,6 +461,9 @@ def test_it_doesnt_close_without_the_hours_and_says_who_needs_them():
     many = fair()
     many["limits"] += [{**many["limits"][-1], "name": f"another {i}"} for i in range(14)]           # fifteen times 2.3%
     assert S.closing(many)[0] is None and "more than 25% of the time, however many hands" in S.closing(many)[2]
+    monkeypatch.setattr(S, "level", lambda d: json.loads(json.dumps(d)))             # whoever made the sizes: they are held against the rule once more
+    new, page, words = S.closing(fair(5000))
+    assert new is None and "at most 15% by one limit and 25% by any is the rule" in page and "| **any of them,** at most |" in page and "core hours" not in words
 
 
 def test_what_an_equal_asks_for_outlives_the_look_at_the_noise():
@@ -456,6 +473,12 @@ def test_what_an_equal_asks_for_outlives_the_look_at_the_noise():
         new, page = S.noise_look(d, timed(rows(d, seed=5, noise=factor)))
         some, any_ = S.refusals(new)
         assert any_ < 0.26 and "| **any of them,** at most |" in page
+        assert all(k["plain"] <= k["noise"] and k["plain"] >= S.LEAST * d["kinds"][n]["noise"] for n, k in new["kinds"].items() if "plain" in k) and "plain" in new["kinds"]["a"]
+    calm = S.noise_look(d, timed(rows(d, seed=5, noise=0.01)))[0]
+    assert calm["kinds"]["a"]["plain"] == S.LEAST * d["kinds"]["a"]["noise"]              # a round may have seen no huge pot
+    half = {**d, "kinds": {n: {**k, "plain": 0.5 * k["noise"]} for n, k in d["kinds"].items()}}         # he is judged by the noise as it is, the wins by one error more
+    for (t, _, n, _), (t2, _, n2, _) in zip(S.wishes(d, False)["level"], S.wishes(half, False)["level"]):
+        assert t == t2 and n2 == pytest.approx(n / 4)
     few, page = S.noise_look({**d, "level": {**d["level"], "hours": 0.9 * sum(S.hours(d).values())}}, timed(rows(d, seed=5, noise=1.5)))
     assert "a level candidate: every wanted error is 1." in page and sum(S.hours(few, lambda x: not x.get("fixed")).values()) <= 0.9 * sum(S.hours(d).values()) + 1
     plain = design(**{"noise look": True})
