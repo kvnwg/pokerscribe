@@ -1,5 +1,7 @@
 # Whom does he play like? Leaning on the file that fits, on the real files
 
+**Read once, 1 January 2027, 18:11:43 UTC: NO, all five files count the same.** Leaning on the file that a stranger plays most like (after 100 hands) wins 0.27 ± 0.07 bb/100 **less** on the river than leaning on all five alike (outside bot -0.02 ± 0.13, `second` -0.27 ± 0.13, `small` -0.53 ± 0.12), and it is the same after 50, 150 and 300 hands. One file and ours together win +1.26 to +1.45 over today's thinking, our own alone +1.02 ± 0.13, all five +1.58 ± 0.11: five half-right guesses are worth more than the likeliest one. The lab had said the same that morning.
+
 **Status, 31 December 2026, 20:50 UTC: the plan and the rule, before any counted row.** $0, the manager's container. A look at one question for the leaning: it adopts nothing.
 
 **1 January 2027, 00:47 UTC, nothing read:** whom the strangers look like (three files) is played. The twelve river blocks need 9 GB of memory and died twice beside other work in the manager's container, so they go to a machine of the [queue](../queue/README.md), one block a job, with a check number from 300 practice hands. The question, the seeds and the rule stay.

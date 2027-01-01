@@ -125,6 +125,19 @@ c less a **+0.60 ± 0.15** (+0.23 ± 0.25, +0.73 ± 0.28, +0.83 ± 0.24), b less
 
 **By the rule above it would be 20 in 100, the limit that wins the most. I take 10 in 100, and say so:** the last step wins 0.13 more and gives somebody who knows us 3.8 more, and the engine has one limit for all three rounds, which on the flop and the turn was asked up to 10. It is the safer of the two and gives away about an eighth of a blind.
 
+## Who knows it by heart (point 4)
+
+**Read once, 1 January 2027, 17:59:25 UTC: three quarters by hand is no more open than today's bot, nine tenths is.** What he wins more than from today's thinking, bb/100, the three tables alike:
+
+| Form | Flop (3,200 hands a table) | Turn (6,400) | River | **The three rounds** |
+| --- | ---: | ---: | ---: | ---: |
+| a: three quarters, as in MORE_TRUST.md, with the mend | -3.41 ± 0.48 | -2.24 ± 0.69 | -6.17 ± 0.41 | **-11.83 ± 0.94** |
+| b: half, by hand | -6.55 ± 0.60 | -5.04 ± 0.74 | | -17.75 ± 1.04 |
+| **c: three quarters, by hand** | -4.59 ± 0.52 | -1.98 ± 0.72 | -6.17 ± 0.41 | **-12.74 ± 0.98** |
+| d: nine tenths, by hand | +3.24 ± 0.69 | +7.22 ± 1.16 | | +4.28 ± 1.41 |
+
+Without the river's moves under 10 in 100 it is -11.2 instead of -12.7. What he wins more once the rare moves of the flop and the turn are left out too wasn't measured; on the river it was 2.0. So there is room.
+
 **So the form for the exam** is three quarters of the trust without the brake on all three streets, by hand on the flop and the turn, with the repairs, without the moves under 10 in 100. One move at a time it is ahead of MORE_TRUST.md's form by 1.25 on the flop, 0.74 on the turn and 0.29 on the river. Whether that adds up in whole evenings is the [second set](evenings/README.md)'s question, on the machines since 17:32 UTC.
 
 ## What it can't say
