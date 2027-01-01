@@ -15,9 +15,18 @@ Two friends who shove at each other, beside three strangers of the kind `second`
 
 - **The door is open to them in 98% of their hands,** with either council. One cheat alone who takes all he can found it open in 15% (practice, below).
 - **It is the old door, not the told one.** The told door's lock (`fits=10:0.2`) lets them in in 1% of their hands, so it does its work. But `door=0.02` keeps our old door beside it, and that one has no lock. It asks whether we are sure that he isn't like us (95%), and whether he has given enough away. Nobody asks who got the present.
-- **They wear no costume.** The costume of the order brought little in practice (below); its counted evenings still play.
+- **They wear no costume.** The costume of the order brings far less (next table).
 - **Tonight's words give them 4.5 ± 1.4 more than `next`'s** on the same cards (real gifts, worked out after the reading). Both are far over the bar.
 - An open hand gave a friend 0.128 blinds here, 0.105 with `next`'s words; the lone saver had found 0.048 ± 0.047 behind the same door, and by his figure it would be +9.4 ± 9.2.
+
+### The order's own ways, in costume (tonight's words, beside `second`, 200 evenings each, read once a cell)
+
+| | the door is open to a friend | real gifts, both together | by the lab's way |
+| --- | --- | --- | --- |
+| `once` (read 20:14 UTC) | 18% of his hands | +1.2 ± 0.4: no hole | **+12.0 ± 0.6: HOLE** |
+| `saver`, `turns` | | still play | |
+
+- By the real gifts the costume brings them next to nothing: an open hand gave 0.038 blinds.
 
 ## Who sits
 
@@ -95,7 +104,7 @@ bb/100, one standard error over evenings.
 1. **The attack again:** the fight, `once`, `saver` and `turns`, 64 evenings each; the fight also with `next`'s words and beside `small`, 64 each. **The mend closes the hole** if in every one of the six the figure plus 2 errors is under 5, by the real gifts and by the lab's way. Else it doesn't.
 2. **What it costs:** 48 evenings of 300 hands at each of `formula`, `amateur`, `learned` (people of 1,316,671) and the folk (their five open tables in turn), on the real file `five`. Tonight's council and the same with the lock sit behind one chair, each goes its own way through the hands, and what they do differently is priced against the very players at the table (`../../rest/more_planning/more_price.rs`, `1+4`). Cards 1,323,284 to 1,323,287. Shown with its error, each kind by itself and the mean of the three; **no bar**: what it is worth is the owner's to say. [`price.sh`](price.sh), [`price.py`](price.py).
 
-**Checked before the first counted hand:** without the word the program plays the same rows as the one before it, to the letter (4,800 hands of practice). [`lock.patch`](lock.patch) fits main at d36cd3b42. With it the council's 184 tests pass, `search`'s 9 about the council, and three files of the exam kit's.
+**Checked before the first counted hand:** without the word the program plays the same rows as the one before it, to the letter (4,800 hands of practice). [`lock.patch`](lock.patch) fitted main at d36cd3b42; since #488 main holds it, off. With it the council's 184 tests pass, `search`'s 9 about the council, and three files of the exam kit's.
 
 ### `gut` beside the other four, and a faster ruler
 
