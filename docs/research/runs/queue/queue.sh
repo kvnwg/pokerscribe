@@ -7,7 +7,7 @@
 #   path/of/a/script.sh WORDS      a script of that commit. What it leaves in OUT is pushed, unread: docs/research/runs/queue/rows/ID-N.tar.xz on BRANCH
 #   @name WORDS                    the same with jobs/name.sh beside the list
 #   kit path/of/a/kit.sh WORDS     a kit that starts detached, pushes its rows itself and knows `look`: the queue waits until it no longer runs; it was good if `look` then says ALL ITS ... ARE THERE
-# X=Y words before all that are put into its environment, {N} is the machine's number and {COMMIT} the commit. `END` alone on a line: whoever has done his jobs is through. Without it he goes on looking, once a minute.
+# X=Y words before all that are put into its environment (~~ in them is a blank), {N} is the machine's number and {COMMIT} the commit. `END` alone on a line: whoever has done his jobs is through. Without it he goes on looking, once a minute.
 # A job that fails is tried once more, after the others; then the headline says FAILED TWICE, and the queue goes on.
 set -uo pipefail
 W=${W:-${HOME:?}/queue} LIST=${LIST:-claude/gifted-hypatia-gvgjrh} REMOTE=${REMOTE:-origin} AT=docs/research/runs/queue PAUSE=${PAUSE:-60} AFTER=${AFTER:-}; mkdir -p "$W/out" "$W/said" "$W/done" "$W/failed"
@@ -39,7 +39,7 @@ work() { # ID COMMIT WHAT...
   local id=$1 commit=$2 tree=$W/tree kit= script also=(); shift 2
   { git cat-file -e "$commit^{commit}" 2>/dev/null || "${GIT[@]}" fetch -q "$REMOTE" "$commit"; } && { [ -e "$tree/.git" ] || { git worktree prune; git worktree add -q --detach "$tree" "$commit"; }; } && git -C "$tree" reset -q --hard && git -C "$tree" checkout -q -f --detach "$commit" || return 1
   rm -rf "${W:?}/out/$id"; mkdir -p "$W/out/$id"
-  while [[ "${1:-}" =~ ^[A-Z_]+= ]]; do also+=("$1"); shift; done
+  while [[ "${1:-}" =~ ^[A-Z_]+= ]]; do also+=("${1//~~/ }"); shift; done
   [ "${1:-}" != kit ] || { kit=1; shift; }
   script=${1:?nothing to do}; shift
   if [ "${script:0:1}" = @ ]; then git show "refs/kit/queue:$AT/jobs/${script:1}.sh" > "$W/said/$id.sh" && script=$W/said/$id.sh || return 1; fi

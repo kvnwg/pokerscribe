@@ -2037,6 +2037,14 @@
       "use": "Two more numbers in the council's models, staying in against a bet with two or more others in and against a raise of his own bet (docs/research/runs/council/rest/how_many_in/README.md), $0: 1,323,001 the screen, 1,323,002 and 1,323,003 the ruler's evenings, 1,323,040 practice, never counted.",
       "registered_in": "docs/research/runs/council/rest/how_many_in/README.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "inside-evenings",
+      "milestone": "later",
+      "seeds": [1323041, 1323080],
+      "use": "Whole evenings of our best bot with the brake inside its solves, and with more trust in its books (docs/research/runs/lean_on_several/evenings/README.md), $0, real files: 1,323,041 to 1,323,044 the four strong tables, the rest free.",
+      "registered_in": "docs/research/runs/lean_on_several/evenings/README.md",
+      "date": "2027-01-01"
     }
   ]
 }

@@ -22,3 +22,5 @@ thinks-0 | 7 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 0 f385b
 thinks-5000 | 8 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
 thinks-10000 | 11 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
 thinks-15000 | 12 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+# 5. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
+latecomers | all | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh

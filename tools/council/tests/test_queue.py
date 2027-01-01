@@ -12,7 +12,7 @@ AT = "docs/research/runs/queue"
 KIT = """#!/bin/bash
 # A kit: starts detached, and `look` says how it stands.
 if [ "${1:-}" = look ]; then if [ -e "$HOME/kit.over" ]; then echo "over: ALL ITS ROWS ARE THERE, 2 blocks"; echo "IT DOESN'T RUN."; else echo "It runs."; fi; exit 0; fi
-[ "$MACHINE" = 3/17 ] && [ "$COMMIT" = "$(git rev-parse HEAD)" ] && [ "$BRANCH" = mine ] && [ -z "${W:-}" ] || exit 1
+[ "$MACHINE" = 3/17 ] && [ "$WHERE" = "bot=1,2 small=3" ] && [ "$COMMIT" = "$(git rev-parse HEAD)" ] && [ "$BRANCH" = mine ] && [ -z "${W:-}" ] || exit 1
 echo started >> "$HOME/kit.starts"; (sleep 2; touch "$HOME/kit.over") > /dev/null 2>&1 &
 """
 
@@ -55,7 +55,7 @@ def test_a_machine_does_its_jobs_one_after_the_other(tmp_path):
         f"bad | 2 3 | {old} | @bad",
         f"second | all | {new} | job.sh three",
         f"again | 3 | {new} | job.sh four",
-        f"kit | all | {old} | MACHINE={{N}}/17 COMMIT={{COMMIT}} kit kit.sh",
+        f"kit | all | {old} | MACHINE={{N}}/17 WHERE=bot=1,2~~small=3 COMMIT={{COMMIT}} kit kit.sh",
         f"once | 3 | {old} | @once",
     ]) + "\n"
     subprocess.run(["git", "clone", "-q", str(remote), str(lists)], check=True)
