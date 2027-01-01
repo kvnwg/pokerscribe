@@ -1,8 +1,34 @@
 # Does more planning win more? ($0, the lab file; the rule stands here before the first counted hand)
 
-**Status, 30 December 2026, 22:16 UTC: the first look says GO ON; the counted evenings run through the night and are read once.** The manager's order of 20:33 UTC: planning ahead became twice as cheap ([PLANNING_FASTER.md](PLANNING_FASTER.md)), and `ahead=12:2` was chosen when it was dear.
+**Status, 31 December 2026, 07:26 UTC: read once. NO: a bigger plan isn't worth going on with.** The manager's order of 20:33 UTC on 30 December: planning ahead became twice as cheap ([PLANNING_FASTER.md](PLANNING_FASTER.md)), and `ahead=12:2` was chosen when it was dear.
 
 **Like you're five:** when our robot asks itself "and what will I do then?", it throws the dice only 12 times and imagines only 2 kinds of each clumsy player. Would it win more if it threw them 24 times, or imagined 4 of each?
+
+It would not. But it may win more if it throws the dice for the question before that one ("what is this move worth?") twice as often.
+
+## The answer (133 evenings of 300 hands, 22:16 to 07:24 UTC)
+
+bb/100 over today's plan `12:2`, 38 evenings each of the exam's three weak kinds (48,608 open decisions) and 19 of the folk (7,814):
+
+| | `formula` | `amateur` | `learned` | **Mean of the three** | Folk | ms a move, three kinds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B, no plan | -30.1 ± 3.8 | -33.9 ± 3.1 | -10.3 ± 1.6 | **-24.8 ± 1.7** | -8.9 ± 1.6 | 5 |
+| `24:2` | +0.9 ± 1.0 | +2.2 ± 1.1 | +0.7 ± 0.9 | **+1.3 ± 0.6** | -1.4 ± 1.0 | 262 |
+| `12:4` | -2.8 ± 1.3 | -0.8 ± 1.3 | -0.1 ± 0.9 | **-1.3 ± 0.7** | -1.1 ± 0.9 | 189 |
+| `24:4` | +1.3 ± 1.5 | +1.2 ± 1.7 | -0.5 ± 0.9 | **+0.7 ± 0.8** | +0.6 ± 0.9 | 284 |
+| `deals=2` with `12:2`, no part in the rule | +5.0 ± 2.6 | +6.5 ± 2.1 | +3.6 ± 1.2 | **+5.1 ± 1.2** | +0.8 ± 1.6 | 335 |
+
+(`12:2` itself: 172 ms.)
+
+1. **The ruler knows what we know:** `12:2` is 24.8 ± 1.7 ahead of B, 14 errors.
+2. **No bigger plan passes.** The best of the three, `24:2`, wins 1.3 ± 0.6 more; 3 were asked for. `12:2` stays.
+3. **Where the plan helps** (`12:2` over B, mean of the three): before the flop +17.2 ± 1.0, on the flop +3.6 ± 0.9, on the turn +4.1 ± 1.0, on the river -0.1 ± 0.4. It isn't the same everywhere: at `formula` all of it comes before the flop, at `amateur` most of it on the flop and the turn (+10.7 ± 1.8 and +14.9 ± 2.1), at the folk too (+3.8 ± 0.8 and +2.5 ± 0.8).
+4. **What a bigger plan adds, it adds before the flop** (`24:2`: +1.3 ± 0.4 there, nothing later). But 71 to 78 of 100 parts of the plan's time go there, so a bigger plan only there saves little, and wins too little.
+5. **`deals=2` is a lead, not a result.** It gives the judge twice as many deals for each move, with the plan as it is, and takes twice the time. +5.1 ± 1.2 is 4 errors, on every street a little, at the folk nothing to see. It was put in by me as an extra and had no bar, so it is played again on fresh cards with a rule of its own, beside a control that costs no time: [MORE_DICE.md](MORE_DICE.md).
+
+What this doesn't say: lab file, not `five`; five weak players of one kind, no mixed table; right to the first order only (the spots are those that `12:2` comes to).
+
+[rows.tar.xz](more_planning/rows.tar.xz), read with [whole.py](more_planning/whole.py) (which uses [read.py](more_planning/read.py)).
 
 **Who sits:** B's council with `trust=10:0.15` (the untold form that sits the exam as `safe`), without the thinking on top. `12:2` is today's plan; against it `24:2` (twice the deals), `12:4` (twice the models) and `24:4` (both). Everything on the exam's engine, 451f69196.
 

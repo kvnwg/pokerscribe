@@ -10,7 +10,7 @@
 //! `strays:0.15:NAME`: strong players who now and then act as if they held any two other cards (`exam::doubt::Strays`).
 //!
 //! `--over`: a searcher without a blind share, for example `over:streets=river@blueprint:FILE?...`; its reading of the moves is the guess, and the shares of any
-//! hand are put in here. `--foresee`: whose chances for every move are held against the moves really made. `--done`: what an earlier run wrote; its
+//! hand are put in here. `--foresee`: whose chances for every move are held against the moves really made, files and thinking bots (`over:...@NAME`). `--done`: what an earlier run wrote; its
 //! sessions aren't looked at again. `deal`: our own file in chair 0 and five others; a new table of weak players for every session, whose lengths are given.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -29,7 +29,11 @@ fn main() -> Result<(), String> {
     let args: HashMap<&str, &str> = rest.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
     let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
     let number = |key: &str, usual: Option<u64>| args.get(key).map_or(usual.ok_or(format!("{key} is missing")), |x| x.parse().map_err(|_| format!("{key}: a number")));
-    let open = |name: &str| search::agents::strategy(name).map(|x| x.strategy);
+    // A thinking bot (`over:...@NAME`) can say its chances too.
+    let open = |name: &str| match search::agents::over_reader(name) {
+        Some(over) => over.map(|x| x.0 as exam::truth::Shared),
+        None => search::agents::strategy(name).map(|x| x.strategy),
+    };
     rayon::ThreadPoolBuilder::new().num_threads(number("--threads", Some(4))? as usize).build_global().map_err(|e| e.to_string())?;
     let out = Mutex::new(std::io::stdout());
     let say = |text: &str| {

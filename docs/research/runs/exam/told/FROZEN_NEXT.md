@@ -50,7 +50,7 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in+tiny-first&map=1&patch=MEN
 | Mixed tables, two or three weak ones of five: a clear win in both tests | **+13.71 ± 0.81** (+15.60 ± 1.14 and +11.81 ± 1.15) |
 | Five strong strangers (0.75 behind allowed, error included) | +0.03 ± 0.10 |
 | Five weak ones: `formula`, `amateur`, `learned` | +44.06 ± 3.40, +36.94 ± 3.05, +18.87 ± 2.29 |
-| Attackers who know our file | `fcpa6` wins 1.38 ± 0.54 less than from the bot before, `wide-t` 22.5 ± 3.1 less than from the fixed file |
+| Attackers who know our file | `fcpa6` wins 1.38 ± 0.54 less than from the bot before, `wide-t` 22.5 ± 3.1 less than from the bot before too |
 
 **What the owner was told before his yes:**
 
@@ -59,5 +59,17 @@ council:FILE?tables=DIR&read=never-all-in+near-all-in+tiny-first&map=1&patch=MEN
 - A strong player who has a copy of our bot's files and pretends to be weak could win about 4 per 100 hands more from it than from the bot before, possibly 10. A longer check of this was still running, until about 15:00 UTC the same day.
 - It only plays right where no second bot of ours sits at the same table.
 - The bot before stays saved, so that it can be switched back if the last check goes badly.
+
+**Decision speed** (reported, never a gate), measured on 31 December 2026 at 06:20 UTC on a Mac with 8 cores and 8 GB of memory, all cores used: `tools/play/seconds_a_move.py --against amateur --hands 94`, the bot alone among five of them, 167 moves. Seconds a move:
+
+| | Half under | 95% under | 99% under | Longest |
+| --- | ---: | ---: | ---: | ---: |
+| **All moves** | 0.31 | 1.94 | 3.42 | 3.43 |
+| Before the flop | 0.26 | 1.81 | 2.33 | 2.33 |
+| Flop | 0.61 | 3.42 | 3.43 | 3.43 |
+| Turn | 0.22 | 1.27 | 1.67 | 1.67 |
+| River | 0.04 | 0.35 | 0.35 | 0.35 |
+
+The table opened in 19.3 s. The bot has no time limit, so it has no fallbacks and misses no deadline. It plans its later moves only once it knows the others, so in a longer evening more of its moves take the longer time.
 
 **Where the name stands:** `app/play/bots.py` (`ALONE`) builds it for any file of ours, for the adviser at a table of weak players. No chair at any table gets it. A test holds this page, the exam's settings and the app together.

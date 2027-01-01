@@ -392,7 +392,7 @@ pub fn river_menu_named(name: &str) -> Option<Menus> {
 }
 
 /// A solved street: its tree and the strategy of every decision node.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct StreetSolve {
     pub street: Street,
     pub tree: StreetTree,
@@ -820,6 +820,11 @@ pub struct Extras<'a> {
     /// [combo][action] rows)` (`subgame::Game::restrict`, [`flop::Problem::restrict`]), or
     /// `None` to leave it free. p = 0 leaves it free too. A frozen node can't be restricted.
     pub restrict: Option<&'a Restrict<'a>>,
+    /// A player who plays on from the street's ends as the blueprint does, with this chance, instead of picking his way
+    /// ([`flop::Problem::plays_on`]). The flop and the turn.
+    pub ends: Option<(usize, f64)>,
+    /// Moves that hands don't have while the solve runs ([`Bar`], `subgame::Game::bar`, [`flop::Problem::bar`]). A frozen node can't be barred.
+    pub bar: Option<&'a Bar<'a>>,
     /// For each player, combos kept in the solve besides its live ones ([`live_combos_keeping`]).
     pub keep: [Option<&'a [usize]>; 2],
     /// A player and its weights over the 1,326 combos: the value of a best response holding
@@ -873,6 +878,9 @@ fn door(game: &subgame::Game, ids: &[usize], tree: &StreetTree, combos: &[Vec<us
 /// L3's restriction callback ([`Extras::restrict`]): the street's tree, a decision node's id
 /// and the combos of the player to act there.
 pub type Restrict<'a> = dyn Fn(&StreetTree, usize, &[usize]) -> Option<(f64, Vec<f64>)> + Sync + 'a;
+
+/// The moves that hands don't have at a node: `[combo][action]` rows, true for a move that is barred. `None`: all moves are there.
+pub type Bar<'a> = dyn Fn(&StreetTree, usize, &[usize]) -> Option<Vec<bool>> + 'a;
 
 /// A restriction from [`Extras::restrict`] fits its node: a decision that isn't frozen, p in
 /// [0, 1], a row per combo of the player to act, each a distribution.
@@ -1121,6 +1129,17 @@ fn solve_late(
                 if p > 0.0 {
                     game.restrict(converted.ids[id], p, rows);
                 }
+            }
+        }
+    }
+    if let Some(bar) = extras.bar {
+        for (id, node) in tree.nodes.iter().enumerate() {
+            let Kind::Decision { player, .. } = &node.kind else { continue };
+            if frozen.iter().any(|&(f, _)| f == id) {
+                continue;
+            }
+            if let Some(rows) = bar(tree, id, &out.combos[*player]) {
+                game.bar(converted.ids[id], rows);
             }
         }
     }
@@ -1483,6 +1502,8 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         choices,
         frozen: frozen_by_id,
         restricted: Vec::new(),
+        barred: Vec::new(),
+        plays_on: [0.0; 2],
         net,
         rake: settings.postflop_rake(),
         ip_tables,
@@ -1495,6 +1516,20 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
             if let Some((p, rows)) = restrict(tree, id, &out.combos[*player]) {
                 check_restriction(tree, id, p, &rows, &out.combos, problem.frozen[id].is_some())?;
                 problem.restrict(id, p, rows);
+            }
+        }
+    }
+    if let Some((player, chance)) = extras.ends {
+        problem.plays_on[player] = chance;
+    }
+    if let Some(bar) = extras.bar {
+        for (id, node) in tree.nodes.iter().enumerate() {
+            let Kind::Decision { player, .. } = &node.kind else { continue };
+            if problem.frozen[id].is_some() {
+                continue;
+            }
+            if let Some(rows) = bar(tree, id, &out.combos[*player]) {
+                problem.bar(id, rows);
             }
         }
     }

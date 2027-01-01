@@ -4,15 +4,24 @@
 #   bash docs/research/runs/stack_sizes/exam_50/free.sh look                                                 what it is doing, and what waits
 # ../../exam/told/free.sh with this folder's names, made by exam50.py. It builds the engine, checks every file against its sha256, plays its share, and pushes the rows UNREAD to BRANCH every 20 minutes. Then the headline, and then it helps: it
 # looks at all branches, unread, and takes what is missing from whoever is furthest behind, until nothing is missing. `join` alone puts the commit and the branch together, `push TEXT` alone pushes. PRACTICE=1 SMALL=2: practice seeds. REMOTE=...: another place to push to (the try of this script).
+# EXAM=safe: a second exam behind the first one, with settings-safe.json, rows-safe/ and ~/exam-50-safe. second.sh starts it, in a checkout of its own, and here it waits until the first one has ended.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 J=docs/research/runs/stack_sizes/exam_50
-export W="${W:-$HOME/exam-50}"
-ROWS=$J/rows$([ -z "${PRACTICE:-}" ] || echo -practice)
+X=${EXAM:+-$EXAM}; [[ "$X" =~ ^(-[a-z0-9]+)?$ ]] && [ "$X" != -practice ] || { echo "NOT STARTED: EXAM=safe, a second exam's name: small letters and numbers"; exit 1; }
+export W="${W:-$HOME/exam-50$X}"
+ROWS=$J/rows$([ -z "${PRACTICE:-}" ] || echo -practice)$X
 mkdir -p "$W"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
-runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }      # not a dead one that nobody buried, nor another with its number
+runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -qE "free.sh (run${X:+|wait})"; }      # not a dead one that nobody buried, nor another with its number
 fail() { echo "NOT STARTED: $*"; exit 1; }
+
+# Of a second exam: is the first one still at it on this machine? Two at once don't fit into the memory. "at it": it runs; "over": its last word is there, or it never ran here; "dead": it stopped before its end.
+F=${FIRST:-$HOME/exam-50}
+first() {
+    if [ -s "$F/pid" ] && [ -r "/proc/$(cat "$F/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$F/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; then echo "at it"
+    elif [ ! -s "$F/pid" ] || tail -n 1 "$F/steps.txt" 2>/dev/null | grep -q "ALL IS PUSHED"; then echo over; else echo dead; fi
+}
 
 held() {    # does the branch really hold every row that is here?
     local x
@@ -43,7 +52,7 @@ last_push() {    # MESSAGE HEADLINE. There is no next one after it, so it goes o
 
 if [ "${1:-}" = look ]; then
     tail -n 5 "$W/steps.txt"; grep -h "WAITS\|CRASHED" "$W/said.txt" 2>/dev/null | tail -n 3
-    if runs; then echo "It runs."; else echo "IT DOESN'T RUN. If the last line isn't its end: the start line again."; tail -n 5 "$W/said.txt"; fi
+    if runs && [ -e "$W/waits" ]; then echo "It waits for the first exam on this machine."; elif runs; then echo "It runs."; else echo "IT DOESN'T RUN. If the last line isn't its end: the start line again."; tail -n 5 "$W/said.txt"; fi
     exit 0
 fi
 
@@ -54,7 +63,17 @@ read -ra ALL <<< "${BRANCHES:-}"
 OWN=${ALL[$((${MACHINE%/*} - 1))]}
 [ "${BRANCH:=$OWN}" = "$OWN" ] && [ "$BRANCH" != main ] || fail "machine $MACHINE pushes to $OWN, and not to $BRANCH"
 export COMMIT MACHINE BRANCH BRANCHES
-N="EXAM AT 50, ${PRACTICE:+PRACTICE, }MACHINE ${MACHINE/\// OF }"
+N="EXAM AT 50, ${EXAM:+$EXAM: }${PRACTICE:+PRACTICE, }MACHINE ${MACHINE/\// OF }"
+
+# A second exam leaves the other exams' rows on the branch exactly as they were pushed: they are collected from there, and other machines may still be looking at them.
+keep() {
+    local x
+    for x in $(git ls-tree -d --name-only FETCH_HEAD "$J/" | grep -E "^$J/rows"); do
+        [ "$x" != "$ROWS" ] || continue
+        git rm -rqf --ignore-unmatch -- "$x" && git checkout -q FETCH_HEAD -- "$x" || return 1
+    done
+    git diff --cached --quiet || git commit -q --amend --no-edit
+}
 
 # The exam's commit and the machine's own branch in one history, without force. A branch that holds the commit already: the rows of before a lost container come along. Any other: older work, which often
 # clashes with the exam's files. It stays in the history and nothing of it in the tree, so what plays is the commit to the letter.
@@ -66,27 +85,49 @@ join() {
         git merge -q --no-edit FETCH_HEAD > /dev/null 2>&1 || { git merge --abort; fail "the rows on $BRANCH and the ones here don't go together"; }
     else
         git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"
+        [ -z "$X" ] || keep || fail "the first exam's rows on $BRANCH couldn't be kept"
     fi
 }
 [ "${1:-}" != join ] || { join; exit; }
 [ "${1:-}" != push ] || { push "$N: ${2:-rows}, unread"; exit; }
 
+# A second exam that is started while the first one plays: it waits here, and touches nothing. If the first one died, its own line may bring it back within an hour.
+if [ -n "$X" ] && [ "${1:-}" = wait ]; then
+    echo $$ > "$W/pid"; dead=0
+    while [ "$(first)" != over ]; do
+        if [ "$(first)" = dead ]; then
+            [ ! -e "$W/without" ] || break
+            [ $dead != 0 ] || { dead=$(date +%s); say "THE FIRST EXAM STOPPED HERE BEFORE ITS END. Give its own start line again. In ${GRACE:-3600} seconds this one begins without it"; }
+            [ $(($(date +%s) - dead)) -lt "${GRACE:-3600}" ] || { : > "$W/without"; break; }
+        else dead=0; fi
+        sleep "${AGAIN:-60}"
+    done
+    say "the first exam no longer plays here"; rm -f "$W/pid" "$W/waits"
+    bash $J/free.sh || { say "NOT STARTED after the wait: $(tail -n 1 "$W/said.txt" | cut -c 1-200)"; exit 1; }
+    exit 0
+fi
 if [ "${1:-}" != run ]; then
     ! runs || { echo "It runs already."; exit 0; }
+    now=$(first)
+    if [ -n "$X" ] && { [ "$now" = "at it" ] || [ "$now" = dead ] && [ ! -e "$W/without" ]; }; then
+        : > "$W/waits"; setsid nohup bash $J/free.sh wait >> "$W/said.txt" 2>&1 < /dev/null &
+        echo $! > "$W/pid"; say "machine $MACHINE: it waits until the first exam has ended here, and then it starts by itself"
+        exit 0
+    fi
     [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
     git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
-    KIT="engine docs/research/runs/exam/told/told.py $J/exam50.py $J/settings.json $J/free.sh docs/research/runs/exam/braver/braver.py docs/research/runs/exam/thinker/kit/kit.py docs/research/runs/exam/thinker/rented/play.py"
+    KIT="engine docs/research/runs/exam/told/told.py $J/exam50.py $J/settings$X.json $J/free.sh docs/research/runs/exam/braver/braver.py docs/research/runs/exam/thinker/kit/kit.py docs/research/runs/exam/thinker/rented/play.py"
     join
     git diff --quiet "$COMMIT" HEAD -- $KIT || fail "the engine or the kit here isn't the one of $COMMIT"
     echo "$COMMIT" > "$W/commit"
-    for old in "$HOME/told-exam" "$HOME/braver-exam" "$HOME/thinker-exam"; do      # what the exams before have made. Every file is checked before it plays
+    for old in "$HOME/told-exam" ${X:+"$F"} "$HOME/braver-exam" "$HOME/thinker-exam"; do      # what the exams before have made. Every file is checked before it plays
         for x in cards B; do [ ! -d "$old/$x" ] || [ -e "$W/$x" ] || ln -s "$old/$x" "$W/$x"; done
     done
     python3 $J/exam50.py files "$MACHINE" || fail "the line above says why"
-    AT=$W/$([ -z "${PRACTICE:-}" ] && echo rows || echo practice)       # what this machine pushed before a lost container isn't played again
+    AT=$W/$([ -z "${PRACTICE:-}" ] && echo rows || echo practice)$X       # what this machine pushed before a lost container isn't played again
     mkdir -p "$AT"
     for x in "$ROWS"/*.tar.xz; do [ ! -e "$x" ] || tar -xJf "$x" -C "$AT" --skip-old-files || fail "$x can't be unpacked"; done
-    rm -f "$W/died.jsonl" "$W/playing.jsonl"       # what crashed is tried afresh
+    rm -f "$W/died.jsonl$X" "$W/playing.jsonl$X"       # what crashed is tried afresh
     setsid nohup bash $J/free.sh run >> "$W/said.txt" 2>&1 < /dev/null &
     echo $! > "$W/pid"
     say "machine $MACHINE: started from $COMMIT"

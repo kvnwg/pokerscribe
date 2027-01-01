@@ -41,3 +41,9 @@ toygames = { path = "../toygames" }
 [[bin]]
 name = "exam"
 path = "src/bin/exam.rs"
+
+# What another council's moves are worth to the first order, behind one chair; the ruler of docs/research/runs/council/rest/MORE_PLANNING.md and MORE_DICE_REAL.md.
+[[example]]
+name = "more_price"
+path = "../../../docs/research/runs/council/rest/more_planning/more_price.rs"
+test = true

@@ -1,0 +1,47 @@
+# The flop: the files know more than our thinking uses
+
+**Plan and rule, 1 January 2027, 04:24 UTC, before the first counted hand.** $0. It changes no bot; what says yes goes into the whole evenings ([`evenings/`](evenings/README.md)).
+
+**Like you're five.** When the first three cards lie on the table, our bot thinks. It also has five friends with playbooks. If it simply did what the friends find best on average, it would win about 3.5 more per 100 hands from strangers than by its own thinking. If it lets the friends help *inside* its thinking, it wins only 0.3 more. Why so little? Because the thinking stops when the next card comes, and for everything after that it expects the other player to do whatever hurts most. So good advice for this card drowns in fear of the next ones.
+
+## What we saw (a look, nothing is decided by it)
+
+The flop's test of 31 December was broken off when the exam began. Its rows were read once on 1 January at 04:18 UTC, as the [page](README.md#the-flop-yes-it-can-lean-too-built-off-unless-named-not-tried-for-strength) says: 24,000 hands at the outside bot's table, 12,000 at `second`'s, 20,000 at `small`'s; the files that were asked are the strangers of the other tables and `five`; bb/100 over today's thinking, one move at a time.
+
+| | outside | second | small | the three alike | other moves in 100 hands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| leaning, half, today's brake | +0.15 ± 0.12 | +0.07 ± 0.29 | +0.54 ± 0.17 | +0.25 ± 0.12 | 2.3 |
+| leaning, three quarters, today's brake | +0.31 ± 0.22 | +0.18 ± 0.29 | +1.21 ± 0.30 | +0.57 ± 0.16 | 3.4 |
+| **the files' own move, outright** | +2.35 ± 0.42 | +4.33 ± 0.66 | +3.80 ± 0.51 | **+3.49 ± 0.31** | 7.8 |
+| the same, lead of a blind or more | +1.92 ± 0.40 | +3.31 ± 0.64 | +2.78 ± 0.49 | +2.67 ± 0.30 | 2.1 |
+| `five` asked alone | -0.68 ± 0.49 | -0.14 ± 0.75 | -1.64 ± 0.64 | -0.82 ± 0.37 | |
+
+- On the river it is the other way round: leaning three quarters +1.82 ± 0.13, the files' own move -0.04 ± 0.25 ([README.md](README.md)). On the turn they are alike (+0.87 ± 0.16 and +1.22 ± 0.37). So the earlier the card, the more leaning loses on the way, and what differs from street to street is how much of the hand comes after the solve's end.
+- **A caution:** the files' leads are worked out with our plain file playing on afterwards, and so are the figures here. The real bot thinks again on the turn. So the outright move is flattered a little, and by how much only whole hands can say.
+
+## What is played ([`flop.sh`](flop.sh))
+
+Flop decisions in pots of two, five of the outside bot, of `second` and of `small`, 24,000 fresh hands a table, every move paid by 1,000 played-out deals against whoever really sits there. This time the files are those of our next version: `near`, `elder`, `other`, `coarse` and `five`; none of them sits at a table. No form has a brake ([BRAKE.md](BRAKE.md)).
+
+| Form | Trust | After the flop |
+| --- | --- | --- |
+| a | 0.5 | he picks the way to go on that hurts most |
+| b | 0.5 | **he goes on as our file does with the same chance** (`lean-ends=on`, [ENDS.md](ENDS.md)) |
+| c | 0.75 | he picks |
+| d | 0.75 | he goes on as our file does |
+| e, f | 1, looks | he picks; he goes on as our file does |
+| the files' own move, looks | | `five` and the four asked alike; played outright with a mean lead of at least 0, 0.25, 0.5 and 1 blind |
+
+Seeds 1,323,561 (the outside bot), 562 (`second`), 563 (`small`), practice 36 above. Eighteen blocks of 4,000 hands on the free machines ([the queue](../queue/README.md)).
+
+## The rule (read once, when all eighteen blocks are there: [`flop_read.py`](flop_read.py))
+
+1. **The form for the whole evenings:** of a to d, as far as [FREE.md](FREE.md) lets the trust go, the one that wins the most over today's thinking, if it is ahead by 2.5 errors at the three tables together, by at least 0.3, and at none 2 errors behind. If none is, nothing leans on the flop.
+2. **The round's end** (b less a, d less c): yes if 2.5 errors over 0 together and at no table 2 errors behind; no if the figure plus 2 errors is under 0.3.
+3. **What is left on the table:** if the files' own move with a lead of half a blind is ahead of the best of a to d by 2.5 errors, and nowhere 2 errors behind today, the files know more than the thinking uses. Then two things follow: the other player goes on from the flop's end as the **five** files do, each by its own cards (the dear form: new engine work, asked on these same hands), and the files' own move sits in the whole evenings as an arm of its own. Before an exam the attacker that reads our playbook is asked about whichever goes on ([ATTACKER.md](ATTACKER.md)).
+
+**What I expect (the manager):** a +0.3, c +0.6, b and d about 0.5 more than those, the files' own move +3, and so a yes to 3.
+
+## What it can't say
+
+What an enemy wins who knows all this, on the flop: our program for him knows only rivers. Nothing about the weak tables. And the whole evenings decide, not this page.

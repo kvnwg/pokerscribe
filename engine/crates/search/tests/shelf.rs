@@ -425,7 +425,10 @@ fn the_whole_bots_on_a_shelf() {
     let file = |blinds: u32, read: &str| format!("{here}/{blinds}.bps?tables={}&read=never-all-in+near-all-in+tiny-first{read}&map=1", tables.display());
     let mend = |blinds: u32| format!("{here}/{blinds}.patch?from=1.6");
     let open = |name: &str| search::agents::both_named(name, 0).expect("a whole bot").unwrap_or_else(|e| panic!("{e}"));
-    for (bot, think, read) in [(NEXT, "", ""), (SAFE, "", ""), (NEXT, "&many=100/200", "+small-folds-many+big-between")] {
+    // Two gears on a shelf are two searchers for each book; the high one as soon as there is a hand on the notes.
+    let geared = NEXT.replace("both:", "both:gear=unsure/1000000/1/blind-river=0.05&step=4:");
+    let pieces = "&many=100/200&more-turn=b0.25&more-river=b0.25";
+    for (bot, think, read) in [(NEXT, "", ""), (SAFE, "", ""), (NEXT, "&many=100/200", "+small-folds-many+big-between"), (&geared, pieces, "")] {
         let books = depths.map(|blinds| format!("patched:blueprint:{}|{}\n", file(blinds, read), mend(blinds)));
         std::fs::write(dir.join("books"), books.concat()).unwrap();
         let whole = bot.replace("COUNCIL", COUNCIL).replace("SEARCH", &format!("{SEARCH}{think}"));
@@ -441,6 +444,7 @@ fn the_whole_bots_on_a_shelf() {
             assert!(moves > 10);
         }
     }
+    assert!(search::gears::asked()[1] > 0, "the high gear thought, too");
     std::fs::remove_dir_all(&dir).expect("the folder goes");
 }
 

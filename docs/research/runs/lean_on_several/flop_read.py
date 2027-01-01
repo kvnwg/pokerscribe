@@ -1,0 +1,100 @@
+"""Reads the rows of FLOP.md once, when every block is there (flop.sh wrote them).
+
+    python3 -B -I flop_read.py FOLDER [noise] [BLOCKS] [trust=0.75]
+
+bb/100 over all hands, one flop decision at a time, paid by whoever really sits there; the three tables count the same. In a row `b` is today's mix of moves, `c` the forms' in the order of FORMS,
+`v` what each move pays, `leads` how far each of the five files puts every move ahead of today's mix, with the error. `noise`: errors and counts alone, never a mean. `trust`: the most that
+FREE.md lets the bot have."""
+import json
+import sys
+from math import sqrt
+
+TABLES = ["outside", "second", "small"]
+FORMS = {"a": "half", "b": "half, and he goes on from the end as our file does", "c": "three quarters", "d": "three quarters, and he goes on as our file does", "e": "all (a look)", "f": "all, and he goes on as our file does (a look)"}
+TRUST = {"a": 0.5, "b": 0.5, "c": 0.75, "d": 0.75}
+LEADS = (0, 0.25, 0.5, 1)                                # blinds: the least mean lead with which the files' move is played outright
+ASKED = [("b", "a", "the round's end at half"), ("d", "c", "the round's end at three quarters"), ("c", "a", "more trust"), ("d", "a", "both")]
+
+
+def figure(by, hands):
+    m = sum(by) / hands
+    return 100 * m, 100 * sqrt(max(sum(v * v for v in by) / hands - m * m, 0) / hands)
+
+
+def together(each):
+    return sum(f[0] for f in each) / len(each), sqrt(sum(f[1] ** 2 for f in each)) / len(each)
+
+
+def all_in(x, m):
+    move = x["moves"][m]
+    return move[0] == "r" and x["behind"] * 100 <= float(move[1:]) + 0.01
+
+
+def outright(x, least, who):
+    """The files' own move: of all but all in the one with the largest mean lead over today's mix, if that is over one error of its own and at least `least`. None: today's mix stands."""
+    files = [x["leads"][i] for i in who]
+    if None in files:
+        return None
+    lead = {m: sum(f[m][0] for f in files) / len(files) for m in range(len(x["moves"])) if not all_in(x, m)}
+    best = max(lead, key=lead.get, default=None)
+    return best if best is not None and lead[best] >= least and lead[best] > sqrt(sum(f[best][1] ** 2 for f in files)) / len(files) else None
+
+
+def table(folder, name, blocks):
+    """By hand with a flop decision: what each form pays, less today's; and how often the files' own move is another one."""
+    hands, asked, won, other = 0, 0, {}, {}
+    for k in range(blocks):
+        lines = [json.loads(line) for line in open(f"{folder}/{name}-{k}.jsonl")]
+        (end,) = [x for x in lines if x.get("done")]
+        hands += end["hands"]
+        for x in lines:
+            if x.get("done"):
+                continue
+            assert x["street"] == 1 and None not in x["v"] and len(x["c"]) == len(FORMS) and len(x["leads"]) == 5, "rows of another kind"
+            asked += 1
+            now, its = sum(p * v for p, v in zip(x["b"], x["v"])), won.setdefault((k, x["hand"]), {})
+            for f, mix in zip(FORMS, x["c"]):
+                its[f] = its.get(f, 0.0) + sum(p * v for p, v in zip(mix, x["v"])) - now
+                other[f] = other.get(f, 0.0) + sum(abs(p - q) for p, q in zip(mix, x["b"])) / 2
+            for least, who in [*((least, range(5)) for least in LEADS), ("five alone", [4]), ("without five", range(4))]:
+                m, key = outright(x, least if least in LEADS else 0, who), f"files {least}"
+                its[key] = its.get(key, 0.0) + (0.0 if m is None else x["v"][m] - now)
+                other[key] = other.get(key, 0.0) + (0.0 if m is None else 1 - x["b"][m])
+    return hands, asked, list(won.values()), other
+
+
+def main(folder, *rest):
+    noise, blocks = "noise" in rest, next((int(x) for x in rest if x.isdigit()), 6)
+    trust = next((float(x[6:]) for x in rest if x.startswith("trust=")), 0.75)
+    tables = {t: table(folder, t, blocks) for t in TABLES}
+    print("; ".join(f"{t}: {n} hands, {asked} flop decisions" for t, (n, asked, _, _) in tables.items()))
+    cell = (lambda f: f"± {f[1]:.2f}") if noise else (lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}")
+
+    def less(x, y=None):
+        each = [figure([w[x] - (w[y] if y else 0) for w in won], n) for n, _, won, _ in tables.values()]
+        return together(each), each
+    names = {**FORMS, **{f"files {x}": f"the files' own move, lead at least {x}" for x in LEADS}, "files five alone": "the same, `five` asked alone", "files without five": "the same, the four without `five`"}
+    print("\n| less today's thinking | " + " | ".join(TABLES) + " | together | other moves in 100 hands |\n| --- |" + " ---: |" * 5)
+    for f, name in names.items():
+        (m, each), moved = less(f), sum(100 * other.get(f, 0) / n for n, _, _, other in tables.values()) / 3
+        print(f"| {f}: {name} | " + " | ".join(map(cell, each)) + f" | {cell(m)} | {moved:.1f} |")
+    print("\n| question | " + " | ".join(TABLES) + " | together | answer |\n| --- |" + " ---: |" * 4 + " --- |")
+    for x, y, what in ASKED:
+        (m, e), each = less(x, y)
+        behind = any(a + 2 * b < 0 for a, b in each)
+        answer = "" if noise else "YES" if m > 2.5 * e and not behind else "NO" if behind or m + 2 * e < 0.3 else "NOT SURE"
+        print(f"| {what}: {x} less {y} | " + " | ".join(map(cell, each)) + f" | {cell((m, e))} | {answer} |")
+    if noise:
+        return
+    fit = {f: less(f) for f in TRUST if TRUST[f] <= trust}
+    fit = {f: m for f, (m, each) in fit.items() if m[0] > 2.5 * m[1] and m[0] >= 0.3 and not any(a + 2 * b < 0 for a, b in each)}
+    best = max(fit, key=lambda f: fit[f][0], default=None)
+    print(f"\nLeaning on the flop, at most {trust:g}: " + (f"{best} GOES INTO THE WHOLE EVENINGS ({cell(fit[best])})" if best else "NOTHING GOES ON"))
+    (m, e), each = less("files 0.5", best)
+    far = m > 2.5 * e and not any(a + 2 * b < 0 for a, b in less("files 0.5")[1])
+    print(f"The files' own move with a lead of half a blind, less {best or 'today'}: {cell((m, e))} ({', '.join(map(cell, each))}): " +
+          ("THE FILES KNOW MORE THAN THE THINKING USES" if far else "not clearly more than the thinking uses"))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

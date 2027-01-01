@@ -341,6 +341,24 @@ fn regret_match<F: Store>(
     }
 }
 
+/// Regret matching over the moves that a hand has ([`Game::bar`]): what the barred ones got goes to the others in proportion, evenly if those have nothing.
+fn without(barred: &[bool], k: usize, cols: &mut [f64]) {
+    let n = cols.len() / k;
+    for (h, row) in barred.chunks_exact(k).enumerate() {
+        if !row.contains(&true) {
+            continue;
+        }
+        let (mut sum, mut left) = (0.0, 0);
+        for a in (0..k).filter(|&a| !row[a]) {
+            sum += cols[a * n + h];
+            left += 1;
+        }
+        for a in 0..k {
+            cols[a * n + h] = if row[a] { 0.0 } else if sum > 1e-300 { cols[a * n + h] / sum } else { 1.0 / left as f64 };
+        }
+    }
+}
+
 /// `[combo][action]` to `[action][combo]` (`n` combos, `k` actions).
 fn to_action_major(rows: &[f64], k: usize, out: &mut [f64]) {
     let n = rows.len() / k;
@@ -455,6 +473,9 @@ impl Update<'_> {
                     None => {
                         if !self.fresh[*player] {
                             current(regret, prediction, k, matched, totals);
+                            if let Some(barred) = game.barred_at(id) {
+                                without(barred, k, matched);
+                            }
                         }
                         match game.restricted_at(id) {
                             None => (matched, None),
@@ -1229,6 +1250,9 @@ impl<'a, F: Store> Solver<'a, F> {
                             let mut cols = vec![0.0; out.len()];
                             let mut totals = vec![0.0; out.len() / k];
                             self.data[id].current(k, &mut cols, &mut totals);
+                            if let Some(barred) = self.game.barred_at(id) {
+                                without(barred, k, &mut cols);
+                            }
                             to_combo_major(&cols, k, &mut out);
                             if let Some((p, fixed)) = self.game.restricted_at(id) {
                                 mix(p, fixed, &mut out);
@@ -1304,6 +1328,10 @@ impl<F: Store> Solver<'_, F> {
         let mut cols = vec![0.0; n * k];
         let mut totals = vec![0.0; n];
         data.current(k, &mut cols, &mut totals);
+        // A hand that never got here plays by its regrets, and those know nothing of the moves it doesn't have.
+        if let Some(barred) = self.game.barred_at(node) {
+            without(barred, k, &mut cols);
+        }
         to_combo_major(&cols, k, out);
         // The strategy sums, one combo's actions side by side, as they always were added up.
         let mut sum = vec![0.0; k];
@@ -2245,6 +2273,66 @@ mod restriction {
             assert_eq!(a.trace, b.trace, "{street}");
             assert_eq!(a.values, b.values, "{street}");
         }
+    }
+
+    /// The game in which each of `player`'s hands lacks the moves that the model makes with it less often than `least`; its likeliest move stays.
+    fn barred(street: &str, player: usize, least: f64) -> Game {
+        let mut game = Game::new(wide_spot(street)).unwrap();
+        for id in nodes_of(&game, player) {
+            let k = game.tree.nodes[id].actions().len();
+            let gone = |row: &[f64]| {
+                let top = row.iter().copied().fold(0.0, f64::max);
+                row.iter().map(|&x| x < least && x < top).collect::<Vec<bool>>()
+            };
+            let rows = model_rows(&game, id).chunks_exact(k).flat_map(gone).collect();
+            game.bar(id, rows);
+        }
+        game
+    }
+
+    /// Nothing barred is the old solve to the last bit. Barred moves aren't played (but for the first, even round), the solve converges for a player who has to
+    /// do without them, and somebody who knows the finished play wins less from it than from the free solve with the same moves cut out afterwards.
+    #[test]
+    fn moves_that_a_hand_does_not_have() {
+        for (street, threads) in [("river", 1), ("turn", 3)] {
+            let c = SolveConfig { threads, ..config(0.002) };
+            let plain = Game::new(wide_spot(street)).unwrap();
+            let free = solve(&plain, &c);
+            let none = solve(&barred(street, IP, 0.0), &c);
+            assert_eq!((free.iterations, &free.strategy, &free.values), (none.iterations, &none.strategy, &none.values), "{street}");
+
+            let game = barred(street, IP, 0.2);
+            let s = solve(&game, &c);
+            assert!(s.converged && s.exploitability <= 0.002, "{street}: {} after {}", s.exploitability, s.iterations);
+            let (mut cut, mut inside, mut gone, mut most) = (free.strategy.clone(), s.strategy.clone(), 0, 0.0f64);
+            for id in nodes_of(&game, IP) {
+                let (k, bars) = (game.tree.nodes[id].actions().len(), game.barred_at(id).unwrap());
+                gone += bars.iter().filter(|&&b| b).count();
+                most = s.strategy.probs[id].iter().zip(bars).filter(|x| *x.1).map(|x| *x.0).fold(most, f64::max);
+                for play in [&mut cut, &mut inside] {
+                    for (row, bars) in play.probs[id].chunks_exact_mut(k).zip(bars.chunks_exact(k)) {
+                        let left: f64 = row.iter().zip(bars).filter(|x| !x.1).map(|x| *x.0).sum();
+                        let open = bars.iter().filter(|&&b| !b).count() as f64;
+                        row.iter_mut().zip(bars).for_each(|(x, &b)| *x = if b { 0.0 } else if left > 1e-9 { *x / left } else { 1.0 / open });
+                    }
+                }
+            }
+            assert!(gone > 100 && most < 0.01, "{street}: {gone} moves barred, one of them played with {most}");
+            // In shares of the pot, what OOP wins who knows IP's play.
+            let taken = |play| best_response_value(&plain, play, OOP, false) / plain.spot.pot;
+            let (cut, inside) = (taken(&cut), taken(&inside));
+            println!("{street}: {gone} moves barred; who knows the play wins {cut:.4} of the pot from the cut one, {inside:.4} from the one solved without them");
+            assert!(inside < cut - 0.002, "{street}: {inside} and {cut}");
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "a hand without a move")]
+    fn every_hand_keeps_a_move() {
+        let mut game = Game::new(wide_spot("river")).unwrap();
+        let id = nodes_of(&game, IP)[0];
+        let n = model_rows(&game, id).len();
+        game.bar(id, vec![true; n]);
     }
 
     /// Without restrictions the restricted measures are the plain ones.

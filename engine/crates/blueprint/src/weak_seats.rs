@@ -108,6 +108,7 @@ const RULES: ReadRules = ReadRules {
     tiny_first_folds: false,
     small_folds_many: false,
     big_between: false,
+    coin: 0,
 };
 
 struct Seats<P: WeakPlayers> {

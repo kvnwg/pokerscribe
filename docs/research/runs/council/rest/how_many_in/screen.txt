@@ -1,0 +1,73 @@
+
+formula: 24 evenings, 2140 answers to a bet after the flop, 10179 moves priced
+  one other in, a bet: 1510, folds 0.654; forecast less truth today -0.106 (by kind -0.10 -0.09 -0.07 -0.17); several -0.106 (by kind -0.10 -0.09 -0.07 -0.17); reraised -0.106 (by kind -0.10 -0.09 -0.07 -0.17); both -0.106 (by kind -0.10 -0.09 -0.07 -0.17)
+     bits an answer that it foretells better than today: today +0.0000; several -0.0003; reraised -0.0000; both -0.0003
+  two or more others in, a bet: 577, folds 0.638; forecast less truth today -0.042 (by kind -0.08 +0.03 +0.05 -0.18); several -0.047 (by kind -0.07 +0.02 +0.03 -0.17); reraised -0.042 (by kind -0.08 +0.03 +0.05 -0.18); both -0.047 (by kind -0.07 +0.02 +0.03 -0.17)
+     bits an answer that it foretells better than today: today +0.0000; several +0.0067; reraised -0.0000; both +0.0066
+  a raise of his own bet: 53, folds 0.446; forecast less truth today -0.053 (by kind -0.05 -0.02 +0.09 -0.23); several -0.053 (by kind -0.05 -0.02 +0.09 -0.23); reraised -0.058 (by kind -0.06 -0.03 +0.07 -0.23); both -0.058 (by kind -0.06 -0.03 +0.07 -0.23)
+     bits an answer that it foretells better than today: today +0.0000; several +0.0021; reraised -0.0016; both -0.0019
+  1745 decisions of ours, 0.22 against several; who knows them by heart wins +292.1 ± 23.5 over the file
+  as the bot: today +104.8 ± 21.1, another move in 0.43
+     several   more than today  +0.0 ± 0.6 | against one  -0.0 ± 0.0 | against several  +0.0 ± 0.6; another pick in 0.006
+     reraised  more than today  +0.4 ± 0.2 | against one  +0.4 ± 0.2 | against several  -0.0 ± 0.0; another pick in 0.004
+     both      more than today  +2.4 ± 1.9 | against one  +0.4 ± 0.2 | against several  +2.0 ± 2.0; another pick in 0.011
+  everything allowed: today +141.7 ± 23.0, another move in 0.77
+     several   more than today  -1.3 ± 1.0 | against one  +0.0 ± 0.0 | against several  -1.3 ± 1.0; another pick in 0.011
+     reraised  more than today  -1.1 ± 1.0 | against one  -0.2 ± 0.5 | against several  -1.0 ± 0.8; another pick in 0.009
+     both      more than today  +0.4 ± 2.2 | against one  -0.1 ± 0.5 | against several  +0.6 ± 2.2; another pick in 0.019
+
+amateur: 24 evenings, 3404 answers to a bet after the flop, 10728 moves priced
+  one other in, a bet: 2082, folds 0.575; forecast less truth today -0.059 (by kind -0.03 -0.05 -0.04 -0.12); several -0.059 (by kind -0.03 -0.05 -0.04 -0.12); reraised -0.058 (by kind -0.03 -0.05 -0.04 -0.12); both -0.059 (by kind -0.03 -0.05 -0.04 -0.12)
+     bits an answer that it foretells better than today: today +0.0000; several -0.0001; reraised -0.0001; both -0.0002
+  two or more others in, a bet: 1088, folds 0.597; forecast less truth today -0.012 (by kind -0.04 +0.06 +0.06 -0.14); several -0.006 (by kind -0.02 +0.05 +0.05 -0.10); reraised -0.012 (by kind -0.04 +0.06 +0.06 -0.13); both -0.006 (by kind -0.02 +0.05 +0.05 -0.10)
+     bits an answer that it foretells better than today: today +0.0000; several +0.0070; reraised +0.0000; both +0.0071
+  a raise of his own bet: 234, folds 0.203; forecast less truth today +0.073 (by kind +0.07 +0.11 +0.14 -0.03); several +0.073 (by kind +0.07 +0.11 +0.14 -0.03); reraised +0.057 (by kind +0.06 +0.09 +0.11 -0.03); both +0.057 (by kind +0.06 +0.09 +0.11 -0.03)
+     bits an answer that it foretells better than today: today +0.0000; several -0.0006; reraised +0.0123; both +0.0121
+  1878 decisions of ours, 0.32 against several; who knows them by heart wins +179.0 ± 13.6 over the file
+  as the bot: today +40.1 ± 13.8, another move in 0.45
+     several   more than today  -0.4 ± 0.6 | against one  +0.0 ± 0.0 | against several  -0.5 ± 0.6; another pick in 0.010
+     reraised  more than today  -0.6 ± 0.5 | against one  -0.4 ± 0.4 | against several  -0.2 ± 0.4; another pick in 0.009
+     both      more than today  -1.3 ± 0.8 | against one  -0.4 ± 0.4 | against several  -1.0 ± 0.7; another pick in 0.018
+  everything allowed: today +57.1 ± 14.3, another move in 0.73
+     several   more than today  -2.0 ± 1.2 | against one  -0.1 ± 0.1 | against several  -2.0 ± 1.2; another pick in 0.014
+     reraised  more than today  -1.1 ± 0.7 | against one  -1.0 ± 0.6 | against several  -0.2 ± 0.4; another pick in 0.013
+     both      more than today  -2.2 ± 0.9 | against one  -1.1 ± 0.6 | against several  -1.1 ± 0.7; another pick in 0.027
+
+learned: 72 evenings, 6268 answers to a bet after the flop, 27883 moves priced
+  one other in, a bet: 4452, folds 0.547; forecast less truth today -0.014 (by kind +0.02 +0.01 +0.02 -0.10); several -0.015 (by kind +0.02 +0.01 +0.02 -0.10); reraised -0.014 (by kind +0.02 +0.01 +0.02 -0.10); both -0.015 (by kind +0.02 +0.01 +0.02 -0.10)
+     bits an answer that it foretells better than today: today +0.0000; several -0.0003; reraised +0.0000; both -0.0002
+  two or more others in, a bet: 1180, folds 0.714; forecast less truth today -0.105 (by kind -0.12 -0.03 -0.00 -0.26); several -0.094 (by kind -0.11 -0.02 -0.00 -0.25); reraised -0.105 (by kind -0.12 -0.03 -0.00 -0.26); both -0.094 (by kind -0.11 -0.02 +0.00 -0.25)
+     bits an answer that it foretells better than today: today +0.0000; several +0.0055; reraised -0.0000; both +0.0054
+  a raise of his own bet: 636, folds 0.464; forecast less truth today -0.116 (by kind -0.12 -0.06 -0.00 -0.28); several -0.116 (by kind -0.12 -0.06 -0.00 -0.28); reraised -0.115 (by kind -0.12 -0.06 -0.01 -0.27); both -0.115 (by kind -0.12 -0.06 -0.01 -0.27)
+     bits an answer that it foretells better than today: today +0.0000; several -0.0004; reraised -0.0020; both -0.0025
+  4889 decisions of ours, 0.16 against several; who knows them by heart wins +189.8 ± 8.7 over the file
+  as the bot: today +119.0 ± 8.0, another move in 0.41
+     several   more than today  -0.2 ± 0.2 | against one  -0.2 ± 0.2 | against several  +0.0 ± 0.1; another pick in 0.007
+     reraised  more than today  -0.1 ± 0.1 | against one  -0.1 ± 0.1 | against several  +0.0 ± 0.0; another pick in 0.006
+     both      more than today  -0.3 ± 0.2 | against one  -0.3 ± 0.2 | against several  +0.0 ± 0.1; another pick in 0.012
+  everything allowed: today +144.6 ± 8.4, another move in 0.69
+     several   more than today  +0.1 ± 0.1 | against one  -0.0 ± 0.1 | against several  +0.1 ± 0.1; another pick in 0.010
+     reraised  more than today  +0.3 ± 0.2 | against one  +0.4 ± 0.2 | against several  -0.0 ± 0.0; another pick in 0.013
+     both      more than today  +0.4 ± 0.2 | against one  +0.3 ± 0.2 | against several  +0.1 ± 0.1; another pick in 0.022
+
+folk: 72 evenings, 17604 answers to a bet after the flop, 33564 moves priced
+  one other in, a bet: 9276, folds 0.457; forecast less truth today +0.014 (by kind +0.02 +0.03 +0.03 -0.03); several +0.012 (by kind +0.02 +0.03 +0.03 -0.03); reraised +0.014 (by kind +0.02 +0.03 +0.03 -0.03); both +0.012 (by kind +0.02 +0.03 +0.03 -0.03)
+     bits an answer that it foretells better than today: today +0.0000; several -0.0006; reraised -0.0002; both -0.0007
+  two or more others in, a bet: 6661, folds 0.592; forecast less truth today -0.051 (by kind -0.09 +0.02 +0.02 -0.15); several -0.031 (by kind -0.05 +0.02 +0.02 -0.12); reraised -0.052 (by kind -0.09 +0.02 +0.02 -0.15); both -0.032 (by kind -0.05 +0.02 +0.02 -0.12)
+     bits an answer that it foretells better than today: today +0.0000; several +0.0046; reraised -0.0001; both +0.0046
+  a raise of his own bet: 1667, folds 0.354; forecast less truth today -0.057 (by kind -0.10 -0.02 +0.03 -0.13); several -0.055 (by kind -0.10 -0.02 +0.03 -0.13); reraised -0.054 (by kind -0.08 -0.01 +0.01 -0.13); both -0.055 (by kind -0.08 -0.01 +0.01 -0.13)
+     bits an answer that it foretells better than today: today +0.0000; several +0.0008; reraised -0.0000; both -0.0012
+  5911 decisions of ours, 0.42 against several; who knows them by heart wins +177.1 ± 10.9 over the file
+  as the bot: today +114.9 ± 10.5, another move in 0.47
+     several   more than today  -0.2 ± 0.6 | against one  -0.2 ± 0.2 | against several  -0.0 ± 0.6; another pick in 0.016
+     reraised  more than today  +0.5 ± 0.6 | against one  +0.4 ± 0.5 | against several  +0.1 ± 0.3; another pick in 0.009
+     both      more than today  +0.4 ± 0.9 | against one  +0.1 ± 0.5 | against several  +0.2 ± 0.6; another pick in 0.022
+  everything allowed: today +123.9 ± 11.0, another move in 0.65
+     several   more than today  +0.8 ± 0.5 | against one  +0.1 ± 0.2 | against several  +0.6 ± 0.5; another pick in 0.028
+     reraised  more than today  +0.4 ± 0.5 | against one  +0.3 ± 0.4 | against several  +0.1 ± 0.2; another pick in 0.016
+     both      more than today  +1.4 ± 0.8 | against one  +0.5 ± 0.5 | against several  +1.0 ± 0.5; another pick in 0.041
+
+The rule: learned and the folk together, half and half, as the bot
+  several   -0.20 ± 0.31: dropped
+  reraised  +0.19 ± 0.30: dropped
+  both      +0.06 ± 0.44: dropped (only said, the rule asks the words one by one)

@@ -1,14 +1,14 @@
 """Everything `cargo test --release` runs, with the test programs side by side
 (.github/workflows/rust.yml).
 
-    python3 tools/ci/cargo_tests.py [--part 1|2|3|4|5] [--jobs 3] [--report times.json]
+    python3 tools/ci/cargo_tests.py [--part 1|2|3|4|5|6] [--jobs 3] [--report times.json]
 
 `cargo test` builds the test programs, then runs one after another. This has cargo build the same
 programs (`cargo test --release --locked --no-run`, the release profile untouched), then runs
 several at once: the longest first, then the ones that measure time, each by itself. The
 documentation's tests run through cargo (`cargo test --doc`) among the others.
 
-GitHub runs it in five parts, each on a machine of its own, since the tests keep every core busy.
+GitHub runs it in six parts, each on a machine of its own, since the tests keep every core busy.
 Building is as much work as testing: every program is linked with the whole engine optimized into
 it, about 15 seconds of one core each. Cargo chooses tests by name alone, whatever their crate, so
 a file's name decides (`place`):
@@ -18,6 +18,7 @@ a file's name decides (`place`):
     3  the council's others and the exam's
     4  every crate's unit tests, the documentation's, the cfr crate's files, and the examples
     5  every other file, and every name that several crates have
+    6  the play crate's as_the_exam alone: the table of the app, held move by move against the exam's bots
 
 So a new crate or file is in some part by itself: the search crate's in 2, a new crate's in 4 and 5.
 
@@ -25,6 +26,8 @@ Minutes of the parts on 26 December 2026, with nothing cached: 14.9, 10.6, 11.9,
 4 and 5 is building, which the cache shortens. Part 1 can't be shorter than its longest file (adapt, 7 to
 12 minutes). The same tests on a slow machine take 1.6 times as long as on a fast one. More parts would
 hardly help: GitHub gives the project 20 machines at once, and one pull request takes 11 to 13 of them.
+On 1 January 2027 part 5 took 48 and 49 of its 50 minutes: 39 of them were as_the_exam (89 minutes of
+processor time) with the other 123 programs beside it. So it got part 6 to itself.
 
 It can't look green with a test missing. The programs built are compared with the ones cargo knows.
 Each program is first asked for its list of tests; a program that fails, dies, or doesn't account
@@ -53,12 +56,14 @@ ALONE = {
     ("subgame", "answer_keys"),   # the river's p95
 }
 
-PARTS = 5                   # as many as rust.yml's matrix has; a test compares the two
+PARTS = 6                   # as many as rust.yml's matrix has; a test compares the two
 UNITS = 4                   # the part with the unit tests, the documentation's tests and the examples
 
 # Part 1's files.
 HEAVY = {("search", "adapt"), ("search", "agent"), ("search", "hidden_info"), ("search", "preflop"),
          ("council", "strategy")}
+# Part 6's.
+OWN = {("play", "as_the_exam")}
 
 # Started first, the longest first, so none is left running by itself at the end. Only the order
 # depends on this list: a program that isn't on it runs too.
@@ -117,6 +122,8 @@ def place(kind, name, crates):
         return UNITS
     if HEAVY & {(crate, name) for crate in crates}:
         return 1
+    if OWN & {(crate, name) for crate in crates}:
+        return 6
     if crates == {"search"}:
         return 2
     if crates <= {"council", "exam"}:
@@ -270,7 +277,7 @@ def main():
                                          cwd=ENGINE, stdout=subprocess.PIPE, check=True).stdout)
     expected = known(metadata, a.part)
     everything = known(metadata, None)
-    lost = (ALONE | set(LONGEST) | HEAVY) - set(everything)
+    lost = (ALONE | set(LONGEST) | HEAVY | OWN) - set(everything)
     if lost:  # a renamed program would otherwise quietly lose its place, ALONE's above all
         sys.exit(f"No such test program, correct the lists in tools/ci/cargo_tests.py: {sorted(lost)}")
     programs = built(build(a.part, expected))

@@ -1,0 +1,11 @@
+hands 240000, 240000, 240000
+
+| form | plays otherwise, of 100 decisions | table 1 | table 2 | table 3 | together |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| lean 0.75 on five alone | 19.7 | +1.68 ± 0.24 | +1.38 ± 0.31 | +0.40 ± 0.27 | +1.15 ± 0.16 |
+| lean 0.75 | 17.9 | +2.02 ± 0.22 | +2.68 ± 0.29 | +1.78 ± 0.26 | +2.16 ± 0.15 |
+| lean 1 on five alone (a look) | 30.1 | +0.74 ± 0.35 | +1.12 ± 0.42 | -4.16 ± 0.41 | -0.77 ± 0.23 |
+
+lean 0.75 less lean 0.75 on five alone: +0.34 ± 0.20, +1.31 ± 0.24, +1.38 ± 0.22; together +1.01 ± 0.13
+lean 1 on five alone (a look) less lean 0.75 on five alone: -0.94 ± 0.28, -0.25 ± 0.34, -4.56 ± 0.34; together -1.92 ± 0.18
+lean 0.75 on five alone: YES (+1.15 ± 0.16 over today's thinking, 7.2 errors; behind today at table none)

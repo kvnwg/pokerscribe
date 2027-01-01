@@ -147,10 +147,16 @@ jobs:
           $all = ([xml](Get-Content "$env:RUNNER_TEMP\play.xml")).testsuites.testsuite
           if ([int]$all.skipped -or [int]$all.tests -lt 30) { throw "$($all.skipped) of $($all.tests) tests were skipped" }
 
+  # In three parts side by side: the frozen bots of the app's own test are four by now, and together they take far over an hour here
+  # (part 2 took 54 of its 60 minutes on 1 January 2027, 51 of them in the thinking bot's test). Parts 1 and 3 run the tests that they name, part 2 all others, so a new test is always in one of them.
   engine:
-    name: cargo test, play and the small form
+    name: cargo test, play and the small form, part ${{ matrix.part }} of 3
     runs-on: windows-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     defaults:
       run:
         working-directory: engine
@@ -160,5 +166,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustc --version
-      - run: cargo test --release --locked -p play
-      - run: cargo test --release --locked -p blueprint --test small
+      - if: matrix.part == 1
+        run: cargo test --release --locked -p play -- one_council_among_weak_players the_word_for_people_whom_nobody_ever_was
+      - if: matrix.part == 1
+        run: cargo test --release --locked -p blueprint --test small
+      - if: matrix.part == 2
+        run: cargo test --release --locked -p play -- --skip one_council_among_weak_players --skip the_word_for_people_whom_nobody_ever_was --skip the_bot_that_thinks_too
+      - if: matrix.part == 3
+        run: cargo test --release --locked -p play -- the_bot_that_thinks_too

@@ -6,14 +6,14 @@ An exam asks: is the new bot better than the old one? Until now somebody had to 
 the luck is with this very bot. From that the box works out how many hands are needed so that a bot that is just as good as the old one isn't thrown out by bad luck. If that can't be done, it says so and stops. Otherwise the real exam begins, in four rounds. After every round one computer, the collector, puts all cards on
 a pile, looks by itself and tells the others only one thing: which tables may stop and who plays what next. It never says who is ahead, and it can't.
 
-**Status: in progress, not ready yet: the lines in brackets come next.** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
+**Status: @STATUS@** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
 
 **What is new since that exam was read** (1 January 2027: a bot that won clearly was refused, because one attacker's part was too small, and nobody had noticed before): the practice comes first, `fcpa6` plays at least 100,000 hands, and the exam doesn't close if a candidate that is exactly as good as the base would be
 refused more than 15 times in 100 by one limit, or 25 times by any.
 
 ## 1. From a name to the start
 
-On one machine that has the files, in a tree of the newest commit. (to come)
+On one machine that has the files, in a tree of the newest commit. @HOUR@
 
 1. **Fill in `settings.json`:** the exam's name; the candidate's name and its one line of words (`WORD=VALUE` with blanks between, as in the pieces' exam); under `leads` what it is expected to win more at the strong tables and at each weak kind, from its own tests; `files` and `cards` if it opens a new one; `tries before`. If it plays a page of its own before the flop, `book=page` stands among its words and `page` under `files`, with its
    place and its sha256 (no `cards`). If it reads our own file otherwise than the base, `reads` says how, in the engine's words.
@@ -30,7 +30,7 @@ Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the ve
 **Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
 **What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, a page before the flop, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know stands in `new words` with its place. There already, for the next form:
-`lock=` in the council; `book=`, `lean-lost=` and `lean-ends=` in the thinking (`lean-known=` was known). `ready-to-go` refuses a word that the engine of the commit doesn't have at that very place. `lock=` and `book=` weren't in the main branch yet when this was written.
+`lock=` in the council; `book=`, `lean-lost=` and `lean-ends=` in the thinking (`lean-known=` was known). `lean-ends=` may come once for each round that it names, as in `lean-ends=files:flop`. `ready-to-go` refuses a word that the engine of the commit doesn't have at that very place. `lock=` and `book=` weren't in the main branch yet when this was written.
 
 **A page before the flop is its own bot's alone.** `book=` stands in the candidate's name and nowhere else: a test looks through every command, and the strangers, the weak players, the ruler, the prices and whoever attacks get the plain file. A machine without the page says `MISSING: page` and plays nothing.
 
@@ -181,9 +181,9 @@ once, at the end of their hands. What is settled early saves hours only for a bo
 
 **Two faults that only these tries showed:** the queue leaves the name of its own folder in the environment when it asks a kit for its `look`, and the kit looked there (it listens to `KIT_W` now); and a session that was played twice took the seconds of whoever pushed first, so two collectors could split the hours a little differently.
 
-(to come)
+@FAULTS@
 
-(to come)
+@REAL@
 
 ## 9. `fcpa6` calmer, not built
 

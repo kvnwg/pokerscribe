@@ -445,10 +445,11 @@ def exam_play(
     ...
 
 def folk_play(
-    seed: int, agents: Sequence[Union[str, Agent]], sessions: int, *, first: int = 0, hands: int = 300
+    seed: int, agents: Sequence[Union[str, Agent]], sessions: int, *, first: int = 0, hands: int = 300, gut: bool = False
 ) -> List[List[float]]:
     """Tables of five invented people (engine/crates/folk): bb/100 as [agent][session], each agent in the same
-    seat on the same cards. The sessions are those of `folk play --seed`."""
+    seat on the same cards. The sessions are those of `folk play --seed`.
+    With gut the people are those of engine/crates/gut, and the seed may be any."""
     ...
 
 class PlayTable:

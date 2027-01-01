@@ -1,0 +1,8 @@
+
+## told: win at the mixed tables
+ test 1: core h 70.9; 25%: +18.07 ± 2.40 (z 7.5); 50%: +15.38 ± 1.80 (z 8.6); 75%: +15.58 ± 1.35 (z 11.5); 100%: +15.60 ± 1.14 (z 13.7) -> passes at look 1, saved 53.2 core h
+ test 2: core h 60.7; 25%: +11.82 ± 1.87 (z 6.3); 50%: +12.52 ± 1.55 (z 8.1); 75%: +13.12 ± 1.24 (z 10.6); 100%: +11.81 ± 1.15 (z 10.3) -> passes at look 1, saved 45.5 core h
+ veto five formula: core h 96.9, limit -2.0; 25%: +46.84 ± 7.20 (z over the limit 6.8); 50%: +43.19 ± 5.09 (z over the limit 8.9); 75%: +44.89 ± 4.04 (z over the limit 11.6); 100%: +44.06 ± 3.40 (z over the limit 13.5) -> holds at look 1, saved 72.7 core h
+ veto five amateur: core h 99.3, limit -2.0; 25%: +41.92 ± 6.10 (z over the limit 7.2); 50%: +35.70 ± 4.19 (z over the limit 9.0); 75%: +36.39 ± 3.44 (z over the limit 11.2); 100%: +36.94 ± 3.05 (z over the limit 12.8) -> holds at look 1, saved 74.5 core h
+ veto five learned: core h 79.1, limit -2.0; 25%: +17.89 ± 4.85 (z over the limit 4.1); 50%: +22.81 ± 3.39 (z over the limit 7.3); 75%: +20.61 ± 2.70 (z over the limit 8.4); 100%: +18.87 ± 2.29 (z over the limit 9.1) -> holds at look 2, saved 39.5 core h
+ veto strangers: core h 44.7, limit -0.75; 25%: +0.21 ± 0.32 (z over the limit 3.0); 50%: +0.06 ± 0.17 (z over the limit 4.8); 75%: +0.05 ± 0.12 (z over the limit 6.7); 100%: +0.03 ± 0.10 (z over the limit 7.6) -> holds at look 2, saved 22.3 core h

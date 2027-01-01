@@ -20,6 +20,7 @@
 //! of the values so far (later rounds count more), one player after the other, and the answer is the mean of the rounds, as in CFR.
 //! It stops when nobody could win more than `target` pots by another way of playing, his price counted ([`gap`]).
 
+use nlhe::Street;
 use subgame::tree::NodeKind;
 use subgame::Game;
 
@@ -58,8 +59,18 @@ pub struct Rule {
     pub unless_odd: bool,
     /// The rule rests at every decision that the file's own game can't follow (somebody has called what it takes for an all-in, and the hand goes on). There
     /// the file only checks or calls, which says nothing about what is rare (`docs/research/runs/stack_sizes/README.md`). With other stacks than the file was
-    /// trained at the rule rests there without this word; it is for the file's own stacks.
+    /// trained at the rule rests there without this word; it is for the file's own stacks. A step on the river ([`Way::Step`]) and the second file ([`crate::adviser`]) rest where it does.
     pub unless_lost: bool,
+    /// `inside=river`, `inside=turn+river`: on these of the flop, the turn and the river the moves held back don't exist for the hand while the solve runs, so
+    /// that the rest of its play is worked out for their absence. Elsewhere they are cut out of a finished solve and nothing else changes, which leaves the play
+    /// open to somebody who knows it (`docs/research/runs/lean_on_several/INSIDE.md`).
+    pub inside: [bool; 3],
+}
+
+impl Rule {
+    pub fn is_inside(&self, street: Street) -> bool {
+        crate::lean::is_named(&self.inside, street)
+    }
 }
 
 /// The spots at which a [`Rule`] holds, a bit for each of [`Spot::ALL`]. None named: at all of them.

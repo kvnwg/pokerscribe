@@ -26,6 +26,8 @@ GROWTH = 1.02           # the largest size with four looks, over the size of one
 LEAST = 0.5             # the noise measured in the first round never counts for less than this share of the plan's: where rare huge pots hold it, a round may have seen none
 FIRST = 24              # sessions that a win's condition gets at least in the first round, over all of its tables; a limit half of that
 
+STEPS = 250             # so many chances are weighed against each other for each limit, each 4% below the last
+
 sessions_hours = lambda d, t, n: n * d["session"] * d["kinds"][d["tables"][t]["kind"]]["seconds"] / 3600      # noqa: E731
 
 
@@ -65,16 +67,71 @@ def error_of_limit(d, c):
     return lo
 
 
-def split(d, c, error):
-    """Sessions of each table for this error, so that the hours are fewest: the noise over the root of the seconds."""
+def split(d, c, error, plain=False):
+    """Sessions of each table for this error, so that the hours are fewest: the noise over the root of the seconds. ``plain``: with the noise as round 1 measured it, and not one error up."""
     k = {t: d["kinds"][d["tables"][t]["kind"]] for t in c["tables"]}
+    if plain:
+        k = {t: {**x, "noise": x.get("plain", x["noise"])} for t, x in k.items()}
     all_ = sum(w * k[t]["noise"] * math.sqrt(k[t]["seconds"]) for t, w in c["tables"].items())
     return {t: w * k[t]["noise"] / math.sqrt(k[t]["seconds"]) * all_ * (100 / error) ** 2 / d["session"] for t, w in c["tables"].items()}
 
 
+# --- a candidate that is exactly as good as the base -----------------------------------------------------------
+
+def refuses(c, own):
+    """The chance that this limit refuses a candidate that is exactly as good as the base, if its own hands leave the error ``own``."""
+    at, known = sum(m for m, _ in c.get("known", [])), math.sqrt(sum(e * e for _, e in c.get("known", [])))
+    left = (at - c["above"] if "above" in c else c["below"] - at) - c["errors"] * math.hypot(own, known)
+    return B.above(left / own) if own else float(left <= 0)
+
+
+def own_error(d, c):
+    """What the hands of the design's one reading leave open at this condition, in bb/100, by the noise as it was measured. What is known already isn't in it."""
+    noise = lambda k: k.get("plain", k["noise"])
+    return 100 * math.sqrt(sum((w * noise(d["kinds"][(x := d["tables"][t])["kind"]])) ** 2 / x["once"] for t, w in c["tables"].items()) / d["session"])
+
+
+def refusals(d):
+    """[(limit, its own error, the chance that it refuses a level candidate)], and the chance that any of them does, at most: limits that share a table tend to refuse together, and here they count as strangers."""
+    out = [(c["name"], e := own_error(d, c), refuses(c, e)) for c in d["limits"]]
+    return out, 1 - math.prod(1 - p for _, _, p in out)
+
+
+def level(d):
+    """The design with the error that each limit asks for, so that it refuses a level candidate no more often than d["level"] says ("each", and all of them "together"), for the fewest core hours in all. An attacker's
+    hands are a number of the plan, which nobody changes once it is closed: here they grow to what he needs."""
+    new, rule, free, rest = copy.deepcopy(d), d["level"], [], 1 - d["level"]["together"]
+    for c in new["limits"]:
+        if abs(refuses(c, 1e-9) - refuses(c, 1e9)) < 1e-9:       # "not two errors behind": no number of hands changes it
+            rest /= 1 - refuses(c, 1.0)
+            continue
+        if refuses(c, 1e-9) > 1e-9:
+            raise SystemExit(f"{c['name']}: a candidate that is exactly as good as the base is refused, however many hands are played")
+        some = []
+        for p in (rule["each"] * 0.96 ** k for k in range(STEPS)):
+            lo, hi = 0.0, 1e6
+            for _ in range(60):
+                lo, hi = ((lo + hi) / 2, hi) if refuses(c, (lo + hi) / 2) < p else (lo, (lo + hi) / 2)
+            some.append((p, lo, sum(w * (k := d["kinds"][d["tables"][t]["kind"]])["noise"] * math.sqrt(k["seconds"]) for t, w in c["tables"].items()) ** 2 * (100 / lo) ** 2 / 3600))
+        free.append((c, some))
+    pick = lambda price: [min(some, key=lambda x: x[2] - price * math.log1p(-x[0])) for _, some in free]
+    sure = lambda price: math.prod(1 - p for p, _, _ in pick(price))
+    lo, hi = 1e-6, 1e12
+    if sure(hi) < rest:
+        raise SystemExit(f"a candidate that is exactly as good as the base is refused more than {rule['together']:.0%} of the time, however many hands are played")
+    for _ in range(80):
+        lo, hi = (math.sqrt(lo * hi), hi) if sure(math.sqrt(lo * hi)) < rest else (lo, math.sqrt(lo * hi))
+    for (c, _), (_, error, _) in zip(free, pick(hi)):
+        c["level error"] = float(f"{error:.5g}")
+        for t, n in split(d, c, c["level error"]).items():
+            if new["tables"][t].get("fixed"):
+                new["tables"][t]["once"] = max(new["tables"][t]["once"], math.ceil(n))
+    return new
+
+
 def wishes(d, first):
     """What the conditions ask of the tables, by group: (table, "win" or "once", sessions for the wanted error, the fewest). Group None: the limits, and whatever has no lead, so that the
-    plan gave its hands itself. Then every win question by its name. ``first``: these are the sizes before the first hand."""
+    plan gave its hands itself. Then every win question by its name, and "level": what the limits ask for the sake of a level candidate. ``first``: these are the sizes before the first hand."""
     out, of = {None: []}, {id(c): q for q, tests in d["wins"].items() for all_ in tests.values() for c in all_}
     for c, error, looks in conditions(d):
         key, free = "win" if looks else "once", [t for t in c["tables"] if not d["tables"][t].get("fixed")]
@@ -84,6 +141,10 @@ def wishes(d, first):
         few = L.ROUNDS * (FIRST if id(c) in of else FIRST / 2) / len(c["tables"]) if first else 1
         n = split(d, c, error)
         out.setdefault(of.get(id(c)), []).extend((t, key, n[t] * (GROWTH if looks else 1), few) for t in free)
+    for c in d["limits"]:
+        if c.get("level error"):
+            n = split(d, c, c["level error"], plain=True)
+            out.setdefault("level", []).extend((t, "once", n[t], 1) for t in c["tables"] if not d["tables"][t].get("fixed"))
     return out
 
 
@@ -101,10 +162,15 @@ def hours(d, only=None):
     return {t: sessions_hours(d, t, max(x.get("win", 0), x.get("once", 0))) for t, x in d["tables"].items() if only is None or only(x)}
 
 
+class Short(SystemExit):
+    """The hours don't reach for what a level candidate may ask."""
+
+
 def within(d, total=math.inf, played=None):
     """The design with the sizes of the rule, for at most ``total`` core hours. One win is enough to pass, so the limits and the win question that costs least beside them come first. If that
     is too much already, all of their wanted errors are made larger by one factor until it fits. The other questions get what is left, the cheapest first, each with a factor of its own.
-    Gives the design and the factors ("limits" and each question; None: only the hands that are there anyway). ``played``: what the tables have already."""
+    Gives the design and the factors ("limits" and each question; None: only the hands that are there anyway). ``played``: what the tables have already.
+    What the limits ask for the sake of a level candidate comes before all of it and isn't made wider; for it alone the hours may grow, up to d["level"]["hours"]."""
     groups, one = wishes(d, played is None), {t: sessions_hours(d, t, 1) for t, x in d["tables"].items() if not x.get("fixed")}
 
     def whole(parts):
@@ -127,13 +193,19 @@ def within(d, total=math.inf, played=None):
             mid = (lo + hi) / 2
             lo, hi = (mid, hi) if cost(parts(mid)) > total else (lo, mid)
         return hi
-    always = groups.pop(None)
-    order = sorted(groups, key=lambda q: cost([(always, 1.0), (groups[q], 1.0)]))
-    top = [always] + [groups[q] for q in order[:1]]
-    wider = fit(lambda w: [(x, w) for x in top])
+    always, sure = groups.pop(None), groups.pop("level", [])
+    first_ = [(sure, 1.0)] if sure else []
+    order = sorted(groups, key=lambda q: cost([*first_, (always, 1.0), (groups[q], 1.0)]))
+    top, wide = [always] + [groups[q] for q in order[:1]], 1.0
+    if sure:
+        total = max(total, min(d["level"]["hours"], cost([*first_, *((x, 100.0) for x in top)]) + 1e-6))
+        if (wide := fit(lambda w: [(sure, w), *((x, 100.0) for x in top)])) != 1.0 and played is None:
+            raise Short(f"{d['level']['hours']:g} core hours aren't enough for a fair exam")
+        first_ = [(sure, wide or 100.0)]
+    wider = fit(lambda w: [*first_, *((x, w) for x in top)])
     if wider is None and played is None:
         raise SystemExit(f"{total:g} core hours aren't enough for this design in any size")
-    taken, said = [(x, wider or 100.0) for x in top], {"limits": wider, **{q: wider for q in order[:1]}}
+    taken, said = [*first_, *((x, wider or 100.0) for x in top)], {**({"a level candidate": wide} if wide != 1.0 else {}), "limits": wider, **{q: wider for q in order[:1]}}
     for q in order[1:]:
         said[q] = fit(lambda w, q=q: [*taken, (groups[q], w)]) if wider == 1.0 else None
         if said[q]:
@@ -192,7 +264,7 @@ def noise_look(d, rows):
         raise SystemExit("round 1 isn't whole yet: " + ", ".join(f"{t} {n}" for t, n in short.items()))
     seen, new = measured(d, rows), copy.deepcopy(d)
     for kind, x in seen.items():
-        new["kinds"][kind].update(noise=x["noise"], seconds=x["seconds"])
+        new["kinds"][kind].update(noise=x["noise"], seconds=x["seconds"], **({"plain": max(x["plain"], LEAST * d["kinds"][kind]["noise"])} if d.get("level") else {}))
     played = {t: n for t, n in first.items() if not d["tables"][t].get("fixed")}
     new, said = within(new, d["hours"], played)
     for t, n in played.items():
@@ -204,12 +276,48 @@ def noise_look(d, rows):
             *[f"| {k} | {x['seen']} | {d['kinds'][k]['noise']:.2f} | {x['plain']:.2f} | {x['noise']:.2f} | {d['kinds'][k]['seconds']:.2f} | {x['seconds']:.2f} |" for k, x in seen.items()], "",
             "| Table | Sessions at most, plan | Now | Core hours at most, now |", "| --- | ---: | ---: | ---: |",
             *[f"| {t} | {size(d['tables'][t])} | {size(x)} | {sessions_hours(new, t, size(x)):.1f} |" for t, x in new["tables"].items()], "",
-            f"All tables that may change: {sum(hours(new, lambda x: not x.get('fixed')).values()):.0f} core hours at most; the plan allows {d['hours']:g}."
-            + (f" {factors(said)}" if factors(said) else "")]
+            f"All tables that may change: {sum(hours(new, lambda x: not x.get('fixed')).values()):.0f} core hours at most; the plan allows {d['hours']:g}"
+            + (f", and up to {d['level']['hours']:g} for the sake of a level candidate" if d.get("level") else "") + "." + (f" {factors(said)}" if factors(said) else ""),
+            *(["", *level_page(new)] if d.get("level") else [])]
     return new, "\n".join(page)
 
 
 # --- the chances ---------------------------------------------------------------------------------------------
+
+def level_page(d):
+    """What a candidate has to fear that is exactly as good as the base."""
+    some, any_ = refusals(d)
+    hands = lambda c: sum(d["tables"][t]["once"] * d["tables"][t].get("hands", d["session"]) for t in c["tables"])
+    return ["| Limit | Hands | Its own error | A candidate exactly as good as the base is refused |", "| --- | ---: | ---: | ---: |",
+            *[f"| {name} | {hands(c):,.0f} | {e:.2f} | {p:.1%} |" for c, (name, e, p) in zip(d["limits"], some)], f"| **any of them,** at most | | | **{any_:.1%}** |"]
+
+
+def closing(d):
+    """The last thing before the first counted hand. Gives (the design with its sizes, or None if it isn't fair; the page; a line for everybody). ``d``: the noise and the seconds are measured with this candidate's own words."""
+    rule, allowed = d["level"], f"at most {d['level']['each']:.0%} by one limit and {d['level']['together']:.0%} by any"
+    try:
+        full = level(d)
+        full["level"]["hours"] = max(0.0, rule["hours"] - sum(hours(full, lambda x: x.get("fixed")).values()))       # the attackers' come out of the same hours
+        new, wider = within(full, d["hours"])
+    except Short:
+        need = {t: x["once"] for t, x in full["tables"].items() if x.get("fixed")}
+        need.update({t: n for (t, _), n in sizes([(wishes(full, False)["level"], 1.0)]).items()})
+        cost, hands = (lambda t: sessions_hours(full, t, need[t])), (lambda t: need[t] * full["tables"][t].get("hands", d["session"]))
+        all_ = sum(map(cost, need))
+        said = [(sum(map(cost, c["tables"])), c["name"], sum(map(hands, c["tables"]))) for c in full["limits"] if c.get("level error")]
+        said = [f"{name} {n:,} hands ({h:.0f} core hours)" for h, name, n in sorted(said, key=lambda x: -x[0])]
+        why = f"a candidate exactly as good as the base may be refused {allowed}, and that takes {all_:.0f} core hours; {rule['hours']:g} are allowed"
+        return None, f"{why}. What each limit asks for: " + "; ".join(said) + ".", f"{why}. Most of them: {said[0]}"
+    except SystemExit as why:
+        return None, str(why), str(why)
+    some, any_ = refusals(new)
+    worst = max(some, key=lambda x: x[2])
+    words = f"a candidate exactly as good as the base is refused {any_:.0%} of the time at most, {worst[2]:.0%} by {worst[0]}"
+    if worst[2] > rule["each"] + 1e-6 or any_ > rule["together"] + 1e-6:
+        return None, "\n".join([f"{words}: {allowed} is the rule.", "", *level_page(new)]), words
+    total = sum(hours(new).values())
+    return new, "\n".join([page(new, wider), "", *level_page(new)]), f"{words}; {total:.0f} core hours for the counted tables"
+
 
 class Made(L.Rows):
     """An exam that never was: every table's sessions are drawn as one normal sum, with the design's noise and a lead."""

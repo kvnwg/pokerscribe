@@ -1,0 +1,260 @@
+"""The rules by which the runs of docs/research/runs/lean_on_several are read, tried on made-up rows: what is a yes, a no, and what goes to the owner."""
+import importlib.util
+import json
+import pathlib
+import random
+
+import pytest
+
+HERE = pathlib.Path(__file__).resolve().parents[3] / "docs/research/runs/lean_on_several/brake_read.py"
+SPEC = importlib.util.spec_from_file_location("brake_read", HERE)
+R = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(R)
+LEVEL = [(0.1, 0.1)] * 3
+
+
+def test_the_rule_of_the_brake():
+    assert R.answer((-9, 1), (0.1, 0.1), LEVEL) == "YES"
+    assert R.answer((-9, 1), (-0.9, 0.1), [(-0.9, 0.2)] * 3).startswith("NO: we lose")
+    assert R.answer((-1.5, 0.1), (0.1, 0.1), LEVEL).startswith("NO: the enemy")
+    assert R.answer((-9, 4), (0.1, 0.1), LEVEL).startswith("BETWEEN")      # three errors are asked
+    assert R.answer((-9, 1), (0.1, 0.1), [(0.8, 0.1), (0.8, 0.1), (-1.3, 0.1)]).startswith("BETWEEN")      # one table far behind
+
+
+def test_the_rule_for_leaning_more():
+    assert R.go_on((-3, 1), (1.2, 0.2), [(1.2, 0.3)] * 3) == "YES"
+    assert R.go_on((-1.9, 1), (1.2, 0.2), [(1.2, 0.3)] * 3).startswith("NOT SURE")
+    assert R.go_on((2.1, 1), (1.2, 0.2), [(1.2, 0.3)] * 3).startswith("the owner's")
+    assert R.go_on((-3, 1), (0.4, 0.2), [(0.4, 0.3)] * 3).startswith("NO")      # not 2.5 errors
+    assert R.go_on((-3, 1), (1.2, 0.2), [(2.0, 0.3), (2.0, 0.3), (-0.7, 0.3)]).startswith("NO")      # behind at one table
+
+
+def rows(folder, ways, shift):
+    folder.mkdir()
+    for t in R.TABLES:
+        rng, lines = random.Random(t), []
+        for number in range(2):
+            rivers = []
+            for deal in range(0, 1000, 9):
+                base, beats = rng.gauss(0, 900), rng.gauss(300, 300)
+                rivers.append({"deal": deal, "values": [base + 100 * shift.get(w, (0, 0))[1] for w in ways], "attack": [[beats + 100 * shift.get(w, (0, 0))[0], 0, 0] for w in ways]})
+            lines.append(json.dumps({"number": number, "hands": 1000, "failed": 0, "seconds": 9, "rivers": rivers}))
+        (folder / f"{t}-0.jsonl").write_text("\n".join(lines) + "\n")
+    return str(folder)
+
+
+def test_more_is_held_against_both_forms_river_by_river(tmp_path, capsys):
+    # 112 rivers in 1,000 hands: a blind a river is 11.2 in 100 hands, and without noise the errors come from the hands that have no river
+    inside = rows(tmp_path / "inside", R.INSIDE, {"a": (0.2, 0.1), "g": (-1, 0.1)})
+    more = rows(tmp_path / "more", R.MORE, {"j": (-1, 0.1), "k": (-0.5, 0.3), "l": (1, 0.4)})
+    R.more(more, inside, False)
+    said = capsys.readouterr().out
+    part = {x[:4].strip(): x for x in said.split("lean ")[1:]}
+    assert part["0.65"].count("NO: it doesn't win more") == 2
+    assert part["0.75"].count(": YES") == 2 and "W less g: +2.2" in part["0.75"]
+    assert part["0.9:"].count("the owner's") == 2
+    R.more(more, inside, True)
+    assert "YES" not in (quiet := capsys.readouterr().out) and "+" not in quiet
+    with pytest.raises(AssertionError, match="today's thinking came out otherwise"):
+        R.more(rows(tmp_path / "other", R.MORE, {"today": (0, 0.5)}), inside, False)
+
+
+EVE = importlib.util.spec_from_file_location("evenings_read", HERE.parent / "evenings/read.py")
+E = importlib.util.module_from_spec(EVE)
+EVE.loader.exec_module(E)
+
+
+def evenings(ahead, noise=1.0, seed=1):
+    """An arm's figures: `ahead` of a shared run of luck at each of the four tables."""
+    luck, own = random.Random(7), random.Random(seed)
+    return {k: {e: (luck.gauss(0, 9) + ahead[i] + own.gauss(0, noise), 0, 0, 0) for e in range(1000, 1080)} for i, k in enumerate(E.panel.TABLES)}
+
+
+def test_the_rule_of_the_whole_evenings():
+    base = evenings([1.5] * 4, seed=2)
+    goes = lambda **arms: E.goes_on({"lean-half": base, **{a.replace("_", "-"): x for a, x in arms.items()}})[0]
+    level, more, less = evenings([1.5] * 4, seed=3), evenings([2.5] * 4, seed=4), evenings([0.5] * 4, seed=5)
+    assert goes(half_inside=level) == "half-inside"      # the brake inside need only not be behind
+    assert goes(half_inside=less) == "lean-half"
+    assert goes(most_inside=level) == "lean-half"      # more trust has to win more
+    assert goes(half_inside=level, most_inside=more) == "most-inside"
+    assert goes(most_inside=more, nearly_inside=evenings([2.5] * 4, seed=6)) == "most-inside"      # level with each other: the smaller share
+    assert goes(half_inside=level, half_all=evenings([1.5] * 4, seed=8)) == "half-all"      # level: the brake on the flop too
+    assert goes(half_inside=level, half_ends=evenings([1.5] * 4, seed=10)) == "half-inside"      # level: without the round's end
+    assert goes(half_inside=level, most_ends=more) == "most-ends"
+    assert goes(most_inside=evenings([4, 4, 4, -1], seed=9)) == "lean-half"      # behind at one table
+    assert goes(more_free=level, most_free=more) == "most-free"      # the same without any brake
+    assert goes(half_free=level, half_free_ends=evenings([1.5] * 4, seed=10)) == "half-free"
+    said = E.goes_on({"lean-half": base, "most-inside": more})[1]
+    assert any("MAY" in x for x in said) and said[-1] == "most-inside GOES ON"
+
+
+def evening_packs(folder, tables, arms, ahead, less="lean-half"):
+    """Packs as the kit writes them: each arm straight against tonight's form, `ahead[arm]` blinds a hand over it, a little more at every second evening."""
+    folder.mkdir()
+    (folder / "set.jsonl").write_text(json.dumps({"set": "inside", "evenings": 4, "made": "no", **({"less": less} if less else {})}) + "\n")
+    (folder / "arms.jsonl").write_text("".join(json.dumps({"arm": a, "how": "lean", "asks": "near=1"}) + "\n" for a in arms))
+    for t in tables:
+        own = t in E.panel.WEAK      # there our own hands alone are counted, and `all` reads 0
+        row = lambda a, n: {"odd": 0, "ways": [0, 15000 * (ahead[a] + 0.001 * (n % 2)) if own else 7, 0 if own else 15000 * (ahead[a] + 0.001 * (n % 2))], "streets": [0, 0, 0, 0]}
+        (folder / f"{t}-1000.jsonl").write_text("".join(json.dumps({"number": n, "hands": 150, "seconds": 9, "arms": [row(a, n) for a in arms]}) + "\n" for n in range(1000, 1004)))
+    return str(folder)
+
+
+def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, capsys):
+    strong = evening_packs(tmp_path / "strong", E.panel.TABLES, ["more-free", "most-free"], {"more-free": 0.01, "most-free": 0.02})
+    E.main([strong])
+    said = capsys.readouterr().out
+    assert "most-free less lean-half: +2.05 ± 0.01" in said and "most-free GOES ON" in said
+    E.main(["noise", strong])
+    assert "+" not in (quiet := capsys.readouterr().out) and "GOES ON" not in quiet and "± 0.03" in quiet
+    weak = evening_packs(tmp_path / "weak", E.panel.WEAK, ["more-free", "most-free"], {"more-free": -0.001, "most-free": -0.01})
+    E.main([weak])
+    said = capsys.readouterr().out
+    assert "more-free at the weak kinds: HARMLESS (-0.05 ± 0.02" in said and "most-free at the weak kinds: NOT SHOWN HARMLESS" in said
+    with pytest.raises(AssertionError, match="one set at a time"):
+        E.main([strong, weak])
+    with pytest.raises(AssertionError, match="weren't held against tonight's form"):
+        E.main([evening_packs(tmp_path / "other", E.panel.TABLES, ["most-free"], {"most-free": 0}, less=None)])
+
+
+TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
+T = importlib.util.module_from_spec(TURN)
+TURN.loader.exec_module(T)
+
+
+def test_the_rule_of_the_turn(tmp_path, capsys):
+    assert T.yes((0.3, 0.1), [(0.3, 0.17)] * 3) == "YES"
+    assert T.yes((0.3, 0.1), [(0.9, 0.17), (0.6, 0.17), (-0.6, 0.17)]) == "NO"      # behind at one table
+    assert T.yes((0.0, 0.07), [(0.0, 0.12)] * 3) == "NO"                            # too little to care
+    assert T.yes((0.1, 0.1), [(0.1, 0.17)] * 3) == "NOT SURE"
+    assert T.brake((0.0, 0.05), [(0.0, 0.09)] * 3) == "IT COSTS NOTHING"
+    assert T.brake((-0.5, 0.1), [(-0.5, 0.17)] * 3) == "IT COSTS"
+    assert T.brake((-0.2, 0.1), [(-0.2, 0.17)] * 3) == "NOT SURE"
+    # Rows as strong_map writes them: two hands of 100 with a turn decision, where the second move pays 2 blinds more; today never makes it, a half of the time, b always.
+    for t in T.TABLES:
+        rows = [{"hand": h, "street": 2, "b": [1, 0], "v": [0, 2], "c": [[0.5, 0.5], [0, 1], [0.5, 0.5], [0, 1], [0, 1], [0, 1]]} for h in (3, 7)] + [{"done": True, "hands": 100, "seconds": 1}]
+        (tmp_path / f"{t}-0.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    T.main(str(tmp_path), "1")
+    said = capsys.readouterr().out
+    assert "| a: half, today's brake | +2.00" in said and "| b: a, and he goes on from the end as our file does | +4.00" in said and "| the round's end: b less a | +2.00" in said
+    T.main(str(tmp_path), "1", "noise")
+    assert "+2.00" not in capsys.readouterr().out
+
+
+BEFORE = importlib.util.spec_from_file_location("before_read", HERE.parents[1] / "strong_map/before_read.py")
+B = importlib.util.module_from_spec(BEFORE)
+BEFORE.loader.exec_module(B)
+
+
+def test_the_rule_before_the_flop(tmp_path, capsys):
+    say = lambda every, raised, less: B.verdict({"all": every, "raised": raised, "all less raised": less})[0]
+    good, little, none, behind = [(1.0, 0.2)] * 3, [(0.6, 0.5)] * 3, [(0.0, 0.1)] * 3, [(2.0, 0.2), (2.0, 0.2), (-0.5, 0.2)]
+    assert say(good, good, none) == "raised GOES ON"
+    assert say([(2.0, 0.2)] * 3, good, good) == "all GOES ON"
+    assert say(behind, good, good) == "raised GOES ON"      # behind at one table
+    assert say(none, none, none) == "NOTHING GOES ON"
+    assert say(none, little, none).startswith("NOT SURE")
+    # One spot that comes in every second hand facing a raise, one in every fourth where nobody has raised; folding is the file's way, and a call or a limp is worth a blind more.
+    row = lambda raises, k, paid, **more: {"raises": raises, "k": k, "came": k, "behind": 100.0, "moves": ["f", "c", "r300", "r10000"], "x": 3, "bot": {"seen": [9.0, 0.1]},
+                                            "leads": [[[0, 0], [1.0, 0.1], [0.5, 0.1], [9.0, 0.1]]] * 5, "paid": [[0, 0], [paid, 0.01], [0.0, 0.01], [5.0, 0.01]], **more}
+    rows = [row(1, 500, 1.0), row(0, 250, -0.4), row(1, 9, 1.0, leads=[None] * 5), {"done": True, "hands": 1000}]
+    for t in B.TABLES:
+        (tmp_path / f"before-{t}.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    B.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| all | 75.0 | +40.00" in said and "| raised | 50.0 | +50.00" in said and "| all less raised |  | -10.00" in said      # all-ins are never picked
+    assert "| a raise | +50.00" in said and "| nothing | -10.00" in said and "raised GOES ON" in said
+    B.main(str(tmp_path), True)
+    said = capsys.readouterr().out
+    assert "+" not in said and "GOES ON" not in said
+
+
+FREE = importlib.util.spec_from_file_location("free_read", HERE.parent / "free_read.py")
+F = importlib.util.module_from_spec(FREE)
+FREE.loader.exec_module(F)
+UNDER = dict(zip(F.SHARES[1:], F.SHARES))
+
+
+def climb(won=1.0, enemy=-5.0, thinks=0.0, over=1.0, each=None, **at):
+    """A climb in which every step looks alike, except what `at` says of one of them."""
+    of = lambda what, s, x: at.get(f"{what}_{s[2:]}", x)
+    return F.climb({s: ((of("won", s, won), 0.2), each or [(1, 0.3)] * 3) for s in UNDER}, {s: (of("enemy", s, enemy), 0.5) for s in UNDER},
+                   {s: (of("thinks", s, thinks), 0.3) for s in UNDER if s in F.THINKER}, {s: (of("over", s, over), 0.3) for s in UNDER if s in F.THINKER})
+
+
+def test_trust_climbs_without_the_brake_until_a_step_fails():
+    assert climb()[0] == "0.85"
+    assert climb(won_65=0.4)[0] == "0.5"                                                    # 2 errors aren't 2.5
+    assert climb(enemy_85=-0.9) == ("0.75", ["0.5 to 0.65: YES", "0.65 to 0.75: YES", "0.75 to 0.85: NO, who knows everything may win more than today"])
+    assert climb(thinks_75=-0.7)[0] == "0.65" and climb(thinks_75=-0.5)[0] == "0.85"        # behind by 2 errors at the one who thinks, or not
+    assert climb(over_65=0.5)[0] == "0.5"                                                   # no more than today's thinking there
+    assert climb(each=[(1, 0.3), (1, 0.3), (-0.7, 0.3)])[0] == "0.5"                        # behind at one strong table
+
+
+def free_rows(folder, tables, ways, more, each=1000, attack=True):
+    """Like `rows`, in blocks as the machines write them: what way `w` wins and what the enemy wins are `more[w]` blinds a river over today's."""
+    folder.mkdir()
+    for t in tables:
+        lines = []
+        for number in range(F.HANDS[t] // each):
+            rivers = [{"deal": deal, "values": [7.0 * number + 100 * more.get(w, (0, 0))[1] for w in ways],
+                       "attack": [[100 * more.get(w, (0, 0))[0], 0, 0] for w in ways] if attack else []} for deal in range(3, each, 9)]
+            lines.append(json.dumps({"number": number, "hands": each, "failed": 0, "seconds": 9, "rivers": rivers}))
+        (folder / f"{t}-0.jsonl").write_text("\n".join(lines) + "\n")
+    return str(folder)
+
+
+def test_the_rows_without_the_brake_are_read_together(tmp_path, capsys):
+    brake = free_rows(tmp_path / "brake", R.TABLES, R.WAYS, {"a": (0, 0.1), "b": (-1, 0.1), "d": (-0.5, 0.3)})
+    strong = free_rows(tmp_path / "free", R.TABLES, F.FREE, {"0.65": (-0.8, 0.2), "0.85": (0.1, 0.4), "0.75 inside": (-0.4, 0.3)})
+    thinks = free_rows(tmp_path / "thinks", ["thinks"], F.THINKER, {"a": (0, 0.1), "0.5": (-1, 0.1), "0.65": (-1, 0.1), "0.75": (-1, 0.1)})
+    weak = free_rows(tmp_path / "weak", F.KINDS, F.WEAK, {"a": (0, 0.1), "0.5": (0, 0.1), "0.75": (0, 0.0), "0.75 inside": (0, 0.1)}, each=250, attack=False)
+    F.main(strong, brake, thinks, weak)
+    said = capsys.readouterr().out
+    assert "0.65 to 0.75: YES" in said and "0.75 to 0.85: NO, who knows everything may win more than today" in said and "0.75 WITHOUT THE BRAKE GOES ON" in said
+    assert "leaning beats a strong player who thinks" in said and "at 0.75: W +0.00 ± 0.00" in said and "no better" in said
+    assert "0.5 at the weak kinds without the council: HARMLESS" in said and "0.75 at the weak kinds without the council: NOT SHOWN HARMLESS" in said
+    F.main(strong, brake, thinks, weak, "noise")
+    assert "YES" not in (quiet := capsys.readouterr().out) and "+" not in quiet
+    # Today's thinking may differ a little between the two runs, and each way is held against that of its own run; not by much, and the plain file not at all.
+    for name, way, by, fine in [("a_little", 1, 0.001, True), ("much", 1, 0.005, False), ("the_file", 0, 0.0005, False)]:
+        moved = {w: (0, x + by) for w, x in (("a", 0.1), ("b", 0.1), ("d", 0.3))} if way == 1 else {}
+        other = free_rows(tmp_path / name, R.TABLES, R.WAYS, {**moved, R.WAYS[way]: (0, by)})
+        if fine:
+            F.main(strong, other, thinks, weak)
+            out = capsys.readouterr().out
+            assert "the two runs are 0.0111 ± " in out and "| 0.5 | +1.11 ± " in out
+        else:
+            with pytest.raises(AssertionError, match="held side by side" if way else "the plain file"):
+                F.main(strong, other, "-", "-")
+    with pytest.raises(AssertionError, match="40000 are asked for"):
+        F.main("-", "-", free_rows(tmp_path / "short", ["thinks"], F.THINKER, {}, each=40_000 // 7), "-")
+
+
+def test_the_attacker_is_asked_before_the_exam(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("attacker_read", HERE.with_name("attacker_read.py"))
+    a = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(a)
+    assert a.verdict(8.1, 1.5, 100_000).startswith("OUT: a hole") and a.verdict(7.9, 1.5, 100_000).startswith("OUT as it is") and a.verdict(2.5, 0.1, 100_000).startswith("OUT as it is")
+    assert a.hands_for(-3, 1.5, 100_000) == 100_000 and a.hands_for(1, 1.52, 100_000) == 130_000 and a.hands_for(2, 1.52, 100_000) == 220_000
+    e = 1.52 * (100_000 / 220_000) ** 0.5
+    assert 0.84 <= (a.LIMIT - a.AT * e - 2) / e < 0.9                                        # four times in five with a figure of 2
+
+    def rows(more, folder):                                                                 # more: what he wins more from each form in a session, by turns, bb/100
+        folder.mkdir()
+        (folder / "forms.txt").write_text("today " + " ".join(more) + "\n")
+        arm = lambda x: {"ways": [0, 0, 20 * x], "streets": [0, 0, 20 * x, 0], "chips": 0}    # noqa: E731
+        for first in (0, 250):
+            lines = [{"number": n, "hands": 20, "arms": [arm(7.0), *(arm(7.0 + m[n % len(m)]) for m in more.values())]} for n in range(first, first + 250)]
+            (folder / f"fcpa6-{first}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+        return str(folder)
+    both = rows({"0.5": [-3, 1], "0.75": [2, 4]}, tmp_path / "both")
+    got = a.main(both, 10_000)
+    said = capsys.readouterr().out
+    assert got["0.5"][0] == pytest.approx(-1) and got["0.5"][1] == pytest.approx(2 / 499 ** 0.5) and got["0.75"][0] == pytest.approx(3)
+    assert "0.5: -1.00 ± 0.09   (flop +0.00 ± 0.00, turn -1.00 ± 0.09, river +0.00 ± 0.00)   GOES ON, and the exam gives him 100,000 hands" in said and "+3.00 ± 0.04" in said and "OUT as it is" in said
+    a.main(both, noise=True)
+    assert "GOES" not in (quiet := capsys.readouterr().out) and "+" not in quiet and "-" not in quiet
+    with pytest.raises(AssertionError, match="100000 are asked for"):
+        a.main(both)

@@ -383,6 +383,10 @@ impl ActionModel for Reader {
             None => self.file.probs(before, action, hands, out),
         }
     }
+
+    fn keeps_up(&self, at: &PublicState<'_>) -> bool {
+        self.file.keeps_up(at)
+    }
 }
 
 /// The trainer's own foreign players (`patch_make --foreign-out`): what they learned before the flop, the file elsewhere.

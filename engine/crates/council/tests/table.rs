@@ -37,10 +37,11 @@ fn it_plays_sessions_that_repeat() {
 
 /// The trials of `docs/research/runs/council/room` can't be asked for by a name, so none of them can sit an exam. The usual
 /// trial is no trial. Since 25 December 2026 a name may ask for the average and for what it leaves out (`a_name_may_ask_for_them` in `allowed.rs`), and for
-/// an account that may go below 0 (`pays.rs`), and for models that fold to big bets (`shy.rs`), since 29 December for models fitted to the player (`pull=`, `copies.rs`), and for nothing else of a trial: the next council is made of those (`docs/research/runs/council/next_version/`).
+/// an account that may go below 0 (`pays.rs`), and for models that fold to big bets (`shy.rs`), since 29 December for models fitted to the player (`pull=`, `copies.rs`), since 31 December for how many deals it tries a move on and how many
+/// errors it takes off (`deals=`, `margin=`, `allowed.rs`), and for nothing else of a trial: the next council is made of those (`docs/research/runs/council/next_version/`).
 #[test]
 fn no_name_asks_for_a_trial() {
-    let trials = ["margin=0", "deals=4", "pool=on", "within=0.5", "between=0.5", "keep=0.1", "fitted=4", "voice=0.5", "see=truth", "see=maker"];
+    let trials = ["pool=on", "within=0.5", "between=0.5", "keep=0.1", "fitted=4", "voice=0.5", "see=truth", "see=maker"];
     for word in trials {
         for beside in ["", "&agree=off", "&agree=off&bluffs=agree"] {
             assert!(Named::parse(&format!("file?salt=1&home=seat{beside}&{word}")).is_err(), "{word}");

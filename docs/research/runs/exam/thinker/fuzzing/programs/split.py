@@ -16,7 +16,7 @@ for path in sorted(glob.glob(f"{sys.argv[1]}/whole-t-ours-*.jsonl")):
     for row in rows[1:]:
         if "detail" in row:
             numbers.append(row["number"])
-            for _, street, players, _, call, value, _, _ in row["detail"][0]:
+            for _, street, players, _, call, value, *_ in row["detail"][0]:
                 who = "two left" if players == 2 else "three or more left"
                 for key in ("all", who, f"{who}, {'nobody has bet' if call == 0 else 'facing a bet'}", f"{who}, {STREETS[street]}"):
                     sums[key][row["number"]] += value / rows[0]["hands"]

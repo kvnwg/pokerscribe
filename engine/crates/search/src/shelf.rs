@@ -51,8 +51,8 @@ pub struct Book {
 
 impl Book {
     /// The name of the searcher on it, for one who thinks over the shelf with `words`.
-    pub fn searcher(&self, words: &str) -> String {
-        format!("{}{}@{}", crate::over::PREFIX, self.thinks.as_deref().unwrap_or(words), self.name)
+    pub fn searcher(&self, words: &str) -> Result<String, String> {
+        searcher(self.thinks.as_deref().unwrap_or(words), &self.name)
     }
 }
 
@@ -115,6 +115,18 @@ pub fn under(name: &str) -> Option<(&str, &str)> {
     Some((words, base.strip_prefix(PREFIX)?))
 }
 
+/// The name of the searcher with these words on the book `book`.
+pub fn searcher(words: &str, book: &str) -> Result<String, String> {
+    // A second file knows one depth and one number of players, and the books of a shelf differ in just these.
+    if words.split('&').any(|x| x.starts_with("adviser")) {
+        return Err("adviser= is for one file: on a shelf every book would need a second one of its own".into());
+    }
+    if words.split('&').any(|x| x.starts_with("lean")) {
+        return Err("lean= is for one file: on a shelf every book would need files of its own to lean on".into());
+    }
+    Ok(format!("{}{words}@{book}", crate::over::PREFIX))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,16 +159,20 @@ mod tests {
         let book = |line: &str| {
             let (thinks, name) = own_words(line)?;
             parts(name)?;
-            Ok::<_, String>(Book { name: name.into(), thinks: thinks.map(str::to_string), table: Table { players: 2, blinds: 100 }, ante: 0 }.searcher("streets=turn+river"))
+            Book { name: name.into(), thinks: thinks.map(str::to_string), table: Table { players: 2, blinds: 100 }, ante: 0 }.searcher("streets=turn+river")
         };
         assert_eq!(book("patched:blueprint:a.bps|p").unwrap(), "over:streets=turn+river@patched:blueprint:a.bps|p");
         assert_eq!(book("over:streets=river&known=0.01@blueprint:a.bps?map=1").unwrap(), "over:streets=river&known=0.01@blueprint:a.bps?map=1");
         assert!(["over:streets=river", "over:streets=river@over:streets=river@blueprint:a.bps", "over:streets=river@shelf:a"].iter().all(|x| book(x).is_err()));
+        assert!(book("over:streets=river&lean=0.5@blueprint:a.bps").is_err(), "nor may a book's own words have what a shelf can't");
     }
 
     #[test]
     fn a_searcher_may_stand_on_a_shelf() {
         assert_eq!(under("over:streets=river&known=0.01@shelf:/a/b"), Some(("streets=river&known=0.01", "/a/b")));
+        assert_eq!(searcher("streets=river&known=0.01", "patched:blueprint:a.bps|p").unwrap(), "over:streets=river&known=0.01@patched:blueprint:a.bps|p");
+        assert!(searcher("streets=river&adviser=b.bps?tables=k", "blueprint:a.bps").is_err(), "a second file knows one depth");
+        assert!(searcher("streets=river&lean=0.5", "blueprint:a.bps").is_err(), "nor do files to lean on know more");
         assert!(["over:streets=river@blueprint:a.bps", "shelf:/a/b", "council:shelf:/a/b?salt=1"].iter().all(|x| under(x).is_none()));
     }
 }

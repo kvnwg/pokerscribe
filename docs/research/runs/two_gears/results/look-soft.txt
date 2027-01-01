@@ -1,0 +1,18 @@
+other: 120 sessions, 0.29 core seconds a hand
+  soft      +2.04 ± 0.94; 2.36 forks in 100 hands; odd 0; chips less forks -6.71 ± 12.00
+spec: 120 sessions, 0.26 core seconds a hand
+  soft      -4.82 ± 0.76; 1.88 forks in 100 hands; odd 0; chips less forks +18.51 ± 13.57
+formula: 24 sessions, 0.65 core seconds a hand
+  soft      -0.07 ± 0.09; 0.06 forks in 100 hands; odd 0; chips less forks +8.86 ± 27.00
+amateur: 24 sessions, 1.05 core seconds a hand
+  soft      +0.00 ± 0.00; 0.00 forks in 100 hands; odd 0; chips less forks +0.79 ± 24.07
+learned: 24 sessions, 0.84 core seconds a hand
+  soft      +0.02 ± 0.05; 0.11 forks in 100 hands; odd 0; chips less forks +7.74 ± 38.98
+strong, the tables alike, soft: -1.39 ± 0.60, -2.3 errors
+weak, the tables alike, soft: -0.02 ± 0.04, -0.5 errors
+
+other    2459776 questions to the thinking with one other in, the high gear answered 80.8%; 120 sessions
+spec     2014479 questions to the thinking with one other in, the high gear answered 75.1%; 120 sessions
+formula  102329 questions to the thinking with one other in, the high gear answered 4.0%; 24 sessions
+amateur  176560 questions to the thinking with one other in, the high gear answered 0.0%; 24 sessions
+learned  192185 questions to the thinking with one other in, the high gear answered 5.8%; 24 sessions

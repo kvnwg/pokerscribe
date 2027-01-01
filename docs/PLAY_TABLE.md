@@ -199,7 +199,7 @@ the project's storage. The newer `five`, our best bot's file since 27 December, 
   which isn't in this repository, and the three card files, which don't lie beside the bot's file there. So the copy from the Mac is simpler.
 - **Back to the small bot:** Settings, and empty the field with the file.
 
-**What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. Nobody has tried it on a Mac or a real PC:
+**What to expect,** measured on Linux with 4 cores and a lab file of the same tree, with fewer card groups. On a Mac only the engine's part has been timed (the line that says so), on a real PC nothing yet:
 
 | | |
 | --- | --- |
@@ -207,6 +207,7 @@ the project's storage. The newer `five`, our best bot's file since 27 December, 
 | Memory | about 1.1 GB. More is used only while it is free |
 | A bot without thinking takes | mostly a few thousandths of a second, half a second at the longest |
 | Our best bot takes | before the flop nothing you notice. On the flop mostly half a second, on the turn 0.7, on the river 0.1. One turn in 20 takes more than 2.6 seconds, and the longest of 948 moves after the flop took 4.4 (the real file, 400 hands with `tools/play/seconds_a_move.py`, 26 December 2026) |
+| The same at a table of weak players, where it plans its later moves too | on a Mac with 8 cores half of its moves took under a third of a second, 19 of 20 under 2 seconds, and the longest of 167 took 3.4. The table opened in about 20 seconds (the real file, 94 hands with `tools/play/seconds_a_move.py --against amateur`, 31 December 2026) |
 | Disk | 1.13 GB for the folder: the file and its card groups |
 
 ## What it can't do yet

@@ -479,6 +479,60 @@ fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
     }
 }
 
+/// `inside=`: the same rare moves are left out as without the word, but the solves of the streets it names knew of it, so what is left there isn't just the
+/// free solve's rest. On a street that it doesn't name everything stays as it was, to the last digit.
+#[test]
+fn the_brake_inside_the_solves_of_every_street() {
+    let bp = Arc::new(blueprint());
+    let play = |known: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000{known}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
+    };
+    let says = |who: &Over<TableBlueprint<Category>>, public: &PublicState<'_>, hole| {
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(who, public, hole, &mut out);
+        out
+    };
+    let (free, after) = (play(""), play("&known=0.19"));
+    let (all, late) = (play("&known=0.19&inside=flop+turn+river"), play("&known=0.19&inside=turn+river"));
+    for cards in [3, 4] {
+        let state = deal(cards);
+        let public = PublicState::new(&state);
+        let (mut left_out, mut moved, mut compared) = (0, 0, 0);
+        for c in (0..1326).step_by(11) {
+            let hole = combo_cards(c);
+            if state.board().iter().any(|b| hole.contains(b)) {
+                continue;
+            }
+            let (file, after, all, late) = (says_of(&*bp, &public, hole), says(&after, &public, hole), says(&all, &public, hole), says(&late, &public, hole));
+            if cards == 3 {
+                assert_eq!(late.as_slice(), after.as_slice(), "the flop isn't named");
+            }
+            if [&after, &all].iter().any(|x| x.as_slice() == file.as_slice()) {
+                continue;
+            }
+            compared += 1;
+            assert!((all.total() - 1.0).abs() < 1e-5);
+            for &(a, p) in says(&free, &public, hole).as_slice() {
+                if file.prob(a) < 0.19 {
+                    assert_eq!((after.prob(a), all.prob(a)), (0.0, 0.0), "{cards} cards, {a:?}");
+                    left_out += usize::from(p > 0.01);
+                }
+                moved += usize::from((all.prob(a) - after.prob(a)).abs() > 0.02);
+            }
+        }
+        println!("{cards} cards: {compared} hands compared, {left_out} rare moves left out, {moved} others moved");
+        assert!(compared > 40 && left_out > 20 && moved > 10, "{cards} cards: {compared}, {left_out}, {moved}");
+    }
+}
+
+fn says_of(who: &dyn lbr::Strategy, public: &PublicState<'_>, hole: [nlhe::Card; 2]) -> lbr::ActionProbs {
+    let mut out = lbr::ActionProbs::new();
+    who.action_probs(public, hole, &mut out);
+    out
+}
+
 /// Where the file can't follow the hand it only checks or calls, and `known=0.01` takes that for the only moves that aren't rare. The file knows 20 big blinds.
 ///
 /// - **The fault that was mended:** four have 60, a raise to 20 is the file's all-in, it is called, and the hand goes on. There the searcher plays what it has worked
@@ -536,6 +590,66 @@ fn where_the_file_is_lost_the_searchers_own_moves_stay() {
     let trained = |stacks: [u32; PLAYERS], small| bp.trained_for(&PublicState::new(&State::from_seed(&nlhe::Config::new(&stacks, small, 2 * small, 0, 0).unwrap(), 1)));
     assert!(trained([2_000; 4], 50) && trained([4_000; 4], 100) && !trained([2_000, 2_000, 500, 2_000], 50) && !trained([2_000; 4], 100));
     assert!(Named::parse("streets=river&known=0.01&unless=lost@x").is_err() && Named::parse("streets=flop+river&live=98/2/c40&unless=lost@x").is_err());
+}
+
+/// Nor is anything else asked of a file that is lost, once `unless=lost` says that its silence means nothing: a river's `step=` isn't taken from it, for a small step from calling with
+/// anything calls with nearly anything, and the second file (`adviser=`) isn't asked, for the play-outs would be of players who call everything. At other stacks than the file's own this holds
+/// without the word, as for `known=`.
+#[test]
+fn where_the_file_is_lost_no_step_is_taken_from_it_and_nobody_is_asked() {
+    use search::adviser::{Adviser, Them, Words};
+    let bp = Arc::new(blueprint());
+    let play = |words: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=30/100&known=0.01{words}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        let over = Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near);
+        over.staying_on_the_river(named.near_river)
+    };
+    let them = || Them { plays: bp.clone(), reads: Some(bp.clone()) };
+    let mut words = Words::parse("second?tables=cards").unwrap();
+    words.read("plays", "100").unwrap();
+    let adviser = || Arc::new(Adviser::new(words.clone(), them(), vec![them()], Arc::new(bp.game().menus().clone())));
+    let (rests, stepped, known, still) = (play("&unless=lost"), play("&unless=lost&step=4"), play(""), play("&step=4"));
+    let (asking, always) = (rests.advised_by(adviser()), known.advised_by(adviser()));
+    let (fold, call, check, to) = (Action::Fold, Action::Call, Action::Check, Action::RaiseTo);
+    let says = |who: &Over<TableBlueprint<Category>>, state: &State, hole| {
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(who, &PublicState::new(state), hole, &mut out);
+        out.as_slice().to_vec()
+    };
+    let asked = |who: &Over<TableBlueprint<Category>>| who.adviser().unwrap().counts().asked;
+    // As above; then nobody bets up to the river, where the first one checks or bets a part of what is left. And an ordinary pot, which the file knows.
+    for (stacks, before, bet, lost) in [(6_000, vec![to(300), fold, fold, to(2_000), call], 2_000, true), (2_000, vec![to(300), fold, fold, to(1_400), call], 300, true), (2_000, vec![to(300), fold, fold, call], 300, false)] {
+        let own = stacks == 2_000;
+        let mut start = State::from_seed(&nlhe::Config::new(&[stacks; PLAYERS], 50, 100, 0, 0).unwrap(), 11);
+        before.into_iter().for_each(|a| start.apply(a).unwrap());
+        let mut others = 0;
+        let was = [asked(&asking), asked(&always)];
+        for more in [vec![check], vec![check, check, check, check, check], vec![check, check, check, check, to(bet)]] {
+            let mut state = start.clone();
+            more.into_iter().for_each(|a| state.apply(a).unwrap());
+            assert_eq!(bp.decision_point(&PublicState::new(&state)).is_none(), lost, "{stacks}");
+            for c in (0..1326).step_by(29) {
+                let hole = combo_cards(c);
+                if state.board().iter().any(|b| hole.contains(b)) {
+                    continue;
+                }
+                let plain = says(&rests, &state, hole);
+                let (step, second) = (says(&stepped, &state, hole), says(&asking, &state, hole));
+                others += usize::from(says(&still, &state, hole) != plain);
+                says(&always, &state, hole);
+                match lost {
+                    true => assert_eq!((&step, &second), (&plain, &plain), "{stacks}"),
+                    false => assert_eq!(step, says(&still, &state, hole)),
+                }
+            }
+        }
+        let now = [asked(&asking) - was[0], asked(&always) - was[1]];
+        println!("{stacks}, lost {lost}: {others} hands otherwise with a step that doesn't rest, asked {now:?}");
+        // Without the word, at the file's own stacks, the step and the second file stay as they were, and that is another bot.
+        assert_eq!(others > 5, own, "{others}");
+        assert_eq!(now.map(|n| n > 20), [!lost, own], "{now:?}");
+    }
 }
 
 #[test]
