@@ -217,6 +217,17 @@ def test_the_rows_without_the_brake_are_read_together(tmp_path, capsys):
     assert "0.5 at the weak kinds without the council: HARMLESS" in said and "0.75 at the weak kinds without the council: NOT SHOWN HARMLESS" in said
     F.main(strong, brake, thinks, weak, "noise")
     assert "YES" not in (quiet := capsys.readouterr().out) and "+" not in quiet
+    # Today's thinking may differ a little between the two runs, and each way is held against that of its own run; not by much, and the plain file not at all.
+    for name, way, by, fine in [("a_little", 1, 0.001, True), ("much", 1, 0.005, False), ("the_file", 0, 0.0005, False)]:
+        moved = {w: (0, x + by) for w, x in (("a", 0.1), ("b", 0.1), ("d", 0.3))} if way == 1 else {}
+        other = free_rows(tmp_path / name, R.TABLES, R.WAYS, {**moved, R.WAYS[way]: (0, by)})
+        if fine:
+            F.main(strong, other, thinks, weak)
+            out = capsys.readouterr().out
+            assert "the two runs are 0.0111 ± " in out and "| 0.5 | +1.11 ± " in out
+        else:
+            with pytest.raises(AssertionError, match="held side by side" if way else "the plain file"):
+                F.main(strong, other, "-", "-")
     with pytest.raises(AssertionError, match="40000 are asked for"):
         F.main("-", "-", free_rows(tmp_path / "short", ["thinks"], F.THINKER, {}, each=40_000 // 7), "-")
 

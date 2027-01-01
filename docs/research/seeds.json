@@ -2085,6 +2085,14 @@
       "use": "fcpa6 alone among five of our bot that leans without the brake, asked before the next exam (1,323,521); practice 36 higher.",
       "registered_in": "docs/research/runs/lean_on_several/ATTACKER.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "flop-without-the-brake",
+      "milestone": "later",
+      "seeds": [1323561, 1323600],
+      "use": "The flop with our four helper files and no brake: outside bot 1,323,561, second 1,323,562, small 1,323,563; practice 36 higher.",
+      "registered_in": "docs/research/runs/lean_on_several/FLOP.md",
+      "date": "2027-01-01"
     }
   ]
 }

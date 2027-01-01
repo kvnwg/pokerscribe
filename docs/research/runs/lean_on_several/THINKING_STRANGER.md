@@ -1,5 +1,7 @@
 # Does leaning also beat a strong player who thinks?
 
+**Read once, 1 January 2027, 04:48 UTC ([FREE.md](FREE.md)): YES, but hardly.** Way a wins +0.26 ± 0.05 bb/100 more than today's thinking from the strong player who thinks, a sixth of its +1.67 ± 0.12 from those who play from a file. Without the brake it wins nothing more from him (-0.03 ± 0.09 at half the trust, -0.31 ± 0.12 at three quarters).
+
 **Changed on 1 January 2027 at 02:30 UTC, before any of its hands was played:** 40,000 hands instead of 20,000, and the ways are those of [FREE.md](FREE.md), part 2 (a as below; no brake at 0.5, 0.65 and 0.75) instead of g, h and i. The rule for way a is the one below. [`real_strong/LEANING.md`](../real_strong/LEANING.md) says why this table matters most: real strong players move more like somebody who thinks than like a book.
 
 **Plan, 1 January 2027, committed before the first counted hand** (test E5 of the review of 31 December, `../review_2026_12_31/REPORT.md`). $0, free machines. It adopts nothing.

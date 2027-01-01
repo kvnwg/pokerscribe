@@ -32,15 +32,20 @@ def strong(folder, brake, noise):
     for t in R.TABLES:
         (hands, failed, _, x), (also, _, _, y) = R.load(folder, t, FREE), R.load(brake, t)
         assert hands == also == HANDS[t] and x.keys() == y.keys(), (t, hands, also, "not the same rivers, or not all")
-        assert all(p["values"][1] == q["values"][1] for k in x for p, q in zip(x[k], y[k])), (t, "today's thinking came out otherwise")
+        assert all(p["values"][0] == q["values"][0] for k in x for p, q in zip(x[k], y[k])), (t, "the plain file came out otherwise")
         data[t] = hands, {k: list(zip(x[k], y[k])) for k in x}
         print(f"{t}: {hands} hands, {sum(map(len, x.values()))} rivers, {failed} not worked out")
     at = {**{w: (0, FREE.index(w)) for w in FREE[3:]}, **{w: (1, i) for w, i in BRAKE.items()}, "today": (0, 1)}
 
     def less(of, one, other):
+        """Every way less today's thinking of its own run: lines that no way of a run gets to in 0.2% of cases are played on by the file there, and which those are hangs on the ways beside."""
         (i, a), (j, b) = at[one], at[other]
-        each = [R.figure(hands, rivers, lambda r: of(a)(r[i]) - of(b)(r[j])) for hands, rivers in data.values()]
+        each = [R.figure(hands, rivers, lambda r: (of(a)(r[i]) - of(1)(r[i])) - (of(b)(r[j]) - of(1)(r[j]))) for hands, rivers in data.values()]
         return R.alike(each), each
+    for what, of in (("W", R.won), ("E", R.enemy)):
+        m, e = R.alike([R.figure(hands, rivers, lambda r: of(1)(r[0]) - of(1)(r[1])) for hands, rivers in data.values()])
+        print(f"today's thinking, {what}: the two runs are {abs(m):.4f} ± {e:.4f} apart")
+        assert abs(m) < 0.05, "the two runs can't be held side by side"
     print("\n| way | W less today | " + " | ".join(R.TABLES) + " | E less today |\n| --- |" + " ---: |" * 5)
     for w in ["a", *SHARES, "0.75 inside"]:
         W, each = less(R.won, w, "today")
