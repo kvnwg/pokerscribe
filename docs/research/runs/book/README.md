@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 12:55 UTC: p = 0.5 is BETWEEN ([below](#the-result-for-p--05)). p = 0.75 is trained, p = 0.25 is training; then both go to the same tables.**
+1 January 2027, $0. **Status, 14:20 UTC: p = 0.5 is BETWEEN ([below](#the-result-for-p--05)). p = 0.75 wins more, +1.70 ± 0.04, and at all four tables ([below](#the-other-two-p)); what somebody wins who knows it is being measured.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -87,6 +87,20 @@ Read once, 1 January 2027, 10:50 UTC, by [`read.py`](read.py). **BETWEEN, and bo
 So one asking seat is a ninth as harmful as five. But even one such player at the table wins more from it than it wins by asking (+2.67), if all he gains came out of our seat. How much of it does is measured next, with our own chair counted (`attack` now says that too).
 
 **What the figures don't say.** He learned only before the flop, so each figure is the least he can win.
+
+## The other two p
+
+Trained once each for an hour (seeds 983 and 984; 191 and 153 million rounds), then the same cards at the same tables. bb/100 more than our file:
+
+| Table | p = 0.25 | p = 0.5 (two trainings) | p = 0.75 | Asking, everywhere |
+| --- | --- | --- | --- | --- |
+| Outside bot | +1.19 ± 0.05 | +1.32, +1.35 ± 0.06 | +1.84 ± 0.07 | +2.64 ± 0.08 |
+| Stranger A | +1.19 ± 0.04 | +1.72, +1.67 ± 0.05 | +2.90 ± 0.06 | +4.43 ± 0.07 |
+| Stranger B | -0.24 ± 0.05 | -0.14, -0.09 ± 0.05 | +0.23 ± 0.06 | +0.97 ± 0.07 |
+| Coarse stranger | -0.31 ± 0.04 | -0.10, -0.01 ± 0.04 | +0.52 ± 0.06 | +1.35 ± 0.06 |
+| **W** | +0.83 ± 0.03 | +1.06, +1.07 ± 0.03 | **+1.70 ± 0.04** | +2.67 ± 0.05 |
+
+The more of the others are files and not tricksters, the more it wins, and only p = 0.75 wins from the weak ones too. It has 0.64 of the asking's W; the rule's two thirds were for p = 0.5 and aren't asked here, where the pick is the largest W whose X is at most half of the asking's.
 
 ## What this gives away (trade-offs)
 
