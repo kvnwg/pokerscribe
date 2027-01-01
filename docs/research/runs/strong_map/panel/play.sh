@@ -14,7 +14,7 @@
 # SET=inside: the evenings of ../../lean_on_several/evenings (its own arms.txt, seeds and rows; 80 evenings a table unless EVENINGS says otherwise). ARMS, TABLES, TURN, MADE as for the pick. Every arm there is held straight against its first one,
 # tonight's form, in one chair, both with the council of tonight's exam (MORE). TABLES=formula,amateur,learned: the exam's three weak kinds, evenings of 300 hands; only where they are named.
 # LESS_THAN=half-free: what the arms of SET=inside are held against in place of the first one; SEED_AT=1323051: that second set's own cards. Newer words in its arms.txt: `late:flop` leans on all three streets, `files` after them: he goes on from a round's end as the file does that he is;
-# `mean:flop:1:0.5 near elder`: on the flop the files' own move from a mean lead of an error and half a blind; `book lean75`: our play before the flop from that page of ../../book/REAL.md (BOOKS, ~/queue/book unless it is named).
+# `mean:flop:1:0.5 near elder`: on the flop the files' own move from a mean lead of an error and half a blind; `mean:flop+turn+river:1::0.01`: on all three streets, but only among the moves that the thinking itself makes at least once in 100; `book lean75`: our play before the flop from that page of ../../book/REAL.md (BOOKS, ~/queue/book unless it is named).
 # SET=try: a few evenings of all arms on practice seeds, never counted; read.py says the noise and the hours from them.
 # The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
 set -uo pipefail; ARMS=${ARMS:-} TABLES=${TABLES:-}
@@ -142,8 +142,8 @@ while read -r _ arm all; do
     case $form in
       book) at=${BOOKS:-$HOME/queue/book}/$who.book; [ -s "$at" ] || stop "the book $who isn't here"; words+="${words:+&}book=$at" shas+="${shas:++}$who=$(sha256sum "$at" | cut -d ' ' -f 1)" how+="${how:+, }the book $who";;
       sizes) words+="${words:+&}more-turn=$who&more-river=$who" how+="${how:+, }our own chair also bets $who of the pot on the turn and the river";;
-      mean:*) IFS=: read -r _ street lead blinds <<< "$form"; words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=mean&adviser-streets=$street&adviser-lead=$lead${blinds:+&adviser-blinds=$blinds}" shut+="&adviser-when=shut"
-        how+="${how:+, }the files' own move on the $street from a lead of $lead errors${blinds:+ and $blinds blinds}";;
+      mean:*) IFS=: read -r _ street lead blinds among <<< "$form"; words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=mean&adviser-streets=$street&adviser-lead=$lead${blinds:+&adviser-blinds=$blinds}${among:+&adviser-among=$among}" shut+="&adviser-when=shut"
+        how+="${how:+, }the files' own move on the $street from a lead of $lead errors${blinds:+ and $blinds blinds}${among:+, only among its own moves from $among on}";;
       lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$free$ends$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street//+/ and }${brake:+, ${brake%&}}${free/&/, }${ends/&/, }";;
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
     esac

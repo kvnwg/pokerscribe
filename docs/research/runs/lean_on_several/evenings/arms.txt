@@ -26,3 +26,5 @@ c  both-files       lean=0.5:late:flop:free:files near elder other coarse
 z  flop-move        lean=0.5:late:free near elder other coarse + mean:flop:1:0.5 near elder other coarse
 e  more-sizes       lean=0.5:late:free near elder other coarse + sizes b0.25+b0.33+b0.75
 a  book-75          lean=0.5:late:free near elder other coarse + book lean75
+# ../EQUALS.md: FLOP.md's form b on the flop, v on the turn and the river, and on all three streets the books choose among the moves that the thinking makes at least once in 100.
+d  equals           lean=0.5:late:flop:free:ends-flop near elder other coarse + mean:flop+turn+river:1::0.01 near elder other coarse

@@ -34,6 +34,7 @@ Seeds 1,323,161 (the outside bot), 162 (`second`), 163 (`small`), practice 36 ab
 - **c less b, d less b, d less c: YES** if over 0 by 2.5 errors at the three tables together and at none 2 errors behind. **NO** if one table is 2 errors behind, or if the figure plus 2 errors is under 0.15 (too little to care). Between: not sure; then 36,000 fresh hands a table more, read together with these at 2.7 errors.
 - **b less a** asks whether it is free of charge on the turn to have no brake: **yes** if the figure less 2 errors is over -0.2 and no table is clearly 0.2 behind; **it costs** if the figure plus 2 errors is under -0.2 or a table is clearly that far behind.
 - **Into the whole evenings on the turn** goes b, unless c or d says yes against it; of two that do, the one that wins more.
+- **Added at 07:46 UTC, before any of these rows was read: the books choose among our moves** ([EQUALS.md](EQUALS.md)). Of the moves that b makes at least once in 100 with the hand, never all in, the one with the largest mean lead of the five files, if it is ahead of b's own mix by more than an error; that, less b: yes, no and not sure as in the first line. From 3 and from 10 in 100 on: looks. It needs nothing that isn't in the rows already.
 - The whole evenings decide, not this page. A yes only says which words sit there.
 
 **What I expect (the manager):** b less a about 0, c less b about +0.1, d less b about +0.3; the files' own move with a lead of half a blind about +1.

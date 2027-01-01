@@ -2117,6 +2117,14 @@
       "use": "A crowd remembered from earlier evenings, tested in whole evenings (docs/research/runs/council/crowd/README.md), $0. Cards: 1,323,401 to 405 the counted evenings (formula, amateur, learned, folk, gut), 1,323,421 to 425 the evenings that teach the tables, 1,323,431 to 435 practice, never counted. People: counted judging people 1,316,746 (folk's open 1,317,854), teachers tuning people 1,316,697 (folk 1,317,856, gut 1,316,697), practice tuning people 1,316,698 (folk 1,317,858). 1,316,747 to 755 are held for a repeat. Nobody opens a book on judging people.",
       "registered_in": "docs/research/runs/council/crowd/README.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "equals",
+      "milestone": "later",
+      "seeds": [1323641, 1323680],
+      "use": "The books choose among our own moves (docs/research/runs/lean_on_several/EQUALS.md), $0. Cards: 1,323,641 to 644 whole evenings at the four strong tables (bot, second, small, think), 1,323,645 to 647 the weak kinds with the council (people 1,316,691, as in inside-evenings). The rest is held for a repeat and for practice.",
+      "registered_in": "docs/research/runs/lean_on_several/EQUALS.md",
+      "date": "2027-01-01"
     }
   ]
 }

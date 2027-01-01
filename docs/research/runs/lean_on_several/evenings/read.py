@@ -60,17 +60,18 @@ def harmless(rows):
 
 
 def adds_up(rows, evenings):
-    """The second set: what is said about each arm that holds several pieces, over the form without them."""
+    """The second set: what is said about each arm that holds several pieces, over the form without them. `equals` has its own rule (../EQUALS.md): it is one piece, and has to bring something."""
     first = evenings <= 80
     for arm, tables in rows.items():
         each = {k: panel.mean([x[0] for x in t.values()]) for k, t in tables.items()}
         D, behind = panel.together(list(each.values())), [k for k, (m, e) in each.items() if m < -2 * e]
+        least, yes, no = (0.5, "GOES INTO THE NEXT BOT", "DEAD") if arm == "equals" else (0, "GOES INTO THE NEXT EXAM", "THE PIECES DON'T ADD UP")
         if behind:
-            word = ("80 evenings more there: " if first else "THE PIECES DON'T ADD UP: ") + "2 errors behind at " + ", ".join(behind)
+            word = ("80 evenings more there: " if first else f"{no}: ") + "2 errors behind at " + ", ".join(behind)
         elif D[0] >= (2.5 if first else 2.7) * D[1]:
-            word = "GOES INTO THE NEXT EXAM"
+            word = yes
         else:
-            word = "THE PIECES DON'T ADD UP" if D[0] + 2 * D[1] < 0 or not first else "NOT CLEAR: 80 evenings more at all four"
+            word = no if D[0] + 2 * D[1] < least or not first else "NOT CLEAR: 80 evenings more at all four"
         yield f"{arm} less {SECOND}: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + f"): {word}"
 
 

@@ -42,6 +42,19 @@ def outright(x, least, who):
     return best if best is not None and lead[best] >= least and lead[best] > sqrt(sum(f[best][1] ** 2 for f in files)) / len(files) else None
 
 
+def equal(x, mix, chance):
+    """EQUALS.md: of the moves that `mix` makes at least so often, never all in, the one that the files put ahead by the most on average, if it is ahead of the mix by more than an error. Then the
+    mix is that move alone. The rows hold the leads over today's mix, so the error over another one is laid out from the move's own."""
+    files = x["leads"]
+    if None in files:
+        return mix
+    lead = [sum(f[m][0] for f in files) / len(files) for m in range(len(mix))]
+    best = max((m for m in range(len(mix)) if mix[m] >= chance and not all_in(x, m)), key=lead.__getitem__, default=None)
+    if best is None or lead[best] - sum(p * v for p, v in zip(mix, lead)) <= (1 - mix[best]) * sqrt(sum(f[best][1] ** 2 for f in files)) / len(files):
+        return mix
+    return [float(m == best) for m in range(len(mix))]
+
+
 def table(folder, name, blocks, files=None):
     """By hand with a flop decision: what each form pays, less today's; and how often the files' own move is another one."""
     hands, asked, won, other = 0, 0, {}, {}

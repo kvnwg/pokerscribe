@@ -1517,6 +1517,17 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "choosing-among-equals",
+   "worth": "big",
+   "what": "Where our bot's own thinking makes two or more moves with a hand, our five books choose which: on the flop, the turn and the river, and before the flop in a list",
+   "figure": "found in rows that were read before, so no result: +2.5 before the flop, +2.5 on the flop, +2.1 on the river, on top of half the trust, one move at a time; by theory next to nothing is lost against somebody who plays better than the books think",
+   "where": "docs/research/runs/lean_on_several/EQUALS.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the queue (whole evenings, the arm equals); the manager reads them once",
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "all-pieces-in-whole-evenings",
    "worth": "big",
    "what": "Every new piece that passes its own test (the flop, the turn to its end, the list before the flop) in one bot, in whole evenings against the same bot without them: do they add up?",

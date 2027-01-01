@@ -2,6 +2,7 @@
 # A book before the flop with the REAL files (../../book/REAL.md), in a tree whose engine has the example `book`:
 #   @book try                          how fast and how big is it? Practice seeds, nothing counts
 #   @book asked MINUTES SEED           the three pages that ask: asked, raised, quarter
+#   @book equal                        three pages more from the same sums: equal1, equal3 and equal10 ask only about the moves that the file itself makes at least 1, 3 and 10 times in 100 with the hand
 #   @book lean NAME P SEED MINUTES [WORDS]   a page that leans with chance P (WORDS: the program's own, such as --trust 10000), kept every hour; what each of them wins among the five files themselves (a look)
 #   @book attack NAME...               X: what somebody who learns to beat five of ours wins from the plain file and from each of these pages
 #   @book tables NAME...               W: whole hands at the three strangers' tables, the plain file and these pages on the same cards
@@ -53,6 +54,7 @@ case $WHAT in
     does ask ask --seed "${3:?a seed}" --minutes "${2:?minutes}" --leads "$K/asked.leads" --out "$K/asked.book" --raised "$K/raised.book" || exit 1
     MATES='' does quarter join --leads "$K/asked.leads" --lead 0.25 --raised "$K/quarter.book" || exit 1
     plays asked raised quarter > /dev/null;;
+  equal) for p in 1 3 10; do MATES='' does equal$p join --leads "$K/asked.leads" --among "$(printf '0.%02d' $p)" --out "$K/equal$p.book" || exit 1; done; plays equal1 equal3 equal10 > /dev/null;;
   lean)
     NAME=${2:?a name} P=${3:?a chance} SEED=${4:?a seed} MINUTES=${5:?minutes}
     if [ ! -e "$K/$NAME.made" ]; then

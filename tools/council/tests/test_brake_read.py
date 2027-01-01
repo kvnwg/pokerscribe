@@ -148,6 +148,9 @@ def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
     assert word([2, 2, 2, -1]) == "80 evenings more there: 2 errors behind at think"
     assert word([0.25] * 4, n=160) == "THE PIECES DON'T ADD UP" and word([1.0] * 4, n=160) == "GOES INTO THE NEXT EXAM"
     assert word([2, 2, 2, -1], n=160) == "THE PIECES DON'T ADD UP: 2 errors behind at think"
+    # The books choosing among the thinking's moves are one piece, and have to bring half a blind (EQUALS.md).
+    for ahead, says in ((1.0, "GOES INTO THE NEXT BOT"), (0.3, "NOT CLEAR: 80 evenings more at all four"), (0.1, "DEAD")):
+        assert next(E.adds_up({"equals": own_luck([ahead] * 4, 3.0, 3, 80)}, 80)).split("): ")[1] == says
 
 
 TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
@@ -174,6 +177,9 @@ def test_the_rule_of_the_turn(tmp_path, capsys):
     assert "| a: half, today's brake | +2.00" in said and "| d: b, and he goes on from the end as the five files do | +4.00" in said and "| the round's end, the dear form: d less b | +2.00" in said
     assert "| files 0.5: the files' own move, lead at least 0.5 (a look) | +4.00" in said and "| files 1: the files' own move, lead at least 1 (a look) | +0.00" in said
     assert "Into the whole evenings on the turn: " in said
+    # Half of the time b makes the better move already, so the books choosing among its moves win the other half; d and e make it alone, and there is nothing left to choose.
+    assert "| equal 0.01: the books choose among b's moves from 1% on | +4.00" in said and "(EQUALS.md): equal 0.01 less b | +2.00" in said
+    assert T.equal({"leads": leads, "moves": ["x", "r300"], "behind": 90}, [0.995, 0.005], 0.01) == [0.995, 0.005] and T.equal({"leads": leads, "moves": ["x", "r300"], "behind": 3}, [0.5, 0.5], 0.01) == [0.5, 0.5]
     T.main(str(tmp_path), "1", "noise")
     assert "+" not in (said := capsys.readouterr().out) and "evenings" not in said
 
@@ -356,9 +362,9 @@ def test_the_rule_of_the_book(tmp_path, capsys):
     assert PAGES.can((0.9, 0.1), [(0.9, 0.2)] * 3, (0.0, 0.3)) == PAGES.can((1.2, 0.5), [(1.2, 0.9)] * 3, (0.0, 0.3)) == "NO: W"
     assert PAGES.pick({"lean90": (2.0, 0.1, 1.5), "lean75": (1.95, 0.1, 0.9), "lean50": (1.5, 0.1, 0.1)}) == "lean75"      # within one error the smaller price
     # Rows as `book` writes them, sums over a thousand hands in big blinds: every page wins a given figure more than the file, and he wins a given figure more from it.
-    wins = {"asked": 30, "raised": 25, "quarter": 20, "lean90": 22, "lean75": 21, "lean50": 15, "lean75b": 1}
-    price = {"asked": 60, "raised": 50, "quarter": 30, "lean90": 15, "lean75": 8, "lean50": 2, "lean75b": 8}
-    machines = [["asked", "raised", "quarter"], ["lean90"], ["lean75"], ["lean50"], ["lean75b"]]
+    wins = {"asked": 30, "raised": 25, "quarter": 20, "equal1": 24, "equal3": 23, "equal10": 18, "lean90": 22, "lean75": 21, "lean50": 15, "lean75b": 1}
+    price = {"asked": 60, "raised": 50, "quarter": 30, "equal1": 30, "equal3": 25, "equal10": 12, "lean90": 15, "lean75": 8, "lean50": 2, "lean75b": 8}
+    machines = [["asked", "raised", "quarter", "equal1", "equal3", "equal10"], ["lean90"], ["lean75"], ["lean50"], ["lean75b"]]
     for made in machines:
         job = tmp_path / f"book-{made[0]}"
         job.mkdir()
@@ -366,11 +372,12 @@ def test_the_rule_of_the_book(tmp_path, capsys):
         for t in PAGES.TABLES:
             rows = [{"others": t, "block": b, "won": {"file": swing(b), **{f"/home/x/queue/book/{p}.book": swing(b) + wins[p] + b % 3 for p in made}}} for b in range(12)]
             (job / f"table-{t}-rows.jsonl").write_text("\n".join(json.dumps(r) for r in reversed(rows)))
-        rows = [{"from": p, "alone": False, "block": b, "won": {"the file": 0.0, "he": swing(b) + price.get(p, 0) + (b % 3 if p != "file" else 0)}} for p in ("file", *made) for b in range(12)]
+        rows = [{"from": p, "alone": False, "block": b, "won": {"the file": 0.0, "he": swing(b) + price.get(p, 0) + (b % 3 if p != "file" else 0)}} for p in ("file", *(p for p in made if p not in PAGES.TRIED)) for b in range(12)]
         (job / "attack-rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     PAGES.main(str(tmp_path))
     said = capsys.readouterr().out
-    assert "| lean75 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.01 | +0.90 ± 0.02 | CAN GO ON |" in said and "| asked | +3.10 ± 0.02" in said and said.count("NO: X") == 3
+    assert "| lean75 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.01 | +0.90 ± 0.02 | CAN GO ON |" in said and "| asked | +3.10 ± 0.02" in said and said.count("NO: X") == 5
+    assert said.count("not asked, +41.4 ± 1.4 in the try") == 2 and "| equal10 | +1.90 ± 0.02 | +1.90 ± 0.02 | +1.90 ± 0.02 | +1.90 ± 0.01 | +1.30 ± 0.02 | CAN GO ON |" in said
     assert "GOES ON: lean90" in said and "lean75 trained once more: W -2.00 ± 0.02, MORE THAN 3 ERRORS LOWER" in said
     PAGES.main(str(tmp_path), "noise")
     quiet = capsys.readouterr().out
