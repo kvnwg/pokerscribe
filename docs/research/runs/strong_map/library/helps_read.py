@@ -1,13 +1,15 @@
-"""Reads the rows of HELPS.md by its rule: helps_read.py FOLDER river|before [BLOCKS] [noise]. `noise`: only the errors, never a mean, so that the number of hands can be set beforehand.
+"""Reads the rows of HELPS.md by its rule: helps_read.py FOLDER river|enemy|before [noise]. `noise`: only the errors, never a mean, so that the number of hands can be set beforehand.
 
-The river's rows: `b` is today's mix of moves, `c` the forms' mixes in the order of RIVER, `v` what each move pays in big blinds. Before the flop: `leads` by helper, in the order of FILES, how far every
+The river's rows are those of `truth`: `values` is what each way wins on a river, in chips, in the order of WAYS; `attack` what the enemy who knows everything wins from it. Before the flop: `leads` by helper, in the order of FILES, how far every
 move is ahead of the file's mix and the error of that; `paid` the same by those who really sit there, on other draws."""
+import glob
 import json
 import sys
 from math import sqrt
 
 TABLES = ("small", "second", "big-tree")
-RIVER = ("a", "b", "c", "d")
+WAYS = ("plain file", "today", "today, told", "a", "b", "c", "d")      # the first three are the program's own
+RIVER = WAYS[3:]
 FILES = ("near", "elder", "other", "coarse", "pot", "drip", "hammer", "quick", "careful", "caller", "five")
 ASKS = {"a": ("near", "elder", "other", "coarse", "five"), "b": FILES, "c": ("pot", "drip", "hammer", "quick", "careful", "caller", "five")}      # d: the two files named with TWO=
 LOOKS = ("c", "d")
@@ -25,17 +27,23 @@ def over_hands(won, hands):
     return 100 * m, 100 * sqrt(max(0.0, sum(x * x for x in won.values()) - hands * m * m)) / hands
 
 
-def river(folder, table, blocks):
-    """{form: {hand: gain over today's thinking}}, hands."""
-    won, hands = {f: {} for f in RIVER}, 0
-    for k in range(blocks):
-        rows, end = rows_of(f"{folder}/{table}-{k}.jsonl")
-        hands += end["hands"]
-        for x in rows:
-            assert x["street"] == 3 and None not in x["v"] and len(x["c"]) == len(RIVER), "rows of another kind"
-            now = sum(p * v for p, v in zip(x["b"], x["v"])) / sum(x["b"])
-            for f, mix in zip(RIVER, x["c"]):
-                won[f][k, x["hand"]] = won[f].get((k, x["hand"]), 0.0) + sum(p * v for p, v in zip(mix, x["v"])) / sum(mix) - now
+def river(folder, table, enemy=False):
+    """{form: {hand: what it wins, in blinds, less today's thinking}}, hands. `enemy`: what he wins from it."""
+    won, hands, seen = {f: {} for f in RIVER}, 0, set()
+    for path in sorted(glob.glob(f"{folder}/{table}-[0-9]*.jsonl")):
+        for r in map(json.loads, open(path)):
+            assert r["number"] not in seen, (path, r["number"], "twice")
+            seen.add(r["number"])
+            hands += r["hands"]
+            if r["failed"]:
+                print(f"{path}: {r['failed']} rivers of table number {r['number']} couldn't be worked out and count as 0")
+            for x in r["rivers"]:
+                its = [y[0] for y in x["attack"]] if enemy else x["values"]
+                assert len(its) == len(WAYS), "rows of another kind"
+                for f in RIVER:
+                    k = r["number"], x["deal"]
+                    won[f][k] = won[f].get(k, 0.0) + (its[WAYS.index(f)] - its[1]) / 100
+    assert seen and seen == set(range(len(seen))), (table, "a hole in the table numbers")
     return won, hands
 
 
@@ -92,16 +100,16 @@ def show(title, each, noise):
     print(f"| {title} | " + " | ".join(cell(x) for x in each) + f" | {cell(together(each))} |")
 
 
-def main(folder, part, blocks=4, noise=False, tables=TABLES, two=()):
+def main(folder, part, noise=False, tables=TABLES, two=()):
     print("| | " + " | ".join(tables) + " | alike |\n| --- |" + " ---: |" * (len(tables) + 1))
     less, files = {}, {"b": 11, "c": 7, "d": 3}
-    if part == "river":
-        data = {t: river(folder, t, blocks) for t in tables}
+    if part in ("river", "enemy"):
+        data = {t: river(folder, t, part == "enemy") for t in tables}
         for f in RIVER:
             show(f"{f}, over today's thinking", [over_hands(won[f], hands) for won, hands in data.values()], noise)
         for f in RIVER[1:]:
             less[f] = [over_hands({h: won[f][h] - won["a"][h] for h in won["a"]}, hands) for won, hands in data.values()]
-        size = ", ".join(f"{t} {hands:,} ({len(won['a']):,} with a decision)" for t, (won, hands) in data.items())
+        size = ", ".join(f"{t} {hands:,} ({len(won['a']):,} that came to a river of two)" for t, (won, hands) in data.items())
         rule = RIVER[1:]
     else:
         ask = {**ASKS, **({"d": ("five", *two)} if two else {})}
@@ -122,7 +130,7 @@ def main(folder, part, blocks=4, noise=False, tables=TABLES, two=()):
     for f in less:
         show(f"**{f} less a**" + ("" if f in rule else " (a look)"), less[f], noise)
     print(f"\nHands: {size}")
-    if not noise:
+    if not noise and part != "enemy":
         said = {f: says(less[f]) for f in rule}
         on = choose(said, {f: together(less[f]) for f in rule}, files)
         answer = f"{on} GOES ON" if on else "BETWEEN: once more as many for " + max((f for f in rule if said[f] == "BETWEEN"), key=lambda f: together(less[f])[0] / together(less[f])[1]) if "BETWEEN" in said.values() else "NO: the four stay"
@@ -132,4 +140,4 @@ def main(folder, part, blocks=4, noise=False, tables=TABLES, two=()):
 if __name__ == "__main__":
     import os
     rest = sys.argv[3:]
-    main(sys.argv[1], sys.argv[2], next((int(x) for x in rest if x.isdigit()), 4), "noise" in rest, tuple(os.environ.get("TABLES", " ".join(TABLES)).split()), tuple(os.environ.get("TWO", "").split()))
+    main(sys.argv[1], sys.argv[2], "noise" in rest, tuple(os.environ.get("TABLES", " ".join(TABLES)).split()), tuple(os.environ.get("TWO", "").split()))

@@ -1,6 +1,7 @@
 #!/bin/bash
-# The rows of HELPS.md: helps.sh STRONG_MAP OUT river [SIZE BLOCKS SEED-SHIFT] | helps.sh STRONG_MAP OUT before [HANDS OFTEN DRAWS SEED-SHIFT]. TABLES="small": only these. TWO="drip hammer": form d's two files.
-# whom.sh and before.sh of this folder's parent (claude/gifted-hypatia-gvgjrh, f0763a460), with other files asked, other forms and other seeds. The files in the usual places (~/bots/NAME/small.bps, ~/abstraction/GROUPS). What is there isn't played again.
+# The rows of HELPS.md: helps.sh TRUTH OUT river [HANDS FIRST SEED-SHIFT] | helps.sh STRONG_MAP OUT before [HANDS OFTEN DRAWS SEED-SHIFT]. TABLES="small": only these. WHAT=attack: also what the enemy who knows everything wins.
+# The river as ../../lean_on_several/brake.sh plays it, before the flop as ../before.sh (both on claude/gifted-hypatia-gvgjrh, f0763a460), with other files asked, other forms and other seeds. The files in the usual places
+# (~/bots/NAME/small.bps, ~/abstraction/GROUPS). One program needs 13 GB with all eleven files. A block that is there isn't played again.
 set -eu
 M=$1 O=$2 PART=$3; shift 3; A=$HOME/abstraction B=$HOME/bots; mkdir -p "$O"
 T="read=never-all-in+near-all-in+tiny-first&map=1" S="read=never-all-in+near-all-in&map=1"
@@ -16,13 +17,12 @@ sits() {
 }
 TABLES=${TABLES:-second big-tree small}
 case $PART in
-  river) SIZE=${1:-40000} BLOCKS=${2:-"0 1 2 3"} SHIFT=${3:-0} D=; for n in ${TWO:?the two files of form d}; do D="$D lib-$n:lib-$n"; done
+  river) HANDS=${1:-20000} FIRST=${2:-0} SHIFT=${3:-0}
     THINKS="streets=river&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"
-    lean() { local on= x; for x in "$@"; do on="$on&lean-on=$B/${x%:*}/small.bps?tables=$A/${x#*:}"; done; echo "over:$THINKS&lean=0.75&lean-known=0$on&lean-streets=river@$FIVE"; }
-    FORMS="$(lean $FOUR);$(lean $FOUR $SIX);$(lean $SIX);$(lean $D)"      # a, b, c, d
-    for k in $BLOCKS; do for table in $TABLES; do sits $table; f=$O/$table-$k; [ ! -s "$f.jsonl" ] || continue; at=$(date +%s)
-      "$M" --file "$FIVE" --others "$others" --helpers "" --part two --from 3 --first $((k * SIZE)) --hands "$SIZE" --draws 1000 --seed $((1323240 + n + SHIFT)) --leads yes --threads "${THREADS:-4}" \
-        --bot "over:$THINKS@$FIVE" --also "$FORMS" > "$f.part" 2> "$f.txt" < /dev/null && mv "$f.part" "$f.jsonl" && say "$table block $k: $(($(date +%s) - at)) s" || say "$table block $k DIED"
+    lean() { local on= x; for x in "$@"; do on="$on&lean-on=$B/${x%:*}/small.bps?tables=$A/${x#*:}"; done; echo "over:$THINKS&lean=0.75&lean-known=0$on@$FIVE"; }
+    for ((h = FIRST; h < FIRST + HANDS; h += ${BLOCK:-20000})); do for table in $TABLES; do sits $table; f=$O/$table-$h; [ ! -s "$f.jsonl" ] || continue; at=$(date +%s)
+      "$M" ${WHAT:-} "over:$THINKS@$FIVE" "strong:$others" $((1323240 + n + SHIFT)) $((h / ${EACH:-1000})) $((${BLOCK:-20000} / ${EACH:-1000})) "${EACH:-1000}" "${THREADS:-4}" \
+        also "$(lean $FOUR)" "$(lean $FOUR $SIX)" "$(lean $SIX)" "$(lean lib-drip:lib-drip lib-hammer:lib-hammer)" > "$f.part" 2> "$f.txt" < /dev/null && mv "$f.part" "$f.jsonl" && say "$table from $h: $(($(date +%s) - at)) s" || say "$table from $h DIED"      # a, b, c, d
     done; done;;
   before) HANDS=${1:-2000000} OFTEN=${2:-200} DRAWS=${3:-4000} SHIFT=${4:-0} ASKED=
     for x in $FOUR $SIX; do ASKED="${ASKED}blueprint:$B/${x%:*}/small.bps?tables=$A/${x#*:}&$T;"; done
