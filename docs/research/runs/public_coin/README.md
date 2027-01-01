@@ -1,6 +1,6 @@
 # The public coin and the fifth raise
 
-1 January 2027, $0. **Status, 00:39 UTC: the plan is written. Nothing is played yet that counts.**
+1 January 2027, $0. **Status, 02:17 UTC: the plan stands, and the kit is closed for the queue of the free machines. Nothing is played yet that counts.**
 
 **Like you're five.** Our bot has learned a few sizes of raise by heart. When somebody raises by a size in between, it tosses a coin: "I'll treat it as the smaller one" or "as the bigger one". But the coin is in our public code, so anybody can work out beforehand how it falls. He then raises just so much that our bot thinks it was a big raise, and it gives up too often. That is the first hole. The second: when a hand has been raised four times, our bot knows only one fifth raise, "everything". So it is scared of a tiny fifth raise as if it were everything. We know that both work against our plain file. Here we ask what they win from our whole bot, which thinks after the flop.
 

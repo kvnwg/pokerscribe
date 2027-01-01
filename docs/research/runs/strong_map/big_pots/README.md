@@ -1,6 +1,6 @@
 # Big pots: ask our other files when three or more are in
 
-31 December 2026, $0. **Status, 01:56 UTC, 1 January 2027: the plan stands, and the kit is closed for the queue of the free machines. Nothing is played yet that counts.**
+31 December 2026, $0. **Status, 02:17 UTC, 1 January 2027: the plan stands, and the kit is closed for the queue of the free machines. Nothing is played yet that counts.**
 
 **Like you're five.** When only one other player is left in a hand, our bot stops and thinks. When two or more others are left, it doesn't: that is too much to think about, so it plays what it once learned by heart. In our small lab we tried something cheap there: our bot asks four friends, other files of ours, "What would you do, and how good is it?" In the lab that won. Now we want to know if it also wins with the real, big files.
 
@@ -85,7 +85,7 @@ By hand the same with blanks for `~~` and `MACHINE=3/17 COMMIT=<COMMIT> BRANCH=<
 - **The ruler leaves early:** a hand is left as soon as only two are in and both bots have played it alike, because nothing can differ any more (`--from-three yes`). In its test the figures are the same to the last digit as without it (`hands_in_which_two_cannot_differ_are_left`). With a council there is one small thing: in the hands that are left it plays on without thinking, so its notes on the others come partly from hands played so. The exams' ruler has done the same in small pots all along.
 - **The seventeen shares** were run with a stand-in that plays nothing and only writes down how it is called, each started and asked as the queue does it: together they ask for all 120 evenings at each table, none twice, the rows arrive on seventeen branches of a copy of the repository, and the reader takes them as one whole set. (With nine shares, before, it was seen that it shows no figure as long as one is missing.)
 - **The kit with lab files** played 32 practice evenings with a stop and going on. What it hasn't seen are the real files: this container has none of them.
-- All 726 tests of the searcher, the exam, the arena and play pass.
+- All 1,100 tests of the strategy files, the searcher, the exam, the arena, play and the council pass (02:15 UTC, 1 January; 42 more are the nightly ones).
 
 ## Trade-offs
 
