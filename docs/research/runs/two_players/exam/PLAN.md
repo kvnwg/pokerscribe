@@ -5,7 +5,7 @@
 Our best bot learned poker with six people at the table. When only two are left, it is lost at the start of every hand: it pays whatever the other one asks, with any cards. We wrote it a second book, only for two. Now both bots sit
 down in the same chair, with the same cards, against the same people: the bot as it is, and the bot with the second book on its shelf. We count who wins more.
 
-**Status: the plan stands since 31 December 2026, and no counted hand was played before it was pushed.** Everything is offline and costs $0. **Nothing here puts the book into the bot: that needs the owner's yes.**
+**Status: read on 1 January 2027, not passed: [`RESULTS.md`](RESULTS.md).** The plan stands since 31 December 2026, and no counted hand was played before it was pushed. Everything is offline and costs $0. **Nothing here puts the book into the bot: that needs the owner's yes.**
 
 ## 1. What today's bot really does with two players
 

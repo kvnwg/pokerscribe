@@ -12,7 +12,7 @@ free computer can write a very fat one in one night. Then we let it play against
 The plan was fixed before the first counted hand; one thing in it changed at 11:16 UTC, before any was played: 74 million rounds, not 148 (section 2, "What was wrong").
 Everything is offline: our own bots against each other.
 
-**31 December 2026: does the book make the whole bot better at a table for two?** That is the two-player exam, [`exam/PLAN.md`](exam/PLAN.md). One thing changed since this page was written: today's best bot still calls everything before the flop there, but after the flop its thinking plays real poker (`unless=lost`).
+**31 December 2026: does the book make the whole bot better at a table for two?** That is the two-player exam, [`exam/PLAN.md`](exam/PLAN.md). **Read on 1 January 2027: not passed** ([`exam/RESULTS.md`](exam/RESULTS.md)): far better among strong players (about +52 ± 11), level at weak tables, where the error is too wide for the rule. One thing changed since this page was written: today's best bot still calls everything before the flop there, but after the flop its thinking plays real poker (`unless=lost`).
 
 ## 1. Does the trainer know this game?
 

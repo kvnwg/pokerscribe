@@ -14231,6 +14231,16 @@ November's heads-up attacker wins 56.6 ± 7.6 from it with two bets and 175.0 ±
 - **Built and locked:** the limits in four looks too. On the same rows that would need 187 of the 645 core hours, and a bot right on a limit's line would get through at most 2.7 times in 100 (2.6 with one reading). It refuses to run without the owner's yes.
 - **Mended on the way:** the first rule for short hours widened every error alike. In an example made of the pieces' plan it passed a bot with half of its lead 61 times in 100, the new rule 98 times (made-up exams).
 
+## 1 January 2027: the two-player exam, not passed ($0, nothing adopted)
+
+[`runs/two_players/exam/RESULTS.md`](runs/two_players/exam/RESULTS.md), read once. Today's best bot against the same bot with the two-player book on its shelf, at tables for two, 100 blinds. bb/100.
+
+- **Strong ones:** `whole` (book and council) wins +47.75 ± 13.05 and +55.44 ± 18.54 more than today's bot, clear in both tests; without our own kin +39.28 ± 13.64, both tests together.
+- **Weak ones:** -10.18 ± 10.16 and +1.36 ± 7.85: level. The rule allows nobody to be more than 2 ahead of it, error included, and the error of one weak kind was 8 to 12: `formula`, `amateur`, `learned` and `b0` fail it. The limit was too strict for the size, which the plan had named as its narrow place.
+- **Who knows the bot by heart** takes 839.77 ± 89.30 from today's bot there and 30.88 ± 6.87 from the new form.
+- **The council at two chairs** wins +25.18 ± 4.75 and +25.00 ± 3.97 at weak tables; among strong ones its error is too wide for the rule, so it would stay silent.
+- **Nothing is proposed.** Ideas, not built: the book where the other one plays well, today's way where the council knows that he is weak. Leaning on other files doesn't work on a shelf yet.
+
 ## 1 January 2027: the next exam's kit, from a bot's name to the verdict by itself ($0, no counted hand)
 
 [`runs/exam/kit/README.md`](runs/exam/kit/README.md). Who the new bot is goes into one file; seventeen machines then play the whole exam from one line of their list.
