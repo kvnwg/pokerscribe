@@ -1,0 +1,292 @@
+{
+ "about": "An example, not a plan: the settings, leads and hours of the pieces' exam of 31 December 2026 (its PLAN.md and settings.json, case \"both\") as a design of the new program. None of its rows was opened. Its mixed tables, attackers and looks at itself aren't here, because nothing here resizes them.",
+ "session": 300,
+ "noise look": true,
+ "futility": true,
+ "one win is enough": false,
+ "hours": 270,
+ "kinds": {
+  "small": {
+   "noise": 0.9,
+   "seconds": 1.4
+  },
+  "second": {
+   "noise": 1.2,
+   "seconds": 1.4
+  },
+  "bot": {
+   "noise": 0.9,
+   "seconds": 1.4
+  },
+  "think": {
+   "noise": 0.6,
+   "seconds": 2.4
+  },
+  "formula": {
+   "noise": 3.2,
+   "seconds": 4.8
+  },
+  "amateur": {
+   "noise": 2.8,
+   "seconds": 4.2
+  },
+  "learned": {
+   "noise": 1.7,
+   "seconds": 4.4
+  }
+ },
+ "tables": {
+  "small-1": {
+   "kind": "small",
+   "win": 86,
+   "once": 86
+  },
+  "second-1": {
+   "kind": "second",
+   "win": 86,
+   "once": 86
+  },
+  "bot-1": {
+   "kind": "bot",
+   "win": 86,
+   "once": 86
+  },
+  "think-1": {
+   "kind": "think",
+   "win": 86,
+   "once": 86
+  },
+  "formula-1": {
+   "kind": "formula",
+   "win": 54,
+   "once": 54
+  },
+  "amateur-1": {
+   "kind": "amateur",
+   "win": 130,
+   "once": 130
+  },
+  "learned-1": {
+   "kind": "learned",
+   "win": 54,
+   "once": 54
+  },
+  "small-2": {
+   "kind": "small",
+   "win": 86,
+   "once": 86
+  },
+  "second-2": {
+   "kind": "second",
+   "win": 86,
+   "once": 86
+  },
+  "bot-2": {
+   "kind": "bot",
+   "win": 86,
+   "once": 86
+  },
+  "think-2": {
+   "kind": "think",
+   "win": 86,
+   "once": 86
+  },
+  "formula-2": {
+   "kind": "formula",
+   "win": 54,
+   "once": 54
+  },
+  "amateur-2": {
+   "kind": "amateur",
+   "win": 130,
+   "once": 130
+  },
+  "learned-2": {
+   "kind": "learned",
+   "win": 54,
+   "once": 54
+  }
+ },
+ "wins": {
+  "strong tables": {
+   "1": [
+    {
+     "name": "the four strong tables",
+     "tables": {
+      "small-1": 0.25,
+      "second-1": 0.25,
+      "bot-1": 0.25,
+      "think-1": 0.25
+     },
+     "errors": 2.5,
+     "looks": true,
+     "lead": 1.0
+    },
+    {
+     "name": "the three strangers alone",
+     "tables": {
+      "small-1": 0.333333333333,
+      "second-1": 0.333333333333,
+      "bot-1": 0.333333333333
+     },
+     "errors": 2.0,
+     "lead": 1.0
+    }
+   ],
+   "2": [
+    {
+     "name": "the four strong tables",
+     "tables": {
+      "small-2": 0.25,
+      "second-2": 0.25,
+      "bot-2": 0.25,
+      "think-2": 0.25
+     },
+     "errors": 2.5,
+     "looks": true,
+     "lead": 1.0
+    },
+    {
+     "name": "the three strangers alone",
+     "tables": {
+      "small-2": 0.333333333333,
+      "second-2": 0.333333333333,
+      "bot-2": 0.333333333333
+     },
+     "errors": 2.0,
+     "lead": 1.0
+    }
+   ]
+  },
+  "weak tables": {
+   "1": [
+    {
+     "name": "the three weak kinds",
+     "tables": {
+      "formula-1": 0.333333333333,
+      "amateur-1": 0.333333333333,
+      "learned-1": 0.333333333333
+     },
+     "errors": 2.5,
+     "looks": true,
+     "lead": 12.0
+    }
+   ],
+   "2": [
+    {
+     "name": "the three weak kinds",
+     "tables": {
+      "formula-2": 0.333333333333,
+      "amateur-2": 0.333333333333,
+      "learned-2": 0.333333333333
+     },
+     "errors": 2.5,
+     "looks": true,
+     "lead": 12.0
+    }
+   ]
+  }
+ },
+ "limits": [
+  {
+   "name": "the four strong tables",
+   "tables": {
+    "small-1": 0.125,
+    "small-2": 0.125,
+    "second-1": 0.125,
+    "second-2": 0.125,
+    "bot-1": 0.125,
+    "bot-2": 0.125,
+    "think-1": 0.125,
+    "think-2": 0.125
+   },
+   "above": -0.75,
+   "errors": 1.96,
+   "lead": 1.0
+  },
+  {
+   "name": "the three strangers",
+   "tables": {
+    "small-1": 0.166666666667,
+    "small-2": 0.166666666667,
+    "second-1": 0.166666666667,
+    "second-2": 0.166666666667,
+    "bot-1": 0.166666666667,
+    "bot-2": 0.166666666667
+   },
+   "above": -0.75,
+   "errors": 1.96,
+   "lead": 1.0
+  },
+  {
+   "name": "small, two errors behind",
+   "tables": {
+    "small-1": 0.5,
+    "small-2": 0.5
+   },
+   "above": 0.0,
+   "errors": -2.0,
+   "lead": 1.0
+  },
+  {
+   "name": "second, two errors behind",
+   "tables": {
+    "second-1": 0.5,
+    "second-2": 0.5
+   },
+   "above": 0.0,
+   "errors": -2.0,
+   "lead": 1.0
+  },
+  {
+   "name": "bot, two errors behind",
+   "tables": {
+    "bot-1": 0.5,
+    "bot-2": 0.5
+   },
+   "above": 0.0,
+   "errors": -2.0,
+   "lead": 1.0
+  },
+  {
+   "name": "think, two errors behind",
+   "tables": {
+    "think-1": 0.5,
+    "think-2": 0.5
+   },
+   "above": 0.0,
+   "errors": -2.0,
+   "lead": 1.0
+  },
+  {
+   "name": "five of formula",
+   "tables": {
+    "formula-1": 0.5,
+    "formula-2": 0.5
+   },
+   "above": -2.0,
+   "errors": 1.96,
+   "lead": 21
+  },
+  {
+   "name": "five of amateur",
+   "tables": {
+    "amateur-1": 0.5,
+    "amateur-2": 0.5
+   },
+   "above": -2.0,
+   "errors": 1.96,
+   "lead": 4
+  },
+  {
+   "name": "five of learned",
+   "tables": {
+    "learned-1": 0.5,
+    "learned-2": 0.5
+   },
+   "above": -2.0,
+   "errors": 1.96,
+   "lead": 11
+  }
+ ]
+}

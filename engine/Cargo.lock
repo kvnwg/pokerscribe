@@ -695,6 +695,7 @@ dependencies = [
  "exam",
  "folk",
  "format",
+ "gut",
  "lbr",
  "nlhe",
  "play",

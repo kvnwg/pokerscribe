@@ -5,9 +5,10 @@ night.py sizes [N]            core hours, and the hours of N machines
 night.py share M N            the blocks of machine M of N in their order: WHAT FIRST COUNT, one a line
 night.py play WHAT FIRST COUNT   plays a block, rows on stdout. BIN, FIVE, CARDS, MEND and WEEK (GROUPS@FILE) name the files
 night.py same FILE            whether two bots that need no file did at the folk's tables 0 to 19 what they did on 25 December (exam/after/known.json)
-night.py try                  two hands of every part, never counted; says nothing if all is well
+night.py try                  two hands of every part, never counted, and a check number for each: the same on every machine
 night.py read FOLDER          the one reading, when everything is there (FOLDER: rows of all machines, packed or not). It reads nothing before
 """
+import hashlib
 import json
 import math
 import os
@@ -20,6 +21,7 @@ import names
 HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = ('formula', 'amateur', 'learned')
 FOLK = 1317844       # the folk's open people, tables 0 to 399: the older bots' rows lie there (exam/after)
+GUT = 1322848        # gut's people (1,322,842 was set aside, PLAN.md, The rules of the run)
 FOLK_CARDS = None    # `evenings` takes the cards of those rows by itself
 HANDS = int(os.environ.get('HANDS', 300))
 RELATED = int(os.environ.get('RELATED', 60))      # evenings of each kind in part 2, with and without relatives
@@ -31,18 +33,19 @@ PIECES = {
     'folk-next': (1, 'chips', 'next', 'folk', FOLK, FOLK_CARDS, 400, 20, 240),
     'folk-B': (1, 'chips', 'B', 'folk', FOLK, FOLK_CARDS, 400, 20, 175),
     'folk-five': (1, 'chips', 'five', 'folk', FOLK, FOLK_CARDS, 400, 20, 175),
-    'gut-price': (1, 'price', 'next B', 'gut', 1322842, 1322843, 200, 20, 190),
-    'gut-next': (1, 'chips', 'next', 'gut', 1322842, FOLK_CARDS, 200, 20, 135),
-    'gut-B': (1, 'chips', 'B', 'gut', 1322842, FOLK_CARDS, 200, 20, 110),
-    'gut-five': (1, 'chips', 'five', 'gut', 1322842, FOLK_CARDS, 200, 20, 110),
+    'gut-price': (1, 'price', 'next B', 'gut', GUT, 1322843, 200, 20, 190),
+    'gut-next': (1, 'chips', 'next', 'gut', GUT, FOLK_CARDS, 200, 20, 135),
+    'gut-B': (1, 'chips', 'B', 'gut', GUT, FOLK_CARDS, 200, 20, 110),
+    'gut-five': (1, 'chips', 'five', 'gut', GUT, FOLK_CARDS, 200, 20, 110),
     'week': (3, 'forks', 'next alone', 'strong:week', None, 1322844, 170, 17, 310),
 }
-SECONDS = {'with': (585, 585, 450), 'without': (295, 295, 295)}
+SECONDS = {'with': (585, 450, 440), 'without': (295, 230, 210)}
 for i, kind in enumerate(KINDS):
     for how in ('with', 'without'):
         PIECES[f'{kind}-{how}'] = (2, 'price', 'next B', kind, 1316697, 1322845 + i, RELATED, 10, SECONDS[how][i])
 ORDER = (1, 3, 2)
 PRACTICE = 1322880   # the cards of what is only tried
+LAB = bool(os.environ.get('LAB'))      # a try in the lab: practice cards and practice people of gut, and no row of B0's
 
 
 def evenings(what):
@@ -73,6 +76,8 @@ def share(m, n):
 def command(what, first, count, hands=None, seed=None):
     _, how, who, table, players, cards, *_ = PIECES[what]
     env = os.environ
+    if LAB:
+        seed, players = PRACTICE, PRACTICE if players == GUT else players
     kinds = names.LEFT[what.split('-')[0]] if what.endswith('-without') else names.KINDS
     bot = names.names(env['FIVE'], env['CARDS'], env['MEND'], kinds)
     where = ['--first', first, '--hands', hands or HANDS, '--threads', env.get('THREADS', 4)]
@@ -88,23 +93,36 @@ def command(what, first, count, hands=None, seed=None):
     return [str(x) for x in [os.path.join(env['BIN'], out[0])] + out[1:] + where]
 
 
-def play(what, first, count, **more):
-    return subprocess.call(command(what, first, count, **more), stdin=subprocess.DEVNULL)
+def play(what, first, count):
+    return subprocess.call(command(what, first, count), stdin=subprocess.DEVNULL)
+
+
+def practice(what):
+    """The sha256 of two practice hands' row, without the seconds in it."""
+    out = subprocess.run(command(what, 0, 1, hands=2, seed=PRACTICE), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, check=True).stdout
+    d = json.loads(out)
+    d.pop('seconds', None)
+    for arm in d.get('arms', []):
+        arm.pop('thinking', None), arm.pop('pricing', None)
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()
 
 
 # --- the reading ---------------------------------------------------------------------------------------
 
 def rows(folder):
     """{what: {evening: bb/100}} and the same for the chips beside a price. Every evening once, and nothing that isn't in the plan."""
-    texts = []
+    texts, checks = [], {}
     for at, _, files in sorted(os.walk(folder)):
         for f in sorted(files):
             path = os.path.join(at, f)
             if f.endswith('.tar.xz'):
                 with tarfile.open(path) as z:
+                    checks[f] = ''.join(z.extractfile(m).read().decode() for m in z.getmembers() if os.path.basename(m.name) == 'practice.txt')
                     texts += [(os.path.basename(m.name), z.extractfile(m).read().decode()) for m in z.getmembers() if m.isfile() and m.name.endswith('.jsonl')]
             elif f.endswith('.jsonl'):
                 texts.append((f, open(path, encoding='utf-8').read()))
+    if len(set(checks.values())) > 1:
+        sys.exit('THE PRACTICE HANDS DIFFER, so nothing is read: ' + ', '.join(f'{f} {hashlib.sha256(x.encode()).hexdigest()[:8]}' for f, x in sorted(checks.items())))
     main, chips, odd = {}, {}, 0
     for name, text in texts:
         what = name[:-len('.jsonl')].rsplit('.', 1)[0]
@@ -177,7 +195,7 @@ def read(folder):
     main, chips, odd = rows(folder)
     print('Everything is there. bb/100, one standard error over evenings\n')
     print('1. PEOPLE')
-    b0 = {'folk': old_rows(os.path.join(HERE, '../../exam/after/b0-rows.jsonl')), 'gut': old_rows(os.path.join(HERE, 'b0-gut.jsonl'))}
+    b0 = {t: dict.fromkeys(range(400), 0.0) if LAB else old_rows(os.path.join(HERE, path)) for t, path in (('folk', '../../exam/after/b0-rows.jsonl'), ('gut', 'b0-gut.jsonl'))}
     for t in ('folk', 'gut'):
         won = {b: main[f'{t}-{b}'] for b in ('next', 'B', 'five')}
         won['B0'] = {n: b0[t][n] for n in won['next']}
@@ -224,8 +242,7 @@ def main(args):
             sys.exit("the folk's tables are not those of the older rows")
     elif args == ['try']:
         for what in PIECES:
-            if play(what, 0, 1, hands=2, seed=PRACTICE):
-                sys.exit(f'{what} does not play')
+            print(what, practice(what), flush=True)
     elif args[:1] == ['read'] and len(args) == 2:
         read(args[1])
     else:

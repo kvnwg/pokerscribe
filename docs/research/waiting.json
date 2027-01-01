@@ -1542,19 +1542,19 @@
    "where": "docs/research/runs/review_2026_12_31/REPORT.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/fresh-eyes-1; the 17 machines after tonight's exam",
+   "who": "the queue's seventeen machines after tonight's exam; claude/fresh-eyes-1 reads it once",
    "look_again": "2027-01-01"
   },
   {
    "name": "a-shorter-exam",
    "worth": "big",
    "what": "The next exam's program: the win questions in four looks, vetoes sized by what they must hold, a look at the noise after a quarter",
-   "figure": "the last two exams were settled after a quarter of the hands at nearly every question: 99 of 482 core hours saved under today's rules, 308 if the limits may be read in looks too (the owner's rule)",
-   "where": "docs/research/runs/review_2026_12_31/readers/efficiency.md",
+   "figure": "built and proven on old rows (1 January, 01:31 UTC): three old exams say word for word the same, the last two would have taken 417 instead of 645 core hours; with the limits in looks too 187, which is the owner's word",
+   "where": "docs/research/runs/exam/next_program/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/trainer-average-1",
-   "look_again": "2027-01-02"
+   "who": "claude/trainer-average-1: the kit that plays it on the machines (until 3 January, 12:00 UTC)",
+   "look_again": "2027-01-03"
   },
   {
    "name": "the-luck-in-the-council-s-dice",

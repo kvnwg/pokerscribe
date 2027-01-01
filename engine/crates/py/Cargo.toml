@@ -28,6 +28,7 @@ eval = { path = "../eval" }
 exam = { path = "../exam" }
 folk = { path = "../folk" }
 format = { path = "../format" }
+gut = { path = "../gut" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 play = { path = "../play" }
