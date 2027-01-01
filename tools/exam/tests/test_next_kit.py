@@ -154,7 +154,9 @@ def test_the_words_of_the_next_form(said, tmp_path, monkeypatch):
     assert "page" in X.needs(cfg, p["fcpa6"]) and "page" in X.needs(cfg, p["formula-1"]) and "page" not in X.needs(cfg, p["check-bad"])
     alone = on(said, files={**said["files"], **PAGE}, candidate=who(said, "book=page"))
     assert X.case_of(alone) == "b" and X.bots(alone)["both"].replace(f"&book={at}", "") == X.bots(alone)["rival"]
-    # Two words may come once for each round that they name, and nothing else gets a colon by that.
+    # Three words may come once for each round that they name, also beside one for all rounds, and nothing else gets a colon by that.
+    rare = X.bots(on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT.replace("lean-least=0.05", "lean-least=0.05 lean-least=0.1:turn"))))["both"]
+    assert rare == b["both"].replace("&lean-least=0.05", "&lean-least=0.05&lean-least=0.1:turn") != b["both"]
     each = X.bots(on(said, files={**said["files"], **PAGE}, candidate=who(said, NEXT.replace("lean-ends=hand:flop lean-ends=hand:turn", "lean-ends=on"))))["both"]
     assert each == b["both"].replace("&lean-ends=hand:flop&lean-ends=hand:turn", "&lean-ends=on")
     for wrong, why in (("lean-ends=files:flop lean-ends=on:flop", "names the flop twice"), ("lean-share=0.5:flop+turn lean-share=0.9:turn", "names the turn twice"), ("lean-ends=files lean-ends=on", "stands twice"), ("lean-lost=out:flop", "a sign that would end"),
