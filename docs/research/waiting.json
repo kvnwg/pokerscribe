@@ -1520,7 +1520,7 @@
    "name": "all-pieces-in-whole-evenings",
    "worth": "big",
    "what": "Every new piece that passes its own test (the flop, the turn to its end, the list before the flop) in one bot, in whole evenings against the same bot without them: do they add up?",
-   "figure": "unknown; one move at a time the pieces bring 1 to 3 bb/100 each at tables of files. About 18 machine hours for an error of 0.6, and it goes into the exam from 2.5 errors",
+   "figure": "the flop's pieces are known (+0.38 and +2.89 one move at a time); the turn, the dear form and the list before the flop aren't yet. About 18 machine hours an arm for an error of 0.6; into the exam from 2.5 errors",
    "where": "docs/research/runs/lean_on_several/evenings/README.md",
    "state": "waiting",
    "waits_for": [],
@@ -1542,12 +1542,11 @@
    "name": "leaning-on-the-flop-without-the-brake",
    "worth": "big",
    "what": "On the flop leaning was tried with the brake laid over the plan (its rows are there, unread). The same question without the brake, with the trust that goes on from FREE.md",
-   "figure": "a look at a broken-off test: leaning inside the thinking +0.25 to +0.57, the files' own move played outright +3.49 +- 0.31, one move at a time; files that don't think",
+   "figure": "leaning +0.38 +- 0.14; the files' own move, where it is half a blind ahead, +2.89 +- 0.23 over today's thinking. Both go into the second set of whole evenings",
    "where": "docs/research/runs/lean_on_several/FLOP.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "the queue, 18 blocks; the manager reads it once",
-   "look_again": "2027-01-01"
+   "who": "the manager read it once at 07:09 UTC, 1 January"
   },
   {
    "name": "more-bet-sizes-without-the-brake",
@@ -1761,6 +1760,17 @@
    "state": "waiting",
    "waits_for": [],
    "who": "the manager, with the next exam's plan",
+   "look_again": "2027-01-02"
+  },
+  {
+   "name": "how-open-is-our-flop",
+   "worth": "middle",
+   "what": "What does somebody win on the flop who knows everything about our bot: today's thinking, leaning, and the books' own move? On the river the ruler exists (`truth ... attack`), on the flop it doesn't",
+   "figure": "on the river today's bot gives him 23.3 bb/100, without the brake 7.7; on the flop unknown",
+   "where": "docs/research/runs/lean_on_several/FLOP.md",
+   "state": "waiting",
+   "waits_for": [],
+   "who": "the manager, before the next version is adopted: a day of engine work (flop.rs has the best response already)",
    "look_again": "2027-01-02"
   }
  ]
