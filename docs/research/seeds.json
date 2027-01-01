@@ -1909,6 +1909,14 @@
       "use": "Six more small files that differ on purpose, for the bot to lean on (docs/research/runs/strong_map/library/README.md), $0: 1,322,721 to 726 their card groups, 731 to 736 their practice, 741 to 746 each face to face with `five`, 747 how they play, 750 trying the programs; the rest held.",
       "registered_in": "docs/research/runs/strong_map/library/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "library-helps",
+      "milestone": "later",
+      "seeds": [1323241, 1323280],
+      "use": "Does our bot win more when it leans on the six files of the library too (docs/research/runs/strong_map/library/HELPS.md), $0: 1,323,241 to 243 the river at three strong tables, 244 to 246 before the flop, 247 to 249 what an enemy who knows everything wins, 251 to 256 a second go, 259 how far the files are from each other, 271 to 279 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/strong_map/library/HELPS.md",
+      "date": "2027-01-01"
     }
   ]
 }
