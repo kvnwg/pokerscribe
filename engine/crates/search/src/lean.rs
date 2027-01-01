@@ -21,6 +21,9 @@
 //!   rest (`docs/research/runs/lean_on_several/ENDS.md`). With `lean-ends=files` he goes on as the file does that he is: each file plays the rest of the hand by its own card groups, on
 //!   our file's betting, and counts for a hand as much as it brought that hand to this end (`docs/research/runs/lean_on_several/FLOP.md`); where he chooses, the files' ways are open to
 //!   him too. What changes is his side alone: we choose among our file's four ways in all three.
+//! - With `lean-ends=hand` he is one of the files for the whole round, by one throw at its start, and free with the rest of the chance: he brings that file's hands and plays and goes on as it
+//!   does. What he pays at the ends of the round is then known before the solve, and it is worked out for every hand of ours by itself and against his very hands, where the other three ask
+//!   tables that hold some twenty hands in a class (`docs/research/runs/lean_on_several/BY_HAND.md`, [`crate::solve::Beside`]).
 //! - `lean-pick=LEAST`: of the moves that the solve mixes with a hand, each at least so often, we make the one that wins the most if he is surely one of the files, never all in
 //!   ([`crate::solve::Choose`]). The mixed moves are about equally good against the solve, and somebody who knows the files says which of them is the best against him. It is the rule of
 //!   `adviser-form=mean&adviser-among=LEAST` (`docs/research/runs/lean_on_several/EQUALS.md`) without play-outs: worked out in the game of the solve, for all hands at once, at the price of one
@@ -75,6 +78,8 @@ pub enum Later {
     Ours,
     /// `files`: as the file does that he is, each with its own card groups ([`crate::live::GoesOn`]).
     Files,
+    /// `hand`: he is one of the files for the whole round, and what he pays is worked out for every hand of ours ([`crate::solve::Beside`]).
+    Hand,
 }
 
 impl Words {
@@ -102,7 +107,7 @@ impl Words {
                 if named[2] {
                     return Err(format!("{value}: nothing comes after the river"));
                 }
-                let later = match how { "free" => Later::Free, "on" => Later::Ours, "files" => Later::Files, _ => return Err(format!("{value}: free, on or files")) };
+                let later = match how { "free" => Later::Free, "on" => Later::Ours, "files" => Later::Files, "hand" => Later::Hand, _ => return Err(format!("{value}: free, on, files or hand")) };
                 self.ends.iter_mut().zip(named).filter(|x| x.1).for_each(|(ends, _)| *ends = later);
             }
             _ => return Err("the words are lean=, lean-on=, lean-streets=, lean-known=, lean-when=, lean-lost=, lean-ends= and lean-pick=".into()),
@@ -223,6 +228,45 @@ impl Lean {
         }
         let each = self.words.share / hands.0.len() as f64;
         (0..NUM_COMBOS).map(|c| (1.0 - self.words.share) * all[c] + each * hands.0.iter().map(|h| h.1[c]).sum::<f64>()).collect()
+    }
+
+    /// How often `player` gets to every node of a solve's tree with each of `combos` as each of the files, our own first (`[file][node][combo]`): its `hands` at the start of the round times its own
+    /// play from there on, every file as often as any other. A file whose hands say nothing is nowhere. With `lean-lost=out` a file that can't follow the hand to a decision plays that one as the
+    /// others do with the same cards on average, if any of them can.
+    pub fn there(&self, tree: &StreetTree, extras: &[Extra], player: usize, combos: &[usize], hands: &Hands) -> Vec<Vec<Vec<f64>>> {
+        let mut out = vec![vec![vec![0.0; combos.len()]; tree.nodes.len()]; self.files.len()];
+        for (i, w) in &hands.0 {
+            out[*i][0] = combos.iter().map(|&c| w[c]).collect();
+        }
+        for (id, node) in tree.nodes.iter().enumerate() {
+            let Kind::Decision { player: p, actions, children } = &node.kind else { continue };
+            let rows = if *p == player { self.each_by_itself(tree, extras, id, combos, hands) } else { vec![None; self.files.len()] };
+            for (file, rows) in out.iter_mut().zip(&rows) {
+                for (a, &child) in children.iter().enumerate() {
+                    file[child] = match rows {
+                        Some(rows) => file[id].iter().enumerate().map(|(h, x)| x * rows[h * actions.len() + a]).collect(),
+                        None => file[id].clone(),
+                    };
+                }
+            }
+        }
+        out
+    }
+
+    /// What each file does at the decision `id` with these combos, `None` for one that says nothing about the hands ([`Lean::there`]).
+    fn each_by_itself(&self, tree: &StreetTree, extras: &[Extra], id: usize, combos: &[usize], hands: &Hands) -> Vec<Option<Vec<f64>>> {
+        let at = PublicState::new(&tree.nodes[id].state);
+        let mut out: Vec<Option<Vec<f64>>> = vec![None; self.files.len()];
+        let (lost, here): (Vec<usize>, Vec<usize>) = hands.0.iter().map(|x| x.0).partition(|&i| self.words.lost_out && !keeps_up(&self.files[i], &at));
+        let (ask, mean) = if here.is_empty() { (&lost, &here) } else { (&here, &lost) };
+        for &i in ask {
+            let file = &self.files[i];
+            out[i] = Some(rows_as_read(&*file.plays, file.reads.as_deref().map(|r| r as _), tree, extras, id, combos));
+        }
+        let all: Vec<&Vec<f64>> = ask.iter().filter_map(|&i| out[i].as_ref()).collect();
+        let together: Vec<f64> = (0..all.first().map_or(0, |x| x.len())).map(|x| all.iter().map(|rows| rows[x]).sum::<f64>() / all.len() as f64).collect();
+        mean.iter().for_each(|&i| out[i] = Some(together.clone()));
+        out
     }
 
     /// How somebody who is one of the files plays: for each of `player`'s decisions in the tree a row for each of `combos`, by node; nothing at the others.

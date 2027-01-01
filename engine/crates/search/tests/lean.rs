@@ -11,7 +11,7 @@ use nlhe::{Action, Config, State};
 use search::adviser::{all_in, Them};
 use search::cards::{blocked, card_mask, combo_cards, eval_card};
 use search::lean::{Later, Lean, Words};
-use search::live::GoesOn;
+use search::live::{AsFiles, GoesOn, How, LeafWorker as _};
 use search::over::{Helper, Named, Over};
 use search::quality::rest::{Asked, Attack, Hands, Moves, Rest};
 use search::real::{config, rebuild};
@@ -75,7 +75,7 @@ fn leaning(ours: &Arc<File>, others: &[&Arc<File>], share: f64, words: &[(&str, 
     let mut its = Words::parse(&share.to_string()).unwrap();
     others.iter().for_each(|_| its.read("on", "another?tables=cards").unwrap());
     words.iter().for_each(|(k, v)| its.read(k, v).unwrap());
-    let files = its.ends.contains(&Later::Files);
+    let files = its.ends.iter().any(|x| matches!(x, Later::Files | Later::Hand));
     let lean = Lean::new(its, them(ours), others.iter().map(|x| them(x)).collect());
     Arc::new(if files { lean.going_on_by(others.iter().map(|x| Arc::clone(x) as Arc<dyn GoesOn + Send + Sync>).collect()) } else { lean })
 }
@@ -295,6 +295,122 @@ fn holdings(board: &[Card]) -> (Vec<usize>, Vec<[Card; 2]>) {
     let combos: Vec<usize> = (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)).collect();
     let list = combos.iter().map(|&c| combo_cards(c)).collect();
     (combos, list)
+}
+
+/// Our part of the pot at `from`, the start of the river, with `mine` in seat `me` when we go on as `ours` does and the other one with `theirs` as `his` does, if the river is `card`: all the ways in which the
+/// hand can go on are followed.
+fn goes_on(ours: &File, his: &File, from: &State, card: Card, me: usize, hands: [[Card; 2]; 2]) -> f64 {
+    let (start, pot) = (from.committed()[me] as f64, from.pot() as f64);
+    let board: Vec<Card> = from.board()[..4].iter().copied().chain([card]).collect();
+    let strength = |hand: [Card; 2]| eval::eval(&hand.iter().chain(&board).map(|&c| eval_card(c)).collect::<Vec<_>>());
+    let take = match strength(hands[0]).cmp(&strength(hands[1])) {
+        std::cmp::Ordering::Less => 0.0,
+        std::cmp::Ordering::Equal => 0.5,
+        std::cmp::Ordering::Greater => 1.0,
+    };
+    let mut todo = vec![(rebuild(&config(&PublicState::new(from)), from.history(), &board), 1.0)];
+    let mut all = 0.0;
+    while let Some((state, chance)) = todo.pop() {
+        let Some(seat) = state.current_player().filter(|_| !state.is_terminal()) else {
+            let others_fold = (0..PLAYERS).all(|s| s == me || state.is_folded(s));
+            let take = if state.is_folded(me) { 0.0 } else if others_fold { 1.0 } else { take };
+            all += chance * (take * state.pot() as f64 - state.committed()[me] as f64 + start) / pot;
+            continue;
+        };
+        let (file, hand) = if seat == me { (ours, hands[0]) } else { (his, hands[1]) };
+        for &(a, p) in ask(file, &PublicState::new(&state), hand).as_slice().iter().filter(|x| x.1 > 0.0) {
+            let mut next = state.clone();
+            next.apply(a).unwrap();
+            todo.push((next, chance * p));
+        }
+    }
+    all
+}
+
+/// `lean-ends=hand`: how often he gets to each place of the round as each file is what the file's own moves say, and what every hand of ours gets from him after it is what comes out if all rivers and all
+/// ways to go on are followed one by one.
+#[test]
+fn what_every_hand_gets_is_what_the_files_really_play() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let lean = leaning(&ours, &[&second, &third], 0.5, &[("streets", "flop+turn"), ("ends", "hand")]);
+    let (mut places, mut ends, mut some) = (0, 0, 0);
+    for start in starts(&*ours, 7_300, Street::Turn).iter().take(3) {
+        let tree = StreetTree::build(start, ours.game().menus(), &[]);
+        let (all, list) = holdings(start.board());
+        for me in 0..2 {
+            let (him, seats) = (1 - me, tree.seats);
+            let one = OneOf::new(vec![&ours, &second, &third], start, seats[him]);
+            if one.each.contains(&0.0) {
+                continue;
+            }
+            let hands = lean.hands(&PublicState::new(start), seats[him]).unwrap();
+            let there = lean.there(&tree, &[], him, &all, &hands);
+            for (id, node) in tree.nodes.iter().enumerate() {
+                places += 1;
+                for h in (id % 7..list.len()).step_by(61) {
+                    for (file, x) in one.came(&PublicState::new(&node.state), list[h]).iter().enumerate() {
+                        assert!((there[file][id][h] - x).abs() < 1e-7, "file {file}, place {id}, hand {h}: {} and {x}", there[file][id][h]);
+                    }
+                }
+            }
+            // Every end of the round where somebody still has chips: some hands of ours against every 90th of his.
+            let at: Vec<usize> = (0..tree.nodes.len()).filter(|&id| matches!(tree.nodes[id].kind, Kind::End)).collect();
+            let states: Vec<&State> = at.iter().map(|&id| &tree.nodes[id].state).collect();
+            let his: Vec<Vec<Vec<f64>>> = at.iter().map(|&id| there.iter().map(|x| x[id].iter().enumerate().map(|(h, &x)| if h % 90 == id % 90 { x } else { 0.0 }).collect()).collect()).collect();
+            let equity = search::equity::turn_equity(start.board(), [&all, &all]);
+            let others: [&dyn GoesOn; 2] = [&*second, &*third];
+            let asked = AsFiles { him, files: &others, there: &his, equity: &equity };
+            let (_, gets) = ours.values_by_hand(&How::parse("48/all/s8").unwrap(), start.board(), [&all, &all], &states, [1, 1], &asked).unwrap();
+            for ((state, his), gets) in states.iter().zip(&his).zip(&gets) {
+                let Some(gets) = gets else { continue };
+                ends += 1;
+                for h in [ends * 37 % list.len(), ends * 101 % list.len()] {
+                    let (mut met, mut got) = (0.0, 0.0);
+                    for (j, theirs) in list.iter().enumerate().filter(|x| !x.1.iter().any(|c| list[h].contains(c))) {
+                        let files = [&ours, &second, &third];
+                        for (file, x) in files.iter().zip(his).map(|(f, x)| (f, x[j])).filter(|x| x.1 > 0.0) {
+                            let cards: Vec<Card> = (0..52).filter(|c| !start.board().contains(c) && !list[h].contains(c) && !theirs.contains(c)).collect();
+                            met += x * cards.len() as f64;
+                            got += x * cards.iter().map(|&c| goes_on(&ours, file, state, c, seats[me], [list[h], *theirs])).sum::<f64>();
+                            some += 1;
+                        }
+                    }
+                    if met > 0.0 {
+                        assert!((gets[h] as f64 - got / met).abs() < 1e-4, "player {me}, hand {h}: {} and {}", gets[h], got / met);
+                    }
+                }
+            }
+        }
+    }
+    assert!(places > 20 && ends > 6 && some > 200, "{places} {ends} {some}");
+}
+
+/// The whole searcher with that word: the same question has the same answer, every round that it leans on is thought through to its end, and it is another bot than with `files`.
+#[test]
+fn he_is_one_of_the_files_for_the_whole_round() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let bot = |share: f64, ends: &str| searcher(&ours, THINKS).leaning(leaning(&ours, &[&second, &third], share, &[("streets", "flop+turn+river"), ("ends", ends), ("known", "0")]));
+    let (hand, again, files, turn_only) = (bot(0.5, "hand"), bot(0.5, "hand"), bot(0.5, "files"), bot(0.5, "hand:turn"));
+    let free = bot(0.5, "free");
+    let (mut streets, mut apart) = ([0; 3], [0; 3]);
+    play(&hand, 4_900, DEALS / 2, |state, cards, two| {
+        let street = state.street().index();
+        if !two || streets[street - 1] >= 6 {
+            return;
+        }
+        streets[street - 1] += 1;
+        let public = PublicState::new(state);
+        let mine = ask(&hand, &public, cards);
+        assert!((mine.as_slice().iter().map(|x| x.1).sum::<f64>() - 1.0).abs() < 1e-6);
+        assert_eq!(mine, ask(&again, &public, cards), "the same question, the same answer");
+        if state.street() == Street::Flop {
+            assert_eq!(ask(&free, &public, cards), ask(&turn_only, &public, cards));
+        }
+        apart[street - 1] += usize::from(mine != ask(&files, &public, cards));
+    });
+    println!("flop, turn and river {streets:?}, otherwise than with files {apart:?}; {:?}", hand.counts());
+    assert!(hand.counts().searched > 10 && hand.counts().left <= 2, "{:?}", hand.counts());
+    assert!(streets.iter().all(|&n| n > 3) && apart[0] * 2 > streets[0] && apart[1] * 2 > streets[1], "{streets:?} {apart:?}");
 }
 
 /// Somebody who drew one of the files before the hand and plays it to the end, by a whole hand's moves: every file that brings any hand to the river at `start` counts the same there.

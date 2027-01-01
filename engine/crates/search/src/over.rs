@@ -93,7 +93,7 @@ use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
 use crate::sizes::{Sizes, Wider};
 use crate::live::{How, LeafWorker};
-use crate::solve::{solve_late_street, solve_street_with, Choose, Ends, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
+use crate::solve::{solve_late_street, solve_street_with, Beside, Choose, Ends, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
 use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
 use crate::table::{ActionModel, RoundRoot, TableRanges};
 
@@ -373,6 +373,12 @@ impl Named {
             }
             if on_turn && words.pick[1].is_some() && settings.live_turn.is_none() {
                 return Err("lean-pick= on the turn goes with live-turn=".into());
+            }
+            if words.streets.iter().zip(words.ends).zip(words.pick).any(|((leans, ends), pick)| *leans && ends == Later::Hand && pick.is_some()) {
+                return Err("lean-pick= and lean-ends=hand, one of them on each round".into());
+            }
+            if on_turn && words.ends[1] == Later::Hand && settings.live_turn.is_none() {
+                return Err("lean-ends=hand on the turn goes with live-turn=".into());
             }
             if picks && !(words.known == Some(0.0) || words.known.is_none() && near.is_none()) {
                 return Err("lean-pick= goes with lean-known=0: a brake would cut moves after the choice".into());
@@ -1124,7 +1130,8 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                     let mut ranges = helper.map_or_else(|| self.start_ranges(public, street, me), |x| self.helped_ranges(x, public, street, me));
                     let them = seats[1 - player];
                     let lean = lean.and_then(|l| Some((l, l.hands(&PublicState::new(&start_state), them)?)));
-                    if let Some((lean, hands)) = &lean {
+                    let by_hand = lean.as_ref().is_some_and(|l| l.0.words().ends_at(street) == Later::Hand);
+                    if let Some((lean, hands)) = lean.as_ref().filter(|_| !by_hand) {
                         let mixed = lean.mixed(ranges.seat(them), hands);
                         Arc::make_mut(&mut ranges).seat_mut(them).copy_from_slice(&mixed);
                     }
@@ -1163,7 +1170,15 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
                         rows[id].clone()
                     };
-                    if let Some((lean, _)) = &lean {
+                    let there = |t: &StreetTree, c: &[usize]| {
+                        let (lean, hands) = lean.as_ref().expect("only a solve that leans asks");
+                        lean.there(t, &inputs.extras, 1 - player, c, hands)
+                    };
+                    if let Some((lean, _)) = lean.as_ref().filter(|_| by_hand) {
+                        // The free player keeps today's guess of his hands, and the files bring their own, which may be others.
+                        bounded.beside = Some(Beside { player: 1 - player, chance: lean.words().share, files: &later, there: &there });
+                        bounded.keep[1 - player] = Some(&every);
+                    } else if let Some((lean, _)) = &lean {
                         bounded.restrict = Some(&leaned);
                         let ends = lean.words().ends_at(street);
                         let files = (ends == Later::Files).then_some((&later[..], &by_end as _));
