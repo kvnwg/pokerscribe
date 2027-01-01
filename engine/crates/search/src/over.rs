@@ -571,7 +571,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 
     /// The bets of a solve of `street` for the searcher in seat `me`: the menus', and its own beside them.
-    fn wider(&self, street: Street, me: usize) -> Wider<'_> {
+    pub(crate) fn wider(&self, street: Street, me: usize) -> Wider<'_> {
         static NONE: Sizes = Sizes { bets: Vec::new(), raises: Vec::new() };
         let more = match street {
             Street::Turn => &self.more[0],
@@ -899,7 +899,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         rows_on_tree(&*self.base, tree, id, combos)
     }
 
-    fn solve<'a>(&'a self, street: Street, menus: &dyn Offers, inputs: &Inputs<'a>, mut extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
+    pub(crate) fn solve<'a>(&'a self, street: Street, menus: &dyn Offers, inputs: &Inputs<'a>, mut extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
         self.asked[2].fetch_add(1, Relaxed);
         match &self.leaves {
             Some(leaves) if street != Street::River => {
