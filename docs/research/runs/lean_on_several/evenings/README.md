@@ -46,6 +46,8 @@ D is what an arm wins more than f, evening by evening, at the four tables togeth
 
 Whoever goes on is played at the three weak kinds with the council in front before an exam: harmless if what it wins more than f there, less 2 errors, is over -0.5 for the three together.
 
+*Changed on 1 January 2027 at 07:14 UTC, before any figure of v at the weak kinds:* an evening there takes ten minutes of a machine, three hours for each of the seventeen, and the form for the exam will have more in it than v and be asked there itself. So only the eleven machines that had begun play their share of v's weak evenings (about 195 of 300); the other six lines stand at the end of the list. If the second set says no and v goes into the exam alone, its weak tables are read from what is there.
+
 **Size:** in the panel 80 evenings gave errors of 0.22 to 0.24 for an arm over the bot and 0.22 between two arms; straight against each other they should be smaller. (They aren't: 0.55 and 0.65 for w and x, 06:34 UTC.) Two arms take about 20 hours of one machine, so an hour and a half of fifteen. (35 hours for w and x.) `python3 -B read.py noise ROWS...` prints how many evenings there are and the errors, never a mean.
 
 ## The second set: everything together

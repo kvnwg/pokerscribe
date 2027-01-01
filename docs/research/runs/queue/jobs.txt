@@ -88,22 +88,22 @@ evenings-v-small-1 | 7 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside T
 evenings-v-small-2 | 8 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=2/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-3 | 11 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=3/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 # 2b'. The dear form on the flop: he goes on from its end as the book does that he is (../lean_on_several/FLOP.md, rule 4): the hands of the eighteen blocks above once more, about forty minutes each
-files-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-small-0 | 7 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/search-road-1:17
 files-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-small-1 | 8 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-2 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/quick-bot-1:10
+files-outside-2 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/quick-bot-1:10
 files-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/search-road-1:17
+files-outside-0 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/exam-four-1:1
 files-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-outside-4 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/shared-tree-lines-4:16
 files-second-4 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-small-4 | 13 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-5 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-5 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/shared-tree-lines-2:15
 files-second-5 | 14 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-small-5 | 7 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 # 2b''. The turn without the brake, and the same word for its end (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, an hour or so each
@@ -116,7 +116,7 @@ ends-small-1 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 0e
 ends-outside-2 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 ends-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 ends-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
-ends-outside-3 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 ends-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 ends-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 # 2e. The book before the flop with the real files (../book/REAL.md): the pages that ask on machine 18, and how far may a page lean? Three trainings of four hours on 16, 17 and 10, and 0.75 from a second seed on 18
@@ -137,21 +137,15 @@ book-lean75b-w | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book tables le
 book-lean75b-x | 18 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book attack lean75b
 # 2c, the weak tables
 evenings-v-weak-1 | 1 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=1/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-weak-2 | 2 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=2/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-weak-3 | 3 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=3/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-weak-4 | 4 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=4/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-5 | 5 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=5/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-6 | 6 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=6/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-weak-7 | 7 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=7/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-8 | 8 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=8/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-9 | 9 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=9/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-weak-10 | 10 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=10/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-11 | 11 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=11/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-12 | 12 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=12/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-13 | 13 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=13/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-14 | 14 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=14/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-15 | 15 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=15/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-weak-16 | 16 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=16/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-17 | 17 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=17/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 # 2d. The attacker who knows our file by heart is asked before the next exam (../lean_on_several/ATTACKER.md): today's best bot and half the trust without the brake, 100,000 hands
 attacker-0 | 1 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | FORMS=0.5 @rivers fcpa6 0 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
@@ -210,3 +204,10 @@ night-kit | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | edf3e7483026459cbe645156
 latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
 # 11. A crowd remembered from earlier evenings (../council/crowd/README.md): 17 packs of every line and table, nearly four hours each
 crowd | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d51f8edf1cf83b4b46efbd7242b2428015b5240c | @crowd {N}/17
+# 12. What six machines hadn't begun of the weak evenings of 2c when the list changed (1 January, 07:14 UTC): the next exam's bot is asked there by itself, so these come last
+evenings-v-weak-2 | 2 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=2/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-weak-3 | 3 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=3/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-weak-4 | 4 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=4/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-weak-7 | 7 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=7/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-weak-10 | 10 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=10/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-weak-16 | 16 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=16/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
