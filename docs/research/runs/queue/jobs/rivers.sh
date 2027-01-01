@@ -32,7 +32,7 @@ if [ "$TABLE" = outside ]; then
   ln -sfn "$(dirname "$(readlink -f "$H/bots/outside/B-small.plcp")")/buckets-200" "$H/bots/outside/buckets-200"; [ -d "$H/bots/outside/buckets-200" ] || { echo "MISSING: the outside bot's card tables"; exit 1; }
 fi
 sum() { python3 -I -c 'import hashlib, json, sys; rows = [json.loads(x) for x in open(sys.argv[1])]; [r.pop(k, None) for r in rows for k in ["seconds", *sys.argv[2:]]]; print(hashlib.sha256("\n".join(sorted(json.dumps(r, sort_keys=True) for r in rows)).encode()).hexdigest())' "$@"; }  # a file's rows without their seconds, and without the other keys named
-if [ "$WAYS" = whom ] || [ "$WAYS" = turn ] || [ "$WAYS" = before ]; then # a block of ../../strong_map/WHOM.md (40,000 hands) or ../../lean_on_several/ENDS.md (9,000): FIRST is its number, 0 to 3
+if [ "$WAYS" = whom ] || [ "$WAYS" = turn ] || [ "$WAYS" = flop ] || [ "$WAYS" = before ]; then # a block of ../../strong_map/WHOM.md (40,000 hands) or ../../lean_on_several/ENDS.md (9,000): FIRST is its number, 0 to 3; flop: 4,000 hands of ../../lean_on_several/FLOP.md, 0 to 5
   (cd engine && cargo build -q --release -p exam --example strong_map) || { echo "the engine didn't build"; exit 1; }
   M=$PWD/engine/target/release/examples/strong_map T=$(mktemp -d)
   if [ "$WAYS" = before ]; then
@@ -41,8 +41,10 @@ if [ "$WAYS" = whom ] || [ "$WAYS" = turn ] || [ "$WAYS" = before ]; then # a bl
     HOME=$H TABLES=$TABLE bash docs/research/runs/strong_map/before.sh "$M" "$OUT"; cat "$OUT/steps.txt"; [ -s "$OUT/before-$TABLE.jsonl" ]; exit
   fi
   if [ "$WAYS" = whom ]; then SIZE=40000; block() { HOME=$H LIKE=no TABLES=$1 bash docs/research/runs/strong_map/whom.sh "$M" - "${@:2}"; }
+  elif [ "$WAYS" = flop ]; then SIZE=4000; block() { HOME=$H TABLES=$1 bash docs/research/runs/lean_on_several/flop.sh "$M" "${@:2}"; }
   else SIZE=9000; block() { HOME=$H TABLES=$1 bash docs/research/runs/lean_on_several/turn.sh "$M" "${@:2}"; }; fi
-  block second "$T" 300 0 36; got=$(sum "$T/second-0.jsonl" t)
+  TRIED=300; [ "$WAYS" != flop ] || TRIED=60
+  block second "$T" $TRIED 0 36; got=$(sum "$T/second-0.jsonl" t won squares)      # the last row's two sums are added up in the order in which the threads end, so their last digits differ from run to run
   [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
   block "$TABLE" "$OUT" $SIZE "$FIRST"; cat "$OUT/steps.txt"; [ -s "$OUT/$TABLE-$FIRST.jsonl" ]; exit
 fi
