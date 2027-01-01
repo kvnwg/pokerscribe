@@ -540,6 +540,9 @@ def test_a_part_is_opened_with_the_counted_seeds_and_without_a_hand(said, tmp_pa
         with pytest.raises(X.B.Crashed, match=f"{name} doesn't open with the counted seeds: .*nobody looks into those players"):
             X.door(cfg, X.parts(cfg)[name], str(bins), 1)
     X.door(cfg, X.parts(cfg)["check-strong"], str(bins), 1)
+    kit_lab.programs(str(bins), {"deals anyway": 12})
+    with pytest.raises(X.B.Crashed, match="small-1 doesn't open with the counted seeds: it dealt a hand, though it was asked for none"):
+        X.door(cfg, X.parts(cfg)["small-1"], str(bins), 1)
 
 
 # --- before the first hand, and after the last -----------------------------------------------------------------------

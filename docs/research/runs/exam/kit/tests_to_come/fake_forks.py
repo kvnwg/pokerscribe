@@ -1,6 +1,6 @@
 """The game program of the kit's tests (test_next_kit.py): rows as examples/forks writes them, made up and the same for everybody who asks for the same sessions. Run as examples/forks it reads ``fake.json`` beside
 the programs: "leads" and "noise" by what a part asks, "seconds" a hand, "sleep" in seconds for a piece, "fail": what crashes, "shut": what crashes with the
-counted seeds alone, "odd": where a bot says something else than it played. Like the engine it refuses to look into the weak players of a counted table, and it deals nothing when it is asked for 0 hands. Run as abstraction-build it writes three card tables."""
+counted seeds alone, "odd": where a bot says something else than it played, "deals anyway": so many hands when it is asked for none. Like the engine it refuses to look into the weak players of a counted table, and it deals nothing when it is asked for 0 hands. Run as abstraction-build it writes three card tables."""
 import json
 import os
 import random
@@ -45,7 +45,7 @@ def main():
     if get("--players") in plan["judging"] and "all" in get("--ways").split(",") and (what in ("formula", "amateur", "learned", "mixed", "dice") or get("--table").startswith("mixed:")):
         sys.exit(f"seed {get('--players')} is of the judging range: nobody looks into those players")
     if not hands:
-        print(json.dumps({"number": first, "hands": 0, "seconds": 0.0, "arms": [], "each": []}))
+        print(json.dumps({"number": first, "hands": plan.get("deals anyway", 0), "seconds": 0.0, "arms": [], "each": []}))
         return
     for number in range(first, first + int(get("--count"))):
         dice = random.Random(f"{what} {get('--players')} {number}")
