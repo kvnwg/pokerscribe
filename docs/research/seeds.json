@@ -1861,6 +1861,14 @@
       "use": "Two of the strong map's guesses on the real files (docs/research/runs/strong_map/big_pots/README.md), $0. Other files asked with three or more in: 1,322,641 to 644 the test's tables, 645 the clock, 651 to 654 and 660 practice, never counted. 1,322,661 to 1,322,680 are for the same before the flop, if the lab says yes; the rest is free.",
       "registered_in": "docs/research/runs/strong_map/big_pots/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "public-coin",
+      "milestone": "later",
+      "seeds": [1322961, 1323000],
+      "use": "Somebody who looks up how our file reads odd raises before the flop, and the least fifth raise (docs/research/runs/public_coin/README.md), $0. 1,322,961 the test, the same cards at every table; 971 and 980 the kit's practice, 996 the lab's practice among five copies of the lab file and of the whole bot, never counted; the rest is free. The private coins are 770,000 and the block's first evening.",
+      "registered_in": "docs/research/runs/public_coin/README.md",
+      "date": "2027-01-01"
     }
   ]
 }

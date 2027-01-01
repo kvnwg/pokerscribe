@@ -150,6 +150,13 @@ pub struct ReadRules {
     /// within [`SAME_SIZE`] of the largest is that one. Without
     /// `never_all_in` it says nothing: there the mapping draws one of the two.
     pub big_between: bool,
+    /// Before the flop, a raise that leaves chips behind is not taken for all in where the menu has only all-in left to raise to (in our trees the fifth raise):
+    /// `docs/research/runs/public_coin/README.md`. Only with two left in the hand, both with chips, and only for a raise that the pseudo-harmonic mapping puts nearer to a
+    /// call than to the all-in (up to two thirds of the pot, or a little less). While it stands, the file answers as to the all-in, but it folds less, in the proportion in which
+    /// the two should be folded to ([`ReadRules::small_folds`] says how it is reckoned), and what is cut is called. Once it is called the hand goes on from the flop on as if the raiser
+    /// had called instead: both still have chips there, and the menu's bets are shares of the real pot. Without it the file takes the hand for over after the
+    /// call, and checks or calls to the end.
+    pub small_fifth: bool,
     /// A private number for the draw that reads a raise between two of the menu's as one of them (`coin-N`). The draw hangs on the moves alone, so that a
     /// match repeats exactly; with 0, the default, whoever runs this code can work it out for every amount and bet the one that is misread
     /// (`docs/research/runs/review_2026_12_31/REPORT.md`, 3.10: +6.7 ± 0.6 bb/100 for him among five of our file). With a number of its own for every
@@ -170,7 +177,7 @@ pub const SAME_SIZE: f64 = 0.02;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds`, `small-folds`, `small-folds-many`, `big-between` and `coin-NUMBER` joined by `+` (not a comma, which
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds`, `small-folds`, `small-folds-many`, `big-between`, `small-fifth` and `coin-NUMBER` joined by `+` (not a comma, which
     /// separates the files of a list such as `table-match --strategies`). `tiny-first` is `tiny-check` and `tiny-first-folds` together, `tiny-bets`
     /// is `tiny-check` and `tiny-folds` together, `small-bets`
     /// `tiny-check` and `small-folds`.
@@ -196,6 +203,7 @@ impl ReadRules {
                 "small-bets" => (rules.tiny_check, rules.small_folds) = (true, true),
                 "small-folds-many" => rules.small_folds_many = true,
                 "big-between" => rules.big_between = true,
+                "small-fifth" => rules.small_fifth = true,
                 _ => {
                     if let Some(Ok(n @ 1..)) = word.strip_prefix("coin-").map(str::parse) {
                         rules.coin = n;
@@ -204,7 +212,7 @@ impl ReadRules {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
                          near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, tiny-first-folds, tiny-first, small-folds, small-bets, \
-                         small-folds-many, big-between and coin-NUMBER (from 1)"
+                         small-folds-many, big-between, small-fifth and coin-NUMBER (from 1)"
                     ))
                 }
             }
@@ -214,7 +222,7 @@ impl ReadRules {
 
     /// Whether any of the rules that fold less to small bets is on.
     fn cuts_folds(&self) -> bool {
-        self.small_folds || self.small_folds_many || self.tiny_folds || self.tiny_first_folds
+        self.small_folds || self.small_folds_many || self.tiny_folds || self.tiny_first_folds || self.small_fifth
     }
 
     /// The rules as [`ReadRules::parse`] reads them.
@@ -253,6 +261,9 @@ impl ReadRules {
         }
         if self.big_between {
             words.push("big-between");
+        }
+        if self.small_fifth {
+            words.push("small-fifth");
         }
         if self.coin > 0 {
             words.push(&coin);
@@ -321,7 +332,7 @@ struct Over {
     share: f64,
 }
 
-/// How [`ReadRules::tiny_check`] reads a tiny bet: as this check, and the calls of the seats in `skip` (bits), who had acted before it, as
+/// How [`ReadRules::tiny_check`] reads a tiny bet (and [`ReadRules::small_fifth`] a small raise: as a call): as this check, and the calls of the seats in `skip` (bits), who had acted before it, as
 /// nothing at all, because the check has ended the street.
 struct AsCheck {
     edge: usize,
@@ -878,16 +889,51 @@ impl<B: Bucketer> TableBlueprint<B> {
         };
         let (x, s) = (pot_fraction(real, to), self.smallest(at, abs));
         let all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
-        if real.street() == Street::Preflop || all_in || !s.is_finite() || x >= s {
-            return 1.0;
-        }
-        let tiny = map_size(&[0.0, s], x).nearest() == 0;
         // The call that is in a raise, as a share of the pot after it; 0 for a first bet.
         let to_call = real.max_bet() - real.current_player().map_or(0, |seat| real.bets()[seat]);
         let call = to_call as f64 / (real.pot() + to_call) as f64;
+        if real.street() == Street::Preflop {
+            return if self.small_for_all_in(at, abs, real, action) { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 };
+        }
+        if all_in || !s.is_finite() || x >= s {
+            return 1.0;
+        }
+        let tiny = map_size(&[0.0, s], x).nearest() == 0;
         let every = self.rules.small_folds || self.rules.small_folds_many && x < s * (1.0 - SAME_SIZE) && began_with(real) > 2;
         let first = self.rules.tiny_first_folds && to_call == 0;
         if every || tiny && (self.rules.tiny_folds || first) { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
+    }
+
+    /// With [`ReadRules::small_fifth`]: whether `action`, made before the flop at decision point `at`, is a raise far from all in where the menu has only the all-in.
+    fn small_for_all_in(&self, at: u32, abs: &State, real: &State, action: Action) -> bool {
+        let Action::RaiseTo(to) = action else {
+            return false;
+        };
+        if !self.rules.small_fifth || real.street() != Street::Preflop || real.legal_actions().raise.map(|r| r.max_to) == Some(to) {
+            return false;
+        }
+        let mut raises = self.game.tree().actions(at).filter_map(|a| if let Action::RaiseTo(y) = a { Some(y) } else { None });
+        let (Some(top), None) = (raises.next(), raises.next()) else {
+            return false;
+        };
+        let in_it = || (0..real.num_players()).filter(|&s| !real.is_folded(s));
+        abs.legal_actions().raise.map(|r| r.max_to) == Some(top)
+            && in_it().count() == 2
+            && in_it().all(|s| real.stacks()[s] > 0)
+            && map_size(&[0.0, pot_fraction(abs, top)], pot_fraction(real, to)).nearest() == 0
+    }
+
+    /// How move `i` of the hand is read if it is such a raise and has been called: the raiser called instead, and the call is a check, or nothing at all where the street is over.
+    fn call_for(&self, public: &PublicState<'_>, i: usize, at: u32, abs: &State, real: &State) -> Option<AsCheck> {
+        let next = public.history().get(i + 1)?;
+        if next.action != Action::Call || !self.small_for_all_in(at, abs, real, public.history()[i].action) {
+            return None;
+        }
+        let edge = self.game.tree().actions(at).position(|a| a == Action::Call)?;
+        let mut then = abs.clone();
+        then.apply(Action::Call).expect("the tree holds legal actions");
+        // Where the other one has his say after a call, as the big blind has after a limp, he checks.
+        Some(AsCheck { edge, skip: if then.street() == Street::Preflop { 0 } else { 1 << next.seat } })
     }
 
     /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has
@@ -897,7 +943,10 @@ impl<B: Bucketer> TableBlueprint<B> {
         let (street, Action::RaiseTo(to)) = (history[i].street, history[i].action) else {
             return None;
         };
-        if !self.rules.tiny_check || street == Street::Preflop || real.max_bet() > 0 || abs.max_bet() > 0 {
+        if street == Street::Preflop {
+            return self.call_for(public, i, at, abs, real);
+        }
+        if !self.rules.tiny_check || real.max_bet() > 0 || abs.max_bet() > 0 {
             return None;
         }
         let smallest = self.smallest(at, abs);

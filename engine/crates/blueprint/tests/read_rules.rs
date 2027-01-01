@@ -46,6 +46,7 @@ fn rules_are_named_and_split_from_a_file_name() {
             tiny_first_folds: false,
             small_folds_many: false,
             big_between: false,
+            small_fifth: false,
             coin: 0,
         }
     );
@@ -1100,7 +1101,7 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
 
 #[test]
 fn the_small_bet_rules_have_names() {
-    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "tiny-first-folds", "tiny-first", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets", "tiny-first+small-folds-many", "never-all-in+near-all-in+tiny-first+small-folds-many+big-between"] {
+    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "tiny-first-folds", "tiny-first", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets", "tiny-first+small-folds-many", "never-all-in+near-all-in+tiny-first+small-folds-many+big-between", "never-all-in+near-all-in+tiny-first+small-fifth", "tiny-first+small-fifth+coin-7"] {
         assert_eq!(ReadRules::parse(words).unwrap().name(), words);
     }
     assert_eq!(ReadRules::parse("tiny-check+tiny-folds").unwrap().name(), "tiny-bets");
@@ -1150,6 +1151,91 @@ fn the_folds_are_cut_to_what_the_price_of_the_bet_deserves() {
         }
     }
     assert!(bets > 50 && raises > 50, "{bets} {raises}");
+}
+
+/// `small-fifth`: where the menu has only all-in left to raise to before the flop, a small raise is folded to as its price deserves, and the hand goes on after the call. In this small
+/// tree that is so after one raise; in ours after four.
+#[test]
+fn a_small_raise_is_not_all_in_where_the_menu_has_nothing_else() {
+    let solver = table_trained(2, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let (off, on) = (table_play(&solver), table_play(&solver).with_read_rules(ReadRules::parse("small-fifth").unwrap()));
+    let tree = off.game().tree();
+    let only_all_in = |at: u32, abs: &State| {
+        let raises: Vec<u32> = tree.actions(at).filter_map(|a| if let Action::RaiseTo(to) = a { Some(to) } else { None }).collect();
+        raises.len() == 1 && abs.legal_actions().raise.map(|r| r.max_to) == Some(raises[0])
+    };
+    let mut rng = Rng::new(43);
+    let (mut small, mut big, mut others, mut after) = (0, 0, 0, 0);
+    for hand in 0..3_000 {
+        let cards = deal(&mut rng, 9);
+        let hole: Vec<[Card; 2]> = (0..2).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % 2, &hole, cards[4..].try_into().unwrap());
+        // Some raises before the flop, then whatever comes.
+        let (mut read_small, mut same, mut left) = (false, true, 1.0);
+        let mut tried = false;
+        while !real.is_terminal() {
+            let seat = real.current_player().unwrap();
+            let public = PublicState::new(&real);
+            let (here, there) = (off.decision_point(&public), on.decision_point(&public));
+            if same {
+                assert_eq!(here, there, "{:?}", real.history());
+                let hole = real.hole_cards(seat);
+                let (a, b) = (probs_of(&off, &real, hole), probs_of(&on, &real, hole));
+                match real.history().last() {
+                    // It stands: what is left of the folds is what the price of this raise deserves over what an all-in deserves. The rest is called.
+                    Some(m) if read_small && m.street == real.street() => {
+                        assert!((b.prob(Action::Fold) - left * a.prob(Action::Fold)).abs() < 1e-9 && left < 1.0, "{left}: {} and {}", a.prob(Action::Fold), b.prob(Action::Fold));
+                        assert!((a.prob(Action::Call) + a.prob(Action::Fold) - b.prob(Action::Call) - b.prob(Action::Fold)).abs() < 1e-9);
+                        small += 1;
+                    }
+                    _ => {
+                        assert_eq!(a.as_slice(), b.as_slice(), "{:?}", real.history());
+                        others += 1;
+                    }
+                }
+                // After the call the old reading has no more to say, and the new one has both with chips behind.
+            } else {
+                assert!(here.is_none(), "off the tree for good without the rule");
+                let (at, abs, _) = on.walk(&public);
+                let at = at.expect("on the tree with it");
+                assert!(abs.pot() < real.pot(), "read as the smaller pot of a call");
+                // The readings of ranges go the same way. (The menu's own first raise is a rounded one and may be read as the next by a tiny chance, in the old reading too.)
+                let mapped = on.decision_points_mapped(&public);
+                assert!(tree.node(at).street == real.street() && mapped.iter().any(|m| m.0 == at && m.1 > 0.99), "{mapped:?}");
+                assert!(off.decision_points_mapped(&public).is_empty());
+                after += 1;
+            }
+            let walk = off.walk(&public);
+            let action = if real.street() == nlhe::Street::Preflop && !tried && walk.0.is_some_and(|at| only_all_in(at, &walk.1)) {
+                let raise = real.legal_actions().raise.unwrap();
+                let to = [raise.min_to, raise.min_to + rng.below(300) as u32, raise.min_to + rng.below((raise.max_to - raise.min_to + 1) as usize) as u32][rng.below(3)];
+                let (x, s) = (pot_fraction(&real, to), pot_fraction(&walk.1, walk.1.legal_actions().raise.unwrap().max_to));
+                // The mapping's middle between a call and the all-in.
+                read_small = to < raise.max_to && x < 0.5 * s / (1.0 + 0.5 * s);
+                tried = true;
+                big += !read_small as u32;
+                // What the raiser risks to win what lies there, and what he would risk all in: the call, and the share of the pot after it.
+                let (there, call) = (real.pot() as f64, (real.max_bet() - real.bets()[seat]) as f64);
+                let even = |share: f64| (call + share * (there + call)) / (call + share * (there + call) + there);
+                left = even(x) / even(s);
+                Action::RaiseTo(to)
+            } else if real.street() == nlhe::Street::Preflop && !tried {
+                *off.menu_actions(&public).unwrap().iter().find(|a| matches!(a, Action::RaiseTo(_))).expect("a raise on the menu")
+            } else if real.street() == nlhe::Street::Preflop {
+                if rng.below(4) == 0 { Action::Fold } else { Action::Call }
+            } else if same {
+                // The hands that are off the tree in both, or were never small: nothing else to see.
+                break;
+            } else {
+                // The menu's own moves, so that the line stays on the tree.
+                let menu = on.menu_actions(&public).unwrap();
+                menu[rng.below(menu.len())]
+            };
+            same &= !(read_small && action == Action::Call);
+            real.apply(action).unwrap();
+        }
+    }
+    assert!(small > 300 && big > 300 && others > 300 && after > 300, "{small} {big} {others} {after}");
 }
 
 /// A random hand for the two tests below: large pots, so that the least bet is tiny, small bets, and bets over the menu.

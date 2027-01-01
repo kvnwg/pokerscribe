@@ -108,6 +108,7 @@ const RULES: ReadRules = ReadRules {
     tiny_first_folds: false,
     small_folds_many: false,
     big_between: false,
+    small_fifth: false,
     coin: 0,
 };
 
