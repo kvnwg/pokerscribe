@@ -10,6 +10,10 @@
 //!   file's nearest size, and folds too often to it. It is played out only where the thinking makes it, as a part of what an agreed move must beat.
 //! - **A brake** ([`Words::least`], off by default): nor a move that our file makes more rarely than this with the hand. At 1 in 100 it cost 1.9 ± 0.6 bb/100 of 5.5 on the
 //!   lab's files, three errors, so by the rule written beforehand the word goes without it.
+//! - **Only among our own moves** ([`Words::among`], off by default): only a move that the thinking itself makes at least this often with the hand. What our thinking mixes is worth about the
+//!   same to it against somebody who makes no mistakes, so choosing among those by what the files say costs next to nothing where the files are wrong about him
+//!   (`docs/research/runs/lean_on_several/EQUALS.md`). From 0.01 on the solve goes on knowing the hand afterwards ([`KNOWN`]). Where nobody thinks, before the flop and with three or more in,
+//!   it is the file's own mix that counts.
 //! - **The dice** hang on the hand's public moves, our two cards and [`Words::salt`] alone, so the same question always gets the same answer, whoever asks and when.
 //! - **It is one move at a time.** After an agreed move that the thinking itself makes in less than 1 of 100 the solve of this round knows nothing about our hand, so our
 //!   file plays the rest of the round, and both files are asked again. What the searcher believes about its own hands on later streets stays what its thinking says.
@@ -34,7 +38,7 @@
 //! How it goes together with the other words of a name: `docs/research/runs/pieces/README.md`.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1` (errors over nothing), `adviser-blinds=0` (`0.5`: and ahead by half a blind or more), `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
+//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1` (errors over nothing), `adviser-blinds=0` (`0.5`: and ahead by half a blind or more), `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-among=0` (`0.01`: only a move that the thinking makes at least once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
 //! `adviser-when=always` (or `shut`: only while the council isn't open), `adviser-many=off` (or `on`, or `only`: where three or more are in), `adviser-before=off` (or `raised`, or `on`; then `adviser-streets=none` asks there alone) and `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
@@ -71,6 +75,8 @@ pub struct Words {
     /// And ahead by at least so many blinds.
     pub blinds: f64,
     pub least: f64,
+    /// The least chance that what is played without the files gives the move, the thinking's or the file's.
+    pub among: f64,
     pub salt: u64,
     /// The flop, the turn, the river.
     pub streets: [bool; 3],
@@ -137,7 +143,7 @@ impl Words {
     /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = a_file(value)?;
-        Ok(Words { file, cards, plays: 1000, lead: 1.0, blinds: 0.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off, before: Before::Off, alone: false })
+        Ok(Words { file, cards, plays: 1000, lead: 1.0, blinds: 0.0, least: 0.0, among: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off, before: Before::Off, alone: false })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -148,6 +154,7 @@ impl Words {
             "lead" => self.lead = share(10.0).ok_or(format!("{value}: a number of errors, such as 1"))?,
             "blinds" => self.blinds = share(100.0).ok_or(format!("{value}: a lead in blinds, such as 0.5"))?,
             "least" => self.least = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
+            "among" => self.among = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
             "cores" => self.cores = value.parse().ok().filter(|n| (1..=256).contains(n)).ok_or(format!("{value}: a number of cores"))?,
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
             "and" => self.and.push(a_file(value)?),
@@ -162,7 +169,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-blinds=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form=, adviser-many= and adviser-before=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-blinds=, adviser-least=, adviser-among=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form=, adviser-many= and adviser-before=".into()),
         }
         Ok(())
     }
@@ -522,13 +529,15 @@ impl Adviser {
                 moves.push(a);
             }
         }
+        // Every move has the same dice whoever stands beside it, so what can't be picked and isn't in the mix needn't be played out.
+        moves.retain(|&a| self.words.among == 0.0 || today.prob(a) > 0.0);
         if moves.len() < 2 {
             return None;
         }
         let mix_now: Vec<(usize, f64)> = today.as_slice().iter().filter(|x| x.1 > 0.0).filter_map(|x| Some((moves.iter().position(|&a| a == x.0)?, x.1))).collect();
         // The files with dice of their own, our own file first.
         let mut files = (0..=self.others.len()).map(|k| (k, mix(seed ^ (k as u64 + 1))));
-        let fits = |a: usize| !all_in(public, moves[a]) && !new.contains(&moves[a]) && file.prob(moves[a]) >= self.words.least;
+        let fits = |a: usize| !all_in(public, moves[a]) && !new.contains(&moves[a]) && file.prob(moves[a]) >= self.words.least && today.prob(moves[a]) >= self.words.among;
         match self.words.form {
             Form::Agree => {
                 let picks = |(file, seed)| {
@@ -577,11 +586,11 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("a/second.bps?tables=cards/k60").unwrap();
-        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 1, [true; 3]));
-        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("blinds", "0.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
+        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.among, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 0.0, 1, [true; 3]));
+        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("blinds", "0.5"), ("least", "0.01"), ("among", "0.03"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();
         }
-        assert_eq!((words.plays, words.lead, words.blinds, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.5, 0.01, 7, [true, true, false], 4));
+        assert_eq!((words.plays, words.lead, words.blinds, words.least, words.among, words.salt, words.streets, words.cores), (4000, 2.5, 0.5, 0.01, 0.03, 7, [true, true, false], 4));
         assert_eq!((words.and.len(), words.form, words.many, words.before), (0, Form::Agree, Many::Off, Before::Off));
         for (value, many) in [("on", Many::On), ("only", Many::Only), ("off", Many::Off)] {
             words.read("many", value).unwrap();
@@ -602,7 +611,7 @@ mod tests {
         }
         assert_eq!((words.and, words.form), (vec![("a/third.bps".into(), "cards/k40".into()), ("b".into(), "c".into())], Form::Mean));
         let mut words = Words::parse("a?tables=b").unwrap();
-        for (key, value) in [("when", "open"), ("many", "3"), ("before", "flop"), ("streets", "none+flop"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("blinds", "-0.5"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
+        for (key, value) in [("when", "open"), ("many", "3"), ("before", "flop"), ("streets", "none+flop"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("blinds", "-0.5"), ("least", "0.9"), ("among", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {

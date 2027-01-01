@@ -59,7 +59,7 @@
 //!   solve our own hands are read by it; everybody else is read by the plain file, because nobody else has the list. Only on our own files, and not with `adviser-before=`, which
 //!   asks the same question anew at every decision, nor on a file that is read with `read=book:`, where everybody is taken to play the list ([`Mine`]);
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
-//!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`). More files
+//!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-blinds=`, `adviser-least=`, `adviser-among=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`). More files
 //!   with `adviser-and=FILE?tables=CARDS`, once for each, and `adviser-form=mean` or `least` for how all of them are heard ([`crate::adviser::Form`]). `adviser-when=shut`, for
 //!   `both:` alone: only while the council there isn't open. `adviser-many=on`, `only`: also, or only, on a street that began with three or more in, where this searcher plays the
 //!   strategy ([`crate::adviser::Many`]); not beside `many=`. `adviser-before=on`, `raised`: also before the flop, or there only where somebody has raised ([`crate::adviser::Before`]);
