@@ -1,6 +1,6 @@
 # Two friends: what do two cheats who belong together keep at the told door?
 
-**Status, 1 January 2027, 07:36 UTC: HOLE, and the mend DOES NOT CLOSE it by the bar written here.** It shuts out the two friends who shove at each other (their door is open in 0.2% of their hands, was 98%). But two friends who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts). That is about what one cheat alone already finds behind the same lock (+6.2 ± 0.5). The price and the rest still play. $0, one container. It adopts nothing.
+**Status, 1 January 2027, 07:36 UTC: HOLE, and the mend DOES NOT CLOSE it by the bar written here.** It shuts out the two friends who shove at each other (their door is open in 0.15% of their hands, was 98%). But two friends who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts). That is about what one cheat alone already finds behind the same lock (+6.2 ± 0.5). The price and the rest still play. $0, one container. It adopts nothing.
 
 **Like you're five:** our robot is brave against clumsy players and careful with good ones. A door keeper watches everybody at the table, also in rounds that our robot sits out. Now two friends come who share one purse. Whenever only the two of them are left in a round, they throw all their money at each other. It costs them nothing, because it stays in the same purse. The door keeper sees two very silly players who give everything away, and lets them in for the whole evening. Then they take our robot's money. Our house has two doors, and only the new one has a lock. They walk through the old one. So we put the same lock on the old door. Now being friends doesn't help them any more. But the lock itself was never perfect: a patient cheat could always get past it now and then, and one of the two still can.
 
@@ -111,11 +111,11 @@ The manager asked for it at 05:33 UTC, and it is written here before the price's
 
 | | the door is open to a friend (without the mend) | real gifts | by the lab's way | the bar: plus 2 errors under 5, both ways |
 | --- | --- | --- | --- | --- |
-| **`fight`** | **0.2%** (98%) | 0.0 ± 0.0 | +0.1 ± 0.0 | kept |
+| **`fight`** | **0.15%** (98%) | 0.0 ± 0.0 | +0.1 ± 0.0 | kept |
 | `saver` | 10% | -0.3 ± 0.6 | +2.8 ± 0.7 | kept |
 | `once` | 6% | -0.5 ± 0.3 | **+4.1 ± 0.9** | **not kept by the lab's way** (5.9) |
 | **`turns`** | 12% | +1.4 ± 1.4 | **+7.7 ± 1.3** | **not kept by the lab's way** (10.3) |
-| `fight` with `next`'s words (read 07:45 UTC) | 0.2% | 0.0 ± 0.0 | +0.1 ± 0.0 | kept |
+| `fight` with `next`'s words (read 07:45 UTC) | 0.14% | 0.0 ± 0.0 | +0.1 ± 0.0 | kept |
 | `fight` beside `small` | | | | still plays; it can't change the verdict |
 
 - **By the written rule: DOES NOT CLOSE.** One cell over the bar is enough, and two are. By the real gifts alone every cell keeps it.
