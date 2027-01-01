@@ -137,6 +137,16 @@ fn the_walks_win_what_the_hands_win() {
     assert!(along.0 > 4.0 * along.1, "a better file wins: {along:?}");
 }
 
+/// Our buckets worked out beforehand for every board change no figure.
+#[test]
+fn looked_up_beforehand_it_is_the_same() {
+    let (file, poor) = (trained(2_000, 5), trained(200, 6));
+    let won = |r: &Room<_>| r.value(1, |dice, _| r.among(dice, &r.file, None), 14, 3_000, 4)[0][0];
+    let plain = room(&file, &[(&file, true), (&poor, true)]);
+    let (one, two) = (won(&plain), won(&plain.with_rows(4)));
+    assert!(one.1 > 0.0 && (one.0 - two.0).abs() < 1e-6 && (one.1 - two.1).abs() < 1e-6, "{one:?} {two:?}");
+}
+
 /// A lean among poor players alone wins more than the file, a player who knows a poor play wins from it, and asking finds better moves.
 #[test]
 fn who_learns_gets_better() {
