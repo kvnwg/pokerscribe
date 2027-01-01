@@ -1,6 +1,6 @@
 # Why does the 50-blind book lose at five `formula` once the bot thinks?
 
-**Status: steps 1 to 3 are read (31 December 2026, 20:21 UTC), on practice cards, $0. Nothing here is an exam and nothing is adopted.** The look said no ([`LOOK.md`](LOOK.md)); this page asks why.
+**Status: all four steps are read (1 January 2027, 19:59 UTC), on practice cards, $0. Nothing here is an exam and nothing is adopted. Today's best bot loses with the new book as well (-2.54 ± 1.25, step 4 at the end), so it stays out.** The look said no ([`LOOK.md`](LOOK.md)); this page asks why.
 
 **The answer so far:** the loss is real (-3.06 ± 0.96 in two counts) and it is on the flop (-2.43 ± 0.39 in three). **With the book for 50 blinds our bot bets less there, and at a table of `formula` players betting pays.** About half of the gap stays when the council's check against copies of our own file is off; split afterwards, that half looks like the new book's own calmer play. The other half is probably the check, but that isn't proven: 1.2 errors where I had asked for two. It isn't the thinking and it isn't slower learning, and fewer flops can be about a third of it at most. I found no fault in the book: it is ahead among strong players and too polite against this one kind.
 
@@ -193,3 +193,21 @@ If 1 or 2 fails, the figure for today's bot isn't read before the reason is foun
 Both lie within 2.5 errors of 0, in fact within 0.6. And it finds what whole hands had found (-3.06 ± 0.96 for the whole bots, -2.43 ± 0.82 for the council alone up to the flop). Where the council is shut for both nothing is lost (-0.24 ± 0.23 and +0.07 ± 0.21); the loss sits where it is open, most of it before the flop (-2.28 ± 0.44 and -1.40 ± 0.45).
 
 **So today's bot may be read.** Its 240 sessions have been running since 13:08 UTC; nothing of them has been looked at.
+
+**Today's bot (read once at 19:58 UTC, 240 sessions of 300 hands): the new book stays out.** Its council, told that it sits alone and with its plan, is **2.54 ± 1.25 bb/100 behind with the new book**. By the rule's lines: with the error included the gap may be 5.0, far from the -2 that would ask again, and it is 2.04 errors behind, where two were enough.
+
+| Today's bot, new less old, bb/100 | |
+| --- | ---: |
+| Before the flop | -2.16 ± 0.67 |
+| Flop | -1.59 ± 0.51 |
+| Turn | -0.29 ± 0.64 |
+| River | +1.50 ± 0.72 |
+| The council shut for both | -0.19 ± 0.27 |
+| **All** | **-2.54 ± 1.25** |
+
+- **It is a close call, and that is said here:** 2.04 errors, and one of 2.0 was the line. Had it been 1.99, another 240 sessions would have been due. The line was written first, so it holds.
+- **My guess is out:** a bolder council doesn't need the old book less. The bot of 30 December lost 2.29 ± 0.60 by the same ruler, today's loses as much.
+- The loss sits in the same place as before, before the flop and on the flop, where the council is open. The two bots move differently in 47 of 100 hands here, in 25 with the older council.
+- **So nothing at 50 blinds is asked again with this book.** What would have to change is the book or the way the council uses it at 50 blinds, not how bold it is. Nobody is on that now.
+
+The rows of all 48 blocks are in [`why/step4_rows.tar.xz`](why/step4_rows.tar.xz): unpack them beside [`why/read.py`](why/read.py), then `read.py ruler` and `read.py next`. $0.
