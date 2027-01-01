@@ -1449,6 +1449,16 @@
    "look_again": "2027-01-02"
   },
   {
+   "name": "learn-the-crowd-from-earlier-evenings",
+   "worth": "big",
+   "what": "The council learns from earlier evenings, without names, how the people of a place usually play, and starts the next evening with it",
+   "figure": "the right crowd's open books would bring +25.7 ± 2.5 bb/100 in the one-bet game, +17.6 ± 1.6 in whole evenings over the bot before; what can be learned from watching isn't known",
+   "where": "docs/research/runs/review_2026_12_31/readers/council.md, 10b",
+   "state": "running",
+   "who": "the manager's council reader, in the one-bet game (until about 03:30 UTC)",
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "library-of-strong-files",
    "worth": "middle",
    "what": "Four to six more small files that differ on purpose (bets, card groups, practice, a leaning of their own), for the leaning and the advisers. None with the recipe of a stranger of the exam",
@@ -1541,13 +1551,10 @@
    "worth": "middle",
    "what": "Leaning was only ever tried against strong files that don't think. The same rivers with `second` thinking on top",
    "figure": "unknown; 3 to 5 core hours. Accept if lean 0.5 is still 2 errors ahead of today's river, else the pages say \"against bots that don't think\"",
-   "where": "docs/research/runs/review_2026_12_31/readers/search.md",
-   "state": "waiting",
-   "waits_for": [
-    "the-review-of-31-december",
-    "the-pieces-exam-read"
-   ],
-   "who": ""
+   "where": "docs/research/runs/lean_on_several/THINKING_STRANGER.md",
+   "state": "running",
+   "who": "the queue (docs/research/runs/queue), after tonight's exam; the manager reads it once",
+   "look_again": "2027-01-01"
   },
   {
    "name": "new-opponents-written-blind",

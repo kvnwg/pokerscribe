@@ -43,10 +43,13 @@ type File = TableBlueprint<Category>;
 /// A table file of four at 20 big blinds, trained briefly on one thread, on other cards for every `seed`.
 fn file(seed: u64) -> Arc<File> {
     use Size::*;
-    let menus = TableMenus::from_menus(&Menus {
-        streets: [vec![vec![Times(3.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), Pot(1.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), Pot(1.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), AllIn], vec![AllIn]]],
-        limp: true,
-    });
+    file_on(seed, vec![vec![Pot(0.5), Pot(1.0), AllIn], vec![AllIn]])
+}
+
+/// The same with other bets on the flop and the turn.
+fn file_on(seed: u64, bets: Vec<Vec<Size>>) -> Arc<File> {
+    use Size::*;
+    let menus = TableMenus::from_menus(&Menus { streets: [vec![vec![Times(3.0), AllIn], vec![AllIn]], bets.clone(), bets, vec![vec![Pot(0.5), AllIn], vec![AllIn]]], limp: true });
     let game = || TableGame::new(PLAYERS, STACK_BB, &menus, Category, 1 << 22).unwrap();
     let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, seed));
     solver.run(if cfg!(debug_assertions) { 300 } else { 3_000 });
@@ -390,4 +393,57 @@ fn the_name_is_read_and_wrong_ones_refused() {
         let name = format!("over:{THINKS}&lean=0.5&lean-on=second.bps?tables=cards{when}@blueprint:x?tables=y");
         assert_eq!(search::agents::needs_no_council(&name).is_ok(), fine, "{when}");
     }
+}
+
+/// `lean-lost=out`: a file whose own game can't follow the hand says nothing there, and where it can everything is as without the word.
+#[test]
+fn a_file_that_has_lost_the_hand_is_left_out() {
+    // The narrow one knows only all in as a bet on the flop and the turn. Some smaller bets it takes for that, and when they are called its game is over.
+    let (ours, second, narrow) = (file(5), file(6), file_on(7, vec![vec![Size::AllIn], vec![Size::AllIn]]));
+    let (today, out) = (leaning(&ours, &[&second, &narrow], 0.5, &[]), leaning(&ours, &[&second, &narrow], 0.5, &[("lost", "out")]));
+    let two = leaning(&ours, &[&second], 0.5, &[]);
+    let same = |a: &[f64], b: &[f64]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-9);
+    // Rounds that it comes to without the hand, rounds that it follows, and in those the decisions at which it has lost it and the others.
+    let (mut gone, mut there, mut lost, mut follows, mut apart) = (0, 0, 0, 0, 0);
+    let mut all = rivers(&*ours, 2_900);
+    all.extend(starts(&*ours, 2_950, Street::Turn));
+    for start in &all {
+        let public = PublicState::new(start);
+        let tree = StreetTree::build(start, ours.game().menus(), &[]);
+        let combos: Vec<usize> = holdings(start.board()).0.into_iter().step_by(37).collect();
+        for player in 0..2 {
+            let seat = tree.seats[player];
+            let Some(hands) = out.hands(&public, seat) else { continue };
+            let (before, fewer) = (today.hands(&public, seat).unwrap(), two.hands(&public, seat));
+            let (with, was) = (out.mixed(TableRanges::uniform(PLAYERS).seat(seat), &hands), today.mixed(TableRanges::uniform(PLAYERS).seat(seat), &before));
+            let rows = out.rows(&tree, &[], player, &combos, &hands);
+            if narrow.decision_point(&public).is_none() {
+                let Some(fewer) = fewer else { continue };
+                gone += 1;
+                assert!(same(&with, &two.mixed(TableRanges::uniform(PLAYERS).seat(seat), &fewer)));
+                assert!(rows.iter().zip(two.rows(&tree, &[], player, &combos, &fewer)).all(|(a, b)| same(a, &b)));
+                continue;
+            }
+            there += 1;
+            assert!(same(&with, &was));
+            let old = today.rows(&tree, &[], player, &combos, &before);
+            for (id, node) in tree.nodes.iter().enumerate().filter(|x| !rows[x.0].is_empty()) {
+                let at = PublicState::new(&node.state);
+                if ours.decision_point(&at).is_none() || second.decision_point(&at).is_none() || narrow.decision_point(&at).is_some() {
+                    follows += usize::from(narrow.decision_point(&at).is_some());
+                    assert!(narrow.decision_point(&at).is_none() || same(&rows[id], &old[id]));
+                    continue;
+                }
+                lost += 1;
+                apart += usize::from(!same(&rows[id], &old[id]));
+                if let Some(fewer) = &fewer {
+                    let without = two.rows(&tree, &[], player, &combos, fewer);
+                    // A hand that neither of the two brings there is read by the plain mean, in which the narrow one has no say either.
+                    assert!(same(&rows[id], &without[id]), "{:?}", node.path);
+                }
+            }
+        }
+    }
+    println!("{gone} rounds without the narrow one, {there} with it; in those it has lost {lost} decisions ({apart} read otherwise) and follows {follows}");
+    assert!(gone > 5 && there > 5 && lost > 5 && apart > 0 && follows > 20, "{gone} {there} {lost} {apart} {follows}");
 }

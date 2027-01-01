@@ -251,8 +251,7 @@ impl Named {
                 }
                 "at" => rule.get_or_insert_default().at = Spots::parse(value)?,
                 "only" => rule.get_or_insert_default().only = Only::parse(value)?,
-                "inside" if value == "river" => rule.get_or_insert_default().inside = true,
-                "inside" => return Err(format!("inside={value}: river")),
+                "inside" => rule.get_or_insert_default().inside = lean::streets_named(value).map_err(|e| format!("inside={e}"))?,
                 "unless" if value == "odd" => rule.get_or_insert_default().unless_odd = true,
                 "unless" if value == "lost" => rule.get_or_insert_default().unless_lost = true,
                 "unless" => return Err(format!("unless={value}: odd or lost")),
@@ -298,8 +297,11 @@ impl Named {
             (_, Some(_)) => return Err("only=, at=, upto=, inside= and unless= go with known=".into()),
             _ => {}
         }
-        if known.is_some_and(|n: Near| n.rule.inside && (n.rule.unless_odd || n.rule.upto > 0.0 || near.is_some() || guess.safe.is_some())) {
-            return Err("inside= goes with known= alone on the river: with no unless=odd, upto=, step=, anchor= or safe= beside it".into());
+        if known.is_some_and(|n: Near| n.rule.inside != [false; 3] && (n.rule.unless_odd || n.rule.upto > 0.0 || near.is_some() || guess.safe.is_some())) {
+            return Err("inside= goes with known= alone: with no unless=odd, upto=, step=, anchor= or safe= beside it".into());
+        }
+        if known.is_some_and(|n: Near| n.rule.inside[0] && !flop || n.rule.inside[1] && !turn) {
+            return Err("inside= names a street that isn't searched".into());
         }
         if near.is_some() && (guess.safe.is_some() || known.is_none() && (flop || turn) || known.is_some() && !(flop || turn)) {
             return Err("step= and anchor= are for streets=river, or for the river beside known= on the streets before it, and neither goes with safe=".into());
@@ -551,7 +553,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The same searcher with `unless=odd`, to the last digit the one that name asks for. The two share what they have solved: up to the first raise of
     /// somebody else's by a size the strategy doesn't make they play alike, so of two that sit side by side only one thinks there.
     pub fn resting(&self) -> Result<Over<S>, String> {
-        let near = self.near.filter(|n| n.way == Way::Known && !n.rule.unless_odd && !n.rule.inside).ok_or("unless=odd goes with known=, once, and not with inside=")?;
+        let near = self.near.filter(|n| n.way == Way::Known && !n.rule.unless_odd && n.rule.inside == [false; 3]).ok_or("unless=odd goes with known=, once, and not with inside=")?;
         Ok(Over { near: Some(Near { rule: Rule { unless_odd: true, ..near.rule }, ..near }), caches: Arc::clone(&self.caches), ..self.beside(None) })
     }
 
@@ -965,7 +967,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         }
     }
 
-    /// `inside=river`: what [`Over::keep_known`] would cut at a decision of the searcher's, as moves that a hand doesn't have in the solve
+    /// `inside=`: what [`Over::keep_known`] would cut at a decision of the searcher's, as moves that a hand doesn't have in the solve
     /// ([`crate::solve::Bar`]). `None`: the rule rests there. It has to say the same as `keep_known`, which still runs after the solve.
     #[allow(clippy::too_many_arguments)]
     fn barred(&self, tree: &StreetTree, id: usize, combos: &[usize], me: usize, menus: &Wider<'_>, inputs: &Inputs<'_>, least: f64, rule: Rule) -> Option<Vec<bool>> {
@@ -1093,7 +1095,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         bounded.restrict = Some(&leaned);
                     }
                     // The brake inside the solve ([`Rule::inside`]).
-                    let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.inside && street == Street::River);
+                    let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.is_inside(street));
                     let least = lean.as_ref().and_then(|l| l.0.words().known).or(known.map(|n| n.floor)).unwrap_or(0.0);
                     let bar = |t: &StreetTree, id: usize, c: &[usize]| self.barred(t, id, c, player, &menus, &inputs, least, known.expect("asked").rule);
                     if known.is_some() && least > 0.0 {
@@ -1567,10 +1569,14 @@ mod tests {
         assert_eq!(rule("known=0.01&only=raises"), Ok(Rule { only: Only::Raises, ..Rule::default() }));
         assert_eq!(rule("upto=0.05&only=rest&known=0.01"), Ok(Rule { only: Only::Rest, upto: 0.05, ..Rule::default() }));
         assert_eq!(rule("known=0.01&unless=odd"), Ok(Rule { unless_odd: true, ..Rule::default() }));
-        assert_eq!(rule("inside=river&known=0.01&only=raises"), Ok(Rule { inside: true, only: Only::Raises, ..Rule::default() }));
-        for bad in ["inside=river", "known=0.01&inside=yes", "known=0.01&inside=river&unless=odd", "known=0.01&inside=river&upto=0.05", "known=0.01&inside=river&safe=0.5"] {
+        assert_eq!(rule("inside=river&known=0.01&only=raises"), Ok(Rule { inside: [false, false, true], only: Only::Raises, ..Rule::default() }));
+        for bad in ["inside=river", "known=0.01&inside=yes", "known=0.01&inside=river+turn", "known=0.01&inside=turn+river", "known=0.01&inside=flop", "known=0.01&inside=river&unless=odd", "known=0.01&inside=river&upto=0.05", "known=0.01&inside=river&safe=0.5"] {
             assert!(near(bad).is_err(), "{bad}");
         }
+        for good in ["river", "turn", "turn+river"] {
+            assert!(Named::parse(&format!("streets=turn+river&known=0.01&inside={good}@call")).is_ok(), "{good}");
+        }
+        assert!(Named::parse("streets=turn+river&known=0.01&inside=flop+turn+river@call").is_err());
         assert!(Named::parse("streets=turn+river&known=0.01&inside=river@call").is_ok() && Named::parse("streets=turn+river&known=0.01&anchor=4&inside=river@call").is_err());
         let at = rule("known=0.01&at=lead+raised").unwrap().at;
         assert_eq!(Spot::ALL.map(|s| at.holds(s)), [true, false, false, false, false, true]);

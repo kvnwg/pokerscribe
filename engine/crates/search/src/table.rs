@@ -184,6 +184,12 @@ pub trait ActionModel: Sync {
     /// For each of `hands`, the probability that the seat to act at `before` takes `action`
     /// holding it.
     fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]);
+
+    /// Whether the file behind this reader can still follow the hand to this decision. Where it can't it checks or calls with everything, and that says nothing
+    /// about anybody (`lean-lost=out`, [`crate::lean`]).
+    fn keeps_up(&self, _at: &PublicState<'_>) -> bool {
+        true
+    }
 }
 
 /// Mark 3's reading of an action: exact on the menu, the mapping's average off it
@@ -197,6 +203,10 @@ impl<B: Bucketer + Sync> ActionModel for TableBlueprint<B> {
         out: &mut [f64],
     ) {
         self.mapped_action_prob_for_range(before, action, hands, out);
+    }
+
+    fn keeps_up(&self, at: &PublicState<'_>) -> bool {
+        self.decision_point(at).is_some()
     }
 }
 

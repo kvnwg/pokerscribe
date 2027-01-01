@@ -1,6 +1,7 @@
 """Reads the rows of BRAKE.md by its rule: brake_read.py DIR [noise]. `noise` prints only errors and seconds, never a mean, so that the size can be checked before the end.
 
-brake_read.py DIR inside [noise] does the same for INSIDE.md. brake_read.py DIR both DIR2 holds the ways of INSIDE.md (DIR2) against those of BRAKE.md (DIR) on the same rivers."""
+brake_read.py DIR inside [noise] does the same for INSIDE.md. brake_read.py DIR both DIR2 holds the ways of INSIDE.md (DIR2) against those of BRAKE.md (DIR) on the same rivers.
+brake_read.py DIR thinks [noise] reads THINKING_STRANGER.md: one table, each way that leans less today's."""
 import glob, json, math, os, sys
 
 TABLES = ["outside", "second", "small"]
@@ -101,8 +102,21 @@ def both(folder, second):
             print(f"  {INSIDE[w]} less {WAYS[b]}: E {{:+.2f}} ± {{:.2f}}, W {{:+.2f}} ± {{:.2f}}".format(*alike(cells[enemy]), *alike(cells[won])))
 
 
+def thinks(folder, noise):
+    """The rule of THINKING_STRANGER.md: way a less today's at the table that thinks."""
+    hands, failed, seconds, by = load(folder, "thinks", INSIDE)
+    print(f"thinks: {hands} hands, {sum(map(len, by.values()))} rivers, {failed} not worked out, {seconds / hands:.2f} s a hand")
+    for w in (A, 4, 5, 6):
+        (W, e), (E, f) = figure(hands, by, less(won(w), won(1))), figure(hands, by, less(enemy(w), enemy(1)))
+        print(f"  {INSIDE[w]} less today: " + (f"errors {e:.2f} and {f:.2f}" if noise else f"we win {W:+.2f} ± {e:.2f}, the enemy who knows everything {E:+.2f} ± {f:.2f}"))
+        if w == A and not noise:
+            print("  By the rule: " + ("YES, leaning beats a strong player who thinks" if W > 2 * e else "NO: only against bots that don't think") + ("" if hands == 20_000 else f", but {hands} hands aren't the plan's 20,000"))
+
+
 if __name__ == "__main__":
-    if "both" in sys.argv[2:]:
+    if "thinks" in sys.argv[2:]:
+        thinks(sys.argv[1], "noise" in sys.argv[2:])
+    elif "both" in sys.argv[2:]:
         both(sys.argv[1], sys.argv[3])
     else:
         main(sys.argv[1], "noise" in sys.argv[2:], INSIDE if "inside" in sys.argv[2:] else WAYS)

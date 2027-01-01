@@ -15,6 +15,7 @@ for ((h = FIRST; h < FIRST + HANDS; h += ${BLOCK:-5000})); do for table in $TABL
   case $table in
     outside) others="plcp:$(readlink -f "$B/outside")/B-small.plcp?tables=$(readlink -f "$B/outside")/buckets-200" seed=$((1322921 + SHIFT));;
     second) others="blueprint:$B/second/strategy.bps?tables=$A/k200-second&$S" seed=$((1322922 + SHIFT));;
+    thinks) others="over:$BARE@blueprint:$B/second/strategy.bps?tables=$A/k200-second&$S" seed=$((1322924 + SHIFT));;      # THINKING_STRANGER.md
     small) others="blueprint:$B/stranger/strategy.bps?tables=$A/k10&$S" seed=$((1322923 + SHIFT));;
   esac
   f=$O/$table-$h; [ ! -s "$f.jsonl" ] || continue; at=$(date +%s)

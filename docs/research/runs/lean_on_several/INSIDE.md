@@ -23,7 +23,7 @@ At the stranger's the inside form was 3.3 ± 2.9 ahead of having no brake at all
 
 ## The word
 
-`inside=river` beside `known=` in an `over:` name. Off unless named, and then every older name plays as before to the last bit. It holds back what `only=`, `at=` and `unless=lost` leave to the brake, on the river alone. The flop's and the turn's solver (`engine/crates/search/src/flop.rs`) doesn't have it yet.
+`inside=river` beside `known=` in an `over:` name. Off unless named, and then every older name plays as before to the last bit. It holds back what `only=`, `at=` and `unless=lost` leave to the brake, on the river alone. This test plays the river alone, with the program of commit ff4562c81. (Since 1 January 2027 the flop's and the turn's solver has it too, `inside=turn+river` and `inside=flop+turn+river`; nothing of that is played before the river has its answer.)
 
 ## What is played
 
@@ -53,4 +53,4 @@ E is what the enemy who knows everything wins from us (with his real hands), W w
 
 ## Who plays what
 
-After tonight's exam, on its machines: twelve blocks of 5,000 hands, about 24 core hours. Rows as `TABLE-FIRSTHAND.jsonl` in `inside_rows/`. `brake_read.py DIR inside noise` prints the errors alone and may be run at any time; `brake_read.py DIR inside` reads once, when every block is there.
+After tonight's exam, on its machines: twelve blocks of 5,000 hands, about 24 core hours, each a line in [the queue](../queue/jobs.txt) (`RIVERS_...`). Before its first hand every machine plays the same 100 practice hands and goes on only if their sum is the one in the list (f385bcae...). Rows as `TABLE-FIRSTHAND.jsonl` in `inside_rows/`. `brake_read.py DIR inside noise` prints the errors alone and may be run at any time; `brake_read.py DIR inside` reads once, when every block is there.

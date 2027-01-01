@@ -1,0 +1,40 @@
+#!/bin/bash
+# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK, in a tree of INSIDE's kit commit. TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
+# Every file is taken by its sha256 from where the exams keep it, and linked into a home of its own (~/queue/rivers), as brake.sh wants it. Before the block 100 practice hands are played, and their row (without its seconds) must have the sha256 CHECK.
+set -uo pipefail
+TABLE=$1 FIRST=$2 CHECK=$3 H=$HOME/queue/rivers KIT=docs/research/runs/lean_on_several/brake.sh; mkdir -p "$H/bots" "$H/abstraction"
+link() { # THERE SHA256 PLACE...: a link to the first place that holds the very file
+  local there=$1 sha=$2 x; shift 2
+  [ ! -e "$there.$sha" ] || [ ! -e "$there" ] || return 0
+  for x in "$@"; do [ -f "$x" ] && [ "$(sha256sum "$x" | cut -d ' ' -f 1)" = "$sha" ] && { mkdir -p "$(dirname "$there")"; ln -sfn "$(readlink -f "$x")" "$there"; touch "$there.$sha"; return 0; }; done
+  echo "MISSING: $there (sha256 $sha)"; return 1; }
+old=("$HOME"/{pieces,told,braver,thinker}-exam)
+bot() { link "$H/bots/$1/$2" "$3" "$HOME/bots/$1/strategy.bps" "$HOME/bots/$1/small.bps"; }
+cards() { # GROUPS FLOP TURN RIVER
+  local x; for x in "${old[@]/%//cards/$1}" "$HOME/abstraction/$1" "$HOME"/*/cards/"$1"; do
+    [ -f "$x/river.abs" ] && [ "$(cat "$x"/{flop,turn,river}.abs | sha256sum | cut -d ' ' -f 1)" = "$2" ] && { ln -sfn "$(readlink -f "$x")" "$H/abstraction/$1"; return 0; }; done; echo "MISSING: the card groups $1"; return 1; }
+bot five small.bps 8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d || exit 1
+link "$H/bots/five/big-raises.patch" 53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b "$HOME"/bots/five/*.patch || exit 1
+bot second strategy.bps 1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64 || exit 1
+bot near small.bps 6553e8b360dfb674a0fe019c60f9fe3634ec10a98ce3d149fbf0e708b14c7cb3 || exit 1
+bot elder small.bps 83112ee50b1b970311e49048d2976e182406d04ba4098a1490696bb9e4d39c3a || exit 1
+bot other small.bps c6b5b8c682fc57dd1550cd9119ddf3fc95cde37bfeaac6141751d6f6f732432b || exit 1
+bot coarse small.bps 2b9a8acfe312dd856d0a15c2550d8666623b7ccfb82a164a6f2558e04411344c || exit 1
+cards k200 367b49396f256c4df460f376146e0889b4bac9d3f350401877b23f3e7d880871 || exit 1
+cards k200-second 60e795798d87d72b9aa477613bafe677cd29979e68f3fcbb790884523ea67bff || exit 1
+cards k60n ac776e00192234678cf36412d90bdfe20ba0509dfd648257f4ba0ceeeb8a9033 || exit 1
+cards k60e 60bd0a9c6f465df9e82749aedff04ccff6448faeee358f6441b353c2e405ec1d || exit 1
+cards k40o f1205efa537393c62595cc27df65e149945be8a55ae92eca6bf198f889d0fcf1 || exit 1
+cards k12c 03edd1e889d3e102838b0f2d0393570a794cc2df4b0801133f34afccf1b19a93 || exit 1
+if [ "$TABLE" = small ]; then bot stranger strategy.bps ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd && cards k10 385ff040a1befeef9a268887293ae3209e39e216045cf8448e9b66381bde9779 || exit 1; fi
+if [ "$TABLE" = outside ]; then
+  link "$H/bots/outside/B-small.plcp" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 "${old[@]/%//B/B-small.plcp}" "$HOME/bots/outside/B-small.plcp" "$HOME/exam-four-rows/B/B-small.plcp" || exit 1
+  ln -sfn "$(dirname "$(readlink -f "$H/bots/outside/B-small.plcp")")/buckets-200" "$H/bots/outside/buckets-200"; [ -d "$H/bots/outside/buckets-200" ] || { echo "MISSING: the outside bot's card tables"; exit 1; }
+fi
+(cd engine && cargo build -q --release -p exam --example truth) || { echo "the engine didn't build"; exit 1; }
+M=$PWD/engine/target/release/examples/truth T=$(mktemp -d)
+HOME=$H SHIFT=36 EACH=100 BLOCK=100 THREADS=4 SET=inside bash $KIT "$M" "$T" 100 0 second
+got=$(python3 -I -c 'import hashlib, json, sys; r = json.loads(open(sys.argv[1]).readline()); r.pop("seconds", None); print(hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest())' "$T/second-0.jsonl")
+[ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
+HOME=$H THREADS=4 SET=inside bash $KIT "$M" "$OUT" 5000 "$FIRST" "$TABLE"; cat "$OUT/steps.txt"
+[ -s "$OUT/$TABLE-$FIRST.jsonl" ] && [ "$(wc -l < "$OUT/$TABLE-$FIRST.jsonl")" = 5 ]

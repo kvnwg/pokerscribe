@@ -267,6 +267,17 @@ flop comes out as here and none differs by more than 2.5 joint errors.
 - **A ceiling for a better library.** An adviser who has the open books of 40 or 200 *other* people of the same crowd, alike or weighed by exactly what the player did in 30, 100 and 300 hands, on the same decisions. It would say how much of the 22 to 73 bb/100 between today and a perfect reader is (a) not knowing the crowd, (b) not knowing the
   person, (c) not to be had in one evening, and so whether learning a crowd between evenings (`met=`) is worth building. The program (`--mode crowd` in `look11.bin`), its reader (`crowd_worth.py`) and the reading rule (`SHAPES_PLAN.txt`, 23:10 UTC) are ready; it was tried on two evenings for its own correctness only (same decisions, same open
   books as my earlier rows to the last digit) and no figure was read. **Price: about 0.06 core hours for all four tables with 40 people, 0.3 with 200** (two seconds an evening in the try, with 40).
+  **Read on 1 January 2027, 00:09 UTC, once, all four tables, forty people (the manager ran it; `tables/crowd_worth.txt`).** bb/100 in the one-bet game:
+
+  | | The gap after 300 hands | (a) the crowd alone over today's | (b) the person in 300 hands on top | (c) never in 300 hands |
+  | --- | ---: | ---: | ---: | ---: |
+  | folk | 21.9 ± 2.1 | +13.1 ± 2.0 | +1.2 ± 1.4 | 7.7 ± 1.2 |
+  | amateur | 66.0 ± 7.1 | +21.8 ± 5.8 | -20.1 ± 5.5 | 64.3 ± 5.6 |
+  | formula | 72.9 ± 6.5 | +35.8 ± 7.7 | +2.4 ± 8.2 | 34.8 ± 9.0 |
+  | learned | 33.3 ± 2.6 | +32.0 ± 2.6 | +0.7 ± 0.3 | 0.6 ± 0.2 |
+  | **the four alike** | **48.5 ± 2.5** | **+25.7 ± 2.5** | **-4.0 ± 2.5** | **26.8 ± 2.7** |
+
+  By the rule (a) is over half of the gap: the library is the bottleneck. (c) is over half too, because (b) is nothing or less: who can't tell people apart by their exact moves in 300 hands shouldn't try harder in one evening. At the amateurs weighing by the exact moves even does harm (too sure too early). The roof is made of open books; what can be had from watching earlier evenings is the next question.
 - **A slope shared by the whole table** (`--mode table`): can five weak players together teach the "looks at the cards" number that one of them can't? 0.2 core hours. My guess is no at the folk (section 13: sharing costs there).
 - **Weighing his answer by its chances instead of rolling it** (`--mode dice1`): how much of the dice's cost goes with that alone; 0.2 core hours in the game, then a change of the play-outs' first step in the engine.
 - **The game's own check** on forms whose played evenings are known (section 1): up to 1 core hour.

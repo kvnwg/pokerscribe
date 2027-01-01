@@ -820,7 +820,7 @@ pub struct Extras<'a> {
     /// [combo][action] rows)` (`subgame::Game::restrict`, [`flop::Problem::restrict`]), or
     /// `None` to leave it free. p = 0 leaves it free too. A frozen node can't be restricted.
     pub restrict: Option<&'a Restrict<'a>>,
-    /// Moves that hands don't have while the solve runs ([`Bar`], `subgame::Game::bar`). The river only; a frozen node can't be barred.
+    /// Moves that hands don't have while the solve runs ([`Bar`], `subgame::Game::bar`, [`flop::Problem::bar`]). A frozen node can't be barred.
     pub bar: Option<&'a Bar<'a>>,
     /// For each player, combos kept in the solve besides its live ones ([`live_combos_keeping`]).
     pub keep: [Option<&'a [usize]>; 2],
@@ -1499,6 +1499,7 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         choices,
         frozen: frozen_by_id,
         restricted: Vec::new(),
+        barred: Vec::new(),
         net,
         rake: settings.postflop_rake(),
         ip_tables,
@@ -1511,6 +1512,17 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
             if let Some((p, rows)) = restrict(tree, id, &out.combos[*player]) {
                 check_restriction(tree, id, p, &rows, &out.combos, problem.frozen[id].is_some())?;
                 problem.restrict(id, p, rows);
+            }
+        }
+    }
+    if let Some(bar) = extras.bar {
+        for (id, node) in tree.nodes.iter().enumerate() {
+            let Kind::Decision { player, .. } = &node.kind else { continue };
+            if problem.frozen[id].is_some() {
+                continue;
+            }
+            if let Some(rows) = bar(tree, id, &out.combos[*player]) {
+                problem.bar(id, rows);
             }
         }
     }

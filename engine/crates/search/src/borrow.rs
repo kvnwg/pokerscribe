@@ -269,6 +269,10 @@ impl ActionModel for Reader {
         let file = if self.borrow.borrows(before) { &self.other } else { &self.ours };
         file.probs(before, action, hands, out)
     }
+
+    fn keeps_up(&self, at: &PublicState<'_>) -> bool {
+        if self.borrow.borrows(at) { self.other.keeps_up(at) } else { self.ours.keeps_up(at) }
+    }
 }
 
 /// `borrow` at the table: its borrowed moves drawn as the outside bot draws them, its own as our files' are.

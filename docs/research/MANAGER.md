@@ -72,6 +72,9 @@ history belongs in `experiments.md`, not here. Updated 30 Dec 2026, 20:26 UTC.
   best bot in the world are the biggest, by the pages' figures, and who is on each right now? (A scheduled task into the manager's session was refused:
   it is tied to the owner's computer.) (3) Every four days, and after every new best bot, a fresh session that knows only the goal and the repo
   looks for what is being missed.
+- **The queue for the free machines** (added 1 Jan 2027, `docs/research/runs/queue/README.md`). The seventeen stood still whenever the manager was busy, because each
+  waited for its next order. Now they take it themselves from one list, `docs/research/runs/queue/jobs.txt` on the manager's branch, read anew before every job. So a closed
+  kit goes onto the list at once, and the list never runs empty while something free is ready.
 - **Branches that carry the same code drift apart** (added 25 Dec 2026). Two helpers' branches had taken a new rule of the council before its last
   repair, and played an older variant for half a day (3 of 20 sessions differ). So whoever starts a counted run says which commit it
   was built from, and the manager's message about a change in `engine/` goes to everybody who plays it.
