@@ -1,5 +1,5 @@
-"""Reads the rows of ../LEANING.md by its rule: python3 -B -I leaning.py OUT [noise] [turn]. `noise`: how many moves there are and the errors, never a mean.
-`turn`: the moves on the turn, from a folder that STREET=turn has made."""
+"""Reads the rows of ../LEANING.md by its rule: python3 -B -I leaning.py OUT [noise] [turn|flop]. `noise`: how many moves there are and the errors, never a mean.
+`turn`, `flop`: the moves on that street, from a folder that STREET=turn or STREET=flop has made."""
 import json
 import math
 import os
@@ -7,7 +7,7 @@ import sys
 
 NAMES = ["own", "near", "elder", "other", "coarse"]
 TABLES = {"real": "the real hands", "outside": "the outside bot", "second": "`second`", "small": "`small`", "thinks": "`second`, who thinks"}
-TURN, RIVER = 2, 3
+FLOP, TURN, RIVER = 1, 2, 3
 
 
 def mark(chances, kind):
@@ -70,4 +70,4 @@ def main(folder, noise, street=RIVER):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "noise" in sys.argv[2:], TURN if "turn" in sys.argv[2:] else RIVER)
+    main(sys.argv[1], "noise" in sys.argv[2:], next((s for w, s in (("turn", TURN), ("flop", FLOP)) if w in sys.argv[2:]), RIVER))

@@ -66,11 +66,35 @@ The bot of tonight's exam leans by 0.5, which is under all of these. 0.65 would 
 
 ## And on the turn?
 
+**Read once, 1 January 2027, 15:51:06 UTC: THE BOOKS HAVE GROUND ON THE TURN TOO,** and more than on the river. D is +0.0824 ± 0.0118 over 2,622 moves of real strong players (the river +0.050 ± 0.006), seven errors over 0.
+
+| Whose moves on the turn, pots of two | Moves | Our thinking | The five books' mean | D | Best part of the books in the mix |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **The five professionals** | 2,201 | 0.5539 | 0.6411 | **+0.0873 ± 0.0122** | 0.70 ± 0.03 |
+| ... nothing to answer | 1,606 | 0.5408 | 0.6379 | +0.0971 ± 0.0137 | |
+| ... a bet to answer | 595 | 0.5891 | 0.6500 | +0.0609 ± 0.0179 | |
+| **Pluribus** | 421 | 0.5476 | 0.6041 | **+0.0565 ± 0.0355** | 0.62 ± 0.07 |
+| **All real players** | 2,622 | 0.5528 | 0.6352 | **+0.0824 ± 0.0118** | **0.69 ± 0.03** |
+
+- **Three quarters of the trust is about what real strong players are,** not a number that only our test bots like: the mix with 0.65 foretells them at 0.6567, with 0.75 at 0.6561, half and half at 0.6493, our thinking alone at 0.5528. That is the form that passed its whole evenings today ([MORE_TRUST.md](../lean_on_several/MORE_TRUST.md)). Nine tenths would be more than they are.
+- **Five books, not one:** our own file alone foretells them at 0.5628 and is best with a part of 0.52.
+- **The second question, by its rule above and below:** the thinking's part in the best mix is 0.31 ± 0.03, at least a quarter and far over 0.1. So **reading his turn moves by the books and by our own solve together is tried in chips** at the stranger who thinks, with no loss allowed at those who don't. With leaning it has a natural place: the books' part has the books' hands already, and the part that is nobody we know (a quarter) would get the hands that our own solve of the turn gives him, where today our file gives them.
+- **What it can't say:** every third day of the real hands only, pots of two, and no chips. Pluribus alone isn't decided (1.6 errors).
+
 **Plan, 1 January 2027, 02:11 UTC, before the first figure on the turn.** The bot in tonight's exam leans on the turn too. So the same question is asked there, with the same rule, the same tables and the same hands: every move on the turn in a pot of two, B the mean of the five files, T our own thinking on the turn without the brake (`over:streets=turn+river&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2`; *corrected at 04:25 UTC, before any figure: the name said `streets=turn`, which no searcher has, and the first start ended at once at every table*). Only the last table is dealt anew: five of `second` who think the turn through (cards 1,323,125). `STREET=turn leaning.sh`, `leaning.py OUT turn`, read once when all five tables are whole. What I expect: D a little smaller than on the river at every table, still over 0 at the real players.
 
 **What else the same rows say (written 02:13 UTC, before any figure on the turn).** On the river our bot guesses his hand from his moves on the turn, and reads those by our file. Read by our own solve of the turn instead, the guess was no better at strangers who don't think ([strong_guess](../strong_guess/README.md), 26 December). But real strong players sit beside those who do. So: if the thinking's part in the best mix with the five books (`leaning_mix.py OUT turn`) is at least a quarter at the real players, by 2 errors over 0.1, then reading the turn by books and solve together is tried in chips at the stranger who thinks, with no loss allowed at those who don't. Under that the question is closed for good.
 
 **Changed on 1 January 2027, 05:14 UTC, before any figure of the turn was seen:** a session takes 3 to 6 minutes on the one machine that has these hands, and a table has 92. So only the real hands are asked, every third day of them (days 0, 3, 6, ...), and the robots' tables, which neither rule needs, are left out. The errors get 1.7 times as large; at the size of the river's answer that is still five errors.
+
+## And on the flop?
+
+**Plan, 1 January 2027, 15:58 UTC, before the first figure on the flop.** [BY_HAND.md](../lean_on_several/BY_HAND.md) asks for it: on the flop nine tenths of the trust win 0.5 more from our test files than three quarters. Are real strong players that much like the books there? The same as on the turn: the real hands alone, every third day, every move on the flop in a pot of two, B the mean of the five files, T our own thinking on the flop without the brake (`streets=flop+river&live=98/16/s60`, its other words as on the turn). `STREET=flop leaning.sh`, then `leaning.py OUT flop` and `leaning_mix.py OUT flop`, once.
+
+- **The books have ground on the flop** by the same rule: D over 0 by 2 errors at all real players together.
+- **Nine tenths go on on the flop** only if the books' part in the best mix is at least 0.8, and by 2 errors over 0.75; else three quarters stays the most.
+- **If the best part is under 0.6 by 2 errors,** half by hand is held against three quarters once more in the second set's evenings, and the owner hears of it.
+- What I expect: D over 0 as on the turn, the best part between 0.6 and 0.75.
 
 ## And before the flop?
 

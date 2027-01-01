@@ -1,11 +1,11 @@
 """After the one reading of ../LEANING.md; no rule hangs on it. Which part of the books in the mix, s books + (1 - s) thinking, foretells the river moves best?
-python3 -B leaning_mix.py OUT [turn]"""
+python3 -B leaning_mix.py OUT [turn|flop]"""
 import json
 import math
 import os
 import sys
 
-from leaning import NAMES, RIVER, TURN, mark
+from leaning import FLOP, NAMES, RIVER, TURN, mark
 
 
 def moves(path, asked):
@@ -39,6 +39,9 @@ def line(name, x):
 
 def main(folder, asked):
     for t in ("real", "outside", "second", "small", "thinks"):
+        if not os.path.exists(os.path.join(folder, t + ".done")):      # the turn was asked at the real hands alone
+            print(f"{t}: not there")
+            continue
         rows = list(moves(os.path.join(folder, t + ".jsonl"), asked))
         sides = [("Pluribus", [0]), ("the five professionals", [1]), ("all real players", [0, 1])] if t == "real" else [(t, [1])]
         for who, which in sides:
@@ -47,4 +50,4 @@ def main(folder, asked):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], TURN if "turn" in sys.argv[2:] else RIVER)
+    main(sys.argv[1], next((s for w, s in (("turn", TURN), ("flop", FLOP)) if w in sys.argv[2:]), RIVER))
