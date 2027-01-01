@@ -52,12 +52,16 @@ class Short(Exception):
 
 def step(cfg, said, rows, **who):
     """The next word after ``said``: first the hours are split anew and nothing else, and only once that is pushed the looks. Gives (the small file, {page: text}, the headline)."""
+    if not said["split"] and any(len(rows.get(t, ())) < n for t, n in said["play"].items()):
+        raise Short("a row that was pushed didn't come")
+    if X.practising():
+        design, page, words = X.closing(cfg, X.noise_of(cfg, rows))
+        return (X.spoken(cfg, stage=1, round=0, split=None, play={}, ahead={}, over=True, design=design, closed=words, **who), {"closing.md": page + "\n"},
+                (f"THE EXAM IS CLOSED, the first counted hand may be played: {words}" if design else f"NOT CLOSED, AND NO COUNTED HAND IS PLAYED: {words}"))
     if not said["split"]:
-        if any(len(rows.get(t, ())) < n for t, n in said["play"].items()):
-            raise Short("a row that was pushed didn't come")
         new, page = S.noise_look(cfg["design"], rows)
         for k in new["kinds"].values():         # the last digits of a sum depend on the mean: they stay here
-            k.update({x: float(f"{k[x]:.6g}") for x in ("noise", "seconds")})
+            k.update({x: float(f"{k[x]:.6g}") for x in ("noise", "plain", "seconds") if x in k})
         state = L.State(new)
         more = {"round": 0, "split": new, "play": state.to_play(1), "ahead": state.to_play(L.ROUNDS, sure=True), "over": False}
         return X.spoken(cfg, stage=1, **more, **who), {"noise.md": page + "\n"}, "ROUND 1 IS WHOLE. The hours are split anew, and nobody has looked at who is ahead"
@@ -79,7 +83,7 @@ def watch(cfg, i, n):
         left = [p for p in X.needed(cfg, said) if not X.there(X.union(every), p)]
         if said.get("stopped") or not left and said["over"]:
             if not first and not said.get("stopped"):
-                X.push(cfg, i, n, f"{X.title(cfg)} IS OVER, AND EVERY ROW IS THERE: kit.py last may be read, once")
+                X.push(cfg, i, n, f"{X.title(cfg)} IS OVER" + ("" if X.practising() else ", AND EVERY ROW IS THERE: kit.py last may be read, once"))
             return
         since = None if left else since or now
         # No look before the split is on a branch: a push that is good says so, for what lay here before a stop too.

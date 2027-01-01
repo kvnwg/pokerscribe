@@ -1,5 +1,6 @@
 """The game program of the kit's tests (test_next_kit.py): rows as examples/forks writes them, made up and the same for everybody who asks for the same sessions. Run as examples/forks it reads ``fake.json`` beside
-the programs: "leads" and "noise" by what a part asks, "seconds" a hand, "sleep" in seconds for a piece, "fail": what crashes, "odd": where a bot says something else than it played. Run as abstraction-build it writes three card tables."""
+the programs: "leads" and "noise" by what a part asks, "seconds" a hand, "sleep" in seconds for a piece, "fail": what crashes, "shut": what crashes with the
+counted seeds alone, "odd": where a bot says something else than it played. Like the engine it refuses to look into the weak players of a counted table, and it deals nothing when it is asked for 0 hands. Run as abstraction-build it writes three card tables."""
 import json
 import os
 import random
@@ -39,11 +40,16 @@ def main():
     time.sleep(plan.get("sleep", 0))
     arms, first, hands = get("--arms").split(","), int(get("--first")), int(get("--hands"))
     what = asked(get("--table"), arms)
-    if what in plan.get("fail", []):
+    if what in plan.get("fail", []) or get("--players") in plan["judging"] and what in plan.get("shut", []):
         sys.exit("told to crash")
+    if get("--players") in plan["judging"] and "all" in get("--ways").split(",") and (what in ("formula", "amateur", "learned", "mixed", "dice") or get("--table").startswith("mixed:")):
+        sys.exit(f"seed {get('--players')} is of the judging range: nobody looks into those players")
+    if not hands:
+        print(json.dumps({"number": first, "hands": 0, "seconds": 0.0, "arms": [], "each": []}))
+        return
     for number in range(first, first + int(get("--count"))):
         dice = random.Random(f"{what} {get('--players')} {number}")
-        won = plan["leads"].get(what, {"check-bad": -60.0, "check-ruler": -30.0, "fcpa6": -1.0, "wide-t": -1.0}.get(what, 0.0)) + dice.gauss(0, 100 * plan["noise"].get(what, 1.0) / hands ** 0.5)
+        won = plan["leads"].get(what, {"check-bad": -60.0, "check-ruler": -30.0, "fcpa6": -1.0, "wide-t": -1.0}.get(what, 0.0)) + dice.gauss(0, 100 * plan["noise"].get(what, 0.2) / hands ** 0.5)
 
         def arm(i, a):
             x = 0.0 if a == "same" else (won + 7 if i == 0 else 7.0 if i == 1 else 6.0) if what in ("fcpa6", "wide-t") else won

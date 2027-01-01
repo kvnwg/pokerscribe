@@ -15,7 +15,7 @@ from tools.exam.tests import kit_lab
 from tools.exam.tests.kit_lab import KIT, ROOT, Lab
 
 QUIET = {"fcpa6": 0.01, "wide-t": 0.01}         # attackers who are held for certain, however few hands they get here
-LEADS = {"strong": 4.0, "formula": 9.0, "amateur": 9.0, "learned": 9.0}
+LEADS = {"strong": 0.75, "formula": 9.0, "amateur": 9.0, "learned": 9.0}
 
 
 def program(name, path):
@@ -49,12 +49,12 @@ def win(lead, **more):
 
 
 # A candidate that truly has half of its lead at the weak tables and less than that at the strong ones: no limit refuses it, and the strong tables go on to the last look.
-SLOW = win(1.2, leads={"formula": 4.5, "amateur": 4.5, "learned": 4.5}, sleep=0.3)
+SLOW = win(0.22, leads={"formula": 4.5, "amateur": 4.5, "learned": 4.5}, sleep=0.3)
 
 
 def rounds(lab):
     """The collector's headlines, oldest first, from whichever branch they are on. On a busy computer the next number may think that the collector is gone: then both say the same, and it stands here once."""
-    return list(dict.fromkeys(x.split("PRACTICE: ")[1] for x in sum((lab.heads(j)[::-1] for j in range(1, lab.n + 1)), []) if re.search("PRACTICE: (ROUND|LOOK|THE COLL)", x)))
+    return list(dict.fromkeys(x.split("A TRY: ")[1] for x in sum((lab.heads(j)[::-1] for j in range(1, lab.n + 1)), []) if re.search("A TRY: (ROUND|LOOK|THE COLL)", x)))
 
 
 def whole(lab, verdict, j=1):
@@ -71,7 +71,7 @@ A = "deals=2 margin=0.7 lean=0.5 lean-on=near lean-on=elder lean-on=other lean-o
 
 @pytest.fixture(autouse=True)
 def clean(monkeypatch, tmp_path):
-    for name in ("PRACTICE", "SMALL", "SETTINGS", "KIT_W", "BRANCHES", "BRANCH", "MACHINE", "COMMIT", "REMOTE", "WHERE", "BIN", "T"):
+    for name in ("PRACTICE", "KIT_STAGE", "KIT_DRY", "SMALL", "SETTINGS", "KIT_W", "BRANCHES", "BRANCH", "MACHINE", "COMMIT", "REMOTE", "WHERE", "BIN", "T"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("W", str(tmp_path / "w"))
     os.makedirs(tmp_path / "w")
@@ -105,7 +105,7 @@ def test_what_the_engine_gets_is_tonights_kits_word_for_word(said, line):
     old, new = O.chosen({**raw, "pieces": line}), on(said, candidate=who(said, line))
     assert X.case_of(new) == O.case_of(old) and list(X.parts(new)) == list(O.parts(old))
     for name, p in O.parts(old).items():
-        assert X.parts(new)[name] == p
+        assert X.parts(new)[name] == (p if name != "fcpa6" else {**p, "sessions": 5000})         # the manager, 1 January 2027: 100,000 hands
         assert X.P.command(new, p, 0, 4, raw["judging"], "P", 4) == O.command(old, p, 0, 4, raw["judging"], "P", 4)
         assert sorted(X.needs(new, p)) == sorted(O.needs(old, p))
 
@@ -177,9 +177,9 @@ def test_the_rule_is_tonights(said):
 
 @pytest.fixture
 def cfg(said):
-    """A design as kit.py close would write it."""
-    design, _ = X.S.within(X.design_of(on(said)), said["hours"])
-    return on(said, open=[], design=design)
+    """As the counted half sees the settings, if the practice measured what they expect."""
+    design, _, words = X.closing(on(said), {"noise": {}, "seconds": {}})
+    return X.with_closing(on(said, open=[]), {"design": design, "closed": words})
 
 
 def test_the_pieces_lie_on_one_grid(cfg):
@@ -360,27 +360,127 @@ def test_who_is_the_collector(cfg):
     assert [C.rank({**cfg, "collector": 4}, every, i, 4, now, 0.0) for i in (2, 4)] == [1, 0]
 
 
+# --- the practice and the closing ------------------------------------------------------------------------------------
+
+def practice_rows(cfg, noise, lead=0.0, seconds=1.0, seed=8):
+    """What the collector joins at the end of a practice: {part: [[bb/100, core seconds, hands] ..]}, with the same luck for every lead. ``noise``: big blinds a hand, by kind of table."""
+    with X.in_the_practice(cfg) as first:
+        out = {}
+        for t, p in X.parts(first).items():
+            dice, one = random.Random(f"{seed} {t}"), noise.get(X.P.key_of(cfg, p), 1.0)
+            out[t] = [[lead + dice.gauss(0, 100 * one / p["hands"] ** 0.5), p["hands"] * seconds, p["hands"]] for _ in range(p["sessions"])]
+        return first, out
+
+
+TONIGHT = {"strong small": 0.75, "strong second": 1.27, "strong bot": 0.55, "strong think": 0.55, "weak formula": 3.4, "weak amateur": 2.4, "weak learned": 1.7, "fcpa6": 4.8, "wide-t": 3.0}
+
+
+def test_the_practice_plays_every_part_and_measures_every_kind_once(said):
+    """Every part of the exam, and nothing else, with practice cards, in a folder of its own; and no word of it is left in the program afterwards."""
+    cfg, was = on(said), dict(os.environ)
+    with X.in_the_practice(cfg) as first:
+        all_ = X.parts(first)
+        assert list(all_) == list(O.parts(O.chosen({**json_at("docs/research/runs/exam/pieces/settings.json"), "pieces": A}))) and {"check-bad", "check-mixed", "check-strong"} < set(all_)
+        long = {name for name, p in all_.items() if X.is_measured(p)}
+        assert sorted(X.P.key_of(cfg, all_[t]) for t in long) == sorted(X.design_of(cfg)["kinds"])
+        assert {t: (all_[t]["sessions"], all_[t]["hands"]) for t in ("small-1", "amateur-1", "fcpa6", "wide-t", "small-2", "check-bad")} == {"small-1": (24, 300), "amateur-1": (24, 300), "fcpa6": (1000, 20), "wide-t": (12, 20), "small-2": (4, 12), "check-bad": (4, 12)}
+        assert X.K.practice() and not X.dry() and X.rows_path(cfg).endswith("rows/tonights-first") and X.K.work() == os.path.join(was["W"], "first")
+        now = X.first_said(first, 17)
+        assert sorted(tuple(p) for x in now["shares"].values() for p in x) == sorted(x for t in all_ for x in X.pieces(first, t, all_[t]["sessions"])) and not any(now["later"].values())
+        load = [sum(X.lasts(first, p) for p in x) for x in now["shares"].values()]
+        assert max(load) < 75 and max(load) - min(load) < 20                 # minutes: the night's first hour
+        seeds = X.P.command(first, all_["amateur-1"], 0, 4, cfg["practice"], "", 4)
+        assert seeds[seeds.index("--players") + 1] == str(cfg["practice"]["players"][0]) and seeds[seeds.index("--seed") + 1] == str(cfg["practice"]["deals"])
+    assert dict(os.environ) == was and not X.practising()
+    monkey = {**was, "PRACTICE": "1"}
+    os.environ.update(monkey)
+    with X.in_the_practice(cfg):
+        assert X.dry() and X.rows_path(cfg).endswith("rows/tonights-try-first")
+    assert X.dry() and X.rows_path(cfg).endswith("rows/tonights-try")
+
+
+def test_the_practice_says_the_noise_and_nothing_of_who_is_ahead(said):
+    """What the collector says at its end is the same to the letter whether the candidate is far ahead or far behind."""
+    cfg, words = on(said), []
+    for lead in (-50.0, 50.0):
+        first, rows = practice_rows(cfg, TONIGHT, lead)
+        with X.in_the_practice(cfg):
+            words.append(C.step(first, X.first_said(first, 3), rows, n=3, can=lambda j, name: True))
+    assert json.dumps(words[0]) == json.dumps(words[1])
+    state, pages, headline = words[0]
+    assert state["over"] and state["design"]["measured"]["noise"].keys() == TONIGHT.keys() and headline.startswith("THE EXAM IS CLOSED") and "**any of them,** at most" in pages["closing.md"]
+    for kind, got in state["design"]["measured"]["noise"].items():
+        assert 0.6 < got / TONIGHT[kind] < 1.6, kind
+    counted = X.with_closing(cfg, state)
+    assert counted["noise"]["fcpa6"] == state["design"]["measured"]["noise"]["fcpa6"] and counted["seconds"]["weak formula"] == 1.0 and X.parts(counted)["fcpa6"]["sessions"] == state["design"]["tables"]["fcpa6"]["once"] >= 5000
+    assert X.K.made_by(counted)["settings"] != X.K.made_by(cfg)["settings"]          # rows that were sized another way are no rows of this exam
+
+
+def test_an_attackers_noise_counts_one_error_up_and_nothing_counts_for_less_than_half(said):
+    cfg = on(said)
+    _, rows = practice_rows(cfg, TONIGHT)
+    sd = lambda t: (sum((y - sum(x[0] for x in rows[t]) / len(rows[t])) ** 2 for y, _, _ in rows[t]) / (len(rows[t]) - 1)) ** 0.5 * rows[t][0][2] ** 0.5 / 100
+    got = X.noise_of(cfg, rows)["noise"]
+    assert abs(got["strong small"] - sd("small-1")) < 1e-5 and abs(got["weak formula"] - sd("formula-1")) < 1e-5
+    assert 1.01 * sd("fcpa6") < got["fcpa6"] < 1.04 * sd("fcpa6") and 1.05 * sd("wide-t") < got["wide-t"]
+    low = X.noise_of(cfg, practice_rows(cfg, dict.fromkeys(TONIGHT, 0.0))[1])["noise"]
+    assert low == {k: float(f"{cfg['noise'][k] / 2:.6g}") for k in TONIGHT}
+
+
+def test_it_doesnt_close_where_a_bot_as_good_as_the_base_would_be_refused(said):
+    """Tonight's exam would have been stopped here: with fcpa6's 20,000 hands and its weak tables."""
+    cfg = on(said)
+    noise = {"noise": TONIGHT, "seconds": {}}
+    design, page, words = X.closing(cfg, noise)
+    some, any_ = X.S.refusals(design)
+    assert max(p for _, _, p in some) <= 0.15 and any_ <= 0.25 and f"{any_:.0%} of the time at most" in words
+    assert len(some) == len(X.design_of(cfg)["limits"]) == 12 and all(f"| {name} |" in page for name, _, _ in some)
+    for cap in (270, 600):
+        design, page, words = X.closing(on(said, level={**said["level"], "hours": cap}), noise)
+        assert design is None and f"{cap} are allowed" in words and re.search(r"Most of them: five of formula 3\d\d,\d00 hands \(\d{3} core hours\)", words) and "the four strong tables" in page and "five of amateur" in page
+    loud = X.closing(cfg, {"noise": {**TONIGHT, "fcpa6": 200.0}, "seconds": {}})
+    assert loud[0] is None and re.search(r"Most of them: fcpa6, more than from the base [\d,]+ hands", loud[2])
+    old = X.design_of(on(said, sessions={**said["sessions"], "fcpa6": 1000}, **{"by case": {**said["by case"], "both": {**said["by case"]["both"], "noise": {**said["by case"]["both"]["noise"], **TONIGHT}}}}))
+    assert 0.6 < dict((n, p) for n, _, p in X.S.refusals(old)[0])["fcpa6, more than from the base"] < 0.8 and X.S.refusals(old)[1] > 0.9
+
+
+def test_a_part_is_opened_with_the_counted_seeds_and_without_a_hand(said, tmp_path, monkeypatch):
+    """The two parts of the night before: they had run on practice cards, and the engine refused them on counted seeds alone."""
+    cfg, bins = on(said), tmp_path / "bin"
+    kit_lab.programs(str(bins), {"judging": [str(x) for x in said["judging"]["players"]]})
+    monkeypatch.setenv("PRACTICE", "1")
+    for name, p in X.parts(cfg).items():
+        X.door(cfg, p, str(bins), 1)
+    assert os.environ["PRACTICE"] == "1"
+    monkeypatch.setattr(X.P, "ways", lambda c, p: "own,all")          # as it stood in the closed kit
+    for name in ("check-bad", "check-mixed", "amateur-1"):
+        with pytest.raises(X.B.Crashed, match=f"{name} doesn't open with the counted seeds: .*nobody looks into those players"):
+            X.door(cfg, X.parts(cfg)[name], str(bins), 1)
+    X.door(cfg, X.parts(cfg)["check-strong"], str(bins), 1)
+
+
 # --- before the first hand, and after the last -----------------------------------------------------------------------
 
-def test_it_closes_only_when_everything_is_known_and_tried(said, monkeypatch):
+def test_it_is_ready_only_when_everything_is_known_and_tried(said, monkeypatch):
     monkeypatch.setattr(X.K, "made_by", lambda cfg: {"engine": "e", "settings": "s"})
     with pytest.raises(SystemExit, match="haven't been tried"):
-        X.close(said)
+        X.ready_to_go(said)
     done = {**said, "tried": {"two": {k: said[k] for k in ("base", "candidate")}, "engine": "e", "not tried": []}}
-    new, page = X.close(copy.deepcopy(done))
-    assert new["open"] == [] and new["design"]["tables"] and "Beside them" in page and abs(sum(h for t, h in X.S.hours(new["design"]).items() if not new["design"]["tables"][t].get("fixed")) - 270) < 3 and {k: v for k, v in new.items() if k not in ("open", "design")} == {k: v for k, v in done.items() if k != "open"}
+    new, page = X.ready_to_go(copy.deepcopy(done))
+    assert new == {**done, "open": []} and page.startswith("**Estimated, with the noise that the settings expect.**") and "Beside them" in page and "WOULDN'T CLOSE" not in page
+    assert "**IT WOULDN'T CLOSE:** " in X.ready_to_go(copy.deepcopy({**done, "level": {**done["level"], "hours": 300}}))[1]          # said, and the practice has the last word
     X.checked(X.chosen(copy.deepcopy(new)))
     for change, why in (({"exam": ""}, "exam's name"), ({"candidate": {**said["candidate"], "name": ""}}, "the candidate's name"), ({"candidate": {**said["candidate"], "words": ""}}, "has that the base hasn't"), ({"judging": None}, "the seeds"), ({"seeds spent": [said["judging"]["deals"]]}, "dealt an exam before"),
                         ({"judging": json_at("docs/research/runs/exam/pieces/settings.json")["judging"]}, "dealt an exam before")):
         with pytest.raises(SystemExit, match=why):
-            X.close(copy.deepcopy({**done, **change}))
+            X.ready_to_go(copy.deepcopy({**done, **change}))
     with pytest.raises(SystemExit, match="more on a machine that has all files"):
-        X.close({**done, "tried": {**done["tried"], "not tried": ["second-1"]}})
+        X.ready_to_go({**done, "tried": {**done["tried"], "not tried": ["second-1"]}})
     with pytest.raises(SystemExit, match="haven't been tried"):
-        X.close({**done, "tried": {**done["tried"], "engine": "another"}})
+        X.ready_to_go({**done, "tried": {**done["tried"], "engine": "another"}})
     monkeypatch.setattr(X.K, "made_by", lambda cfg: {"engine": "e+", "settings": "s"})
     with pytest.raises(SystemExit, match="aren't committed"):
-        X.close({**done, "tried": {**done["tried"], "engine": "e+"}})
+        X.ready_to_go({**done, "tried": {**done["tried"], "engine": "e+"}})
 
 
 def test_nobody_carries_the_file_of_somebody_at_the_table(said):
@@ -423,7 +523,7 @@ def test_a_sick_exam_says_nothing(cfg, monkeypatch):
                 got[name] = (got[name][0], {n: got[p["again"]][1].get(n, got[name][1][n]) for n in range(p["sessions"])})
         r = X.L.Rows({t: [X.figure(cfg, X.parts(cfg)[t], x) for x in X.in_a_row(got, t)] for t in cfg["design"]["tables"]})
         design = {**cfg["design"], "noise look": False}
-        text = X.page(cfg, {"split": design}, X.L.follow(design, r), r, got, {1: "a clock"})
+        text = X.page(cfg, {"split": design, "closed": "a level candidate is refused 20% of the time"}, X.L.follow(design, r), r, got, {1: "a clock"})
         assert f"# The exam of the pieces: {words}" in text, text[:3000]
 
 
@@ -447,7 +547,42 @@ def test_a_whole_exam_that_is_settled_after_round_1(lab):
     assert max(t["win"] for t in d.values() if "win" in t) < 20          # nobody plays what no look needs
     lists = [json.loads(x.file(j, f"machine-{j}.json")) for j in (1, 2, 3)]
     assert not any("second" in p[0] for p in lists[1]["done"]) and not any("bot" in p[0] for p in lists[2]["done"]) and {"second-1", "bot-1"} <= set(lists[1]["cannot"] + lists[2]["cannot"])
-    assert all("IS THERE" in y or "ARE THERE" in y or "rows, unread" in y or "ROUND 1" in y or "LOOK" in y for j in (1, 2, 3) for y in x.heads(j))
+    assert all("IS THERE" in y or "ARE THERE" in y or "rows, unread" in y or "ROUND 1" in y or "LOOK" in y or "THE EXAM IS CLOSED" in y or y.endswith("ITS PRACTICE IS OVER") for j in (1, 2, 3) for y in x.heads(j))
+    # The practice came first: every part on practice cards, every table opened with the counted seeds, and the exam was closed on a branch before anybody played a hand of it.
+    parts_ = {p[0] for j in (1, 2, 3) for p in json.loads(x.file(j, f"machine-{j}.json", first=True))["done"]}
+    assert {"check-bad", "check-mixed", "check-strong", "again-second-1", "small-2", "chips-amateur", "fcpa6", "wide-t"} < parts_ and len(parts_) == 41
+    closed = x.git("log", "--format=%H", "--grep=THE EXAM IS CLOSED", "refs/heads/claude/lab-1").strip()
+    assert closed and not x.git("ls-tree", "-r", "--name-only", closed, x.rows + "/") and "**any of them,** at most" in x.file(1, "closing.md", first=True)
+    first = [int(x.git("log", "--reverse", "--format=%ct", f"refs/heads/claude/lab-{j}", "--", x.rows + "/").split()[0]) for j in (1, 2, 3)]
+    assert min(first) >= int(x.git("log", "-1", "--format=%ct", closed)) and "Said before the first counted hand, from the practice's noise: a candidate exactly as good as the base is refused" in page
+
+
+@pytest.mark.parametrize("why, more", [("as good as the base may be refused at most 15% by one limit and 25% by any, and that takes", {"fake": {"noise": {"formula": 50.0}}}),
+                                       ("check-bad, sessions 0 to 3, crashed wherever it was tried", {"fake": {"shut": ["check-bad"]}})])
+def test_an_exam_that_isnt_fair_or_cant_be_played_deals_no_counted_hand(lab, why, more):
+    """A kind of table that is too noisy for the hours; and a part that runs on practice cards and is refused with the counted seeds."""
+    x = lab(fake={**win(400, sleep=0), **more["fake"]})
+    for j in (1, 2, 3):
+        x.play(j)
+    if fair := "fair" not in why and "noise" in more["fake"]:
+        x.over()
+        assert all("ALL ITS ROWS ARE THERE. The practice's alone: NOT CLOSED, and no counted hand is played" in x.play(j, "look") for j in (1, 2, 3)) and "formula" in x.state(first=True)["closed"]
+    else:
+        x.until(lambda: all("IT DOESN'T RUN" in x.play(j, "look") for j in (1, 2, 3)))
+        assert "doesn't open with the counted seeds" in "".join(x.steps(j) for j in (1, 2, 3))
+    assert all(why in x.steps(j) for j in (1, 2, 3)) and any(why in y for y in x.heads(1))
+    assert not any(x.git("ls-tree", "-r", "--name-only", f"refs/heads/claude/lab-{j}", x.rows + "/") for j in (1, 2, 3)) and not any(os.path.isdir(os.path.join(x.home(j), "w", "rows")) for j in (1, 2, 3))
+    assert ("NOT CLOSED" if fair else "the practice isn't over") in x.last().stderr
+
+
+def test_a_candidate_that_is_far_behind_ends_early_and_the_page_is_whole(lab):
+    x = lab(fake=win(-400, sleep=0))
+    for j in (1, 2, 3):
+        x.play(j)
+    x.over()
+    assert x.state()["round"] < 4 and x.state()["over"] and rounds(x)[-1].endswith("THE LOOKS ARE OVER")
+    page = whole(x, "don't adopt")
+    assert "not read, not needed" in page and "the exam's look at itself" in page.lower()
 
 
 def test_an_exam_that_is_never_settled_before_its_end_and_a_machine_that_dies_in_round_2(lab):
@@ -495,7 +630,7 @@ def test_a_table_that_crashes_everywhere_stops_the_exam_and_the_same_line_goes_o
     for j in (1, 2, 3):
         x.play(j)
     x.until(lambda: all("IT DOESN'T RUN" in x.play(j, "look") for j in (1, 2, 3)))
-    assert all("STOPPED" in x.steps(j) and "crashed wherever it was tried" in x.steps(j) for j in (1, 2, 3)) and not x.state()
+    assert all("STOPPED" in x.steps(j) and "crashed wherever it was tried" in x.steps(j) for j in (1, 2, 3)) and not x.state(first=True)
     assert all(any("STOPPED" in y for y in x.heads(j)) for j in (1, 2, 3)) and "isn't over" in x.last().stderr
     kit_lab.programs(x.env["BIN"], win(400, sleep=0))
     for j in (1, 2, 3):
@@ -509,7 +644,7 @@ def test_rows_that_cant_be_right_stop_the_exam(lab):
     for j in (1, 2, 3):
         x.play(j)
     x.until(lambda: all("IT DOESN'T RUN" in x.play(j, "look") for j in (1, 2, 3)))
-    assert "said something else about its hand" in x.state()["stopped"] and x.state()["round"] == 0
+    assert "said something else about its hand" in x.state(first=True)["stopped"] and not x.state()
     assert all("STOPPED" in x.steps(j) for j in (1, 2, 3)) and "isn't over" in x.last().stderr
 
 
@@ -527,4 +662,4 @@ def test_it_runs_as_one_line_of_the_machines_list(lab):
         x.queue(j, "claude/list")
     x.until(lambda: all(any("ALL ITS JOBS ARE DONE" in y for y in x.heads(j)) for j in (1, 2, 3)))
     assert all([y.split(": ")[1] for y in x.heads(j)[::-1] if y.startswith("QUEUE") and "IS THERE" in y] == ["one IS THERE", "exam-lab IS THERE", "two IS THERE"] for j in (1, 2, 3))
-    assert "PRACTICE" not in " ".join(sum((x.heads(j) for j in (1, 2, 3)), [])) and "DRY RUN" not in whole(x, "passes")
+    assert "A TRY" not in " ".join(sum((x.heads(j) for j in (1, 2, 3)), [])) and "DRY RUN" not in whole(x, "passes")

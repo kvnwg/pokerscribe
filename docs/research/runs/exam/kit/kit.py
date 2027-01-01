@@ -1,17 +1,21 @@
-"""THE NEXT EXAM'S KIT (README.md): any candidate against any base, in four rounds, on N free machines, with nobody in between. Python 3.11, standard library only.
+"""THE NEXT EXAM'S KIT (README.md): any candidate against any base, a practice and four rounds, on N free machines, with nobody in between. Python 3.11, standard library only.
 
-Before the first hand, on one machine that has all files:
+Before the machines start, on one that has all files:
     kit.py open                      # what somebody still has to say in settings.json
     kit.py names                     # both bots word for word, as the engine gets them
-    kit.py try                       # the engine is built: a few practice hands at every kind of table. It says only that everything ran
-    kit.py close                     # checks everything, sizes the tables (tools/exam/sizing.py), writes the design into the settings and prints hours and chances. Then one commit
+    kit.py try [all]                 # the engine is built: a few practice hands at seven parts (all: at every part). It says only that everything ran
+    kit.py ready-to-go               # checks everything that somebody typed, and says what the exam will cost if the noise is what the settings expect. Then one commit
     kit.py line COMMIT BRANCH ..     # the one line for the machines' list (../../queue/jobs.txt)
 Afterwards, once:
     kit.py last BRANCH ..            # the page with the verdict. It says nothing before the exam is over and every row is there
-The machines themselves (play.sh): kit.py play 3/17 | watch 3/17 | push 3/17 HEADLINE | ready 3/17
+The machines themselves (play.sh): kit.py play 3/17 | watch 3/17 | push 3/17 HEADLINE | ready 3/17, first with KIT_STAGE=practice, then, if that closed the exam (kit.py closed), without it
+
+The practice: every part of the exam on practice cards, and opened once with the counted seeds, without a hand; and every kind of table long enough to measure its noise with this candidate's own words. Then the collector
+closes the exam: it sizes the tables and says for every limit how often it would refuse a candidate that is exactly as good as the base. If that is too often, it doesn't close, and no counted hand is played.
 
 The bots' names, the tables, the ruler, the files and the looks at itself are tonight's kit's (../pieces/pieces.py), word for word; the rounds are tools/exam/looks.py's. Here is what joins them: who plays
 which piece of which round, and how the rows travel. What reads rows while the exam runs is collector.py, and it can't print a figure."""
+import contextlib
 import fcntl
 import glob
 import hashlib
@@ -36,7 +40,61 @@ from tools.exam import sizing as S  # noqa: E402
 
 ME = os.path.relpath(HERE, K.ROOT)
 PROGRAMS = [os.path.join(HERE, x) for x in ("kit.py", "collector.py")] + [os.path.join(K.ROOT, "tools/exam", x) for x in ("looks.py", "sizing.py", "bars.py")]
+OPENING = 1.0, 2.5       # minutes until a program has opened its files: ours and a stranger's, or the four that we ask as well (the night before, measured)
 PAUSE, DEAD, PATIENCE = (float(os.environ.get(k, v)) for k, v in (("PAUSE", 60), ("DEAD", 2700), ("PATIENCE", 3600)))     # seconds between two looks; of silence, after which a machine counts as gone; without anything that anybody can play
+
+
+# --- the two halves of a night: the practice, and the exam -------------------------------------------------------
+
+def practising():
+    return os.environ.get("KIT_STAGE") == "practice"
+
+
+def dry():
+    """The try of a whole exam, which plays its counted half on practice cards too."""
+    return bool(os.environ.get("KIT_DRY")) if practising() else K.practice()
+
+
+def into_the_practice(cfg):
+    """From here on this program is in the practice: practice cards, a folder of its own, and every part with the practice's sessions. Gives its settings."""
+    os.makedirs(to := os.path.join(K.work(), "first"), exist_ok=True)
+    for x in ("cards", "B"):             # both halves ask the same files
+        if x == "cards":
+            os.makedirs(os.path.join(K.work(), x), exist_ok=True)
+        if not os.path.lexists(at := os.path.join(to, x)):
+            with contextlib.suppress(FileExistsError):
+                os.symlink(os.path.join("..", x), at)
+    os.environ.update(KIT_DRY="1" if K.practice() else "", KIT_STAGE="practice", PRACTICE="1", W=to)
+    return {**cfg, "design": {"tables": {name: {"once": p["sessions"], "fixed": True} for name, p in parts(cfg).items()}}}
+
+
+@contextlib.contextmanager
+def in_the_practice(cfg):
+    was = {k: os.environ.get(k) for k in ("KIT_DRY", "KIT_STAGE", "PRACTICE", "W")}
+    try:
+        yield into_the_practice(cfg)
+    finally:
+        for k, v in was.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
+def closing_at():
+    """What the collector said at the end of the practice, as this machine saw it."""
+    return os.path.join(K.work(), *([".."] if practising() else []), "closing.json")
+
+
+def with_closing(cfg, word):
+    """The settings of the counted half: the practice's noise and seconds, and the design made from them. They are part of what every row is made by."""
+    d = word["design"]
+    return {**cfg, "design": d, **{k: {**cfg[k], **d["measured"][k]} for k in ("noise", "seconds")}}
+
+
+def say(text):
+    """Both halves of the night write into one list of steps."""
+    said = time.strftime("%Y-%m-%dT%H:%M:%SZ ", time.gmtime()) + text
+    print(said, flush=True)
+    with open(os.path.join(os.path.dirname(closing_at()), "steps.txt"), "a", encoding="utf-8") as f:
+        f.write(said + "\n")
 
 
 # --- the two bots --------------------------------------------------------------------------------------------
@@ -132,9 +190,37 @@ _parts = P.parts
 
 
 def parts(cfg, small=None):
-    """Tonight's parts. What the design sizes has the design's sessions; everything else keeps the plan's."""
+    """Tonight's parts. What the design sizes has the design's sessions; everything else keeps the plan's. In the practice: each kind of table once as long as its noise needs, the others a few hands."""
     out, tables = _parts(cfg), (cfg.get("design") or {}).get("tables", {})
+    if practising():
+        return {k: {**p, **({"sessions": cfg["first"]["sessions"][p["by"] if p["kind"] == "attack" else p["kind"]]} if is_measured(p) else {"sessions": 4, "hands": cfg["first"]["hands elsewhere"]})} for k, p in out.items()}
     return {k: {**p, "sessions": max(tables[k].get("win", 0), tables[k].get("once", 0))} if k in tables else p for k, p in out.items()}
+
+
+def is_measured(p):
+    """Each kind of table in the design, once."""
+    return p["kind"] in ("strong", "weak", "attack") and p["test"] == 1 and "again" not in p
+
+
+def noise_of(cfg, rows):
+    """Of the practice: {"noise": big blinds that one hand is off by, "seconds": core seconds a hand}, by kind of table. Never a mean. An attacker's hands are fixed before the first counted one, so nobody can put his noise
+    right later: it counts one error up. And nothing counts for less than half of what the settings expect, since a practice may not have seen the rare huge pot."""
+    out = {"noise": {}, "seconds": {}}
+    for name, r in rows.items():
+        if is_measured(p := _parts(cfg)[name]):
+            y, n, key = [f * math.sqrt(h) / 100 for f, _, h in r], len(r), P.key_of(cfg, p)
+            var = sum((v - sum(y) / n) ** 2 for v in y) / (n - 1)
+            if p["kind"] == "attack":
+                var += math.sqrt(max(0.0, sum((v - sum(y) / n) ** 4 for v in y) / n - var * var) / n)
+            out["noise"][key] = float(f"{max(math.sqrt(var), S.LEAST * cfg['noise'][key]):.6g}")         # the last digits of a sum depend on the mean: they stay here
+            out["seconds"][key] = float(f"{sum(s for _, s, _ in r) / sum(h for _, _, h in r):.6g}")
+    return out
+
+
+def closing(cfg, got):
+    """The design for this noise and these seconds, or None if a candidate as good as the base would be refused too often; the page; and one line for everybody."""
+    d, said, words = S.closing(design_of({**cfg, **{k: {**cfg[k], **got[k]} for k in got}}))
+    return d and {**d, "measured": got}, said, words
 
 
 def design_of(cfg):
@@ -148,7 +234,7 @@ def design_of(cfg):
             kinds[P.key_of(cfg, p)] = {"noise": at(p, "noise"), "seconds": at(p, "seconds")}
         elif p["kind"] == "attack":     # his sessions are shorter: noise and seconds as if they were as long as the others
             share = p["hands"] / cfg["session"]
-            tables[name], kinds[name] = {"kind": name, "once": p["sessions"], "fixed": True}, {"noise": at(p, "noise") / share ** 0.5, "seconds": at(p, "seconds") * share}
+            tables[name], kinds[name] = {"kind": name, "once": p["sessions"], "fixed": True, "hands": p["hands"]}, {"noise": at(p, "noise") / share ** 0.5, "seconds": at(p, "seconds") * share}
     even = lambda names: {n: 1 / len(names) for n in names}
     of = lambda keep, tests=(1, 2): even([n for n, p in all_.items() if n in tables and p["kind"] != "attack" and p["test"] in tests and keep(p)])
     strong, alone, mean = (lambda p: p["by"] == "strong"), (lambda p: p["by"] == "strong" and p["table"] != "think"), [lead[k] for k in weak]
@@ -161,7 +247,7 @@ def design_of(cfg):
     limits += [said(name=f"{P.NAMES[t]}, not two errors behind", tables=of(lambda p, t=t: strong(p) and p["table"] == t), above=0.0, errors=-2.0, lead=lead["strong"]) for t in P.STRONG]
     limits += [said(name=f"five of {k}", tables=of(lambda p, k=k: p["by"] == k), above=lim["weak"], errors=K.Z95, lead=lead[k]) for k in weak]
     limits += [{"name": a["name"], "tables": {a["table"]: 1.0}, "below": lim[a["table"]], "errors": K.ATTACK, "known": a["known"]} for a in cfg["attackers"]]
-    return {"session": cfg["session"], "noise look": True, "futility": cfg["futility"], "one win is enough": cfg["one win is enough"], "hours": cfg["hours"], "kinds": kinds, "tables": tables, "wins": wins, "limits": limits}
+    return {"session": cfg["session"], "noise look": True, "futility": cfg["futility"], "one win is enough": cfg["one win is enough"], "hours": cfg["hours"], "level": {k: v for k, v in cfg["level"].items() if k != "about"}, "kinds": kinds, "tables": tables, "wins": wins, "limits": limits}
 
 
 def figure(cfg, part, r):
@@ -178,11 +264,17 @@ def minutes(cfg, piece):
     return math.ceil(piece[2] / 4) * p["hands"] * cfg["seconds"][P.key_of(cfg, p)] / 60
 
 
+def lasts(cfg, piece):
+    """Its minutes on a machine, with the files that its program opens first. In the practice a part is opened once more, with the counted seeds."""
+    files = OPENING[bool(set(advisers(cfg)) & set(needs(cfg, parts(cfg)[piece[0]])))]
+    return minutes(cfg, piece) + files * (1 + (practising() and piece[1] == 0))
+
+
 def pieces(cfg, name, upto):
-    """The sessions 0 to ``upto``, in pieces that lie on one grid for the whole exam: whatever a look says, everybody speaks of the same pieces. They are four sessions or a multiple, one for each core, and about
-    seven minutes, or a quarter of an hour where a program has to open more files. Where the hands are the plan's they end with the plan; elsewhere the last piece may go a few sessions further."""
+    """The sessions 0 to ``upto``, in pieces that lie on one grid for the whole exam: whatever a look says, everybody speaks of the same pieces. They are four sessions or a multiple, one for each core, and at least
+    ten minutes, or 25 where a program has to open more files (in the practice 7 and 15): what a program opens is about a tenth of its time. Where the hands are the plan's they end with the plan; elsewhere the last piece may go a few sessions further."""
     p = parts(cfg)[name]
-    least = 900 if set(advisers(cfg)) & set(needs(cfg, p)) else 400
+    least = ((400, 900) if practising() else (600, 1500))[bool(set(advisers(cfg)) & set(needs(cfg, p)))]
     size = 4 * math.ceil(least / (p["hands"] * cfg["seconds"][P.key_of(cfg, p)]))
     table = (cfg.get("design") or {}).get("tables", {}).get(name, {"fixed": True})
     return [(name, a, min(size, p["sessions"] - a) if table.get("fixed") else size) for a in range(0, upto, size)]
@@ -205,9 +297,9 @@ def shares(cfg, some, n, can, alive=None):
     """The pieces dealt to the machines: what few can play first, then the longest ones, each to whoever has the least to do."""
     load, out, numbers = dict.fromkeys(range(1, n + 1), 0.0), {j: [] for j in range(1, n + 1)}, sorted(alive or range(1, n + 1))
     able = {name: [j for j in numbers if can(j, name)] for name in {p[0] for p in some}}
-    for p in sorted(some, key=lambda p: (len(able[p[0]]) or n + 1, -minutes(cfg, p), p)):
+    for p in sorted(some, key=lambda p: (len(able[p[0]]) or n + 1, -lasts(cfg, p), p)):
         j = min(able[p[0]] or numbers, key=lambda j: (load[j], j))
-        load[j] += minutes(cfg, p)
+        load[j] += lasts(cfg, p)
         out[j].append(list(p))
     return {str(j): x for j, x in out.items()}
 
@@ -221,10 +313,10 @@ def spoken(cfg, n, can, there=None, alive=None, **state):
 
 
 def first_said(cfg, n, where=""):
-    """Before any look: the first quarter, by the settings alone, so that nobody has to wait for anybody. ``where``: which machines have which file, as "bot=1,2 second=3,4"; who isn't named there has it, if the file isn't."""
+    """Before any look: the first quarter (of the practice: all of it), by the settings alone, so that nobody has to wait for anybody. ``where``: which machines have which file, as "bot=1,2 second=3,4"; who isn't named there has it, if the file isn't."""
     has = {k: {int(x) for x in v.split(",")} for k, v in (x.split("=") for x in where.split())}
     d, all_ = cfg["design"], parts(cfg)
-    play = {t: max(L.ends(x)[0], L.once_by(x, 1)) for t, x in d["tables"].items()}
+    play = {t: x["once"] if practising() else max(L.ends(x)[0], L.once_by(x, 1)) for t, x in d["tables"].items()}
     return spoken(cfg, n, lambda j, name: all(j in has.get(f, {j}) for f in needs(cfg, all_[name])), stage=0, round=0, split=None, over=False, play=play,
                   ahead={t: x["once"] for t, x in d["tables"].items() if x.get("fixed")})
 
@@ -272,7 +364,7 @@ def next_piece(cfg, said, i, mine, lists, now, began, able):
         return any(name == q and first < p[1] + p[2] and p[1] < first + count for name, first, count in mine["done"])
     left = lambda some: [p for p in some if not there(done, p) and not given_up(every.values(), p)]
     free = lambda some: sorted((p for p in left(some) if p not in taken and able(p[0]) and mine_died(p) < 2), key=lambda p: (twin(p), mine_died(p) > 0))
-    owes = lambda share: sorted((x for j in others if (x := free(share[j]))), key=lambda x: -sum(minutes(cfg, p) for p in x))
+    owes = lambda share: sorted((x for j in others if (x := free(share[j]))), key=lambda x: -sum(lasts(cfg, p) for p in x))
     now_, later = shares_
     if x := free(now_[i]):
         return x[0], "own"
@@ -303,8 +395,8 @@ def stuck(cfg, said, every):
 # --- what lies here, and how it travels --------------------------------------------------------------------------
 
 def rows_path(cfg):
-    """The folder in the repository: one for each exam."""
-    return f"{ME}/rows/{cfg['exam']}" + ("-practice" if K.practice() else "")
+    """The folder in the repository: one for each exam and half."""
+    return f"{ME}/rows/{cfg['exam']}" + ("-try" if dry() else "") + ("-first" if practising() else "")
 
 
 def packed():
@@ -381,7 +473,7 @@ def _push(cfg, message, headline):
 
 
 def title(cfg, i=None, n=None):
-    return f"THE NEXT EXAM ({cfg['exam']})" + (", PRACTICE" if K.practice() else "") + (f", MACHINE {i} OF {n}" if i else "")
+    return f"THE NEXT EXAM ({cfg['exam']})" + (", A TRY" if dry() else "") + (", ITS PRACTICE" if practising() else "") + (f", MACHINE {i} OF {n}" if i else "")
 
 
 def push(cfg, i, n, headline=None, tries=(2, 4, 8, 16, 0)):
@@ -532,36 +624,54 @@ def tried(cfg):
     return {"two": cfg["two"], "engine": K.made_by(cfg)["engine"]}
 
 
-def close(said):
-    """The settings with their design, or why not. ``said``: as they stand in the file."""
+def ready_to_go(said):
+    """The settings with nothing open any more, and what the exam will cost if the noise is what they expect; or why not. ``said``: as they stand in the file. The sizes themselves come after the practice."""
     cfg = chosen(said)
     if left := still_open(cfg):
         sys.exit("still open: " + "; ".join(left))
     right(cfg)
     if {k: (cfg.get("tried") or {}).get(k) for k in tried(cfg)} != tried(cfg):
-        sys.exit("these two bots haven't been tried on this engine: build it, kit.py try, and then close")
+        sys.exit("these two bots haven't been tried on this engine: build it, kit.py try, and then this")
     if left := cfg["tried"].get("not tried"):
         sys.exit(f"tried, but for want of a file not at {', '.join(left)}: once more on a machine that has all files")
     if tried(cfg)["engine"].endswith("+"):
         sys.exit("the engine has changes that aren't committed")
-    design, wider = S.within(design_of(cfg), cfg["hours"])
-    fixed = sum(4 * P.hours_of(cfg, p) for name, p in _parts(cfg).items() if name not in design["tables"] or design["tables"][name].get("fixed"))
-    return {**said, "open": [], "design": design}, S.page(design, wider) + f"\n\nBeside them, and nobody changes these: the attackers, the crossed seats and the looks at itself, {fixed:.0f} core hours."
+    design, page_, words = closing(cfg, {"noise": {}, "seconds": {}})
+    beside_ = sum(4 * P.hours_of(cfg, p) for name, p in _parts(cfg).items() if name not in design_of(cfg)["tables"])
+    return {**said, "open": []}, ("**Estimated, with the noise that the settings expect.** The collector does this once more after the practice, with this candidate's own noise, and only that counts.\n\n"
+                                  + ("" if design else "**IT WOULDN'T CLOSE:** ") + f"{words}.\n\n{page_}\n\nBeside them the crossed seats and the looks at itself, {beside_:.0f} core hours, and the practice before, {practice_hours(cfg):.0f}.")
+
+
+def practice_hours(cfg):
+    with in_the_practice(cfg) as first:
+        return sum(lasts(first, x) for x in all_of(first, {t: x["once"] for t, x in first["design"]["tables"].items()})) / 15
 
 
 def checked(cfg):
-    if cfg["open"] or not cfg.get("design"):
-        sys.exit("the exam isn't closed: kit.py close, then one commit")
+    if cfg["open"]:
+        sys.exit(f"still open: {', '.join(cfg['open'])}. kit.py ready-to-go, then one commit")
     if left := still_open(cfg):
         sys.exit("still open: " + "; ".join(left))
     right(cfg)
 
 
-def try_all(cfg):
-    """A few practice hands at every kind of table, both bots word for word, by the engine that lies here."""
-    bins, left, short = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), [], {**cfg, "session": 12, "attack session": 1}
-    asked = ["think-1", "small-1", "second-1", "bot-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1", *(["chips-learned", "check-ruler", "check-ruler-chips", "check-dice-learned"] if case_of(cfg) != "b" else ["next-learned"]), "check-strong", "fcpa6", "wide-t"]
-    for name in asked:
+def door(cfg, part, bins, threads):
+    """Opens a part just as the exam will, with the counted seeds, and deals nothing. The engine refuses here what it refuses on counted seeds alone: on the night before, two parts that had run on practice cards."""
+    was = os.environ.pop("PRACTICE", None)
+    try:
+        asked = P.command(cfg, {**part, "hands": 0}, 0, 1, cfg["judging"], os.path.join(bins, "examples/forks"), threads)
+    finally:
+        os.environ.update({"PRACTICE": was} if was else {})
+    out = subprocess.run(asked, capture_output=True, text=True)
+    if out.returncode or [r for x in out.stdout.splitlines() if x.strip() and "hands" in (r := json.loads(x)) and r["hands"]]:
+        raise B.Crashed(f"{part['name']} doesn't open with the counted seeds: " + (out.stderr[-300:].strip() or "it dealt a hand, though it was asked for none"))
+
+
+def try_all(cfg, every=False):
+    """A few practice hands, both bots word for word, by the engine that lies here. Seven parts show that it knows every word, before seventeen machines begin; that every part can be played is shown by the practice of the
+    night. ``every``: all parts here, and each is opened with the counted seeds too."""
+    bins, left, short, threads = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), [], {**cfg, "session": 12, "attack session": 1}, int(os.environ.get("T", 4))
+    for name in _parts(short) if every else ("think-1", "small-1", f"{cfg['weak'][0]}-1", f"{cfg['weak'][0]}-3-small-1", "fcpa6", "check-bad", "check-mixed"):
         p = {**_parts(short)[name], "sessions": 4}
         if away := [f for f in needs(short, p) if not os.path.exists(K.place_of(short, f)[0])]:
             left.append(name)
@@ -569,7 +679,9 @@ def try_all(cfg):
             continue
         try:
             K.begin(short, [name], bins)
-            P.a_piece(short, p, 0, 4, bins, int(os.environ.get("T", 4)))
+            if every:
+                door(short, p, bins, threads)
+            P.a_piece(short, p, 0, 4, bins, threads)
             print(f"{name}: ran", flush=True)
         except (K.Waits, B.Crashed) as why:
             sys.exit(f"{name}: {why}")
@@ -590,26 +702,31 @@ def ready(cfg, bins):
     if ours := [f for f in (cfg["file"], "patch", *advisers(cfg)) if f in wrong]:
         sys.exit(f"without {', '.join(ours)} nothing can be played here")
     no = [name for name, p in parts(cfg).items() if set(needs(cfg, p)) & set(wrong)]
-    write(os.path.join(K.work(), "cannot.json"), {"parts": no})
+    for at in (K.work(), os.path.join(K.work(), "first")):        # for both halves of the night
+        os.makedirs(at, exist_ok=True)
+        write(os.path.join(at, "cannot.json"), {"parts": no})
 
 
 # --- playing ---------------------------------------------------------------------------------------------------------
 
 def turns(cfg, i, n):
-    """Piece after piece until the exam is over and every row is somewhere. Gives why it ended, if it ended before."""
+    """Piece after piece until this half of the night is over and every row is somewhere. Gives why it ended, if it ended before."""
     bins, threads, branches, began, since = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4)), os.environ["BRANCHES"].split(), time.time(), None
     others, waits = Others(cfg, i, branches), set(cannot(cfg))
     os.makedirs(K.rows_at(), exist_ok=True)
-    P.clock(cfg, i, n)
+    if not practising():
+        P.clock(cfg, i, n)
     while True:
         said, mine = others.look().newest(n), my_list(cfg, i)
         what = next_piece(cfg, said, i, mine, others.lists, time.time(), began, lambda name: name not in waits)
         if what is None:
+            if practising() and not said.get("stopped"):
+                write(closing_at(), said)
             return said.get("stopped", "")
         if what == "wait":
             if not (why := stuck(cfg, said, [mine, *others.lists.values()])):
                 since = None
-            elif time.time() - (since := since or time.time()) > PATIENCE:
+            elif time.time() - (since := since or time.time()) > PATIENCE / (6 if "crashed" in why else 1):       # a file may still come
                 return why
             time.sleep(PAUSE)
             continue
@@ -628,6 +745,8 @@ def turns(cfg, i, n):
             if any(j < i and x["playing"] and tuple(x["playing"][:3]) == piece and not gone(others.lists, j, time.time(), began) for j, x in others.look().lists.items()):
                 continue
         try:
+            if practising() and first == 0:
+                door(cfg, parts(cfg)[name], bins, threads)
             P.a_piece(cfg, parts(cfg)[name], first, count, bins, threads)
         except B.Crashed as why:
             T.note("died.jsonl", {"piece": list(piece)})
@@ -640,6 +759,13 @@ def turns(cfg, i, n):
 
 def last(cfg, branches):
     """The page with the verdict, from every branch's rows. Nothing before the exam is over and whole."""
+    with in_the_practice(cfg) as first:
+        word = Others(first, 0, branches).look().newest(len(branches))
+    if not word["over"] or word.get("stopped"):
+        sys.exit("the practice isn't over: no counted hand was played")
+    if not word["design"]:
+        sys.exit(f"NOT CLOSED, and no counted hand was played: {word['closed']}")
+    cfg = with_closing(cfg, word)
     others = Others(cfg, 0, branches).look()
     said = others.newest(len(branches))
     if not said["over"]:
@@ -651,7 +777,7 @@ def last(cfg, branches):
     got = load(cfg, folder)
     rows = L.Rows({t: [figure(cfg, parts(cfg)[t], r) for r in in_a_row(got, t)] for t in cfg["design"]["tables"]})
     state = L.follow(said["split"], rows, cfg["the owner's yes to looks at limits"])
-    return page(cfg, said, state, rows, got, {j: x["clock"] for j, x in sorted(others.lists.items()) if "clock" in x})
+    return page(cfg, {**said, "closed": word["closed"]}, state, rows, got, {j: x["clock"] for j, x in sorted(others.lists.items()) if "clock" in x})
 
 
 def page(cfg, said, state, rows, got, clocks):
@@ -670,7 +796,8 @@ def page(cfg, said, state, rows, got, clocks):
     head = "the exam says nothing" if sick else {"passes": "passes: it may become our best bot, on the owner's word"}.get(verdict, verdict)
     lines = top + [f"# The exam of {two['candidate']['name']}: {head}" + (f". CLEARLY BEHIND AT THE CROSSED SEATS: {mixed}" if not sick and mixed.z <= -2 else ""), "",
                    f"Against {two['base']['name']}. bb/100, one standard error after the ±. The candidate: `{two['candidate']['strong']}` with `{two['candidate']['words'] or 'its own name'}`; the base: `{two['base']['strong']}`" + (f" with `{two['base']['words']}`" if two["base"]["words"] else "") + ".", "",
-                   *K.played_from(cfg, got), T.reader_changed(got), "", "Before it: " + "; ".join(cfg["tries before"]) + ".", ""]
+                   *K.played_from(cfg, got), T.reader_changed(got), "", "Before it: " + "; ".join(cfg["tries before"]) + ".", "",
+                   f"Said before the first counted hand, from the practice's noise: {said['closed']}.", ""]
     if sick:
         lines += ["**Why it says nothing:**", "", *[f"- {w}" for w in sick], "", "What follows would have been its rule's word.", ""]
     lines += [L.last_page(state, rows), "", f"Rounds held: {state.round} of {L.ROUNDS}. Every figure's hands: " + ", ".join(f"{t} {rows.have(t) * parts(cfg)[t]['hands']:,}" for t in cfg["design"]["tables"]) + ".", "",
@@ -698,17 +825,19 @@ def line(cfg, commit, branches, where=""):
 
 # The older programs ask their own modules for these names: here they get this kit's.
 for name_, own_ in {"HERE": HERE, "chosen": chosen, "case_of": case_of, "advisers": advisers, "bots": bots, "base_of": lambda cfg, part: "weak" if part["kind"] in ("weak", "mixed") and not part.get("priced") else "strong", "names_of": names_of, "parts": parts, "needs": needs,
-                    "line_of": lambda cfg: cfg["pieces"], "checked": checked, "my_list": my_list, "READERS": PROGRAMS + P.READERS, "KIT": [*PROGRAMS, os.path.join(HERE, "settings.json"), *P.KIT]}.items():
+                    "line_of": lambda cfg: cfg["pieces"], "checked": checked, "say": say, "my_list": my_list, "READERS": PROGRAMS + P.READERS, "KIT": [*PROGRAMS, os.path.join(HERE, "settings.json"), *P.KIT]}.items():
     for module in (P, T, B, K):
         if hasattr(module, name_) and not (name_ == "my_list" and module is P):
             setattr(module, name_, own_)
 
 
 def settings():
+    """What somebody typed; and for a machine's night what its half needs: the practice's sessions, or the closing that came out of the practice."""
+    half = practising()
     cfg = K.settings()
-    os.environ["W"] = os.environ.get("KIT_W") or os.path.expanduser(f"~/exam-kit/{cfg['exam'] or 'open'}")
+    os.environ.update(W=os.environ.get("KIT_W") or os.path.expanduser(f"~/exam-kit/{cfg['exam'] or 'open'}"), KIT_STAGE="")
     os.makedirs(K.work(), exist_ok=True)
-    return cfg
+    return into_the_practice(cfg) if half else cfg
 
 
 def older_cards():
@@ -729,19 +858,26 @@ def main(what="", *rest):
         for form in ("strong", "weak") if case_of(cfg) == "b" else ("strong",):
             print(f"{form} tables, the base:\n{clean(bots(cfg, form)['rival'])}\n\nthe candidate:\n{clean(bots(cfg, form)['both'])}\n")
         print(f"Case {case_of(cfg)}. Files beside ours: {', '.join(advisers(cfg)) or 'none'}")
-    elif what == "try":
+    elif what == "try" and rest in ((), ("all",)):
+        if not cfg["judging"]:
+            sys.exit("still open: the seeds")
         right(cfg)
         os.environ.update(PRACTICE="1", W=os.path.join(K.work(), "try-" + hashlib.sha256(json.dumps(tried(cfg), sort_keys=True).encode()).hexdigest()[:8]))
         os.makedirs(K.work(), exist_ok=True)
         older_cards()
-        left = try_all(cfg)
+        left = try_all(cfg, bool(rest))
         now = read_json(path)
         B.write({**now, "tried": {**tried(cfg), "not tried": left}}, path)
-        print("everything that could be tried ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left)}" if left else ""))
-    elif what == "close":
-        new, said = close(read_json(path))
+        print("everything that was asked ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left)}" if left else ""))
+    elif what == "ready-to-go":
+        new, said = ready_to_go(read_json(path))
         B.write(new, path)
-        print(said + "\n\nclosed. Now one commit, and the line for the machines' list: kit.py line COMMIT BRANCH ..")
+        print(said + "\n\nNothing is open any more. Now one commit, and the line for the machines' list: kit.py line COMMIT BRANCH ..")
+    elif what == "closed":          # between the two halves: how the practice ended
+        if not (word := read_json(closing_at())):
+            sys.exit("the practice isn't over")
+        print(("CLOSED, " if word["design"] else "NOT CLOSED, and no counted hand is played: ") + word["closed"])
+        sys.exit(0 if word["design"] else 4)
     elif what == "line" and len(rest) > 1:
         print(line(cfg, K.git("rev-parse", rest[0]), rest[1:], os.environ.get("WHERE", "")))
     elif what == "last" and rest:
@@ -753,13 +889,21 @@ def main(what="", *rest):
         if what == "ready":
             older_cards()
             ready(cfg, "")
-        elif what == "push":
+            return
+        if not practising():
+            if (word := read_json(closing_at())) and word["design"]:
+                cfg = with_closing(cfg, word)
+            elif what == "push":        # what stopped it is said beside the practice's rows
+                cfg = into_the_practice(cfg)
+            else:
+                sys.exit("the exam isn't closed: first its practice (KIT_STAGE=practice)")
+        if what == "push":
             sys.exit(0 if push(cfg, i, n, f"{title(cfg, i, n)}: {' '.join(rest[1:])}" if rest[1:] else None) else 1)
         elif what == "play":
             if why := turns(cfg, i, n):
                 K.say(f"IT CAN'T GO ON: {why}")
                 sys.exit(3)
-            K.say("the exam is over, and every row is on a branch")
+            K.say("the practice is over, and every row is on a branch" if practising() else "the exam is over, and every row is on a branch")
         else:
             spec = importlib.util.spec_from_file_location("kit_collector", os.path.join(HERE, "collector.py"))
             collector = importlib.util.module_from_spec(spec)

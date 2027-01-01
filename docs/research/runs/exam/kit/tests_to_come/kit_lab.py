@@ -40,14 +40,16 @@ def settings(**change):
         said = json.load(f)
     said["cards"] = {k: {"build": ["--buckets", "2"], "sha256": {}} for k in said["cards"]}
     made = {name: {**f, "sha256": hashlib.sha256(f"the file {name}".encode()).hexdigest(), **({"cards": "k200"} if "cards" in f else {})} for name, f in said["files"].items()}
-    said.update(files=made, exam="lab", open=["close"], tried=None, design=None, hours=1000, judging={"deals": 1, "players": [2, 3]})
+    said.update(files=made, exam="lab", open=["ready-to-go"], tried=None, hours=1000, judging={"deals": 1, "players": [2, 3]})
+    said["first"]["sessions"] = {"strong": 8, "weak": 8, "fcpa6": 16, "wide-t": 4}
     said["candidate"] = {"name": "the lab's candidate", "strong": "next", "weak": "B", "words": WORDS}
     said["leads"] = {"strong": 40.0, "formula": 40.0, "amateur": 40.0, "learned": 40.0}
     small = {"mixed": 4, "plain": 4, "dice": 4, "ruler": 4, "ruler chips": 4, "shown": 4, "chips": 8, "again": 4, "fcpa6": 8, "wide-t": 4}
     for case in ("a", "b", "both"):
         said["by case"][case]["sessions"].update({k: v for k, v in small.items() if k in said["by case"][case]["sessions"]})
         for k in said["by case"][case]["noise"]:
-            said["by case"][case]["noise"][k] = 1.0
+            said["by case"][case]["noise"][k] = 0.2
+    said["noise"].update({k: 0.2 for k in ("fcpa6", "wide-t")})
     said["sessions"].update(small)
     for k, v in change.items():
         said[k] = {**said[k], **v} if isinstance(v, dict) and isinstance(said.get(k), dict) else v
@@ -78,8 +80,8 @@ def closed(folder, change):
     write(os.path.join(seed, KIT, "settings.json"), settings(**change))
     files(home)
     programs(env["BIN"], {})
-    said = [sh(sys.executable, "-B", os.path.join(seed, KIT, "kit.py"), what, env=env) for what in ("try", "close")]
-    sh("git", "-C", seed, "commit", "-q", "-a", "-m", "closed", env=env)
+    said = [sh(sys.executable, "-B", os.path.join(seed, KIT, "kit.py"), what, env=env) for what in ("try", "ready-to-go")]
+    sh("git", "-C", seed, "commit", "-q", "-a", "-m", "ready", env=env)
     _made[key] = folder, sh("git", "-C", seed, "rev-parse", "HEAD"), said
     return _made[key]
 
@@ -94,7 +96,7 @@ def programs(folder, fake):
     with open(at := os.path.join(folder, "cargo"), "w") as g:
         g.write(f"#!/bin/bash\nmkdir -p target/release && cp -r {folder}/. target/release/\n")
     os.chmod(at, os.stat(at).st_mode | stat.S_IXUSR)
-    write(os.path.join(folder, "fake.json"), {"leads": {}, "noise": {}, "seconds": {}, "sleep": 0.1, **fake})
+    write(os.path.join(folder, "fake.json"), {"leads": {}, "noise": {}, "seconds": {}, "sleep": 0.1, "judging": ["2", "3"], **fake})
 
 
 ENV = {**{k: v for k, v in os.environ.items() if k not in ("PRACTICE", "SMALL", "SETTINGS", "W", "KIT_W", "BIN", "BRANCH", "BRANCHES", "MACHINE", "COMMIT", "REMOTE", "WHERE", "EXAM", "N", "T")},
@@ -111,7 +113,7 @@ class Lab:
         self.folder, self.n, self.without = str(folder), machines, without or {}
         self.branches = [f"claude/lab-{j}" for j in range(1, machines + 1)]
         made, self.at, (_, self.closed) = closed(str(base), change)
-        self.env, self.rows = {**ENV, **WORDS_OF_THE_LINE, **(env or {}), "BIN": os.path.join(self.folder, "bin"), "BRANCHES": " ".join(self.branches)}, f"{KIT}/rows/lab" + "-practice" * (not counted)
+        self.env, self.rows = {**ENV, **WORDS_OF_THE_LINE, **(env or {}), "BIN": os.path.join(self.folder, "bin"), "BRANCHES": " ".join(self.branches)}, f"{KIT}/rows/lab" + "-try" * (not counted)
         programs(self.env["BIN"], fake or {})
         if counted:
             self.env = {**{k: v for k, v in self.env.items() if k not in ("PRACTICE", "BIN")}, "PATH": self.env["BIN"] + ":" + self.env["PATH"]}
@@ -152,9 +154,9 @@ class Lab:
         shutil.rmtree(self.home(j), ignore_errors=True)
         shutil.rmtree(os.path.join(self.folder, f"tree-{j}"), ignore_errors=True)
 
-    def file(self, j, name):
-        """A file of machine j's branch, or nothing."""
-        return self.git("show", f"refs/heads/{self.branches[j - 1]}:{self.rows}/{name}")
+    def file(self, j, name, first=False):
+        """A file of machine j's branch, or nothing. ``first``: of the practice."""
+        return self.git("show", f"refs/heads/{self.branches[j - 1]}:{self.rows}{'-first' * first}/{name}")
 
     def git(self, *what, **env):
         return subprocess.run(["git", "-C", self.bare, *what], capture_output=True, text=True, env={**ENV, **env}).stdout
@@ -183,9 +185,9 @@ class Lab:
     def kit(self, j, *what, **more):
         return subprocess.run([sys.executable, "-B", os.path.join(self.folder, f"tree-{j}", KIT, "kit.py"), *what], capture_output=True, text=True, env={**self.machine(j), **more})
 
-    def state(self):
+    def state(self, first=False):
         """The newest word of any collector."""
-        said = [json.loads(x) for j in range(1, self.n + 1) if (x := self.file(j, "state.json"))]
+        said = [json.loads(x) for j in range(1, self.n + 1) if (x := self.file(j, "state.json", first))]
         return max(said, key=lambda x: x["stage"], default=None)
 
     def until(self, what, seconds=240):
