@@ -70,6 +70,35 @@ The bot of tonight's exam leans by 0.5, which is under all of these. 0.65 would 
 
 **What else the same rows say (written 02:13 UTC, before any figure on the turn).** On the river our bot guesses his hand from his moves on the turn, and reads those by our file. Read by our own solve of the turn instead, the guess was no better at strangers who don't think ([strong_guess](../strong_guess/README.md), 26 December). But real strong players sit beside those who do. So: if the thinking's part in the best mix with the five books (`leaning_mix.py OUT turn`) is at least a quarter at the real players, by 2 errors over 0.1, then reading the turn by books and solve together is tried in chips at the stranger who thinks, with no loss allowed at those who don't. Under that the question is closed for good.
 
+**Changed on 1 January 2027, 05:14 UTC, before any figure of the turn was seen:** a session takes 3 to 6 minutes on the one machine that has these hands, and a table has 92. So only the real hands are asked, every third day of them (days 0, 3, 6, ...), and the robots' tables, which neither rule needs, are left out. The errors get 1.7 times as large; at the size of the river's answer that is still five errors.
+
+## And before the flop?
+
+**Read once, 1 January 2027, 05:11 UTC: THE FRIENDS HAVE GROUND BEFORE THE FLOP,** and more than I expected. D is +0.0122 ± 0.0008 over 61,700 moves of real strong players, fifteen errors over 0.
+
+| Whose moves | Moves | Our own file | The friends | D | Best part of the friends in the mix | What the friends' move wins at this table ([BEFORE.md](../strong_map/BEFORE.md)) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **The five professionals** | 51,401 | 0.8030 | 0.8178 | **+0.0148 ± 0.0009** | 0.75 | |
+| **Pluribus** | 10,299 | 0.8738 | 0.8731 | **-0.0007 ± 0.0019** | 0.49 | |
+| The outside bot | 51,834 | 0.8593 | 0.8665 | +0.0072 ± 0.0010 | 0.62 | +0.80 ± 0.20 |
+| `second` | 51,652 | 0.8789 | 0.8901 | +0.0112 ± 0.0010 | 0.69 | +4.50 ± 0.27 |
+| `small` | 51,551 | 0.8247 | 0.8709 | +0.0461 ± 0.0012 | 1.28 | +4.24 ± 0.23 |
+
+- **The five professionals play their first moves more like our friends' mean than like our own file,** by more than the outside bot and `second` do. So the page before the flop is not only a trick against robots that learned as ours did. (A mean of five is also smoother than one file, and the mark likes that; but it is as smooth at Pluribus, and there it wins nothing.)
+- **At Pluribus there is nothing to hold on to:** our own file foretells its first moves as well as all five together, and better than anybody else's here.
+- Everybody here, the real players and the three robots, calls less and raises more before the flop than all five of our files say: with the real hands 10.3 calls in 100 moves where our file says 12.2, and 17.6 raises where it says 15.1. Why isn't looked at yet (our files limp in the small blind, which most people don't; that may be all of it).
+
+**What follows:** the page is built and tested as planned. What it wins from real people can't be read off here; no figure in chips is claimed.
+
+**Plan, 1 January 2027, 05:11 UTC, before the first figure.** The biggest first figure of all is the friends' advice before the flop: +3.18 ± 0.14 bb/100, one move at a time, at three tables of strangers ([`../strong_map/BEFORE.md`](../strong_map/BEFORE.md)); a page with their advice is being made ([`../book/REAL.md`](../book/REAL.md)). The strangers learned as our files did. So the same question once more, with the rows that are there already (they hold every move on every street):
+
+- **B, the friends:** the mean of the five files. **O, our own file alone,** which is how our bot reads everybody before the flop today (nobody thinks there).
+- The same mark, over every move before the flop with the hand that was really held. **D is B's mark less O's.**
+- **The friends have ground before the flop** if D is over 0 by 2 errors at all real players together; **they have none** if it is under 0 by 2 errors; else not decided. If they have none, the page isn't made into a part of the bot without a new reason.
+- Beside it, as looks: the same at the three strangers, Pluribus and the five professionals apart, by what is faced, and the part of the friends in the best mix with our own file. The real players' D as a part of the strangers' says roughly how much of the gain to expect from people like them.
+
+I expect ground, but less than half of the strangers'. [`programs/leaning_before.py`](programs/leaning_before.py) reads it, once.
+
 ## Programs
 
 `real_strong look --hands FILE --foresee ...` (`engine/crates/exam/examples/real_strong.rs`; since today a thinking bot may be named there too, and the rows hold the three chances, how many are in and whether there is a bet to answer), `real_strong deal` for our tables (cards 1,323,121 to 1,323,124), `programs/leaning.sh`, `programs/leaning.py`, and after the reading `programs/leaning_mix.py`. The hands and the rows stay on this machine; only tables come here.

@@ -63,6 +63,9 @@ pub struct Notes {
     pub past: Past,
     /// How surprised each kind was by the player, if a trial asks for it ([`crate::surprise`]).
     pub(crate) surprises: Option<Box<Surprises>>,
+    /// How well each table of a crowd, and last the blank average, foretold what the player did after the flop, as logarithms, if a trial asks some ([`crate::crowd`]). Not in
+    /// [`Notes::line`]: no council that plays with notes from paper has any.
+    pub(crate) crowd: Vec<f64>,
     /// Nobody sits there ([`Notes::on_nobody`]). Not in [`Notes::line`]: nobody writes down what is known of an empty chair.
     pub(crate) nobody: bool,
 }
@@ -82,6 +85,7 @@ impl Notes {
             hands: 0,
             past: Past::default(),
             surprises: None,
+            crowd: vec![],
             nobody: false,
         }
     }
@@ -296,6 +300,18 @@ impl Notes {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, up: bool, moods: &Moods) {
         self.tailor.get_or_insert_default().add(library, who, way, s, us, seat, up, moods);
+    }
+
+    /// The hand is over at `s`: how well a crowd's tables foretold what `seat` did in it after the flop.
+    pub(crate) fn add_crowd(&mut self, tables: &[crate::crowd::Table], s: &State, us: usize, seat: usize) {
+        let Some(told) = crate::crowd::foretold(tables, s, us, seat) else { return };
+        self.crowd.resize(told.len(), 0.0);
+        self.crowd.iter_mut().zip(told).for_each(|(sum, [_, after])| *sum += after);
+    }
+
+    /// The same of the hands so far, by table and last for the blank average. For whoever measures.
+    pub fn crowd(&self) -> &[f64] {
+        &self.crowd
     }
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.

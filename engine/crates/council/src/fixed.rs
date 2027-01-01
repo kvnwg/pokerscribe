@@ -14,6 +14,7 @@ use nlhe::{Action, Card, Config, Deal, State};
 
 use crate::again::Again;
 use crate::cards::{mask, OnBoard, Starts, HANDS};
+use crate::crowd;
 use crate::deals::{dealt, Dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
 use crate::models::{Boards, Drawer, Model};
@@ -104,6 +105,8 @@ pub struct Followed {
     pub beside: bool,
     /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
     pub moods: [Moods; SEATS],
+    /// By seat: what the tables of a crowd make of the player, if anybody asks ([`crate::crowd`]).
+    crowd: [crowd::Reading; SEATS],
 }
 
 impl Followed {
@@ -163,6 +166,12 @@ impl Followed {
             range.read = self.seen[seat].len();
         }
         &range.weights
+    }
+
+    /// The player in `seat` as each of these tables of a crowd has him on this board, and how likely each hand then is.
+    pub(crate) fn in_a_crowd(&mut self, tables: &'static [crowd::Table], board: &[Card], seat: usize) -> Vec<(Model, Vec<f64>)> {
+        self.crowd[seat].follow(tables, &self.boards, self.seen[seat].iter().map(|x| &*x.1));
+        self.crowd[seat].now(tables, board)
     }
 
     /// What the moves of `seat` say if it plays our file.
@@ -229,6 +238,16 @@ pub(crate) const GROUP: usize = 1000;
 /// A model with its number in the library and how much it counts.
 pub type Candidate<'a> = (usize, &'a Model, f64);
 
+/// The tables of a crowd as one kind more ([`Others::with_crowd`]).
+pub(crate) struct Crowd {
+    /// By table: how much it counts among them.
+    pub(crate) counts: Vec<f64>,
+    /// The part of the average that they have together.
+    pub(crate) part: f64,
+    /// By seat of [`Others::live`], then by table: the player, and how likely each hand is.
+    pub(crate) players: Vec<Vec<(Model, Vec<f64>)>>,
+}
+
 /// What one kind of model thinks of everybody still in, by seat of [`Others::live`].
 pub(crate) struct OfKind<'a> {
     pub(crate) suspects: Vec<Suspects<'a>>,
@@ -256,6 +275,8 @@ pub struct Others<'a> {
     louder: Option<(usize, f64)>,
     /// Seats whose players are dealt and played by a strategy file and not by any model, and which file: `None` is our own ([`crate::agent::Trial::guests`]).
     guests: Option<([bool; SEATS], Option<&'a dyn File>)>,
+    /// The kind that is a crowd, always the last one, and by table how much it counts ([`Others::with_crowd`]).
+    crowd: Option<(usize, &'a [f64])>,
 }
 
 impl<'a> Others<'a> {
@@ -273,7 +294,27 @@ impl<'a> Others<'a> {
             moods: Default::default(),
             louder: None,
             guests: None,
+            crowd: None,
         }
+    }
+
+    /// One kind more, the last: a crowd learned on earlier evenings. Everybody in a hand that is dealt is of one of its tables, the same for all. It has a part of its own in the average,
+    /// and no say where every kind has to agree. For a trial ([`crate::agent::Trial::crowd`]).
+    pub(crate) fn with_crowd(mut self, crowd: &'a Crowd) -> Others<'a> {
+        let hands = |own: &Vec<f64>| Drawer::new(own.iter().zip(&self.free).map(|(&w, &free)| if free { w } else { 0.0 }));
+        let of_seat = |seat: &'a Vec<(Model, Vec<f64>)>| seat.iter().zip(&crowd.counts).map(|((model, own), &count)| (model, count, hands(own))).collect();
+        let of_kind = OfKind { suspects: crowd.players.iter().map(of_seat).collect(), chances: vec![1.0; self.live.len()] };
+        let kind = self.kinds.len();
+        self.kinds.push(OnceCell::from(of_kind));
+        self.asked.push(Default::default());
+        self.louder = Some((kind, (crowd.part / (1.0 - crowd.part) * kind as f64).ln()));
+        self.crowd = Some((kind, &crowd.counts));
+        self
+    }
+
+    /// Which kind is a crowd, if one is.
+    pub(crate) fn crowd(&self) -> Option<usize> {
+        self.crowd.map(|x| x.0)
     }
 
     /// The players of these seats hold what `file` would hold here, and play on by it, whatever kind of model is asked about the others. `None`: our own file.
@@ -320,6 +361,9 @@ impl<'a> Others<'a> {
     /// How much a kind counts in an average, as a logarithm: 0, or how well it foretold everybody still in, before this hand and in it. It has been asked.
     fn share(&self, kind: usize) -> f64 {
         let voice = self.louder.filter(|x| x.0 == kind).map_or(0.0, |x| x.1);
+        if self.crowd() == Some(kind) {
+            return voice;
+        }
         let (Some((told, powers)), Some(of_kind)) = (&self.shares, self.kinds[kind].get()) else { return voice };
         let told = |(&p, chance): (&usize, &f64)| told[kind][p] + if powers[p] > 0.0 { powers[p] * chance.max(1e-30).ln() } else { 0.0 };
         voice + self.live.iter().zip(&of_kind.chances).map(told).sum::<f64>()
@@ -788,6 +832,12 @@ pub fn judge<'a>(
     judge_by(s, others, order, asked, followed, file, &Weighing::usual(hedge), seed, clock)
 }
 
+/// The one of several that count so much at `x` from 0 to 1 of the whole.
+fn one_of(counts: &[f64], x: f64) -> usize {
+    let mut left = x * counts.iter().sum::<f64>();
+    counts.iter().position(|count| { left -= count; left < 0.0 }).unwrap_or(counts.len() - 1)
+}
+
 /// The same shares, of which each now has at least `keep` of an equal one: they add up to 1.
 fn kept(shares: Vec<f64>, keep: f64) -> Vec<f64> {
     let (whole, least) = (shares.iter().sum::<f64>(), keep / shares.len() as f64);
@@ -841,7 +891,9 @@ pub fn judge_by<'a>(
     let folded = lost(s, us) as i32;
     let guests: Vec<Option<Drawer>> = others.guests_hold(followed, file);
     let their_file = others.guests.map(|x| x.1.unwrap_or(file));
-    let again = ahead.map(|x| Again::new(others, order, followed, file, &hands, weighing, x, seed));
+    // A crowd isn't asked again: our later moves are planned with the other kinds, as without it.
+    let without: Vec<usize> = order.iter().copied().filter(|&kind| Some(kind) != others.crowd()).collect();
+    let again = ahead.map(|x| Again::new(others, &without, followed, file, &hands, weighing, x, seed));
     // Without our file the plan after the four simple ones is the one that asks again.
     let named = |plan: u8| if plan == BY_FILE && !by_file { ANEW } else { plan };
     let mut kinds: Vec<_> = vec![];
@@ -856,10 +908,16 @@ pub fn judge_by<'a>(
             }
             if first {
                 let (suspects, guests) = (&others.of_kind(kind, followed).suspects, &guests);
+                let crowd = others.crowd.filter(|x| x.0 == kind).map(|x| x.1);
                 let deal = move |seed| {
+                    let table = crowd.map(|counts| one_of(counts, Dice::new(mix(seed, 0xC20D)).unit()));
                     dealt(s, &others.live, seed, |k, dice| {
                         if let Some(hands) = &guests[k] {
                             return (None, hands);
+                        }
+                        if let Some(table) = table {
+                            let (model, _, hands) = &suspects[k][table];
+                            return (Some(*model), hands);
                         }
                         let (model, hands) = pick(&suspects[k], dice);
                         (Some(model), hands)
@@ -928,7 +986,7 @@ pub fn judge_by<'a>(
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
                     let every = allowed.may(hands[hand], place.as_deref(), all[r.home], all[*a]) == May::Agreed;
                     if every {
-                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
+                        let worst = gains.zip(order).filter(|x| Some(*x.1) != others.crowd()).map(|((_, (mean, se)), _)| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
                         if !first {
                             *least = worst;
                         }

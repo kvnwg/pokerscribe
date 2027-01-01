@@ -1,8 +1,14 @@
 #!/bin/bash
-# A book before the flop with the REAL files (../../book/README.md): @book try. In a tree whose engine has the example `book`.
+# A book before the flop with the REAL files (../../book/REAL.md), in a tree whose engine has the example `book`:
+#   @book try                          how fast and how big is it? Practice seeds, nothing counts
+#   @book asked MINUTES SEED           the three pages that ask: asked, raised, quarter
+#   @book lean NAME P SEED MINUTES [WORDS]   a page that leans with chance P (WORDS: the program's own, such as --trust 10000), kept every hour; what each of them wins among the five files themselves (a look)
+#   @book attack NAME...               X: what somebody who learns to beat five of ours wins from the plain file and from each of these pages
+#   @book tables NAME...               W: whole hands at the three strangers' tables, the plain file and these pages on the same cards
+# The last two go to the machine that made the pages: no page leaves it. TRY_ROUNDS and TRY_HANDS: other sizes, for a try of the script.
 # The files are taken by their sha256 from where the exams keep them and linked into a home of its own (~/queue/rivers), as rivers.sh does. What is made from them stays on the machine (~/queue/book): only figures go into OUT, which is pushed.
 set -uo pipefail
-WHAT=${1:?try} H=$HOME/queue/rivers K=$HOME/queue/book; mkdir -p "$H/bots" "$H/abstraction" "$K"
+WHAT=${1:?try, asked, lean, attack or tables} H=$HOME/queue/rivers K=$HOME/queue/book; mkdir -p "$H/bots" "$H/abstraction" "$K"
 link() { # THERE SHA256 PLACE...: a link to the first place that holds the very file
   local there=$1 sha=$2 x; shift 2
   [ ! -e "$there.$sha" ] || [ ! -e "$there" ] || return 0
@@ -26,20 +32,44 @@ cards k12c 03edd1e889d3e102838b0f2d0393570a794cc2df4b0801133f34afccf1b19a93
 (cd engine && cargo build -q --release -p search --example book) || { echo "the engine didn't build"; exit 1; }
 M=$PWD/engine/target/release/examples/book R="read=never-all-in+near-all-in+tiny-first&map=1"
 named() { echo "blueprint:$H/bots/$1/small.bps?tables=$H/abstraction/$2&$R"; }
-FILE=$(named five k200) MATES="$(named near k60n);$(named elder k60e);$(named other k40o);$(named coarse k12c);$FILE"
+FILE=$(named five k200)
+MATES="$(named near k60n);$(named elder k60e);$(named other k40o);$(named coarse k12c);$FILE"
 does() { # NAME WORDS...: a run of the program, its lines into OUT with its own memory and time
   local name=$1 p top=0 a; shift
-  "$M" "$1" --file "$FILE" --mates "$MATES" "${@:2}" > "$OUT/$name.jsonl" 2> "$OUT/$name.txt" < /dev/null & p=$!
+  "$M" "$1" --file "$FILE" --mates "$MATES" --threads 4 "${@:2}" > "$OUT/$name.jsonl" 2> "$OUT/$name.txt" < /dev/null & p=$!
   local from; from=$(date +%s)
   while kill -0 $p 2> /dev/null; do a=$(awk '/RssAnon/{print int($2/1024)}' "/proc/$p/status" 2> /dev/null); [ "${a:-0}" -le "$top" ] || { top=$a; echo "$(($(date +%s) - from)) s: $a MB" >> "$OUT/$name.memory"; }; sleep 10; done
-  wait $p; echo "$name ended with $?, $(($(date +%s) - from)) s, own memory at most $top MB, $(free -m | awk 'NR==2{print $7}') MB free afterwards" | tee -a "$OUT/steps.txt"
+  wait $p; a=$?; echo "$name ended with $a, $(($(date +%s) - from)) s, own memory at most $top MB, $(free -m | awk 'NR==2{print $7}') MB free afterwards" | tee -a "$OUT/steps.txt"; return $a
 }
+plays() { local x; echo -n file; for x in "$@"; do [ -s "$K/$x.book" ] || { echo "MISSING: the page $x wasn't made on this machine" >&2; return 1; }; echo -n ";$K/$x.book"; done; }
 case $WHAT in
   try) # how fast and how big is it with the real files? Practice seeds, nothing counts
-    does ask ask --seed 1323236 --minutes 15 --least 30 --threads 4 --out "$K/try-all.book" --raised "$K/try-raised.book"
-    does lean lean --p 0.5 --seed 1323237 --minutes 25 --report 5 --least 30 --threads 4 --out "$K/try-lean.book"
-    does attack attack --plays "file;$K/try-raised.book" --seed 1323238 --rounds 200000 --hands 50000 --threads 4
-    does value value --plays "file;$K/try-all.book;$K/try-raised.book;$K/try-lean.book" --seed 1323239 --hands 50000 --threads 4
+    does ask ask --seed 1323236 --minutes 15 --least 30 --out "$K/try-all.book" --raised "$K/try-raised.book"
+    does lean lean --p 0.5 --seed 1323237 --minutes 25 --report 5 --least 30 --out "$K/try-lean.book"
+    does attack attack --plays "file;$K/try-raised.book" --seed 1323238 --rounds 200000 --hands 50000
+    does value value --plays "file;$K/try-all.book;$K/try-raised.book;$K/try-lean.book" --seed 1323239 --hands 50000
     ls -la "$K" >> "$OUT/steps.txt"; [ -s "$OUT/lean.jsonl" ];;
+  asked) # the sums of the asking stay beside the pages, so that a bar for the lead can be laid on them
+    does ask ask --seed "${3:?a seed}" --minutes "${2:?minutes}" --leads "$K/asked.leads" --out "$K/asked.book" --raised "$K/raised.book" || exit 1
+    MATES='' does quarter join --leads "$K/asked.leads" --lead 0.25 --raised "$K/quarter.book" || exit 1
+    plays asked raised quarter > /dev/null;;
+  lean)
+    NAME=${2:?a name} P=${3:?a chance} SEED=${4:?a seed} MINUTES=${5:?minutes}
+    if [ ! -e "$K/$NAME.made" ]; then
+      rm -f "$K/$NAME".book "$K/$NAME"-after-*.book; main=$$
+      (sleep 330; for hour in 1 2 3 4 5 6 7 8 9; do sleep 3600; kill -0 $main 2> /dev/null && [ ! -e "$K/$NAME.made" ] && cp "$K/$NAME.book" "$K/$NAME-after-$hour.book" || exit 0; done) & copies=$!      # between two savings, which come every ten minutes
+      does lean lean --p "$P" --seed "$SEED" --minutes "$MINUTES" --report 10 --out "$K/$NAME.book" "${@:6}"; a=$?; kill $copies 2> /dev/null; [ $a = 0 ] || exit 1; touch "$K/$NAME.made"
+    fi
+    does value value --plays "$(plays $(cd "$K" && ls "$NAME"-after-*.book | sed 's/.book$//') "$NAME")" --seed 1323614 --hands "${TRY_HANDS:-200000}";;
+  attack) P=$(plays "${@:2}") || exit 1; does attack attack --plays "$P" --seed 1323610 --rounds "${TRY_ROUNDS:-40000000}" --hands "${TRY_HANDS:-2000000}" --rows "$OUT/attack-rows.jsonl";;
+  tables) P=$(plays "${@:2}") || exit 1
+    bot second strategy.bps 1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64; cards k200-second 60e795798d87d72b9aa477613bafe677cd29979e68f3fcbb790884523ea67bff
+    bot stranger strategy.bps ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd; cards k10 385ff040a1befeef9a268887293ae3209e39e216045cf8448e9b66381bde9779
+    link "$H/bots/outside/B-small.plcp" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 "${old[@]/%//B/B-small.plcp}" "$HOME/bots/outside/B-small.plcp" "$HOME/exam-four-rows/B/B-small.plcp" || exit 1
+    BUCKETS=$(dirname "$(readlink -f "$H/bots/outside/B-small.plcp")")/buckets-200; [ -d "$BUCKETS" ] || { echo "MISSING: the outside bot's card tables"; exit 1; }
+    S="read=never-all-in+near-all-in&map=1" bad=0
+    for table in "outside 1323611 plcp:$H/bots/outside/B-small.plcp?tables=$BUCKETS" "second 1323612 blueprint:$H/bots/second/strategy.bps?tables=$H/abstraction/k200-second&$S" "small 1323613 blueprint:$H/bots/stranger/strategy.bps?tables=$H/abstraction/k10&$S"; do
+      read -r name seed who <<< "$table"; MATES='' does "table-$name" table --plays "$P" --others "$who" --seed "$seed" --hands "${TRY_HANDS:-1000000}" --rows "$OUT/table-$name-rows.jsonl" || bad=1
+    done; exit $bad;;
   *) echo "what? $WHAT"; exit 2;;
 esac

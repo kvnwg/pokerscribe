@@ -1,0 +1,61 @@
+# The book before the flop with the real files
+
+**Plan, 1 January 2027, 04:13 UTC, before anything here is made or played. $0.** Why: one move at a time, the move with the largest mean lead over our five files wins +3.18 ± 0.14 bb/100 at the three strangers' tables ([`../strong_map/BEFORE.md`](../strong_map/BEFORE.md)). Here that becomes a list beside our best bot's own file `five`, and the list is judged in whole hands and by what somebody wins who knows it. The lab asks the same with its own files ([README.md](README.md)); this page doesn't wait for it.
+
+**Like you're five.** Our bot learned its first moves by heart, playing only against copies of itself. Four friends with other books know better what strangers do. We write their advice into a small extra page. Then we look at two things: does the page win at strangers' tables, and could a mean player who has read the page take money from us?
+
+## The pages that are made
+
+Our file is `five`; the friends are `near`, `elder`, `other`, `coarse` and `five` itself, each with the same say. Nobody at whose table a page is judged is a friend.
+
+| | How it is made |
+| --- | --- |
+| **asked** | the move with the largest mean lead, wherever it leads (`book ask`); never an all-in |
+| **asked-raised** | the same, only where somebody has raised |
+| **asked-quarter** | the same as asked-raised, only where the mean lead is a quarter of a blind or more |
+| **lean 0.9, 0.75, 0.5** | practised: each of the others is one of the five files with this chance, and else somebody who learns to beat us and knows our chair (`book lean`) |
+
+After the flop our file plays on as it is. The mend for very big raises stays in front of the page.
+
+## What is measured
+
+- **W**, whole hands: our file with the page, alone among five of the outside bot, of `second` and of `small`, who bet their own sizes, less our file without it on the same cards (`book table`, all 169 starting hands at once). The three tables count alike.
+- **X**, the price: somebody who begins as our file learns to beat five of ours who play the page; the same against five of the plain file; X is what he wins more from the page (`book attack`, the same deals for all). Beside it, as a look, one of ours alone whose chair he knows.
+- Both for all pages on the same cards, so that they can be held against each other.
+
+## The rule
+
+1. **A page can go on** if W is over 0 by 2.5 errors and at least +1.0, behind by 2 errors at no table, and X plus 2 errors is at most +2.5. That is half of what a new plain file may lose to the hole check (BR6, at most 5 more than from R+), because the rest of the bot needs some of it.
+2. **Of those that can, the largest W goes on.** Within one error of it the one with the smaller X.
+3. If none can because of X alone, the lean with the smallest X is trained again with less trust (0.25), once. If none has W of +1.0, the page is dropped, and +3.18 was the gain of single moves that don't add up.
+4. **Then the whole bot.** The thinking bot plays the page itself and goes on reading everybody else by the plain file, because the strangers haven't got our page (`book=` in the searcher's name; read with the page, they would be taken for somebody else). Whole evenings beside the next version's form at the four strong tables: it goes into the exam's bot if it is ahead by 2.5 errors and nowhere behind by 2. At the three weak kinds, with the council in front, less 2 errors over -0.5.
+5. fcpa6 is asked with the page as with everything new ([`../lean_on_several/ATTACKER.md`](../lean_on_several/ATTACKER.md)).
+
+**The luck of one training:** the lean that goes on is trained a second time from another seed before the exam; if its W is more than 3 errors lower, the lower figure counts.
+
+**What I expect:** asked about +2.5 with an X of 4 or more, so that it fails; the leans +1.5 to +2.5 with an X under 1; lean 0.75 goes on.
+
+**What it can't say:** he who learns to beat us changes only his play before the flop and only bets our sizes, so X is the least that somebody can win. The strangers' tables are three, and we have looked at them before; the exam is fresh.
+
+## Sizes, seeds and machines (05:32 UTC, after the try; the leans changed at 05:50 UTC, both before the first counted hand)
+
+**The try** (machine 18, 04:08 to 04:57 UTC, practice seeds, nothing counts): about 38,600 rounds a second on 4 threads and 10.3 GB of the program's own memory, so one a machine. In whole hands among the five files themselves the page of 15 minutes of asking won +1.71 ± 0.23 bb/100, asked-raised +0.96 ± 0.18, a lean (0.5) of 25 minutes +0.67 ± 0.15. Somebody who learned for only 200,000 rounds won 41.4 ± 1.4 bb/100 more from five of that asked-raised than from five of the file. The lab's practice says the same with its own files: 35.0 ± 0.4 more from five who ask, 1.0 ± 0.1 from five who lean (0.5). **So the asking pages are made to know what they win, and nobody expects one of them to go on; what has to be found is how far a page may lean.** That is why lean 1 (nobody free, so as open as the asking) gives its place to lean 0.9, and only 0.75 is trained twice.
+
+| What | How much | Seed | Machine |
+| --- | --- | --- | --- |
+| asked, asked-raised, asked-quarter | 20 minutes a friend, 25 to 60 million rounds each | 1,323,601 | 18 |
+| lean 0.75 (`lean75`) | 4 hours, about 550 million rounds | 1,323,602 | 16 |
+| lean 0.5 (`lean50`) | 4 hours | 1,323,603 | 17 |
+| lean 0.9 (`lean90`) | 4 hours | 1,323,604 | 10 |
+| lean 0.75 once more (`lean75b`) | 4 hours | 1,323,605 | 18, after the asking |
+| **X** | 40 million rounds of learning against each play, always from the same deals, then 2,000,000 hands | 1,323,610 | where the page was made |
+| **W** | 1,000,000 hands a table | 1,323,611 (the outside bot), 612 (`second`), 613 (`small`) | the same |
+| a look: what each lean wins among the five files after one, two, three and four hours | 200,000 hands | 1,323,614 | the same |
+
+1,323,606 and 1,323,607 are kept (607 for the lean with 0.25), 620 to 629 for the whole evenings, 636 to 640 are practice. The second training of 0.75 starts at once and not only when 0.75 has won: it saves a night. It is the check of the rule's last line, never a second chance: the **first** is the page that is judged. If another lean than 0.75 goes on, it is trained a second time then.
+
+Every machine plays the plain file too, in the attack and at the tables, on the same cards. Its rows have to be the same on all machines at the tables (nothing is learned there), and what somebody wins from five of the plain file has to agree within 3 errors; else nothing is read until somebody knows why.
+
+**How the leans learn (06:19 UTC, before their first hand):** `--trust 10000 --late 1`, the program of claude/mixed-pots-1 at e002d5dc9. Somebody's mean at a place counts against 10,000 made-up rounds of the file, and later rounds weigh more in the average. Chosen there with lab files up to 24 million rounds: `--late 1` was better in all six pairs (+0.46, +0.51, +0.47 against +0.33, +0.42, +0.41 among the five mates, for a trust of 3,000, 10,000 and 30,000). Two guesses are in it: that 10,000 is still right at 500 million rounds (the trend speaks against more), and that later weights don't make a page more open to somebody who knows it. The second is what X measures.
+
+The jobs are [`../queue/jobs/book.sh`](../queue/jobs/book.sh), the program is `book` of claude/mixed-pots-1. Read once, when all four machines are through: `real_read.py` beside this page.

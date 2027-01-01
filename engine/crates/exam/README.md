@@ -308,6 +308,7 @@ wildcard's ranges, so they were not taken over.
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
 **Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`), 1,316,725 and 1,316,726 by the first exam of a bot that thinks (`docs/research/runs/exam/thinker/`; 1,316,727 and 1,316,728 are kept for the second). 1,316,722 to 1,316,724 by the fourth (`docs/research/runs/exam/fourth/`). **Kept for the fifth, a longer-trained file against `five`** (`docs/research/runs/exam/fifth/`): 1,316,733 to 1,316,735. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
+**Given to one test, and to no exam:** 1,316,746 to 1,316,755, the weak players of the whole evenings with a remembered crowd (`docs/research/runs/council/crowd/`, 1 January 2027).
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -439,6 +440,7 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,700 | The weak players for versions that borrow the outside bot's play at some decisions (`docs/research/runs/outside_bot/WHERE.md`) |
 | 1,316,632 again | The second file for open hands beside `big-tree` at the three weak kinds, in its rented training and in the lab that chose its length (`docs/research/runs/trainer_hands/second_file_full/`) |
 | 1,316,659 | The next tree's lab files at the three weak kinds (`docs/research/runs/next_tree/PLAN.md`), and files that practised with weak players, tables 20,000 and up (`docs/research/runs/council/two_files/SECOND_LAB.md`), and the next tree's longer trainings, tables 50,000 and up (`docs/research/runs/next_tree/longer/PLAN.md`); 1,316,700 for its counts of bet sizes, no file of ours at the table |
+| 1,316,697 again, sessions 500,000 and up; 1,316,698 again, sessions below 300 | The teachers, and the practice players, of a remembered crowd (`docs/research/runs/council/crowd/`) |
 | 1,316,654, 1,316,655 | The play table's small bot at the weak tables: three lengths of training, and the council on top (`docs/PLAY_TABLE.md`). The weak players at that table come from the whole tuning range |
 
 ## How they compare with real people

@@ -234,6 +234,12 @@ impl BoardRows {
     pub fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
         self.on(board)(hand_id(hole[0], hole[1])) as u64
     }
+
+    /// The buckets of many hands on one board, each with its lower card first or not: the board is looked up once.
+    pub fn buckets(&self, hands: impl Iterator<Item = [Card; 2]>, board: &[Card], mut take: impl FnMut(usize, u64)) {
+        let at = self.on(board);
+        hands.enumerate().for_each(|(i, h)| take(i, at(hand_id(h[0], h[1])) as u64));
+    }
 }
 
 /// The cards of one traversal: everybody's but the traversing seat's.

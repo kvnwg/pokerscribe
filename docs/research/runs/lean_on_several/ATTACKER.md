@@ -2,6 +2,8 @@
 
 **Plan and rule, 1 January 2027, 03:40 UTC, before any counted hand.** $0. It adopts nothing and it replaces no part of an exam.
 
+**05:33 UTC, before a hand of it was read:** [FREE.md](FREE.md) lets half the trust go on and nothing over it, so the two bots here are `next` and that one form. If the next version also gets a new way of playing the flop or a book before the flop, he is asked again about the form that goes to the exam.
+
 **Like you're five:** Last night's new robot was better nearly everywhere and still failed. There is a bully who knows our playbook by heart, and he may win at most a little more from the new robot than from the old one. He played so few hands that nobody could tell. The next robot trusts its playbooks in another way. So we let him play against it now, five times as long, before we spend a whole night on its exam.
 
 ## What happened
