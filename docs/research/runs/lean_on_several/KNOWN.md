@@ -36,4 +36,11 @@ D is what he wins more from a way than from today's thinking, in bb/100 over all
 3. **A hole** (the sum is over +5 by 2 errors, the limit of the exam's attackers): `equals` doesn't go into an exam with that round.
 4. If `equals` is dead by its evenings, the same lines are read for the form that goes on instead.
 
+**Added at 09:58 UTC, before a counted hand.** Seven rivers of practice say that my guess for the river, just below, is far off: from the choice he won 46.6 bb/100 more than from today's thinking, from the choice with a bar of 1 in 10 17.6 more (100 hands, so the first is good to ± 23). If that holds, line 3 settles everything, and it would be a waste to wait for it until the evenings are through. So:
+
+- **The river is asked first, here and now:** 2,000 hands at each of the three tables, the first of the 20,000 of BRAKE.md. If D of the river alone, less 2 errors, is over +5, line 3 holds for the river, whatever the other rounds say: a pure choice of that kind doesn't go into an exam there. If D isn't that clear, the other 18,000 hands follow and all are read together.
+- **The flop and the turn next, in the same way,** each alone against the same line, because what is out on one round may be harmless on another.
+- It can only say no early, never yes: for lines 1 and 2 all hands are needed.
+- **What takes its place is known:** more trust without the brake wins as much from the three strangers on the river (0.75: +3.81 ± 0.25 over today's thinking; half the trust with the choice on top about +3.8) and is safer than today's thinking (he wins 6.17 ± 0.41 less). That is what such a solve is made for: of all ways to win a given amount from the books it gives away the least.
+
 **What I expect:** on the river `equals` about 8 less than today's thinking (half the trust without the brake is 15.6 less, and the choice gives half of that back). On the turn and on the flop I don't know; I guess between 0 and 3 more on each, so the sum under 0.

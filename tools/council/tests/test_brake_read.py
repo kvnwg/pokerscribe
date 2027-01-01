@@ -435,3 +435,39 @@ def test_a_page_s_lead_is_split_by_sizes(tmp_path, capsys):
     said = capsys.readouterr().out
     assert "| asked | big re-raises | +2.50 ± 0.16 |" in said and "| asked | the rest | +1.25 ± 0.08 |" in said and "| asked | **share of the big re-raises** | | | | 0.67 |" in said
     assert "| equal1 | big re-raises | +0.00 ± 0.00 |" in said and "| equal1 | the rest | +1.25 ± 0.08 |" in said and "0.00 |" in said
+
+
+def test_what_somebody_wins_who_knows_the_rule(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("known_read", HERE.with_name("known_read.py"))
+    known = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(known)
+    # The rule, line by line.
+    take = {"river": (0.1, 0.5), "turn": (0.3, 0.1), "flop": (2.0, 0.5)}
+    assert known.verdict({"river": (-8.0, 0.5), "turn": (1.0, 0.3), "flop": (2.0, 0.3)}, take).endswith("NO MORE OPEN THAN TODAY")
+    assert known.verdict({"river": (0.2, 0.5), "turn": (0.2, 0.3), "flop": (0.5, 0.3)}, take).endswith("NO MORE OPEN THAN TODAY")      # over nothing, but not by two errors
+    assert "A HOLE" in known.verdict({"river": (40.0, 3.0), "turn": (0.0, 0.3), "flop": (0.0, 0.3)}, take)
+    assert "most on the flop; there the bar of 1 in 10 takes 2.00 ± 0.50 off" in known.verdict({"river": (0.0, 0.3), "turn": (1.0, 0.3), "flop": (3.0, 0.3)}, take)
+    assert "most on the river; the bar of 1 in 10 doesn't help there" in known.verdict({"river": (3.0, 0.3), "turn": (1.0, 0.3), "flop": (0.0, 0.3)}, take)
+
+    # Rows as the two programs write them: of every table 400 hands a number, and on each round somebody who knows a way wins a given number of chips more from it.
+    def rows(street, ways, more):
+        for n in range(3):
+            its = [[100.0 + (-1) ** k * 5 + more[w] * (1 + 0.1 * (-1) ** k) for w in range(len(ways))] for k in range(4)]
+            if street == "river":
+                yield {"number": n, "hands": 400, "failed": 0, "seconds": 1.0, "rivers": [{"deal": k, "attack": [[7.0, 0, 0], [v[0], 0, 0], [3.0, 0, 0], *([x, 0, 0] for x in v[1:])], "values": [0.0, 50.0, 0.0, *(50.0 - 10 * w for w in range(1, len(v)))]} for k, v in enumerate(its)]}
+            else:
+                yield {"number": n, "hands": 400, "one_in": 5, "failed": 0, "seconds": 1.0, "spots": [{"deal": k, "pot": 500, "first": True, "level": 90.0, "knows": v, "costs": [0.0, *(2.0 * w for w in range(1, len(v)))], "other": v} for k, v in enumerate(its)]}
+    for street, ways in known.WAYS.items():
+        for t in known.TABLES + (("thinks",) if street == "river" else ()):
+            (tmp_path / (f"{t}-0.jsonl" if street == "river" else f"{street}-{t}-0.jsonl")).write_text("\n".join(json.dumps(r) for r in rows(street, ways, [20.0 * w for w in range(len(ways))])))
+    known.main(str(tmp_path))
+    said = capsys.readouterr().out
+    # River: way 3 wins him 60 chips more on each of 4 rivers in 400 hands: 0.6 blinds x 4 / 400 x 100. Flop: way 2, 40 chips, each flop standing for five.
+    assert "| the choice from 1 in 100 on | +0.60 ± 0.17 | +0.60 ± 0.17 | +0.60 ± 0.17 | +0.60 ± 0.17 | +0.60 ± 0.10 | +0.30 ± 0.05 |" in said and "| the choice from 1 in 100 on | +2.00 ± 0.58 | +2.00 ± 0.58 | +2.00 ± 0.58 | +2.00 ± 0.33 | +0.20 ± 0.03 |" in said
+    assert "By the rule of KNOWN.md: the three rounds added up: +5.60" in said and "MORE OPEN THAN TODAY, most on the turn" in said
+    known.main(str(tmp_path), noise=True)
+    quiet = capsys.readouterr().out
+    assert "+" not in quiet and "OPEN" not in quiet and "± 0.17" in quiet
+    (tmp_path / "turn-small-0.jsonl").unlink()
+    with pytest.raises(AssertionError, match="the turn: not all tables are there"):
+        known.main(str(tmp_path))
