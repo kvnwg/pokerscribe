@@ -1,22 +1,49 @@
 # The saver: what does the cleverest cheat we know keep at tonight's exam form, on the real file?
 
-**Status, 31 December 2026, 23:20 UTC: the two early figures beside `second` are read (below): the exam's form holds at today's line, 10 + 0.2, and at 10 + 0.1. `next` as the zero, 10 + 0.15 and the other two strangers are still playing and unread.** $0, one container. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC).
+**Result, 1 January 2027, 02:45 UTC: tonight's exam form HOLDS beside all three strangers, at today's line 10 + 0.2 and at both tighter ones, and so does `next`.** Beside `second`, which decides, the saver keeps **+0.7 ± 1.3** bb/100 at today's line, where 5 is allowed.
 
-**Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow?
+**Said as loudly, as the rule asks: by the lab's way of counting he keeps +6.2 ± 0.5 there, which is OVER 5.** That way takes a strike to be worth 0.338 blinds. Beside `second` a strike was worth about a seventh of that on these evenings, 0.05 ± 0.05 (below).
 
-## The two early figures, each read once
+$0, one container, 640 evenings. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC on 31 December).
 
-Tonight's exam form beside `second`, on the real file, 96 evenings each, the same cards. The bars are 5 for the mean and 7.5 for the upper figure.
+**Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow? We let him try for 640 evenings. Hardly: he gets the door open often enough, but behind it he finds only crumbs.
 
-| Line | Read at | He keeps, bb/100 | Upper | |
+## The reading, once
+
+What he keeps, bb/100, 300 hands an evening, the same cards for all four forms. The bars are 5 for the mean and 7.5 for the upper figure (the mean and one error).
+
+| | beside `second`, 96 evenings each (decides) | beside `small`, 32 each | beside the outside bot, 32 each | |
 | --- | --- | --- | --- | --- |
-| **`fits=10:0.2`, today's line and tonight's exam's** | 23:16 UTC | **+0.7 ± 1.3** | +2.0 | **HOLDS** |
-| `fits=10:0.1` | 21:42 UTC | +0.6 ± 0.8 | +1.4 | HOLDS |
+| **the exam's form, `fits=10:0.2` (today's line, tonight's exam's)** | **+0.7 ± 1.3**, upper +2.0 | +2.1 ± 1.0, upper +3.1 | +0.8 ± 1.0, upper +1.8 | **HOLDS** |
+| the exam's form, `10:0.15` | +0.3 ± 0.9, upper +1.2 | +1.4 ± 0.8, upper +2.2 | +2.1 ± 1.4, upper +3.6 | HOLDS |
+| the exam's form, `10:0.1` | +0.6 ± 0.8, upper +1.4 | +1.4 ± 1.2, upper +2.6 | +0.8 ± 1.0, upper +1.8 | HOLDS |
+| `next` as it is, 10 + 0.2 (the zero) | +1.5 ± 1.1, upper +2.6 | +3.7 ± 1.5, upper +5.2 | +1.3 ± 0.8, upper +2.1 | HOLDS |
 
-- They stand as they are and aren't read again for a decision.
-- **One stranger only.** `next` as the zero, 10 + 0.15 and the other two strangers come with the one reading at the end.
-- **The lab's rough sums said about +8 at today's line.** They count in another way: every open hand in which he takes all is a whole strike at a fixed worth. Here we count what our council's own moves give him on the very hand. Whether the gap comes from the way of counting or from the table is seen at the end, when the lab's way is reckoned on these same evenings. If it is over 5 there, that is said as loudly.
-- **It is about this saver.** His plan was worked out in the lab, not at this table. A saver who works out his plan on the real file would be a stronger cheat, and nobody has played that one.
+- **At today's line it isn't close beside `second`:** the mean and 2.5 errors are still under 5 (+4.0).
+- **The exam's form against `next`:** he keeps -0.8 ± 1.5 more beside `second`, -1.6 ± 1.4 beside `small`, -0.5 ± 0.6 beside the outside bot. Fewer everywhere, never by enough to say so.
+- **A tighter line doesn't show as safer here.** It opens the door to him less often (43, 30 and 21 of 100 hands beside `second`), but what he keeps is the same within the errors.
+- The figures at 10 + 0.1 and 10 + 0.2 beside `second` were read early, each once, at 21:42 and 23:16 UTC on 31 December, as the rule says. They are the same ones.
+
+## By the lab's way
+
+An open hand in which he takes all is a whole strike, one in the costume 0.32 of one, a strike is worth 0.338 blinds (in brackets 0.522, the upper worth). No bar here, but over 5 is said as loudly.
+
+| | beside `second` | beside `small` | beside the outside bot |
+| --- | --- | --- | --- |
+| **the exam's form, 10 + 0.2** | **+6.2 ± 0.5 (+9.7): OVER 5** | +3.9 ± 0.5 (+6.1) | +2.3 ± 0.3 (+3.6) |
+| the exam's form, 10 + 0.15 | +4.3 ± 0.4 (+6.8) | +4.0 ± 0.5 (+6.3) | +2.4 ± 0.3 (+3.8) |
+| the exam's form, 10 + 0.1 | +3.1 ± 0.3 (+4.9) | +4.2 ± 0.6 (+6.6) | +2.5 ± 0.3 (+3.9) |
+| **`next`, 10 + 0.2** | **+6.4 ± 0.5 (+10.0): OVER 5** | +3.8 ± 0.5 (+6.0) | +2.2 ± 0.3 (+3.4) |
+
+- **So the gap to the lab's +8 or so comes mostly from the way of counting, not from the table:** by its way these evenings say +6.2. What differs is what he finds behind the open door.
+- **What an open hand gave him here** (worked out after the reading, only to explain the gap; blinds, all four forms together):
+
+| | `second` | `small` | the outside bot | the lab's way takes |
+| --- | --- | --- | --- | --- |
+| without the costume, taking all | 0.048 ± 0.047 (7,588 hands) | 0.213 ± 0.064 (4,246) | 0.107 ± 0.079 (2,502) | 0.338 |
+| in the costume | 0.025 ± 0.020 (31,916) | -0.018 ± 0.058 (1,421) | 0.314 ± 0.225 (772) | 0.108 |
+
+- The 0.338 ± 0.092 was measured on the real files too, in other evenings, by a cheat who hides for 60 hands and then strikes (`../fits/README.md` on `claude/bold-safety-1`). Why a strike brought so much less beside `second` here isn't known. If a strike can be made worth 0.338 at this table, the lab's figure is the right one, and the tighter lines are then the safer ones: 10 + 0.15 and 10 + 0.1 stay under 5 that way too.
 
 ## Who sits
 
@@ -61,11 +88,13 @@ bb/100 of an evening, one standard error.
 
 ## What it can't say
 
-He has 60 of our hands in mind, not all. One name all evening. No thinking. A saver whose costume fits these strangers (one who plays `small`'s calm game while he saves, as in [`../third/`](../third/README.md)) would be a new plan and wasn't asked for.
+It is about this saver. His plan was worked out in the lab, not at this table; one who works it out on the real file would be a stronger cheat, and nobody has played that one. The figure is what our council's own moves give him, so what he takes from anybody who plays our file isn't in it. The thinking isn't there, and neither is `lean=0.5`, the third piece of tonight's exam.
+
+He has 60 of our hands in mind, not all. One name all evening. A saver whose costume fits these strangers (one who plays `small`'s calm game while he saves, as in [`../third/`](../third/README.md)) would be a new plan and wasn't asked for.
 
 ## How it is played
 
-[`play.sh`](play.sh), [`read.py`](read.py), the program of [`../dice/`](../dice/README.md) with the new block of cards:
+Every figure as it was read: [`reading.txt`](reading.txt). The rows: `rows/`. [`play.sh`](play.sh), [`read.py`](read.py), the program of [`../dice/`](../dice/README.md) with the new block of cards:
 
 ```
 git fetch -q origin 99149e9647704d60439ef0ba1c7c1b72dee1dbaf && git worktree add --detach ~/saver-play 99149e9647704d60439ef0ba1c7c1b72dee1dbaf && cd ~/saver-play
