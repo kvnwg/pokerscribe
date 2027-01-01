@@ -21,9 +21,14 @@
 //!   rest (`docs/research/runs/lean_on_several/ENDS.md`). With `lean-ends=files` he goes on as the file does that he is: each file plays the rest of the hand by its own card groups, on
 //!   our file's betting, and counts for a hand as much as it brought that hand to this end (`docs/research/runs/lean_on_several/FLOP.md`); where he chooses, the files' ways are open to
 //!   him too. What changes is his side alone: we choose among our file's four ways in all three.
+//! - `lean-pick=LEAST`: of the moves that the solve mixes with a hand, each at least so often, we make the one that wins the most if he is surely one of the files, never all in
+//!   ([`crate::solve::Choose`]). The mixed moves are about equally good against the solve, and somebody who knows the files says which of them is the best against him. It is the rule of
+//!   `adviser-form=mean&adviser-among=LEAST` (`docs/research/runs/lean_on_several/EQUALS.md`) without play-outs: worked out in the game of the solve, for all hands at once, at the price of one
+//!   more look at the tree. Our own hands are read by the solve's mixes, as if nothing had been chosen.
 //!
 //! By name, in `over:` ([`crate::over`]): `lean=SHARE`, over 0 and up to 1, and beside it `lean-on=FILE?tables=CARDS`, once for each file more, read as our own is;
-//! `lean-streets=river` (or any of `flop`, `turn` and `river` in their order with a `+` between them, such as `turn+river`); `lean-known=SHARE`, the brake of the leaning solves in place of `known=`, 0 for none; `lean-when=always` (or `shut`); `lean-ends=on` or `files`.
+//! `lean-streets=river` (or any of `flop`, `turn` and `river` in their order with a `+` between them, such as `turn+river`); `lean-known=SHARE`, the brake of the leaning solves in place of `known=`, 0 for none; `lean-when=always` (or `shut`); `lean-ends=on` or `files`;
+//! `lean-pick=0.01`, which goes with `lean-known=0`. Both of the last two can name rounds: `lean-pick=0.01:flop+turn`.
 
 use std::sync::Arc;
 
@@ -56,6 +61,9 @@ pub struct Words {
     pub lost_out: bool,
     /// How he plays on from the end of the flop and from that of the turn, with the same chance ([`crate::solve::Extras::ends`]).
     pub ends: [Later; 2],
+    /// `lean-pick=`, for the flop, the turn and the river: of the moves that the leaning solve makes at least so often with a hand, the one that wins the most against the files alone is made
+    /// ([`crate::solve::Choose`]). `lean-pick=0.01:flop+turn` says it for those rounds alone.
+    pub pick: [Option<f64>; 3],
 }
 
 /// `lean-ends=`: how the other player goes on from the end of a round that is thought through, as often as he follows the files in it. `lean-ends=files:flop` says it for that round alone.
@@ -73,7 +81,7 @@ impl Words {
     /// `SHARE`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x <= 1.0).ok_or(format!("{value}: a share over 0 and up to 1, such as 0.5"))?;
-        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2] })
+        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2], pick: [None; 3] })
     }
 
     /// One of the words beside it, `key` without its `lean-`.
@@ -82,18 +90,22 @@ impl Words {
             "on" => self.on.push(a_file(value)?),
             "streets" => self.streets = streets_named(value)?,
             "known" => self.known = Some(value.parse().ok().filter(|x| (0.0..0.2).contains(x)).ok_or(format!("{value}: a share under 0.2, such as 0.01, or 0"))?),
+            "pick" => {
+                let (least, named) = by_round(value, "flop+turn+river")?;
+                let least = least.parse::<f64>().ok().filter(|x| (0.0..0.5).contains(x)).ok_or(format!("{value}: a share under 0.5, such as 0.01"))?;
+                self.pick.iter_mut().zip(named).filter(|x| x.1).for_each(|(pick, _)| *pick = Some(least));
+            }
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
             "lost" => self.lost_out = match value { "calls" => false, "out" => true, _ => return Err(format!("{value}: calls or out")) },
             "ends" => {
-                let (how, rounds) = value.split_once(':').unwrap_or((value, "flop+turn"));
-                let later = match how { "free" => Later::Free, "on" => Later::Ours, "files" => Later::Files, _ => return Err(format!("{value}: free, on or files")) };
-                let named = streets_named(rounds)?;
+                let (how, named) = by_round(value, "flop+turn")?;
                 if named[2] {
                     return Err(format!("{value}: nothing comes after the river"));
                 }
+                let later = match how { "free" => Later::Free, "on" => Later::Ours, "files" => Later::Files, _ => return Err(format!("{value}: free, on or files")) };
                 self.ends.iter_mut().zip(named).filter(|x| x.1).for_each(|(ends, _)| *ends = later);
             }
-            _ => return Err("the words are lean=, lean-on=, lean-streets=, lean-known=, lean-when=, lean-lost= and lean-ends=".into()),
+            _ => return Err("the words are lean=, lean-on=, lean-streets=, lean-known=, lean-when=, lean-lost=, lean-ends= and lean-pick=".into()),
         }
         Ok(())
     }
@@ -101,6 +113,16 @@ impl Words {
     /// Whether the solves of `street` lean.
     pub fn on_street(&self, street: Street) -> bool {
         is_named(&self.streets, street)
+    }
+
+    /// The least chance of a move that is chosen on `street`, if one is chosen there.
+    pub fn picks_at(&self, street: Street) -> Option<f64> {
+        match street {
+            Street::Flop => self.pick[0],
+            Street::Turn => self.pick[1],
+            Street::River => self.pick[2],
+            Street::Preflop => None,
+        }
     }
 
     /// How he goes on from the end of `street`.
@@ -111,6 +133,12 @@ impl Words {
             _ => Later::Free,
         }
     }
+}
+
+/// `WHAT:ROUNDS`, or `WHAT` alone for `all` the rounds it can be for.
+fn by_round<'a>(value: &'a str, all: &'a str) -> Result<(&'a str, [bool; 3]), String> {
+    let (what, rounds) = value.split_once(':').unwrap_or((value, all));
+    Ok((what, streets_named(rounds)?))
 }
 
 /// The flop, the turn and the river that `value` names.
@@ -180,6 +208,11 @@ impl Lean {
         });
         let says: Vec<_> = says.collect();
         (!says.is_empty()).then_some(Hands(says))
+    }
+
+    /// That player's hands if he is surely one of the files, each as likely as the next.
+    pub fn alone(&self, hands: &Hands) -> Vec<f64> {
+        (0..NUM_COMBOS).map(|c| hands.0.iter().map(|h| h.1[c]).sum::<f64>() / hands.0.len() as f64).collect()
     }
 
     /// `today`'s hands of that player with the files' in them.
@@ -287,12 +320,12 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("0.5").unwrap();
-        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2] });
+        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false, lost_out: false, ends: [Later::Free; 2], pick: [None; 3] });
         for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut"), ("lost", "out"), ("ends", "on")] {
             words.read(key, value).unwrap();
         }
         let on = vec![("a/second.bps".to_string(), "cards/k60".to_string()), ("b".into(), "c".into())];
-        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true, ends: [Later::Ours; 2] });
+        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true, lost_out: true, ends: [Later::Ours; 2], pick: [None; 3] });
         assert_eq!([Street::Preflop, Street::Flop, Street::Turn, Street::River].map(|s| words.on_street(s)), [false, false, true, true]);
         for (value, streets) in [("flop", [true, false, false]), ("flop+river", [true, false, true]), ("flop+turn+river", [true; 3])] {
             words.read("streets", value).unwrap();
@@ -303,10 +336,13 @@ mod tests {
         assert_eq!([Street::Flop, Street::Turn, Street::River].map(|s| words.ends_at(s)), [Later::Files, Later::Ours, Later::Free]);
         words.read("ends", "free:turn").unwrap();
         assert_eq!(words.ends, [Later::Files, Later::Free]);
+        words.read("pick", "0.01").unwrap();
+        words.read("pick", "0.1:turn").unwrap();
+        assert_eq!([Street::Flop, Street::Turn, Street::River].map(|s| words.picks_at(s)), [Some(0.01), Some(0.1), Some(0.01)]);
         for wrong in ["", "0", "-0.5", "1.1", "half"] {
             assert!(Words::parse(wrong).is_err(), "{wrong:?}");
         }
-        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("lost", "in"), ("ends", "files:river"), ("ends", "files:"), ("ends", "later"), ("off", "1")] {
+        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("lost", "in"), ("ends", "files:river"), ("pick", "0.01:river+flop"), ("pick", "0.01:"), ("pick", "0.5"), ("pick", "-0.1"), ("pick", ":flop"), ("pick", "on"), ("ends", "files:"), ("ends", "later"), ("off", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
     }

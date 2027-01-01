@@ -17,12 +17,18 @@ h  half-free-ends   lean=0.5:late:free:ends near elder other coarse
 i  more-free-ends   lean=0.65:late:free:ends near elder other coarse
 j  most-free-ends   lean=0.75:late:free:ends near elder other coarse
 # The second set (README.md, "The second set"): each is v with one piece more, and `LESS_THAN=half-free` holds it straight against v. `flop`: it leans on the flop too. `files`: from a round's end he goes on as the file does that he is, `files-flop` from the flop's alone.
-# `mean:flop:2`: the files' own move on the flop, with a mean lead of 2 errors or more. `book NAME`: our own chair plays that list before the flop (~/queue/book/NAME.book). `sizes`: more bet sizes for our own chair on the turn and the river.
+# `mean:flop:1:0.5`: the files' own move on the flop where it is ahead by an error and by half a blind, as ../FLOP.md measured it. `book NAME`: our own chair plays that list before the flop (~/queue/book/NAME.book). `sizes`: more bet sizes for our own chair on the turn and the river.
 k  flop-free        lean=0.5:late:flop:free near elder other coarse
 l  flop-ends        lean=0.5:late:flop:free:ends-flop near elder other coarse
 g  flop-files       lean=0.5:late:flop:free:files-flop near elder other coarse
 t  turn-files       lean=0.5:late:free:files near elder other coarse
 c  both-files       lean=0.5:late:flop:free:files near elder other coarse
-z  flop-move        lean=0.5:late:free near elder other coarse + mean:flop:2 near elder other coarse
+z  flop-move        lean=0.5:late:free near elder other coarse + mean:flop:1:0.5 near elder other coarse
 e  more-sizes       lean=0.5:late:free near elder other coarse + sizes b0.25+b0.33+b0.75
 a  book-75          lean=0.5:late:free near elder other coarse + book lean75
+# ../EQUALS.md: FLOP.md's form b on the flop, v on the turn and the river, and on all three streets the books choose among the moves that the thinking makes at least once in 100.
+d  equals           lean=0.5:late:flop:free:ends-flop near elder other coarse + mean:flop+turn+river:1::0.01 near elder other coarse
+# The same with the choice made inside the solve (`pick=0.01`: `lean-pick=`, no play-outs), and he goes on from the end of the flop as the book does that he is.
+P  equals-inside    lean=0.5:late:flop:free:files-flop:pick=0.01 near elder other coarse
+# ../MORE_TRUST.md: three quarters of the trust without the brake, on the flop too, and he goes on from the flop's end as our file does.
+Q  trust-flop       lean=0.75:late:flop:free:ends-flop near elder other coarse

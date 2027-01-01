@@ -405,6 +405,8 @@ pub struct StreetSolve {
     pub strategy: Vec<Vec<f32>>,
     /// After the flop, when the last iteration is played ([`Settings::play`]): the average, laid out as `strategy`.
     pub average: Option<Vec<Vec<f32>>>,
+    /// What [`Extras::choose`] chose, laid out as `strategy`: the moves that are really made. How hands are read stays the strategy's.
+    pub chosen: Option<Vec<Vec<f32>>>,
     pub iterations: u32,
     pub exploitability: f64,
     pub ms: f64,
@@ -533,6 +535,12 @@ impl StreetSolve {
             _ => panic!("not a decision node"),
         };
         &self.strategy[node][pos * k..(pos + 1) * k]
+    }
+
+    /// The moves that are really made with the combo at `pos`: what was chosen ([`Extras::choose`]), or [`StreetSolve::row`].
+    pub fn played(&self, node: usize, pos: usize) -> &[f32] {
+        let row = self.row(node, pos);
+        self.chosen.as_ref().map_or(row, |c| &c[node][pos * row.len()..(pos + 1) * row.len()])
     }
 }
 
@@ -842,6 +850,9 @@ pub struct Extras<'a> {
     pub safe: Option<Safe<'a>>,
     /// The river is played near the plain file ([`crate::anchor`]). The river only, and nothing else of these beside it but the bound.
     pub anchor: Option<crate::anchor::Anchor<'a>>,
+    /// Which of the moves that it mixes the searcher really makes ([`Choose`]): the river, and the flop and the turn with leaves. The strategy itself stays as it is, [`StreetSolve::chosen`] stands
+    /// beside it.
+    pub choose: Option<Choose<'a>>,
     /// What works the flop's leaf values out when [`Settings::live`] asks for it. The flop only.
     pub live: Option<&'a dyn crate::live::LeafWorker>,
 }
@@ -854,6 +865,20 @@ pub struct Ends<'a> {
     /// The other files ([`crate::live::GoesOn`], up to four), and by end and hand how likely he is the blueprint or one of them: `[combo][`[`flop::WAYS`]`]`, the
     /// blueprint first and the files after the blueprint's own four ways. With them that player picks among all these ways where he picks; the other one has the ways that he has without.
     pub files: Option<(&'a [&'a dyn crate::live::GoesOn], &'a ByEnd<'a>)>,
+}
+
+/// Of the moves that a solve mixes with a hand, the one that wins the most if the other player is surely who [`Extras::restrict`] says, and not only now and then: he plays those rows at all his
+/// decisions, goes on from the ends as [`Extras::ends`] says (without it as the blueprint does), and holds `hands`. The mixed moves are about equally good against the solve, so choosing among them costs next to
+/// nothing there (`docs/research/runs/lean_on_several/EQUALS.md`). Worked out in the game of the solve itself, with every hand at once and without dice; from the choice on the player goes on choosing so.
+#[derive(Clone, Copy)]
+pub struct Choose<'a> {
+    pub player: usize,
+    /// Only moves that the solve makes at least so often with the hand.
+    pub least: f64,
+    /// Whether it may be a move that puts everything in.
+    pub all_in: bool,
+    /// What the other player holds if he is surely that one: a weight for each of the 1,326 combos.
+    pub hands: &'a [f64],
 }
 
 /// Asked at an end of the street's tree, with the node and the player's combos in the solve.
@@ -1019,6 +1044,7 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
         root_values: None,
         best_response: None,
         best_response_value: None,
+        chosen: None,
         gifts: None,
         scores: None,
     };
@@ -1218,6 +1244,24 @@ fn solve_late(
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = game.tree.nodes.len();
+    if let Some(choose) = &extras.choose {
+        if out.street != Street::River || extras.safe.is_some() {
+            return Err(SolveError("a choice among the mixed moves is for the river, without the safeguard, or for a street with leaves".into()));
+        }
+        // He is surely the one whose rows he is held to, with the hands of that one.
+        let (him, mut sigma) = (1 - choose.player, solution.strategy.clone());
+        for &id in &converted.ids {
+            if let Some((_, fixed)) = game.restricted_at(id).filter(|_| game.tree.nodes[id].player() == Some(him)) {
+                sigma.probs[id] = fixed.to_vec();
+            }
+        }
+        let hands: Vec<f64> = out.combos[him].iter().map(|&c| choose.hands[c]).collect();
+        let (ours, mut may) = (may_take(tree, choose, |id| frozen.iter().any(|f| f.0 == id)), vec![Vec::new(); game.tree.nodes.len()]);
+        ours.into_iter().enumerate().filter(|x| !x.1.is_empty()).for_each(|(id, x)| may[converted.ids[id]] = x);
+        let took = subgame::exploit::choose(&game, &sigma, choose.player, &hands, &may, choose.least);
+        let by_node: Vec<_> = (0..tree.nodes.len()).map(|id| if matches!(tree.nodes[id].kind, Kind::Decision { .. }) { took[converted.ids[id]].clone() } else { Vec::new() }).collect();
+        out.chosen = Some(made(out.strategy.clone(), &by_node));
+    }
     if extras.root_values {
         out.root_values = Some([0, 1].map(|p| {
             subgame::exploit::root_values(&game, &solution.strategy, p, threads > 1)
@@ -1599,6 +1643,9 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         });
         problem.restricted = restricted;
     }
+    if let Some(choose) = &extras.choose {
+        out.chosen = Some(chosen(&mut problem, &solution.strategy, choose, settings.flop_parallel));
+    }
     let br = best_response_weights(settings, inputs, extras, &out.combos)?;
     if extras.gifts.is_some() || br.is_some() {
         let sigma = flop::Sigma {
@@ -1639,6 +1686,53 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
     out.solver_nodes = tree.nodes.len();
     out.harvest = solution.harvest;
     Ok(())
+}
+
+/// [`Extras::choose`] in the problem that was solved to `strategy`, which is left as it was.
+fn chosen(problem: &mut Problem<'_>, strategy: &[Vec<f64>], choose: &Choose<'_>, parallel: bool) -> Vec<Vec<f32>> {
+    let (tree, him) = (problem.tree, 1 - choose.player);
+    let may = may_take(tree, choose, |id| problem.frozen[id].is_some());
+    // For the time of one look he is surely the one whose rows he is held to.
+    let hands = problem.combos[him].iter().map(|&c| choose.hands[c]).collect();
+    let weights = std::mem::replace(&mut problem.weights[him], hands);
+    let (restricted, plays_on) = (problem.restricted.clone(), problem.plays_on);
+    problem.restricted.iter_mut().flatten().for_each(|r| r.p = 1.0);
+    problem.plays_on[him] = 1.0;
+    let mut solver = flop::Solver::new(problem);
+    solver.parallel = parallel;
+    // Before its first iteration a solver's strategy is his rows, and we put ours in.
+    let mut sigma = solver.average();
+    (0..may.len()).filter(|&id| !may[id].is_empty()).for_each(|id| sigma.node[id].clone_from(&strategy[id]));
+    let took = solver.choose(choose.player, &sigma, may, choose.least);
+    drop(solver);
+    problem.weights[him] = weights;
+    (problem.restricted, problem.plays_on) = (restricted, plays_on);
+    made(strategy.iter().map(|rows| rows.iter().map(|&p| p as f32).collect()).collect(), &took)
+}
+
+/// The moves that are made: `rows` but for the hands that took one alone, by node.
+fn made(mut rows: Vec<Vec<f32>>, took: &[Vec<Option<usize>>]) -> Vec<Vec<f32>> {
+    for (rows, took) in rows.iter_mut().zip(took).filter(|x| !x.1.is_empty()) {
+        let k = rows.len() / took.len();
+        for (row, best) in rows.chunks_exact_mut(k).zip(took) {
+            if let Some(best) = *best {
+                row.fill(0.0);
+                row[best] = 1.0;
+            }
+        }
+    }
+    rows
+}
+
+/// Which moves the one who chooses may take at each of its decisions that isn't `frozen`; nothing at the other nodes.
+fn may_take(tree: &StreetTree, choose: &Choose<'_>, frozen: impl Fn(usize) -> bool) -> Vec<Vec<bool>> {
+    tree.nodes.iter().enumerate().map(|(id, node)| match &node.kind {
+        Kind::Decision { player, actions, .. } if *player == choose.player && !frozen(id) => {
+            let public = PublicState::new(&node.state);
+            actions.iter().map(|&a| choose.all_in || !crate::adviser::all_in(&public, a)).collect()
+        }
+        _ => Vec::new(),
+    }).collect()
 }
 
 /// A turn or river solve with each combo's value at the root for both players
@@ -1727,6 +1821,7 @@ pub(crate) fn solve_late_street(
         root_values: None,
         best_response: None,
         best_response_value: None,
+        chosen: None,
         gifts: None,
         scores: None,
     };
@@ -1901,7 +1996,120 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
         root_values: None,
         best_response: None,
         best_response_value: None,
+        chosen: None,
         gifts: None,
         scores: None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use abstract_game::{preflop_class, TableGame, TableMenus};
+    use blueprint::{StrategyFile, TableBlueprint};
+    use cfr::{Mccfr, MccfrConfig, Sampling, Solver as _};
+    use nlhe::Config;
+
+    use super::*;
+    use crate::adviser::all_in;
+    use crate::cards::eval_card;
+    use crate::over::{rows_as_read, Named, Over};
+    use crate::six::Limit;
+
+    /// The 169 starting hands, then the category of the best hand.
+    #[derive(Clone, Copy, Debug)]
+    struct Category;
+
+    impl Bucketer for Category {
+        fn num_buckets(&self, street: Street) -> u64 {
+            if street == Street::Preflop { 169 } else { 9 }
+        }
+        fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+            if board.is_empty() {
+                return preflop_class(hole) as u64;
+            }
+            let cards: Vec<eval::Card> = hole.iter().chain(board).map(|&c| eval_card(c)).collect();
+            eval::eval(&cards).category() as u64
+        }
+    }
+
+    fn file(seed: u64) -> Arc<TableBlueprint<Category>> {
+        use Size::*;
+        let bets = vec![vec![Pot(0.5), Pot(1.0), AllIn], vec![AllIn]];
+        let menus = TableMenus::from_menus(&Menus { streets: [vec![vec![Times(3.0), AllIn], vec![AllIn]], bets.clone(), bets.clone(), bets], limp: true });
+        let game = || TableGame::new(4, 20, &menus, Category, 1 << 22).unwrap();
+        let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, seed));
+        solver.run(if cfg!(debug_assertions) { 300 } else { 3_000 });
+        Arc::new(TableBlueprint::new(game(), StrategyFile::from_table_solver(&solver, None, None, 0.0).file).unwrap())
+    }
+
+    /// Half the time the other player follows another file here, and the moves are chosen as if he surely did. The ruler is the same round with him held to that file's rows and hands all
+    /// the way, where every play of ours can be valued by itself ([`Extras::score`]).
+    #[test]
+    fn what_is_chosen_is_the_best_of_the_moves_that_are_mixed() {
+        let (ours, other) = (file(5), file(6));
+        let (mut dearer, mut same, mut moved) = (0, 0, 0);
+        for (street, streets, seed) in [(Street::Flop, "flop+turn+river&live=8/4/s20", 1), (Street::Turn, "turn+river", 2), (Street::River, "turn+river", 3)] {
+            let named = Named::parse(&format!("streets={streets}&live-turn=8/4/s20&iters=40/40/40&stop=0.0005@x")).unwrap();
+            let menus = Arc::new(ours.game().menus().clone());
+            let over = Over::new(Arc::clone(&ours), menus.clone(), named.settings, Limit::default(), true).unwrap().looking_on(ours.clone());
+            let mut start = State::from_seed(&Config::new(&[2_000; 4], 50, 100, 0, 0).unwrap(), seed);
+            [Action::RaiseTo(300), Action::Fold, Action::Fold, Action::Call].into_iter().for_each(|a| start.apply(a).unwrap());
+            while start.street() != street {
+                start.apply(Action::Check).unwrap();
+            }
+            let (mask, pot) = (card_mask(start.board()), start.pot() as f64);
+            let any: Vec<f64> = (0..NUM_COMBOS).map(|c| f64::from(u8::from(!blocked(c, mask)))).collect();
+            let high: Vec<f64> = any.iter().enumerate().map(|(c, x)| x * combo_cards(c).iter().map(|card| 1.0 + (card / 4) as f64).product::<f64>()).collect();
+            for player in 0..2 {
+                let solve = |his: &[f64], p: f64, choose: Option<Choose<'_>>, plays: &[Vec<Vec<f32>>]| {
+                    let weights = if player == 0 { [&any[..], his] } else { [his, &any[..]] };
+                    let inputs = Inputs { start: &start, board: start.board(), weights, extras: vec![], frozen: vec![], searcher: player };
+                    let held = |t: &StreetTree, id: usize, c: &[usize]| {
+                        matches!(&t.nodes[id].kind, Kind::Decision { player: q, .. } if *q != player).then(|| (p, rows_as_read(&*other, None, t, &[], id, c)))
+                    };
+                    let ends = Some(Ends { player: 1 - player, chance: p, files: None }).filter(|_| street != Street::River);
+                    over.solve(street, &*menus, &inputs, Extras { restrict: Some(&held), ends, choose, score: (!plays.is_empty()).then_some(Score { player, plays }), ..Extras::default() }).unwrap()
+                };
+                let choose = |least, all_in| Some(Choose { player, least, all_in, hands: &high });
+                let (plain, some, all) = (solve(&any, 0.5, None, &[]), solve(&any, 0.5, choose(0.05, false), &[]), solve(&any, 0.5, choose(0.0, true), &[]));
+                assert!(plain.chosen.is_none() && plain.strategy == some.strategy && plain.strategy == all.strategy, "the strategy stays as it is");
+                let mut plays = vec![some.chosen.clone().unwrap(), some.strategy.clone(), all.chosen.clone().unwrap()];
+                for (id, node) in some.tree.nodes.iter().enumerate() {
+                    let Kind::Decision { player: q, actions, .. } = &node.kind else { continue };
+                    if *q != player {
+                        assert_eq!(some.chosen.as_ref().unwrap()[id], some.strategy[id]);
+                        continue;
+                    }
+                    for pos in 0..some.combos[player].len() {
+                        let (mix, took) = (some.row(id, pos), some.played(id, pos));
+                        let may = |a: usize| mix[a] >= 0.05 && !all_in(&PublicState::new(&node.state), actions[a]);
+                        assert!(took == mix || (0..actions.len()).any(|a| took[a] == 1.0 && may(a)), "{mix:?} {took:?}");
+                        moved += usize::from(took != mix);
+                        // Every other thing that it could have done here with a few of the hands.
+                        for a in (0..=actions.len()).filter(|_| pos % 151 == id % 151) {
+                            let mut play = plays[0].clone();
+                            let row = &mut play[id][pos * actions.len()..][..actions.len()];
+                            if a == actions.len() {
+                                row.copy_from_slice(mix);
+                            } else if may(a) {
+                                row.fill(0.0);
+                                row[a] = 1.0;
+                            }
+                            if play != plays[0] {
+                                plays.push(play);
+                            }
+                        }
+                    }
+                }
+                let Scores { best, plays } = solve(&high, 1.0, None, &plays).scores.unwrap();
+                let name = format!("{street:?}, player {player}, the pot {pot}: {best} and {:?} of {}", &plays[..3], plays.len());
+                assert!((plays[2] - best).abs() < 1e-9 * pot, "every move allowed is the best reply: {name}");
+                assert!(plays[0] > plays[1] + 0.001 * pot && plays[0] < best, "{name}");
+                assert!(plays[3..].iter().all(|x| *x < plays[0] + 1e-9 * pot), "{name}");
+                dearer += plays[3..].iter().filter(|x| **x < plays[0] - 1e-9 * pot).count();
+                same += plays.len() - 3;
+            }
+        }
+        assert!(moved > 1_000 && dearer > 20 && dearer * 3 > same, "{moved} hands chose, {dearer} of {same} other plays are dearer");
+    }
 }

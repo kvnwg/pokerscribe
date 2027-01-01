@@ -1,6 +1,6 @@
 """Reads the real book's rows once, when all four machines are through (REAL.md; ../queue/jobs/book.sh wrote them).
 
-    python3 -B -I real_read.py FOLDER [noise]
+    python3 -B -I real_read.py FOLDER [noise] [without=lean50]
 
 FOLDER: the packs of the jobs book-*-w and book-*-x unpacked, each in a folder of its own. bb/100, one standard error from one thousand hands to the next.
 W: our file with the page less our file without it, on the same cards, at each stranger's table. X: what somebody who learned to beat five of ours wins from the page less what he wins from
@@ -11,7 +11,8 @@ import sys
 from math import sqrt
 
 TABLES = ["outside", "second", "small"]
-FIRST = ["asked", "raised", "quarter", "lean90", "lean75", "lean50"]
+FIRST = ["asked", "raised", "quarter", "equal1", "equal3", "equal10", "lean90", "lean75", "lean50"]
+TRIED = ["asked", "raised"]      # nobody learns to beat them again: in the try he won 41.4 more (REAL.md)
 TWICE = {"lean75b": "lean75"}
 
 
@@ -84,9 +85,9 @@ def pick(pages):
 def main(folder, *rest):
     noise = "noise" in rest
     won, (price, plain) = strangers(folder), attacker(folder)
-    pages = [*FIRST, *TWICE]
-    for where in (*won.values(), price):
-        assert set(where) == set(pages), f"not all pages are there: {sorted(set(pages) ^ set(where))}"
+    pages = [p for p in (*FIRST, *TWICE) if f"without={p}" not in rest]      # a page that isn't there yet, named on purpose (REAL.md, 07:15 UTC)
+    for where, due in (*((w, pages) for w in won.values()), (price, [p for p in pages if p not in TRIED])):
+        assert set(where) == set(due), f"not all pages are there: {sorted(set(due) ^ set(where))}"
     his = [figure(p) for p in plain]
     far = max(abs(a[0] - b[0]) / sqrt(a[1] ** 2 + b[1] ** 2) for a in his for b in his if a is not b)
     print(f"{len(won['second']['asked'])} thousand hands a table, {len(plain[0])} thousand for the attacker; what he wins from the plain file is at most {far:.1f} errors apart between {len(plain)} machines")
@@ -95,15 +96,15 @@ def main(folder, *rest):
     print("\n| | " + " | ".join(TABLES) + " | **W** | **X** | |\n| --- |" + " ---: |" * 5 + " --- |")
     good, all_ = {}, {}
     for page in pages:
-        each, x = [figure(won[t][page]) for t in TABLES], figure(price[page])
+        each, x = [figure(won[t][page]) for t in TABLES], figure(price[page]) if page in price else (41.4, 1.4)
         w = all_[page] = together(each)
         said = can(w, each, x)
         if said == "CAN GO ON" and page in FIRST:
             good[page] = (*w, x[0])
-        print(f"| {page} | " + " | ".join(map(cell, each)) + f" | {cell(w)} | {cell(x)} | {'' if noise else said} |")
+        print(f"| {page} | " + " | ".join(map(cell, each)) + f" | {cell(w)} | {cell(x) if page in price else 'not asked' if noise else 'not asked, +41.4 ± 1.4 in the try'} | {'' if noise else said} |")
     if noise:
         return
-    for again, first in TWICE.items():
+    for again, first in ((a, b) for a, b in TWICE.items() if a in all_ and b in all_):
         (a, ea), (b, eb) = all_[again], all_[first]
         print(f"\n{first} trained once more: W {a - b:+.2f} ± {sqrt(ea ** 2 + eb ** 2):.2f}" + (", MORE THAN 3 ERRORS LOWER: the lower figure counts" if b - a > 3 * sqrt(ea ** 2 + eb ** 2) else ""))
     print("\n" + (f"GOES ON: {pick(good)}" if good else "NO PAGE CAN GO ON" + (", because of X alone for some: the lean with the smallest X once more with a quarter of trust" if any(w[0] > 2.5 * w[1] and w[0] >= 1 for w in all_.values()) else "")))

@@ -10,6 +10,12 @@
 //!   file's nearest size, and folds too often to it. It is played out only where the thinking makes it, as a part of what an agreed move must beat.
 //! - **A brake** ([`Words::least`], off by default): nor a move that our file makes more rarely than this with the hand. At 1 in 100 it cost 1.9 ± 0.6 bb/100 of 5.5 on the
 //!   lab's files, three errors, so by the rule written beforehand the word goes without it.
+//! - **Only among our own moves** ([`Words::among`], off by default): only a move that the thinking itself makes at least this often with the hand. What our thinking mixes is worth about the
+//!   same to it against somebody who makes no mistakes, so choosing among those by what the files say costs next to nothing where the files are wrong about him
+//!   (`docs/research/runs/lean_on_several/EQUALS.md`). From 0.01 on the solve goes on knowing the hand afterwards ([`KNOWN`]). Where nobody thinks, before the flop and with three or more in,
+//!   it is the file's own mix that counts.
+//! - **No dice on the river** ([`Words::exact`], off by default): with just two in, what a move pays is worked out over every hand that the other can hold, for all hands of ours at once
+//!   ([`plays_on`]), so a lead has no error and only its sign counts. On rows that were read the dice cost nothing there that could be seen; it is for speed, and for working out what somebody wins who knows all our moves.
 //! - **The dice** hang on the hand's public moves, our two cards and [`Words::salt`] alone, so the same question always gets the same answer, whoever asks and when.
 //! - **It is one move at a time.** After an agreed move that the thinking itself makes in less than 1 of 100 the solve of this round knows nothing about our hand, so our
 //!   file plays the rest of the round, and both files are asked again. What the searcher believes about its own hands on later streets stays what its thinking says.
@@ -34,7 +40,7 @@
 //! How it goes together with the other words of a name: `docs/research/runs/pieces/README.md`.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
+//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1` (errors over nothing), `adviser-blinds=0` (`0.5`: and ahead by half a blind or more), `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-among=0` (`0.01`: only a move that the thinking makes at least once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
 //! `adviser-when=always` (or `shut`: only while the council isn't open), `adviser-many=off` (or `on`, or `only`: where three or more are in), `adviser-before=off` (or `raised`, or `on`; then `adviser-streets=none` asks there alone) and `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
@@ -49,6 +55,7 @@ use nlhe::{Action, Card, Deal, EvalRanker, Rng, State, Street};
 
 use crate::agent::Bounded;
 use crate::cards::{combo_cards, combo_index, mix, NUM_COMBOS};
+use crate::quality::rest::{plays_on, AtOnce, Hands};
 use crate::real::{config, rebuild};
 use crate::six::table_key;
 use crate::table::ActionModel;
@@ -68,7 +75,13 @@ pub struct Words {
     pub cards: String,
     pub plays: usize,
     pub lead: f64,
+    /// And ahead by at least so many blinds.
+    pub blinds: f64,
     pub least: f64,
+    /// The least chance that what is played without the files gives the move, the thinking's or the file's.
+    pub among: f64,
+    /// On a river of two what a move pays is worked out over every hand that the other can hold, and not played out.
+    pub exact: bool,
     pub salt: u64,
     /// The flop, the turn, the river.
     pub streets: [bool; 3],
@@ -135,7 +148,7 @@ impl Words {
     /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = a_file(value)?;
-        Ok(Words { file, cards, plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off, before: Before::Off, alone: false })
+        Ok(Words { file, cards, plays: 1000, lead: 1.0, blinds: 0.0, least: 0.0, among: 0.0, exact: false, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off, before: Before::Off, alone: false })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -144,7 +157,10 @@ impl Words {
         match key {
             "plays" => self.plays = value.parse().ok().filter(|n| (100..=1_000_000).contains(n)).ok_or(format!("{value}: a number of play-outs from 100 on"))?,
             "lead" => self.lead = share(10.0).ok_or(format!("{value}: a number of errors, such as 1"))?,
+            "blinds" => self.blinds = share(100.0).ok_or(format!("{value}: a lead in blinds, such as 0.5"))?,
             "least" => self.least = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
+            "among" => self.among = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
+            "exact" => self.exact = match value { "off" => false, "on" => true, _ => return Err(format!("{value}: on or off")) },
             "cores" => self.cores = value.parse().ok().filter(|n| (1..=256).contains(n)).ok_or(format!("{value}: a number of cores"))?,
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
             "and" => self.and.push(a_file(value)?),
@@ -159,7 +175,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form=, adviser-many= and adviser-before=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-blinds=, adviser-least=, adviser-among=, adviser-exact=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form=, adviser-many= and adviser-before=".into()),
         }
         Ok(())
     }
@@ -282,11 +298,66 @@ impl Won {
 }
 
 /// What the files' play-outs won at the last few thousand questions, for advisers that ask some of the same files about the same hands ([`Adviser::sharing`]). `None`: that file never comes there.
-pub struct PlayOuts(Mutex<Bounded<Option<Arc<Won>>>>);
+/// And what was worked out on the last rivers.
+pub struct PlayOuts(Mutex<Bounded<Option<Arc<Won>>>>, Arc<Rivers>);
 
 impl Default for PlayOuts {
     fn default() -> PlayOuts {
-        PlayOuts(Mutex::new(Bounded::new(1 << 13)))
+        PlayOuts(Mutex::new(Bounded::new(1 << 13)), rivers())
+    }
+}
+
+/// A decision on a river of two as one file sees it: how likely the other holds each hand, if he is that file, and what each move that was asked about wins with every hand of ours, in big blinds.
+/// The cards of those who folded are left out, as search leaves them out.
+struct River {
+    hands: Hands,
+    theirs: Vec<f64>,
+    meets: Vec<f64>,
+    won: Mutex<Vec<(Action, Vec<f32>)>>,
+}
+
+type Rivers = Mutex<Bounded<Option<Arc<River>>>>;
+
+/// As many as an evening's kit has under way at once.
+fn rivers() -> Arc<Rivers> {
+    Arc::new(Mutex::new(Bounded::new(1 << 8)))
+}
+
+/// What each of `moves` pays whoever is to act at `public`, a river of two, and holds `own`, over every hand that the other can hold if he is one of `others`: [`Draws`] without the dice. `None` if he would never have come here.
+pub fn worked_out(public: &PublicState<'_>, own: [Card; 2], file: &(dyn Strategy + Send + Sync), others: &Them, moves: &[Action]) -> Option<Won> {
+    River::new(public, against(public)?, others)?.won(public, own, file, others, moves)
+}
+
+/// Who the one other is, on a river of two.
+fn against(public: &PublicState<'_>) -> Option<usize> {
+    let me = public.current_player().filter(|_| public.street() == Street::River)?;
+    let mut others = (0..public.num_players()).filter(|&s| s != me && !public.is_folded(s));
+    others.next().filter(|_| others.next().is_none())
+}
+
+impl River {
+    /// `None` if `them` would never have come here.
+    fn new(public: &PublicState<'_>, him: usize, them: &Them) -> Option<River> {
+        let (hands, his) = (Hands::on(public.board()), reach(public, &|seat| seat == him, them).swap_remove(him));
+        let theirs: Vec<f64> = hands.combos.iter().map(|&c| his[c]).collect();
+        let meets = hands.meets(&theirs);
+        (theirs.iter().sum::<f64>() > 1e-9).then(|| River { hands, theirs, meets, won: Mutex::new(Vec::new()) })
+    }
+
+    /// What `own` wins with each of `moves`, `file` playing on in its chair. Two equal draws a move, so that a lead has no error.
+    fn won(&self, public: &PublicState<'_>, own: [Card; 2], file: &(dyn Strategy + Send + Sync), them: &Them, moves: &[Action]) -> Option<Won> {
+        let h = self.hands.combos.binary_search(&combo_index(own[0], own[1])).ok().filter(|&h| self.meets[h] > 1e-12)?;
+        let (me, bb, mut won) = (public.current_player()?, public.big_blind() as f64, self.won.lock().unwrap());
+        let mut start = None;
+        for &a in moves {
+            if won.iter().all(|w| w.0 != a) {
+                let mut next = start.get_or_insert_with(|| rebuild(&config(public), public.history(), public.board())).clone();
+                next.apply(a).expect("a move of its own");
+                let all = plays_on(&self.hands, &next, me, &AtOnce(file), &AtOnce(&*them.plays), &self.theirs, &vec![1.0; self.meets.len()]);
+                won.push((a, all.iter().zip(&self.meets).map(|(v, m)| if *m > 1e-12 { (v / m / bb) as f32 } else { 0.0 }).collect()));
+            }
+        }
+        Some(Won(moves.iter().map(|a| vec![won.iter().find(|w| w.0 == *a).expect("just worked out").1[h]; 2]).collect()))
     }
 }
 
@@ -431,6 +502,7 @@ pub struct Adviser {
     counts: [AtomicU64; 2],
     /// Where the play-outs are looked up before they are played, if others ask too.
     shared: Option<Arc<PlayOuts>>,
+    rivers: Arc<Rivers>,
 }
 
 /// The answers it keeps.
@@ -440,11 +512,12 @@ impl Adviser {
     /// `others`: the second file and those beside it. `menus`: our own file's bets.
     pub fn new(words: Words, ours: Them, others: Vec<Them>, menus: Arc<dyn Offers + Send + Sync>) -> Adviser {
         assert_eq!(others.len(), 1 + words.and.len(), "as many files as the words name");
-        Adviser { words, ours, others, menus, had: Mutex::new(Bounded::new(ANSWERS)), counts: Default::default(), shared: None }
+        Adviser { words, ours, others, menus, had: Mutex::new(Bounded::new(ANSWERS)), counts: Default::default(), shared: None, rivers: rivers() }
     }
 
     /// The same, to the last digit, looking in `shared` before it plays anything out. Everybody who shares it must be on the same file of our own.
     pub fn sharing(mut self, shared: Arc<PlayOuts>) -> Adviser {
+        self.rivers = Arc::clone(&shared.1);
         self.shared = Some(shared);
         self
     }
@@ -491,13 +564,24 @@ impl Adviser {
     fn played(&self, public: &PublicState<'_>, own: [Card; 2], number: usize, moves: &[Action], seed: u64) -> Option<Arc<Won>> {
         let them = number.checked_sub(1).map_or(&self.ours, |k| &self.others[k]);
         let play = || Some(Arc::new(Draws::new(public, own, &*self.ours.plays, them, moves, seed)?.in_pieces(self.words.plays, seed, self.words.cores)?.won));
-        let Some(shared) = &self.shared else { return play() };
         let of = match number {
             0 => ("", ""),
             1 => (self.words.file.as_str(), self.words.cards.as_str()),
             k => (self.words.and[k - 2].0.as_str(), self.words.and[k - 2].1.as_str()),
         };
-        let key = format!("{of:?}|{seed}|{}|{}|{moves:?}|{}", self.words.plays, combo_index(own[0], own[1]), table_key(public, public.history().len(), public.street()));
+        let place = || table_key(public, public.history().len(), public.street());
+        if let Some(him) = against(public).filter(|_| self.words.exact) {
+            let key = format!("{of:?}|{}", place());
+            let had = self.rivers.lock().unwrap().get(&key);
+            let river = had.unwrap_or_else(|| {
+                let new = River::new(public, him, them).map(Arc::new);
+                self.rivers.lock().unwrap().insert(key, new.clone());
+                new
+            })?;
+            return river.won(public, own, &*self.ours.plays, them, moves).map(Arc::new);
+        }
+        let Some(shared) = &self.shared else { return play() };
+        let key = format!("{of:?}|{seed}|{}|{}|{moves:?}|{}", self.words.plays, combo_index(own[0], own[1]), place());
         let had = shared.0.lock().unwrap().get(&key);
         had.unwrap_or_else(|| {
             let won = play();
@@ -519,18 +603,20 @@ impl Adviser {
                 moves.push(a);
             }
         }
+        // Every move has the same dice whoever stands beside it, so what can't be picked and isn't in the mix needn't be played out.
+        moves.retain(|&a| self.words.among == 0.0 || today.prob(a) > 0.0);
         if moves.len() < 2 {
             return None;
         }
         let mix_now: Vec<(usize, f64)> = today.as_slice().iter().filter(|x| x.1 > 0.0).filter_map(|x| Some((moves.iter().position(|&a| a == x.0)?, x.1))).collect();
         // The files with dice of their own, our own file first.
         let mut files = (0..=self.others.len()).map(|k| (k, mix(seed ^ (k as u64 + 1))));
-        let fits = |a: usize| !all_in(public, moves[a]) && !new.contains(&moves[a]) && file.prob(moves[a]) >= self.words.least;
+        let fits = |a: usize| !all_in(public, moves[a]) && !new.contains(&moves[a]) && file.prob(moves[a]) >= self.words.least && today.prob(moves[a]) >= self.words.among;
         match self.words.form {
             Form::Agree => {
                 let picks = |(file, seed)| {
                     let (best, (lead, error)) = self.played(public, own, file, &moves, seed)?.pick(&mix_now)?;
-                    (fits(best) && lead > self.words.lead * error).then_some(best)
+                    (fits(best) && lead > self.words.lead * error && lead >= self.words.blinds).then_some(best)
                 };
                 // Where one of them has nothing to say, the next needn't be asked.
                 let first = picks(files.next()?)?;
@@ -548,7 +634,7 @@ impl Adviser {
                     sums.iter_mut().zip(&may).for_each(|(sum, &a)| { let (lead, error) = draws.ahead(a, &mix_now); *sum = (sum.0 + lead, sum.1 + error * error) });
                 }
                 let (&best, (lead, squares)) = may.iter().zip(sums).max_by(|x, y| x.1.0.total_cmp(&y.1.0))?;
-                (lead > self.words.lead * squares.sqrt()).then(|| moves[best])
+                (lead > self.words.lead * squares.sqrt() && lead >= self.words.blinds * (self.others.len() + 1) as f64).then(|| moves[best])
             }
             Form::Least => {
                 // The moves that everybody so far has ahead by more than the errors asked for, each with its smallest lead.
@@ -559,7 +645,7 @@ impl Adviser {
                         return None;
                     }
                     let draws = self.played(public, own, file, &moves, seed)?;
-                    good.retain_mut(|(a, least)| { let (lead, error) = draws.ahead(*a, &mix_now); *least = least.min(lead); lead > self.words.lead * error });
+                    good.retain_mut(|(a, least)| { let (lead, error) = draws.ahead(*a, &mix_now); *least = least.min(lead); lead > self.words.lead * error && lead >= self.words.blinds });
                 }
                 good.into_iter().max_by(|x, y| x.1.total_cmp(&y.1)).map(|(a, _)| moves[a])
             }
@@ -574,11 +660,11 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("a/second.bps?tables=cards/k60").unwrap();
-        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 1, [true; 3]));
-        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
+        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.among, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 0.0, 1, [true; 3]));
+        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("blinds", "0.5"), ("least", "0.01"), ("among", "0.03"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();
         }
-        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.01, 7, [true, true, false], 4));
+        assert_eq!((words.plays, words.lead, words.blinds, words.least, words.among, words.salt, words.streets, words.cores), (4000, 2.5, 0.5, 0.01, 0.03, 7, [true, true, false], 4));
         assert_eq!((words.and.len(), words.form, words.many, words.before), (0, Form::Agree, Many::Off, Before::Off));
         for (value, many) in [("on", Many::On), ("only", Many::Only), ("off", Many::Off)] {
             words.read("many", value).unwrap();
@@ -599,7 +685,7 @@ mod tests {
         }
         assert_eq!((words.and, words.form), (vec![("a/third.bps".into(), "cards/k40".into()), ("b".into(), "c".into())], Form::Mean));
         let mut words = Words::parse("a?tables=b").unwrap();
-        for (key, value) in [("when", "open"), ("many", "3"), ("before", "flop"), ("streets", "none+flop"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
+        for (key, value) in [("when", "open"), ("many", "3"), ("before", "flop"), ("streets", "none+flop"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("blinds", "-0.5"), ("least", "0.9"), ("among", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {

@@ -221,6 +221,8 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 
 **1 January 2027, 04:15 UTC, before a row of the flop is read: this test is broken off and read as a look.** Its form, today's brake laid over the plan, is refused ([BRAKE.md](BRAKE.md)), so its answer can no longer adopt anything, and five of the six machines went on to the exam when theirs was called. What is there is read once for one question: is the flop worth a new test without the brake (72 core hours)? **Dropped** if lean 0.5 on all files is under +0.2 bb/100 over today's with 2 errors added; else the new test is made, on fresh cards, and whatever stands here doesn't count in it.
 
+**And since 07:09 UTC on 1 January there is an answer on fresh hands, without the brake: [FLOP.md](FLOP.md).** Leaning wins +0.38 ± 0.14, the files' own move where it is half a blind ahead +2.89 ± 0.23.
+
 **Its test (planned at 17:20 UTC, before any figure of the repeat, the turn or the flop):** the same as the turn's, in the night after it (`RUN=flop`).
 
 - The three tables, the files and the way to pay are those of the turn. The forms are 0.75 and 0.5 on all files and, as the control, 0.75 on `five` alone (changed at 17:50 UTC from 0.5 on `five` alone, before any figure of the flop, when 0.75 was still to decide). The bot thinks as today's best does, on every street; only flop decisions are judged (`--from 1 --to 1`) and only they lean (`lean-streets=flop`).

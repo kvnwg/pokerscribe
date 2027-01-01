@@ -922,7 +922,7 @@ pub(crate) fn plan_probs(
     let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
         return false;
     };
-    row_probs(actions, plan.solve.row(plan.node, pos), public, out)
+    row_probs(actions, plan.solve.played(plan.node, pos), public, out)
 }
 
 /// A hand's row of a solve at a decision with `actions`, as probabilities of the real actions
