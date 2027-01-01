@@ -1,4 +1,4 @@
-"""shut.py same PART PRICES | who SHUT PRICES | remedy SHUT PRICES SETTLE | last SHUT RULE...: WHOM_IT_SHUTS.md. SHUT: what shut.sh wrote, PART/KIND-EVENING.csv and -bits.csv; PRICES: the rows of the braver form (tighter.sh weak);
+"""shut.py same PART PRICES | who SHUT PRICES | remedy SHUT PRICES SETTLE | last SHUT RULE...: WHOM_IT_SHUTS.md. SHUT: what shut.sh wrote, PART/KIND-EVENING.csv and -bits.csv; PRICES: the rows of the braver form as `gut.sh on` left them;
 SETTLE: the costume's evenings of settle.sh. A share is of hands x players, by the notes when the hand began; one standard error by evenings.
 last: read once, at the very end: what a remedy gives back at the check people and at `gut`. RULE: floor:RATE, five:RATE or spread:Z, as `remedy` set them.
 """
@@ -67,13 +67,20 @@ def mean(x):
     return f"{x.mean():.2f} ± {x.std(ddof=1) / len(x) ** 0.5:.2f}"
 
 
-def cost(e, prices, rule):
+def price(a, both):
+    """What a line takes at this decision of the rows, in big blinds: the door's lock alone, or both locks; by the prices of `gut.sh on`, which begin over 10 + 0.1 (under it, where only another rule shuts, our file played on and the plan has no price). None: by the ruler before."""
+    if both is None or a[9] == "0" and float(a[10]) <= 0.1:
+        return float(a[7]) if a[9] == "0" else 0.0
+    return float(a[15]) if a[9] == "0" or both else 0.0
+
+
+def cost(e, prices, rule, both=None):
     """bb/100 that the line takes from the braver form on this evening: the prices of the decisions that it shuts."""
     path = Path(prices) / f"{e.name}.csv"
     old, new = ([x.split(",") for x in p.read_text().split()] for p in (path, e.path))
     assert len(old) == len(new)
     over = shut(e, rule)
-    return 100 / e.n * sum(float(a[7]) for a, b in zip(old, new) if a[9] == "0" and any(over[int(b[1]), p] for p in range(5) if int(b[3]) >> (p + 1) & 1))
+    return 100 / e.n * sum(price(a, both) for a, b in zip(old, new) if any(over[int(b[1]), p] for p in range(5) if int(b[3]) >> (p + 1) & 1))
 
 
 def load(folder, kind):
@@ -133,26 +140,27 @@ def who(shut_, prices):
     for e in folk:
         old, new = ([x.split(",") for x in p.read_text().split()] for p in (Path(prices) / f"{e.name}.csv", e.path))
         over = {r: shut(e, ("rate", r)) for r in RATES}
-        lost = np.zeros((5, 2))
+        lost = np.zeros((5, 4))
         for a, b in zip(old, new):
             for i, r in enumerate(RATES[1:]):
                 guilty = [p for p in range(5) if int(b[3]) >> (p + 1) & 1 and over[r][int(b[1]), p]]
-                if a[9] == "0" and guilty:
-                    lost[guilty, i] += 100 / e.n * float(a[7]) / len(guilty)
+                for both in (0, 1) if guilty else ():
+                    lost[guilty, 2 * both + i] += 100 / e.n * price(a, both) / len(guilty)
         for p in range(5):
             d = e.did[:, p].sum(axis=0)
             people.append([(e.did[:, p, 1] > 0).mean(), (d[2] + d[4]) / max(d[2] + d[4] + d[5] + (e.did[:, p, 1] > 0).sum(), 1), e.solid[p], *(over[r][:, p].mean() for r in RATES), *lost[p], e.far[-1, p, :4].min()])
     x = np.array(people)
-    print(f"\n{len(x)} people of the folk (braver form's evenings). Hands over 10 + 0.2 / 0.15 / 0.1; what the lines 0.15 and 0.1 lose by them, bb/100 of an evening, summed over the five and averaged over evenings")
+    print(f"\n{len(x)} people of the folk (braver form's evenings). Hands over 10 + 0.2 / 0.15 / 0.1; what the lines 0.15 and 0.1 lose by them, the door's lock alone and then both locks, bb/100 of an evening, summed over the five and averaged over evenings")
     cut = lambda i: np.digitize(x[:, i], np.quantile(x[:, i], [1 / 3, 2 / 3]))
     for name, group in [("tight, middle, loose", cut(0)), ("tame, middle, wild", cut(1)), ("not solid, solid", x[:, 2].astype(int))]:
         for g, word in enumerate(name.split(", ")):
             y = x[group == g]
-            print(f"  {word:10} {len(y):3} people, in {y[:, 0].mean():.0%} of the hands: over " + " / ".join(f"{v:.1%}" for v in y[:, 3:6].mean(axis=0)) + f"; lose {y[:, 6].sum() / len(folk):+.2f}, {y[:, 7].sum() / len(folk):+.2f}")
+            print(f"  {word:10} {len(y):3} people, in {y[:, 0].mean():.0%} of the hands: over " + " / ".join(f"{v:.1%}" for v in y[:, 3:6].mean(axis=0)) + f"; lose {y[:, 6].sum() / len(folk):+.2f}, {y[:, 7].sum() / len(folk):+.2f}; {y[:, 8].sum() / len(folk):+.2f}, {y[:, 9].sum() / len(folk):+.2f}")
     most = np.sort(x[:, 5])[::-1]
     print(f"  of all hands over 10 + 0.1 the tenth of the people with the most have {most[:len(x) // 10].sum() / max(most.sum(), 1e-9):.0%}; {np.mean(x[:, 5] == 0):.0%} of the people are never over it")
-    order = np.sort(x[:, 7])[::-1]
-    print(f"  the five people that cost 10 + 0.1 the most: {order[:5].sum() / len(folk):+.2f} of {x[:, 7].sum() / len(folk):+.2f} bb/100")
+    for i, name in ((7, "the door's lock alone"), (9, "both locks")):
+        order = np.sort(x[:, i])[::-1]
+        print(f"  the five people that cost 10 + 0.1 the most, {name}: {order[:5].sum() / len(folk):+.2f} of {x[:, i].sum() / len(folk):+.2f} bb/100")
 
 
 def costume(settle):
@@ -215,8 +223,8 @@ def remedy(shut_, prices, settle):
     for name, rule in rules:
         s = share(folk, rule)
         back, over = (s1 - s).mean() / (s1 - s2).mean(), (s1 - s) - 0.25 * (s1 - s2)
-        print(f"{name}: the folk shut {mean(s)}%, gives back {back:.0%} ({over.mean() / (over.std(ddof=1) / len(s) ** 0.5 or 1):+.1f} errors over a quarter), costs {mean([cost(e, prices, rule) for e in folk])} bb/100; "
-              + ", ".join(f"{k} {mean(share(x, rule))}% ({np.mean([cost(e, prices, rule) for e in x]):+.2f})" for k, x in weak.items()))
+        print(f"{name}: the folk shut {mean(s)}%, gives back {back:.0%} ({over.mean() / (over.std(ddof=1) / len(s) ** 0.5 or 1):+.1f} errors over a quarter), costs by the door alone {mean([cost(e, prices, rule, 0) for e in folk])}, by both {mean([cost(e, prices, rule, 1) for e in folk])} bb/100; "
+              + ", ".join(f"{k} {mean(share(x, rule))}% ({np.mean([cost(e, prices, rule, 0) for e in x]):+.2f}, {np.mean([cost(e, prices, rule, 1) for e in x]):+.2f})" for k, x in weak.items()))
 
 
 if __name__ == "__main__":
