@@ -1,6 +1,7 @@
 """Old exams through the new program (README.md, "The proof"). Old rows only, no game, $0.
 
     python3.11 replay.py            # told and both bots of braver, three ways; says SAME or TURNED for every word
+    python3.11 replay.py locked             # told and braver once more with the limits in looks: what the owner's yes would save. Old rows, for that decision alone
     python3 replay.py luck told|braver-A|braver-B TRIES    # the leads taken out and the sessions drawn again (needs numpy)
     python3.11 replay.py four ROWS-FIVE     # the exam of the whole new bot; ROWS-FIVE: kit/rows-FIVE out of commit 0d6220fc7 (README.md says how)
 
@@ -272,7 +273,7 @@ def reckoned(n, short, d, rows):
 def played(state, rows):
     """Sessions of each table until it could stop."""
     out = {}
-    again = L.State(state.design)
+    again = L.State(state.design, state.limits_in_looks)
     for j in range(1, state.round + 1):
         for t, n in again.to_play(j).items():
             out[t] = max(out.get(t, 0), n)
@@ -280,7 +281,18 @@ def played(state, rows):
     return out
 
 
-def one(name, made, enough=False):
+def looked(design, rows):
+    """An old exam with its limits in looks. Only here and in the draws, on rows whose verdict stands for good; an exam goes through ``L.follow``, which asks for the owner's yes."""
+    state = L.State(design, True)
+    for j in range(1, L.ROUNDS + 1):
+        if not state.to_play(j):
+            break
+        L.look(state, rows, j)
+        state.round = j
+    return state
+
+
+def one(name, made, enough=False, locked=False):
     """Three ways of reading one bot's rows, each word held against the old page's."""
     d, rows, words, old, passed, _ = made
     d = {**d, "one win is enough": enough}
@@ -290,10 +302,10 @@ def one(name, made, enough=False):
         assert math.isclose(mine.mean, f.mean, abs_tol=1e-9) and math.isclose(mine.se, f.se, abs_tol=1e-9), (q, t)
     of = lambda n: sum(sum(x[1] for x in rows[t][:k]) for t, k in n.items()) / 3600
     whole = of({t: len(r) for t, r in rows.items()})
-    print(f"\n### {name}{', one win is enough' if enough else ''}\n\n| How it is read | Words that turned | Verdict | Core hours of {whole:.0f} | The rule asked for so many more than there are rows | When it was settled |\n| --- | --- | --- | ---: | ---: | --- |")
+    print(f"\n### {name}{', one win is enough' if enough else ''}{', the limits in looks' if locked else ''}\n\n| How it is read | Words that turned | Verdict | Core hours of {whole:.0f} | The rule asked for so many more than there are rows | When it was settled |\n| --- | --- | --- | ---: | ---: | --- |")
     out = {}
     for what, new, short in ways(d, rows):
-        state = L.follow(new, figures)
+        state = looked(new, figures) if locked else L.follow(new, figures)
         assert state.over(), (state.missing, state.round)
         turned = [f"{q}, test {t}" for q in new["wins"] for t in new["wins"][q] if state.test(q, t) != L.ON and (state.test(q, t) == L.YES) != words[q, t]]
         turned += [c["name"] for i, c in enumerate(new["limits"]) if (state.held[i][0] == L.YES) != words[c["name"]]]
@@ -396,11 +408,13 @@ def main():
         return luck(told() if which == "told" else braver(which[-1]), tries)
     if sys.argv[1:2] == ["four"]:
         return main_four(sys.argv[2])
+    locked = sys.argv[1:2] == ["locked"]
     made = told()
-    out, _ = one("told", made)
-    print("\n" + out["with the look at the noise"]["design"]["page"])
+    out, _ = one("told", made, locked=locked)
+    if not locked:
+        print("\n" + out["with the look at the noise"]["design"]["page"])
     for enough in (False, True):
-        both = {x: one(f"braver, bot {x}", m, enough) for x, m in ((x, braver(x)) for x in "AB")}
+        both = {x: one(f"braver, bot {x}", m, enough, locked) for x, m in ((x, braver(x)) for x in "AB")}
         rows = braver("A")[1]
         print("\nBoth bots sat in one run, so a table stops only when neither needs it:")
         for what in both["A"][0]:

@@ -14194,6 +14194,18 @@ November's heads-up attacker wins 56.6 ± 7.6 from it with two bets and 175.0 ±
 - **Decision speed** (quiet free machine, one core; no guard time, so no fallbacks; ms, median / p95 / p99 / longest): the book alone 0.002 / 0.004 / 0.005 / 0.13; with the river thinking 0.004 / 166 / 355 / 710.
 - **Open:** what the council is worth at two chairs, weak people at two chairs, real strangers, other stacks, thinking words for each book of the shelf, and the next 74 million rounds.
 
+## 1 January 2027: the next exam's program, the same answers for fewer hours ($0, no game played)
+
+[`runs/exam/next_program/README.md`](runs/exam/next_program/README.md). For the exam after the pieces' one; off unless a plan names it. No line, limit or bar of the exam's rules is changed.
+
+- **What it is:** four looks at the win questions (rule 1's bars), one reading of the limits, sizes worked out from each table's noise and an expected lead, and a look at the noise after the first quarter that prints errors and seconds and never a mean. `tools/exam/bars.py`, `looks.py`, `sizing.py`, 43 tests.
+- **Proof on old rows:** told, both bots of braver, and the exam of the whole new bot (FOUR). Every win question, every limit and every verdict came out as it did. Core hours of the tables that it may resize (measured): told 452 to 326 (52 of them estimated, the rows end before), braver 193 to 91, **together 645 to 417**.
+  FOUR, which had no lead, 378 to 188 with the futility stop alone.
+- **No more luck than one look:** with the leads taken out and the sessions drawn again 100,000 times, a question passes at most 0.003 points more often than with one look (0.1 was allowed), mostly less.
+- **Most of the saving comes from the sizes, not from the looks.** The looks alone save 96 of 452 in told and nothing in braver, because the limits are read once and keep their tables.
+- **Built and locked:** the limits in four looks too. On the same rows that would need 187 of the 645 core hours, and a bot right on a limit's line would get through at most 2.7 times in 100 (2.6 with one reading). It refuses to run without the owner's yes.
+- **Mended on the way:** the first rule for short hours widened every error alike. In an example made of the pieces' plan it passed a bot with half of its lead 61 times in 100, the new rule 98 times (made-up exams).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -5,7 +5,7 @@
 Our exam plays every table to the last hand, even when the answer has been clear for hours. The new program looks four times along the way. It doesn't tell anybody a number. It says one word for each question: settled yes, settled no, or go on. When a table has nothing left to
 answer, it stops. The danger is that somebody who looks four times gets lucky four times, so the first looks ask for much more than the last. And before we use it, it has to read three old exams again and say exactly what they said.
 
-**Status, 31 December 2026: built and tested. It says what the old exams said, word for word (section 3). Still running: the draws with the leads taken out (section 4).** It is for the exam after tonight's ([`../pieces/`](https://github.com/kvnwg/pokerscribe/tree/claude/shared-tree-lines-4/docs/research/runs/exam/pieces)), which it doesn't touch. $0, no game is played. **No line, limit or bar
+**Status, 1 January 2027: built, tested and proven on old rows. It says what three old exams said, word for word (section 3), and looking four times lets through no more lucky bots than looking once (section 4). The last two exams would have taken 417 instead of 645 core hours.** It is for the exam after tonight's ([`../pieces/`](https://github.com/kvnwg/pokerscribe/tree/claude/shared-tree-lines-4/docs/research/runs/exam/pieces)), which it doesn't touch. $0, no game is played. **No line, limit or bar
 of the exam's rules is changed.** Where the idea comes from: the review of 31 December, `runs/review_2026_12_31/readers/efficiency.md`, sections 3 and 6.
 
 ## 1. What is built
@@ -17,7 +17,7 @@ Everything stands in new files and is off unless a plan names it. No program of 
 | **The bars** | `tools/exam/bars.py` | The bars of `tools/sequential.py` for looks at any times, without numpy, because the free machines don't have it. A test holds the two together |
 | **The looks** | `tools/exam/looks.py` | Who plays what in which round, the four looks, what can stop, the last reading |
 | **The sizes** | `tools/exam/sizing.py` | Hands and core hours for each table, from its noise and an expected lead; the look at the noise after the first round |
-| **The proof** | `replay.py` here | Old exams through the new program |
+| **The proof** | `replay.py` here, printed in `results/` | Old exams through the new program |
 | **An example** | `example.json` here | Tonight's plan as a design of this program (section 5). Its rows weren't opened |
 | **The tests** | `tools/exam/tests/test_looks.py` | 43 of them. 17 faults put into a copy of the programs on purpose were all noticed |
 
@@ -96,11 +96,30 @@ program's figures on all hands are the old readers' figures, to the last digit i
 
 **The last two exams together: 417 instead of 645 core hours, a third less.** That is less than half, which was hoped for. The review's larger figure for told (308 of 482 core hours saved) needs the limits in looks, and by today's rules it counted 99.
 
-## 4. No more luck than before: running
+## 4. No more luck than before: holds everywhere
 
-The leads are taken out of every table, its sessions are drawn again at random 100,000 times, and the program reads every draw, the look at the noise too. One look reads the same draws at the plan's sizes. A question may pass at most 0.1 point more often than with one look. Told and both bots of braver.
+The leads were taken out of every table, its sessions were drawn again at random 100,000 times, and the program read every draw, the look at the noise too. One look read the same draws at the plan's sizes. A question may pass at most 0.1 point more often than with one look. Measured, one
+standard error after the ±:
 
-*The figures come here.*
+| A question with nothing to find passes | One look | Four looks, new sizes | With the look at the noise too |
+| --- | ---: | ---: | ---: |
+| told, mixed tables, test 1 | 0.37% ± 0.02 | 0.32% | 0.32% |
+| told, mixed tables, test 2 | 0.62% ± 0.03 | 0.55% | 0.60% |
+| braver A, weak tables, tests 1 and 2 | 0.52%, 0.49% | 0.40%, 0.40% | 0.41%, 0.43% |
+| braver A, strong tables, tests 1 and 2 | 0.46%, 0.06% | 0.45%, 0.05% | 0.45%, 0.05% |
+| braver B, weak tables, tests 1 and 2 | 0.47%, 0.37% | 0.39%, 0.25% | 0.34%, 0.26% |
+| braver B, strong tables, tests 1 and 2 | 0.20%, 0.49% | 0.20%, 0.49% | 0.20%, 0.49% |
+
+**At most 0.003 points more than one look (within the noise), elsewhere less. 0.1 was allowed.** The strangers alone at 2 errors are read once either way, so nothing changes there (1.1% and 1.8%).
+
+**The limits with their new sizes:** a bot that stands exactly on a limit's line should get through 2.5 times in 100 or less. Read once, it does 0 to 2.6 times.
+
+### For the owner's decision on `limits-in-looks`, which stays locked
+
+- **What it would save** (the same old rows, `replay.py locked`): told 126 core hours instead of 326, braver 61 instead of 91. **Together 187 of 645, instead of 417.** No word and no verdict turned there either.
+- **What it would risk:** in the draws above, four looks at the limits let a bot that stands exactly on the line through 0 to 2.7 times in 100. In 82 of 84 pairs that is at most 0.1 point more than one reading. In the other two it is 0.11 and 0.38 points more (the larger one: braver B, all strong files, 2.48 instead of 2.10).
+
+The whole tables: [`results/`](results/).
 
 ## 5. An example: what the program would have made of tonight's plan
 
@@ -143,5 +162,6 @@ python3.11 docs/research/runs/exam/next_program/replay.py                      #
 git archive 0d6220fc7 docs/research/runs/exam/thinker/kit/rows-FIVE | tar -x -C SOMEWHERE       # branch claude/exam-thinker-1
 python3.11 docs/research/runs/exam/next_program/replay.py four SOMEWHERE/docs/research/runs/exam/thinker/kit/rows-FIVE
 python3 docs/research/runs/exam/next_program/replay.py luck told 100000        # needs numpy; also braver-A, braver-B. About 25 minutes of one core each
+python3.11 docs/research/runs/exam/next_program/replay.py locked               # what the locked option would save
 python3.11 tools/exam/sizing.py sizes docs/research/runs/exam/next_program/example.json
 ```
