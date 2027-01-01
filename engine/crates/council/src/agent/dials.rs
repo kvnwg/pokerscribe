@@ -57,3 +57,61 @@ impl Adviser {
         council.dialled(&s, view.hole(), home, followed, &known, dials, &Clock::default())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dice::mix;
+    use nlhe::Config;
+
+    mod toy {
+        include!("../../tests/common/toy.rs");
+    }
+
+    impl File for toy::Toy {}
+
+    /// The say of a kind has no word at the table, so here the council with a louder or a quieter kind is asked the long way.
+    #[test]
+    fn a_kind_with_another_say_is_the_council_in_which_it_has_it() {
+        let words = "salt=1&home=seat&kinds=GTDR&notes=off&gate=off&agree=off&bluffs=off&sizes=agree&margin=0.5&hedge=0.3";
+        let (trial, rest) = Trial::split(words).expect("words");
+        let council = Council::new(Arc::new(toy::Toy), Named::parse(&format!("toy?{rest}")).expect("options").options).on_trial(trial);
+        let (known, usual, fixed) = (std::array::from_fn(|_| None), council.dial(), council.options.fixed.as_ref().expect("fixed"));
+        let (mut other, mut asked) = (0, 0);
+        for number in 0..40u64 {
+            let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
+            let mut s = State::from_seed(&config, 1_323_279_000 + number);
+            for turn in 0..6 + number % 9 {
+                let Some(_) = s.current_player() else { break };
+                let fold = !s.legal_actions().check && mix(number, turn) % 100 < 40;
+                s.apply(if fold { Action::Fold } else if s.legal_actions().check { Action::Check } else { Action::Call }).expect("a legal move");
+            }
+            let Some(us) = s.current_player() else { continue };
+            let (hand, home) = (s.hole_cards(us), if s.legal_actions().check { Action::Check } else { Action::Fold });
+            let s = turned(&s);
+            let says = [(0, 2.0f64), (1, 0.5), (2, 2.0), (3, 0.5), (3, 2.0)].map(|(kind, times)| (kind, times.ln()));
+            let dials: Vec<Dial> = says.iter().map(|&(kind, x)| {
+                let mut dial = usual;
+                dial.say[kind] = x;
+                dial
+            }).chain([usual]).collect();
+            let follow = || {
+                let mut followed = Followed::default();
+                council.follow(&mut followed, &s, &known);
+                followed
+            };
+            let picks = council.dialled(&s, hand, home, &mut follow(), &known, &dials, &Clock::default());
+            let stands = if s.board().is_empty() { Starts::get().stands[Starts::get().start[Starts::get().at(hand)] as usize] } else { hand };
+            for (louder, pick) in says.iter().map(|x| Some(*x)).chain([None]).zip(&picks) {
+                let (mut followed, clock) = (follow(), Clock::default());
+                let others = Others::at(&s, council.asked_of_all(fixed, &s, &known)).feeling(followed.moods).louder(louder);
+                let weighing = Weighing { agree: false, margin: 0.5, allowed: council.trial.allowed, ..Weighing::usual(0.3) };
+                let answer = judge_by(&s, &others, &council.say, &[Asked { hand: stands, homes: vec![home] }], &mut followed, &*council.file, &weighing, mix(fixed.salt, spot(&s)), &clock);
+                assert_eq!(answer[0][0], *pick, "hand {number}, {louder:?}");
+            }
+            asked += 1;
+            other += picks.iter().filter(|x| **x != picks[5]).count();
+        }
+        assert!(asked > 15 && other > 0, "{asked} spots, {other} other moves: this test proves nothing");
+    }
+}
