@@ -71,7 +71,7 @@ turn-small-3 | 12 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers small 3 e
 # 5. Asking the helper files before the flop too, with our best bot's own file (../strong_map/BEFORE.md): a whole table each, two hours or so
 before-outside | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
 before-second | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
-before-small | 16 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
+before-small | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
 # 6. Lean on the file he plays most like? (../strong_map/WHOM.md): twelve blocks of 40,000 hands, three quarters of an hour each
 whom-outside-0 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 0 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
 whom-second-0 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 0 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
