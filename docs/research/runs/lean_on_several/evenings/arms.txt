@@ -34,6 +34,6 @@ P  equals-inside    lean=0.5:late:flop:free:files-flop:pick=0.01 near elder othe
 Q  trust-flop       lean=0.75:late:flop:free:ends-flop near elder other coarse
 # ../BY_HAND.md: whoever is one of our files pays each hand of ours by itself, with the repairs (blank, lost). For the kit's try: the second set's arm gets its own line when that page has been read.
 R  by-hand          lean=0.75:late:flop:free:hand:blank:lost near elder other coarse
-# The second set (README.md, "The second set", changed at 16:03 UTC on 1 January 2027): three quarters of the trust without the brake, by hand on the flop and the turn (../BY_HAND.md), with the repairs, without the flop's moves under 10 in 100,
-# and the other files asked with three or more in (../../strong_map/big_pots). For the kit's try; the line that counts is written when the turn, `mend` and big pots have been read.
-S  everything       lean=0.75:late:flop:free:hand:blank:lost:least=0.1-flop near elder other coarse + many:mean near elder other coarse
+# The second set (README.md, "The second set"), written at 17:33 UTC on 1 January 2027, after the flop, the turn and the river of ../BY_HAND.md and ../../strong_map/big_pots were read and before a hand of it: three quarters of the trust
+# without the brake, by hand on the flop and the turn, with the repairs, without the moves that the thinking makes in under 10 in 100 on all three streets, and the other files asked with three or more in.
+S  everything       lean=0.75:late:flop:free:hand:blank:lost:least=0.1 near elder other coarse + many:mean near elder other coarse
