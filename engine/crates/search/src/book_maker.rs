@@ -13,9 +13,12 @@
 //! **With the same walk**: what each move is worth when all the others are one of the files ([`Room::leads`], what asking would say with no end of play-outs), somebody who learns to
 //! beat a finished play ([`Room::attack`]), and what a play wins at a table ([`Room::value`]).
 
+use std::borrow::Cow;
 use std::cell::{Cell, OnceCell};
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
+use std::io::{self, ErrorKind, Read, Write};
+use std::ops::Range;
+use std::sync::atomic::{AtomicU32, AtomicU64, AtomicU8, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::time::{Duration, Instant};
 
@@ -34,6 +37,14 @@ const BIG: f32 = 100.0;
 const LEFT: f32 = (37.0 * 36.0) / (42.0 * 41.0);
 /// What the file's play counts for in the average before anything is learned, in rounds: a hand that never comes there keeps the file's answer.
 const START: f32 = 10.0;
+/// From which visit on a place gets lists of its own, unless another number is asked for: most places are seen a few times and never again, and a list takes some 5 kB.
+pub const OFTEN: u32 = 10;
+/// After so many visits of a place the sums of its average are halved: an `f32` can't count much further than 16 million.
+const HALVE: u32 = 1 << 21;
+/// After so many the sums of leads move on to an `f64`.
+const MOVE_ON: u32 = 1 << 16;
+/// Rounds that are told together.
+pub const BLOCK: u64 = 1000;
 
 type Shared = Arc<dyn Strategy + Send + Sync>;
 type File<B> = Arc<TableBlueprint<B>>;
@@ -65,6 +76,8 @@ pub struct Place {
 /// A play before the flop that doesn't change: by place, then starting hand, then move.
 pub struct Fixed {
     rows: Vec<OnceLock<Box<[f32]>>>,
+    /// How often a place was asked for that isn't among the rows yet (empty for a play that is known beforehand).
+    asked: Vec<AtomicU8>,
     from: From,
 }
 
@@ -96,6 +109,10 @@ pub enum After<B> {
 /// What one player learns.
 pub struct Learned {
     spots: Vec<OnceLock<Box<Spot>>>,
+    /// How often the moves of each place were tried.
+    visits: Vec<AtomicU32>,
+    /// From which visit on a place is learned; until then the file plays there.
+    often: u32,
     /// It begins as our file, each move regretted by its chance times so many big blinds: where little is tried, the file's play stays.
     trust: f32,
 }
@@ -104,8 +121,6 @@ pub struct Learned {
 struct Spot {
     regrets: Vec<Number>,
     sums: Vec<Number>,
-    /// How often the moves were tried here.
-    visits: AtomicU32,
 }
 
 /// An `f32` that several threads may read and write.
@@ -123,15 +138,41 @@ impl Number {
 
 /// What each move was worth more than the file's own mix, among others who are all one file.
 pub struct Leads {
+    /// Which file ([`Room::print`]).
+    mate: u64,
+    /// The rounds that were played: seed, first, and the one after the last.
+    played: Mutex<Vec<(u64, u64, u64)>>,
     spots: Vec<OnceLock<Box<Mutex<Lead>>>>,
+    visits: Vec<AtomicU32>,
+    often: u32,
 }
 
 struct Lead {
-    /// By starting hand, then move: the sum of leads, and of their squares.
-    sum: Vec<f64>,
-    square: Vec<f64>,
+    /// By starting hand, then move: the sum of leads, and of their squares; and those of earlier visits once there are many.
+    now: Vec<[f32; 2]>,
+    before: Vec<[f64; 2]>,
     ways: Vec<f64>,
     visits: u32,
+}
+
+/// The cards that plays are compared on: so many rounds of a seed from the first on. `tell` hears what each play won in every [`BLOCK`] of rounds, in big blinds, as soon as it is full.
+#[derive(Clone, Copy)]
+pub struct Cards<'a> {
+    pub seed: u64,
+    pub first: u64,
+    pub rounds: u64,
+    pub tell: Option<Tell<'a>>,
+}
+
+pub type Tell<'a> = &'a (dyn Fn(u64, &[f64]) + Sync);
+
+/// What several plays have won.
+struct Tally<'a> {
+    cards: Cards<'a>,
+    /// By play: its sum, how much more than the first, and the squares of both.
+    all: Mutex<Vec<[f64; 4]>>,
+    /// The blocks that aren't full yet: how many rounds are in, and each play's sum.
+    blocks: Mutex<HashMap<u64, (u64, Vec<f64>)>>,
 }
 
 /// Who sits in a chair in one round.
@@ -246,50 +287,95 @@ fn nearest(actions: &[Action], action: Action, stack: u32) -> usize {
 /// One of our files at the real table, and what it was seen to do before the flop.
 struct Arm<B> {
     file: File<B>,
-    #[allow(clippy::type_complexity)]
-    known: RwLock<HashMap<Vec<Action>, Arc<(Vec<Action>, Vec<f32>)>>>,
+    /// By line: how often it was asked for, and from the third time on the answer.
+    known: RwLock<HashMap<Vec<Action>, (u8, Option<Answer>)>>,
 }
 
-/// Adds a round: what each arm won, and how much more than the first, with their squares.
-fn add(all: &Mutex<Vec<[f64; 4]>>, won: &[f64]) {
-    let mut all = all.lock().unwrap();
-    for (sums, &x) in all.iter_mut().zip(won) {
-        let d = x - won[0];
-        [x, x * x, d, d * d].iter().zip(sums).for_each(|(v, s)| *s += v);
+/// The moves, and by starting hand, then move, their chances.
+type Answer = Arc<(Vec<Action>, Vec<f32>)>;
+
+impl<'a> Cards<'a> {
+    pub fn new(seed: u64, rounds: u64) -> Cards<'a> {
+        Cards { seed, first: 0, rounds, tell: None }
     }
 }
 
-/// The means of [`add`] with their errors.
-fn said(all: &[[f64; 4]], rounds: u64) -> Vec<[(f64, f64); 2]> {
-    let n = rounds as f64;
-    let say = |sum: f64, square: f64| (sum / n, ((square / n - (sum / n).powi(2)).max(0.0) / n).sqrt());
-    all.iter().map(|s| [say(s[0], s[1]), say(s[2], s[3])]).collect()
+impl<'a> Tally<'a> {
+    fn new(arms: usize, cards: Cards<'a>) -> Tally<'a> {
+        Tally { cards, all: Mutex::new(vec![[0.0; 4]; arms]), blocks: Mutex::default() }
+    }
+
+    /// Adds a round: what each arm won.
+    fn add(&self, round: u64, won: &[f64]) {
+        for (sums, &x) in self.all.lock().unwrap().iter_mut().zip(won) {
+            let d = x - won[0];
+            [x, x * x, d, d * d].iter().zip(sums).for_each(|(v, s)| *s += v);
+        }
+        let Some(tell) = self.cards.tell else { return };
+        let (block, last) = (round / BLOCK, self.cards.first + self.cards.rounds);
+        let full = ((block + 1) * BLOCK).min(last) - (block * BLOCK).max(self.cards.first);
+        let mut blocks = self.blocks.lock().unwrap();
+        let its = blocks.entry(block).or_insert_with(|| (0, vec![0.0; won.len()]));
+        its.0 += 1;
+        its.1.iter_mut().zip(won).for_each(|(s, x)| *s += x);
+        if its.0 == full {
+            let its = blocks.remove(&block).expect("just there");
+            tell(block, &its.1);
+        }
+    }
+
+    /// The mean of each arm, and of how much more than the first, with their errors.
+    fn said(self) -> Vec<[(f64, f64); 2]> {
+        let n = self.cards.rounds as f64;
+        let say = |sum: f64, square: f64| (sum / n, ((square / n - (sum / n).powi(2)).max(0.0) / n).sqrt());
+        self.all.into_inner().unwrap().iter().map(|s| [say(s[0], s[1]), say(s[2], s[3])]).collect()
+    }
 }
 
 impl Learned {
     pub fn new(places: usize, trust: f32) -> Learned {
-        Learned { spots: (0..places).map(|_| OnceLock::new()).collect(), trust }
+        Learned { spots: (0..places).map(|_| OnceLock::new()).collect(), visits: (0..places).map(|_| AtomicU32::new(0)).collect(), often: OFTEN, trust }
     }
 
-    fn at<B: Bucketer + Send + Sync + 'static>(&self, room: &Room<B>, place: u32) -> &Spot {
-        self.spots[place as usize].get_or_init(|| {
+    /// A place is learned from this visit on, no longer from the 10th ([`OFTEN`]).
+    pub fn from_visit(mut self, often: u32) -> Learned {
+        self.often = often;
+        self
+    }
+
+    /// A place where something is learned already; anywhere else the file plays.
+    fn at(&self, place: u32) -> Option<&Spot> {
+        self.spots[place as usize].get().map(|s| &**s)
+    }
+
+    /// The place's moves were tried: its lists, once that has happened often.
+    fn tried<B: Bucketer + Send + Sync + 'static>(&self, room: &Room<B>, place: u32) -> Option<&Spot> {
+        let visits = self.visits[place as usize].fetch_add(1, Relaxed) + 1;
+        if visits < self.often {
+            return None;
+        }
+        let spot = self.spots[place as usize].get_or_init(|| {
             let file = room.chances(&room.file, place);
             let times = |x: f32| file.iter().map(|p| Number(AtomicU32::new((p * x).to_bits()))).collect();
-            Box::new(Spot { regrets: times(self.trust), sums: times(START), visits: AtomicU32::new(0) })
-        })
+            Box::new(Spot { regrets: times(self.trust), sums: times(START) })
+        });
+        if visits % HALVE == 0 {
+            spot.sums.iter().for_each(|s| s.add(-0.5 * s.get()));
+        }
+        Some(spot)
     }
 
-    /// The places where something was tried, and where at least `least` times.
-    pub fn places(&self, least: u32) -> [usize; 2] {
-        let visits = || self.spots.iter().filter_map(|s| s.get()).map(|s| s.visits.load(Relaxed));
-        [visits().count(), visits().filter(|&v| v >= least).count()]
+    /// The places where something was tried, where at least `least` times, and those with lists of their own.
+    pub fn places(&self, least: u32) -> [usize; 3] {
+        let visits = |least: u32| self.visits.iter().filter(|v| v.load(Relaxed) >= least).count();
+        [visits(1), visits(least), self.spots.iter().filter(|s| s.get().is_some()).count()]
     }
 
     /// What was learned: the average over all rounds. Where the moves were tried fewer than `least` times, and for a hand that has hardly ever come there, the other play stands.
     pub fn average(&self, least: u32, other: &Arc<Fixed>) -> Fixed {
-        let rows = self.spots.iter().map(|spot| {
+        let rows = self.spots.iter().zip(&self.visits).map(|(spot, visits)| {
             let cell = OnceLock::new();
-            if let Some(spot) = spot.get().filter(|s| s.visits.load(Relaxed) >= least.max(1)) {
+            if let Some(spot) = spot.get().filter(|_| visits.load(Relaxed) >= least) {
                 let mut row: Vec<f32> = spot.sums.iter().map(Number::get).collect();
                 let k = row.len() / CLASSES;
                 row.chunks_exact_mut(k).for_each(|r| {
@@ -300,7 +386,7 @@ impl Learned {
             }
             cell
         });
-        Fixed { rows: rows.collect(), from: From::Else(Arc::clone(other)) }
+        Fixed { rows: rows.collect(), asked: vec![], from: From::Else(Arc::clone(other)) }
     }
 
     /// How much the player could at most have won more in a hand by always making the best move of hindsight, in big blinds a hundred hands; `rounds`: how many it learned in.
@@ -316,26 +402,165 @@ impl Learned {
 }
 
 impl Leads {
-    pub fn new(places: usize) -> Leads {
-        Leads { spots: (0..places).map(|_| OnceLock::new()).collect() }
+    /// `mate`: the print of the file that the others are ([`Room::print`]).
+    pub fn new(places: usize, mate: u64) -> Leads {
+        Leads { mate, played: Mutex::default(), spots: (0..places).map(|_| OnceLock::new()).collect(), visits: (0..places).map(|_| AtomicU32::new(0)).collect(), often: OFTEN }
     }
 
-    fn at(&self, place: u32, k: usize) -> &Mutex<Lead> {
-        let new = || Lead { sum: vec![0.0; CLASSES * k], square: vec![0.0; CLASSES * k], ways: vec![0.0; CLASSES], visits: 0 };
-        self.spots[place as usize].get_or_init(|| Box::new(Mutex::new(new())))
+    /// The sums begin with this visit of a place, no longer with the 10th ([`OFTEN`]).
+    pub fn from_visit(mut self, often: u32) -> Leads {
+        self.often = often;
+        self
+    }
+
+    pub fn mate(&self) -> u64 {
+        self.mate
+    }
+
+    /// The places that have sums.
+    pub fn places(&self) -> usize {
+        self.spots.iter().filter(|s| s.get().is_some()).count()
+    }
+
+    /// A round at a place: how much more each move won with each hand than the mix.
+    fn add(&self, place: u32, ways: &Row, values: &[Row], mean: &Row) {
+        if self.visits[place as usize].fetch_add(1, Relaxed) + 1 < self.often {
+            return;
+        }
+        let k = values.len();
+        let mut spot = self.spots[place as usize].get_or_init(|| Box::new(Mutex::new(Lead::new(k)))).lock().unwrap();
+        spot.visits += 1;
+        for c in 0..CLASSES {
+            spot.ways[c] += f64::from(ways[c]);
+            for (sums, v) in spot.now[c * k..].iter_mut().zip(values) {
+                let x = v[c] - mean[c];
+                *sums = [sums[0] + ways[c] * x, sums[1] + ways[c] * x * x];
+            }
+        }
+        if spot.visits % MOVE_ON == 0 {
+            spot.move_on();
+        }
     }
 
     /// The mean lead of each move with a hand, and the square of its error. `None`: tried fewer than `least` times.
     pub fn of(&self, place: u32, class: usize, least: u32) -> Option<Vec<(f64, f64)>> {
         let spot = self.spots[place as usize].get()?.lock().unwrap();
-        let k = spot.sum.len() / CLASSES;
+        let k = spot.now.len() / CLASSES;
         let n = spot.ways[class];
         (spot.visits >= least && n > 0.0).then(|| {
             (class * k..(class + 1) * k).map(|i| {
-                let mean = spot.sum[i] / n;
-                (mean, (spot.square[i] / n - mean * mean).max(0.0) / n)
+                let [sum, square] = spot.sums(i);
+                let mean = sum / n;
+                (mean, (square / n - mean * mean).max(0.0) / n)
             }).collect()
         })
+    }
+
+    /// Adds a share of the same mate's leads that was worked out elsewhere, on other cards.
+    pub fn join(&mut self, other: Leads) -> Result<(), String> {
+        if self.mate != other.mate || self.spots.len() != other.spots.len() {
+            return Err("the leads among another file, or in another tree".into());
+        }
+        let (mine, its) = (self.played.get_mut().unwrap(), other.played.into_inner().unwrap());
+        if let Some((a, _)) = its.iter().flat_map(|a| mine.iter().map(move |b| (a, b))).find(|(a, b)| a.0 == b.0 && a.1 < b.2 && b.1 < a.2) {
+            return Err(format!("two shares hold the same cards: seed {}, from round {}", a.0, a.1));
+        }
+        mine.extend(its);
+        for (mine, its) in self.spots.iter_mut().zip(other.spots) {
+            let Some(its) = its.into_inner() else { continue };
+            let Some(mine) = mine.get_mut() else {
+                let _ = mine.set(its);
+                continue;
+            };
+            let (mine, mut its) = (mine.get_mut().unwrap(), its.into_inner().unwrap());
+            [&mut *mine, &mut its].into_iter().for_each(Lead::move_on);
+            mine.before.iter_mut().zip(&its.before).for_each(|(a, b)| *a = [a[0] + b[0], a[1] + b[1]]);
+            mine.ways.iter_mut().zip(&its.ways).for_each(|(a, b)| *a += b);
+            mine.visits += its.visits;
+        }
+        Ok(())
+    }
+
+    /// The mate, the rounds, and each place's sums: 169 hands' ways, then by hand and move the leads and their squares.
+    pub fn write(&self, out: &mut impl Write) -> io::Result<()> {
+        let played = self.played.lock().unwrap();
+        out.write_all(&self.mate.to_le_bytes())?;
+        for n in [self.spots.len(), played.len(), self.places()] {
+            out.write_all(&(n as u32).to_le_bytes())?;
+        }
+        for x in played.iter().flat_map(|p| [p.0, p.1, p.2]) {
+            out.write_all(&x.to_le_bytes())?;
+        }
+        for (place, spot) in self.spots.iter().enumerate().filter_map(|(i, s)| Some((i, s.get()?.lock().unwrap()))) {
+            let k = spot.now.len() / CLASSES;
+            for n in [place as u32, spot.visits, k as u32] {
+                out.write_all(&n.to_le_bytes())?;
+            }
+            for x in spot.ways.iter().copied().chain((0..spot.now.len()).flat_map(|i| spot.sums(i))) {
+                out.write_all(&(x as f32).to_le_bytes())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Those written by [`Leads::write`] in a tree with so many places; `None` at the end of the file.
+    pub fn read(from: &mut impl Read, places: usize) -> io::Result<Option<Leads>> {
+        let mut mate = [0; 8];
+        match from.read_exact(&mut mate) {
+            Err(e) if e.kind() == ErrorKind::UnexpectedEof => return Ok(None),
+            x => x?,
+        }
+        let (its, played, count) = (four(from)? as usize, four(from)?, four(from)?);
+        let wrong = || io::Error::new(ErrorKind::InvalidData, "the leads in another tree, or none at all");
+        if its != places {
+            return Err(wrong());
+        }
+        let mut all = Leads::new(places, u64::from_le_bytes(mate));
+        for _ in 0..played {
+            let mut x = [0u64; 3];
+            for x in &mut x {
+                *x = u64::from(four(from)?) | u64::from(four(from)?) << 32;
+            }
+            all.played.get_mut().unwrap().push((x[0], x[1], x[2]));
+        }
+        for _ in 0..count {
+            let (place, visits, k) = (four(from)? as usize, four(from)?, four(from)? as usize);
+            if place >= places || k > 16 {
+                return Err(wrong());
+            }
+            let mut number = || Ok::<f32, io::Error>(f32::from_bits(four(from)?));
+            let mut spot = Lead { visits, ..Lead::new(k) };
+            for w in &mut spot.ways {
+                *w = f64::from(number()?);
+            }
+            for s in &mut spot.now {
+                *s = [number()?, number()?];
+            }
+            all.spots[place].set(Box::new(Mutex::new(spot))).map_err(|_| wrong())?;
+        }
+        Ok(Some(all))
+    }
+}
+
+fn four(from: &mut impl Read) -> io::Result<u32> {
+    let mut x = [0; 4];
+    from.read_exact(&mut x)?;
+    Ok(u32::from_le_bytes(x))
+}
+
+impl Lead {
+    fn new(k: usize) -> Lead {
+        Lead { now: vec![[0.0; 2]; CLASSES * k], before: vec![], ways: vec![0.0; CLASSES], visits: 0 }
+    }
+
+    fn sums(&self, i: usize) -> [f64; 2] {
+        let (now, before) = (self.now[i], self.before.get(i).copied().unwrap_or_default());
+        [f64::from(now[0]) + before[0], f64::from(now[1]) + before[1]]
+    }
+
+    fn move_on(&mut self) {
+        self.before = (0..self.now.len()).map(|i| self.sums(i)).collect();
+        self.now.fill([0.0; 2]);
     }
 }
 
@@ -346,7 +571,12 @@ impl Fixed {
         for (place, row) in rows {
             let _ = cells[place as usize].set(row.into_boxed_slice());
         }
-        Fixed { rows: cells, from: From::Else(Arc::clone(other)) }
+        Fixed { rows: cells, asked: vec![], from: From::Else(Arc::clone(other)) }
+    }
+
+    /// Whether a place that isn't among the rows is asked for so often that it should be.
+    fn often(&self, place: u32) -> bool {
+        u32::from(self.asked[place as usize].fetch_add(1, Relaxed)) + 1 >= OFTEN
     }
 
     /// The places where it says something itself.
@@ -425,7 +655,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
             return Err("a file that knows every starting hand by itself".into());
         }
         let n = places.len();
-        let fixed = |from| Arc::new(Fixed { rows: (0..n).map(|_| OnceLock::new()).collect(), from });
+        let fixed = |from| Arc::new(Fixed { rows: (0..n).map(|_| OnceLock::new()).collect(), asked: (0..n).map(|_| AtomicU8::new(0)).collect(), from });
         let mates = mates.into_iter().map(|(name, after)| Mate {
             name,
             before: fixed(match &after {
@@ -468,39 +698,64 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
     }
 
     /// The chances of a play at a place, by starting hand, then move.
-    pub fn chances<'a>(&'a self, play: &'a Fixed, place: u32) -> &'a [f32] {
+    pub fn chances<'a>(&'a self, play: &'a Fixed, place: u32) -> Cow<'a, [f32]> {
         if let Some(row) = play.rows[place as usize].get() {
-            return row;
+            return Cow::Borrowed(row);
         }
         if let From::Else(other) = &play.from {
             return self.chances(other, place);
         }
-        play.rows[place as usize].get_or_init(|| {
-            let at = &self.places[place as usize];
-            let k = at.actions.len();
-            let mut out = vec![0f32; CLASSES * k];
-            match &play.from {
-                From::Same(read) => {
-                    let mut probs = [0f64; 16];
-                    for (c, row) in out.chunks_exact_mut(k).enumerate() {
-                        read(at.node, c, &mut probs[..k]);
-                        row.iter_mut().zip(probs).for_each(|(o, p)| *o = p as f32);
-                    }
+        let new = || {
+            let mut out = vec![0f32; CLASSES * self.places[place as usize].actions.len()];
+            self.ask(play, place, 0..CLASSES, &mut out);
+            out
+        };
+        if play.often(place) { Cow::Borrowed(play.rows[place as usize].get_or_init(|| new().into())) } else { Cow::Owned(new()) }
+    }
+
+    /// The same for one starting hand.
+    fn one(&self, play: &Fixed, place: u32, class: usize, out: &mut [f32]) {
+        let k = out.len();
+        if let (None, From::Else(other)) = (play.rows[place as usize].get(), &play.from) {
+            return self.one(other, place, class, out);
+        }
+        if play.rows[place as usize].get().is_some() || play.often(place) {
+            return out.copy_from_slice(&self.chances(play, place)[class * k..][..k]);
+        }
+        self.ask(play, place, class..class + 1, out);
+    }
+
+    /// What a file does at a place with each of these starting hands.
+    fn ask(&self, play: &Fixed, place: u32, classes: Range<usize>, out: &mut [f32]) {
+        let at = &self.places[place as usize];
+        let k = at.actions.len();
+        match &play.from {
+            From::Same(read) => {
+                let mut probs = [0f64; 16];
+                for (c, row) in classes.zip(out.chunks_exact_mut(k)) {
+                    read(at.node, c, &mut probs[..k]);
+                    row.iter_mut().zip(probs).for_each(|(o, p)| *o = p as f32);
                 }
-                From::Other(s) => {
-                    let state = self.state(&at.line, None);
-                    let (public, mut probs) = (PublicState::new(&state), ActionProbs::new());
-                    let stack = self.config.stacks()[0];
-                    for (c, row) in out.chunks_exact_mut(k).enumerate() {
-                        probs.clear();
-                        s.action_probs(&public, self.hands[c][0], &mut probs);
-                        probs.as_slice().iter().for_each(|&(a, p)| row[nearest(&at.actions, a, stack)] += p as f32);
-                    }
-                }
-                From::Else(_) => unreachable!("answered above"),
             }
-            out.into_boxed_slice()
-        })
+            From::Other(s) => {
+                let state = self.state(&at.line, None);
+                let (public, mut probs) = (PublicState::new(&state), ActionProbs::new());
+                let stack = self.config.stacks()[0];
+                out.fill(0.0);
+                for (c, row) in classes.zip(out.chunks_exact_mut(k)) {
+                    probs.clear();
+                    s.action_probs(&public, self.hands[c][0], &mut probs);
+                    probs.as_slice().iter().for_each(|&(a, p)| row[nearest(&at.actions, a, stack)] += p as f32);
+                }
+            }
+            From::Else(_) => unreachable!("answered by the other"),
+        }
+    }
+
+    /// A number for a mate's play before the flop, made of what it does at the first places: the same file has the same everywhere.
+    pub fn print(&self, mate: usize) -> u64 {
+        let its = |p: u32| self.chances(&self.mates[mate].before, p).into_owned();
+        (0..self.places.len().min(8) as u32).flat_map(its).fold(0, |all, x| mix(all, u64::from(x.to_bits())))
     }
 
     fn state(&self, line: &[Action], cards: Option<(&[[Card; 2]; SEATS], [Card; 5])>) -> State {
@@ -597,21 +852,23 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
     /// What each move of our file's is worth more than its mix when all others are this mate.
     #[allow(clippy::too_many_arguments)]
     pub fn leads(&self, leads: &Leads, mate: usize, seed: u64, first: u64, rounds: u64, time: Duration, threads: usize) -> u64 {
-        self.run(first, rounds, time, threads, |round| {
-            let dice = mix(mix(seed, 0x6c65_6164 + mate as u64), round);
+        let done = self.run(first, rounds, time, threads, |round| {
+            let dice = mix(mix(seed, 0x6c65_6164 ^ leads.mate), round);
             let us = (die(dice, 50, 0) * SEATS as f64) as usize;
             let chairs = std::array::from_fn(|s| Who::Plays(if s == us { &*self.file } else { &*self.mates[mate].before }));
             let seats = Seats { who: us, chairs, after: std::array::from_fn(|s| if s == us { 0 } else { mate + 1 }) };
             let r = self.round(dice, us);
             self.walk(&r, &seats, &Goal::Leads(leads), 0, &[1.0; CLASSES]);
-        })
+        });
+        leads.played.lock().unwrap().push((seed, first, done));
+        done
     }
 
     /// What several plays win at the same cards, in big blinds a hand, and each less the first, with their errors. `table`: who sits at each arm's table in a round, given its dice. The chair that counts has to be the same for all.
-    pub fn value<'a>(&'a self, arms: usize, table: impl Fn(u64, usize) -> Seats<'a> + Sync, seed: u64, rounds: u64, threads: usize) -> Vec<[(f64, f64); 2]> {
-        let all = Mutex::new(vec![[0f64; 4]; arms]);
-        self.run(0, rounds, Duration::from_secs(1 << 30), threads, |round| {
-            let dice = mix(mix(seed, 0x7661_6c75), round);
+    pub fn value<'a>(&'a self, arms: usize, table: impl Fn(u64, usize) -> Seats<'a> + Sync, cards: Cards<'_>, threads: usize) -> Vec<[(f64, f64); 2]> {
+        let all = Tally::new(arms, cards);
+        self.run(cards.first, cards.rounds, Duration::from_secs(1 << 30), threads, |round| {
+            let dice = mix(mix(cards.seed, 0x7661_6c75), round);
             let who = table(dice, 0).who;
             let r = self.round(dice, who);
             let won: Vec<f64> = (0..arms).map(|a| {
@@ -619,18 +876,18 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                 assert_eq!(seats.who, who);
                 self.mean(&r, &self.walk(&r, &seats, &Goal::Value, 0, &[1.0; CLASSES]))
             }).collect();
-            add(&all, &won);
+            all.add(round, &won);
         });
-        said(&all.into_inner().unwrap(), rounds)
+        all.said()
     }
 
     /// What several files of ours win, each alone at the real table among five of one stranger who bets his own sizes, at the same cards: big blinds a hand, and each less the first, with their errors.
     /// The arms are our file with different books: every hand of ours is played at once, each move before the flop by its chance and each after it drawn.
-    pub fn table(&self, arms: &[Arc<TableBlueprint<B>>], five: &Shared, seed: u64, rounds: u64, threads: usize) -> Vec<[(f64, f64); 2]> {
+    pub fn table(&self, arms: &[Arc<TableBlueprint<B>>], five: &Shared, cards: Cards<'_>, threads: usize) -> Vec<[(f64, f64); 2]> {
         let arms: Vec<Arm<B>> = arms.iter().map(|t| Arm { file: t.clone(), known: RwLock::default() }).collect();
-        let all = Mutex::new(vec![[0f64; 4]; arms.len()]);
-        self.run(0, rounds, Duration::from_secs(1 << 30), threads, |round| {
-            let dice = mix(mix(seed, 0x7265_616c), round);
+        let all = Tally::new(arms.len(), cards);
+        self.run(cards.first, cards.rounds, Duration::from_secs(1 << 30), threads, |round| {
+            let dice = mix(mix(cards.seed, 0x7265_616c), round);
             let r = self.round(dice, (die(dice, 50, 0) * SEATS as f64) as usize);
             let d = self.dealt(&r);
             let state = self.state(&[], Some((&self.strange(&r, d), d.board)));
@@ -639,9 +896,9 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                 self.real(&r, d, arm, five, &state, &[1.0; CLASSES], &mut out);
                 self.mean(&r, &out)
             }).collect();
-            add(&all, &won);
+            all.add(round, &won);
         });
-        said(&all.into_inner().unwrap(), rounds)
+        all.said()
     }
 
     /// The mean over the seat's hands.
@@ -733,9 +990,9 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
     }
 
     /// What an arm does before the flop with every starting hand: its moves, and by hand, then move, their chances.
-    fn known(&self, arm: &Arm<B>, state: &State) -> Arc<(Vec<Action>, Vec<f32>)> {
+    fn known(&self, arm: &Arm<B>, state: &State) -> Answer {
         let line: Vec<Action> = state.history().iter().map(|m| m.action).collect();
-        if let Some(x) = arm.known.read().unwrap().get(&line) {
+        if let Some((_, Some(x))) = arm.known.read().unwrap().get(&line) {
             return Arc::clone(x);
         }
         let (public, mut each, mut actions) = (PublicState::new(state), Vec::new(), Vec::new());
@@ -747,7 +1004,12 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         }
         let rows = each.iter().flat_map(|p| actions.iter().map(|&a| p.prob(a) as f32).collect::<Vec<_>>()).collect();
         let new = Arc::new((actions, rows));
-        arm.known.write().unwrap().insert(line, Arc::clone(&new));
+        let mut known = arm.known.write().unwrap();
+        let its = known.entry(line).or_default();
+        its.0 = its.0.saturating_add(1);
+        if its.0 >= 3 {
+            its.1 = Some(Arc::clone(&new));
+        }
         new
     }
 
@@ -777,11 +1039,14 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         let k = at.actions.len();
         if at.seat != r.who {
             let (c, u) = (r.classes[at.seat], die(r.dice, at.seat, at.line.len()));
+            let mut now = [0f32; 16];
             let i = match seats.chairs[at.seat] {
-                Who::Plays(f) => drawn(self.chances(f, place)[c * k..][..k].iter().copied(), u),
-                Who::Learns(l) => {
-                    let mut now = [0f32; 16];
-                    matched(&l.at(self, place).regrets[c * k..][..k], &mut now[..k]);
+                Who::Learns(l) if l.at(place).is_some() => {
+                    matched(&l.at(place).expect("just there").regrets[c * k..][..k], &mut now[..k]);
+                    drawn(now[..k].iter().copied(), u)
+                }
+                who => {
+                    self.one(if let Who::Plays(f) = who { f } else { &self.file }, place, c, &mut now[..k]);
                     drawn(now[..k].iter().copied(), u)
                 }
             };
@@ -790,13 +1055,16 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         // By move, then starting hand.
         let mut chances = [[0f32; CLASSES]; 16];
         match seats.chairs[at.seat] {
-            Who::Plays(f) => self.chances(f, place).chunks_exact(k).enumerate().for_each(|(c, row)| (0..k).for_each(|i| chances[i][c] = row[i])),
-            Who::Learns(l) => {
+            Who::Learns(l) if l.at(place).is_some() => {
                 let mut now = [0f32; 16];
-                for (c, regrets) in l.at(self, place).regrets.chunks_exact(k).enumerate() {
+                for (c, regrets) in l.at(place).expect("just there").regrets.chunks_exact(k).enumerate() {
                     matched(regrets, &mut now[..k]);
                     (0..k).for_each(|i| chances[i][c] = now[i]);
                 }
+            }
+            who => {
+                let play = if let Who::Plays(f) = who { f } else { &*self.file };
+                self.chances(play, place).chunks_exact(k).enumerate().for_each(|(c, row)| (0..k).for_each(|i| chances[i][c] = row[i]))
             }
         }
         let (mut values, mut mean) = ([[0f32; CLASSES]; 16], [0f32; CLASSES]);
@@ -810,8 +1078,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         }
         match (goal, seats.chairs[at.seat]) {
             (Goal::Learn, Who::Learns(l)) => {
-                let spot = l.at(self, place);
-                spot.visits.fetch_add(1, Relaxed);
+                let Some(spot) = l.tried(self, place) else { return mean };
                 for (c, (regrets, sums)) in spot.regrets.chunks_exact(k).zip(spot.sums.chunks_exact(k)).enumerate() {
                     let (g, s) = (r.ways[c], way[c]);
                     for i in 0..k {
@@ -820,19 +1087,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                     }
                 }
             }
-            (Goal::Leads(leads), _) => {
-                let mut spot = leads.at(place, k).lock().unwrap();
-                spot.visits += 1;
-                for c in 0..CLASSES {
-                    let w = f64::from(r.ways[c]);
-                    spot.ways[c] += w;
-                    for i in 0..k {
-                        let x = f64::from(values[i][c] - mean[c]);
-                        spot.sum[c * k + i] += w * x;
-                        spot.square[c * k + i] += w * x * x;
-                    }
-                }
-            }
+            (Goal::Leads(leads), _) => leads.add(place, &r.ways, &values[..k], &mean),
             _ => {}
         }
         mean
@@ -1039,20 +1294,19 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
     }
 
     /// The moves that asking picks: with each hand the move, never an all-in, whose lead over the file's mix is the largest on average over all mates, if that is more than `errors` of its own
-    /// errors. `raised`: only where somebody has raised. A place where a mate's leads were tried fewer than `least` times is the file's.
-    pub fn asking(&self, leads: &[Leads], errors: f64, raised: bool, least: u32) -> Fixed {
+    /// errors and at least `lead` big blinds. `raised`: only where somebody has raised. A place where a mate's leads were tried fewer than `least` times is the file's.
+    pub fn asking(&self, leads: &[Leads], errors: f64, lead: f64, raised: bool, least: u32) -> Fixed {
         let stack = self.config.stacks()[0];
         let rows = self.places.iter().enumerate().filter(|(_, at)| !raised || at.raises > 0).filter_map(|(p, at)| {
             let k = at.actions.len();
-            let mut out = self.chances(&self.file, p as u32).to_vec();
+            let mut out = self.chances(&self.file, p as u32).into_owned();
             let mut any = false;
             for c in 0..CLASSES {
                 let Some(each) = leads.iter().map(|l| l.of(p as u32, c, least)).collect::<Option<Vec<_>>>() else { continue };
                 let n = each.len() as f64;
                 let mean = |i: usize| (each.iter().map(|m| m[i].0).sum::<f64>() / n, each.iter().map(|m| m[i].1).sum::<f64>().sqrt() / n);
                 let best = (0..k).filter(|&i| at.actions[i] != Action::RaiseTo(stack)).map(|i| (i, mean(i))).max_by(|a, b| a.1 .0.total_cmp(&b.1 .0));
-                if let Some((i, (lead, error))) = best.filter(|b| b.1 .0 > errors * b.1 .1) {
-                    let _ = (lead, error);
+                if let Some((i, _)) = best.filter(|b| b.1 .0 > errors * b.1 .1 && b.1 .0 >= lead) {
                     any = true;
                     (0..k).for_each(|j| out[c * k + j] = if i == j { 1.0 } else { 0.0 });
                 }

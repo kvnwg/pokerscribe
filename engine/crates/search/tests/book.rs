@@ -8,7 +8,7 @@ use blueprint::{table_menus, Book, ReadRules, StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
 use lbr::{combo_cards, ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, EvalRanker, Rng, State, Street};
-use search::book_maker::{After, Fixed, Leads, Learned, Room, SEATS};
+use search::book_maker::{After, Cards, Fixed, Leads, Learned, Room, BLOCK, SEATS};
 
 const MENU: &str = "spec:pre_hu=2.5x,a/3x,a/a pre_mw=2.5x,a/3x,a/a open_sb=2.5x,a limp=none flop_hu=1 flop_mw=~ turn_hu=1 turn_mw=~ river_hu=1,a river_mw=~";
 
@@ -96,7 +96,7 @@ fn a_book_is_read_wherever_the_file_is() {
     // And read back it is the same play.
     let again = r.read(&book);
     for p in 0..r.places.len() as u32 {
-        assert!(r.chances(&again, p).iter().zip(r.chances(&play, p)).all(|(a, b)| (a - b).abs() < 1e-3));
+        assert!(r.chances(&again, p).iter().zip(&*r.chances(&play, p)).all(|(a, b)| (a - b).abs() < 1e-3));
     }
     std::fs::remove_file(path).unwrap();
 }
@@ -107,12 +107,12 @@ fn the_walks_win_what_the_hands_win() {
     let (file, poor) = (trained(if cfg!(debug_assertions) { 2_000 } else { 20_000 }, 5), trained(200, 6));
     let rounds = if cfg!(debug_assertions) { 3_000 } else { 60_000 };
     let r = room(&file, &[(&file, true), (&poor, true), (&poor, false)]);
-    let won = |only| r.value(1, |dice, _| r.among(dice, &r.file, Some(only)), 11, rounds, 4)[0][0];
+    let won = |only| r.value(1, |dice, _| r.among(dice, &r.file, Some(only)), Cards::new(11, rounds), 4)[0][0];
     let (own, along, asked) = (won(0), won(1), won(2));
     assert!(own.0.abs() < 4.0 * own.1, "{own:?}");
     assert!((along.0 - asked.0).abs() < 1e-3, "{along:?} {asked:?}");
     let five: Arc<dyn Strategy + Send + Sync> = opened(&poor);
-    let table = r.table(&[r.ours.clone(), r.ours.clone()], &five, 12, rounds, 4);
+    let table = r.table(&[r.ours.clone(), r.ours.clone()], &five, Cards::new(12, rounds), 4);
     assert_eq!(table[1][1].0, 0.0);
     assert!(near(table[0][0], along, 4.0), "{table:?} {along:?}");
     // The same, hand by hand.
@@ -141,7 +141,7 @@ fn the_walks_win_what_the_hands_win() {
 #[test]
 fn looked_up_beforehand_it_is_the_same() {
     let (file, poor) = (trained(2_000, 5), trained(200, 6));
-    let won = |r: &Room<_>| r.value(1, |dice, _| r.among(dice, &r.file, None), 14, 3_000, 4)[0][0];
+    let won = |r: &Room<_>| r.value(1, |dice, _| r.among(dice, &r.file, None), Cards::new(14, 3_000), 4)[0][0];
     let plain = room(&file, &[(&file, true), (&poor, true)]);
     let (one, two) = (won(&plain), won(&plain.with_rows(4)));
     assert!(one.1 > 0.0 && (one.0 - two.0).abs() < 1e-6 && (one.1 - two.1).abs() < 1e-6, "{one:?} {two:?}");
@@ -162,19 +162,79 @@ fn who_learns_gets_better() {
     let (hero, free) = (Learned::new(n, 100.0), new(SEATS));
     r.lean(&hero, &free, 0.5, 21, 0, rounds, FOREVER, 4);
     assert!(free.iter().all(|f| f.places(1)[0] > 0) && hero.regret(rounds as f64) > 0.0);
-    let leads = [Leads::new(n), Leads::new(n)];
+    let leads = [0, 1].map(|m| Leads::new(n, r.print(m)));
     leads.iter().enumerate().for_each(|(m, l)| assert_eq!(r.leads(l, m, 22, 0, rounds, FOREVER, 4), rounds));
-    let asking = r.asking(&leads, 1.0, false, 30);
+    let asking = r.asking(&leads, 1.0, 0.0, false, 30);
     let arms = [&*r.file, &lean, &asking];
-    let won = r.value(3, |dice, a| r.among(dice, arms[a], None), 23, rounds / 4, 4);
+    let won = r.value(3, |dice, a| r.among(dice, arms[a], None), Cards::new(23, rounds / 4), 4);
     assert!(won[1][1].0 > 3.0 * won[1][1].1 && won[2][1].0 > 3.0 * won[2][1].1, "{won:?}");
     // Asked only where somebody has raised, it leaves the first move alone.
-    assert!(r.asking(&leads, 1.0, true, 30).own().all(|(p, _)| r.places[p as usize].raises > 0));
+    assert!(r.asking(&leads, 1.0, 0.0, true, 30).own().all(|(p, _)| r.places[p as usize].raises > 0));
     for alone in [false, true] {
         let him = new(if alone { SEATS } else { 1 });
         r.attack(&him, &r.file, alone, 24, 0, rounds, FOREVER, 4);
         let (knows, files): (Vec<Fixed>, Vec<Fixed>) = him.iter().map(|h| (h.average(1, &r.file), Fixed::with(&r.file, Default::default()))).unzip();
-        let won = r.value(2, |dice, a| r.attacked(dice, if a == 0 { &files } else { &knows }, &r.file, alone), 25, rounds / 4, 4);
+        let won = r.value(2, |dice, a| r.attacked(dice, if a == 0 { &files } else { &knows }, &r.file, alone), Cards::new(25, rounds / 4), 4);
         assert!(won[1][1].0 > 3.0 * won[1][1].1, "{alone} {won:?}");
     }
+}
+
+/// Shares of the asking from several machines make the book that one machine makes; each block of cards is told once; and what the lists leave out isn't missed.
+#[test]
+fn shares_and_blocks_add_up() {
+    let (file, poor) = (trained(2_000, 5), trained(200, 6));
+    let r = room(&file, &[(&poor, true), (&file, true)]);
+    let (n, rounds) = (r.places.len(), 20_000);
+    assert!(r.print(0) != r.print(1));
+    // Each mate by itself, the first in two halves, written down and read again.
+    let share = |m: usize, first: u64, rounds: u64| {
+        let leads = Leads::new(n, r.print(m)).from_visit(1);
+        r.leads(&leads, m, 31, first, rounds, FOREVER, 4);
+        let mut out = Vec::new();
+        leads.write(&mut out).unwrap();
+        out
+    };
+    let read = |x: &[u8]| Leads::read(&mut &x[..], n).unwrap().unwrap();
+    let parts = [share(0, 0, rounds / 2), share(0, rounds / 2, rounds / 2), share(1, 0, rounds)];
+    let mut joined = [read(&parts[0]), read(&parts[2])];
+    joined[0].join(read(&parts[1])).unwrap();
+    assert!(joined[0].join(read(&parts[1])).is_err(), "the same cards twice");
+    assert!(joined[0].join(read(&parts[2])).is_err(), "another mate");
+    assert!(Leads::read(&mut &parts[0][..], n + 1).is_err() && Leads::read(&mut &[][..], n).unwrap().is_none());
+    let whole = [read(&share(0, 0, rounds)), read(&parts[2])];
+    let (a, b) = (r.asking(&joined, 1.0, 0.0, false, 30), r.asking(&whole, 1.0, 0.0, false, 30));
+    assert!(a.own().count() > 3 && a.own().map(|x| x.0).eq(b.own().map(|x| x.0)));
+    for p in (0..n as u32).filter(|&p| whole[0].of(p, 0, 30).is_some()) {
+        for (x, y) in (0..169).flat_map(|c| joined[0].of(p, c, 30).into_iter().flatten().zip(whole[0].of(p, c, 30).into_iter().flatten())) {
+            assert!((x.0 - y.0).abs() < 1e-2 && (x.1 - y.1).abs() < 1e-2 * (1.0 + y.1), "{x:?} {y:?}");
+        }
+    }
+    // A higher bar for the lead moves fewer hands.
+    let moved = |play: &Fixed| play.own().map(|(p, row)| row.iter().zip(&*r.chances(&r.file, p)).filter(|(a, b)| a != b).count()).sum::<usize>();
+    assert!(moved(&r.asking(&whole, 1.0, 0.5, false, 30)) < moved(&b));
+
+    let told = std::sync::Mutex::new(Vec::new());
+    let tell = |block: u64, won: &[f64]| told.lock().unwrap().push((block, won.to_vec()));
+    let arms = [&*r.file, &a];
+    let all = r.value(2, |dice, i| r.among(dice, arms[i], None), Cards { seed: 32, first: 2 * BLOCK, rounds: 3 * BLOCK + 500, tell: Some(&tell) }, 4);
+    let mut told = told.into_inner().unwrap();
+    told.sort_by_key(|x| x.0);
+    assert_eq!(told.iter().map(|x| x.0).collect::<Vec<_>>(), [2, 3, 4, 5]);
+    for i in 0..2 {
+        let sum: f64 = told.iter().map(|x| x.1[i]).sum();
+        assert!((sum / (3 * BLOCK + 500) as f64 - all[i][0].0).abs() < 1e-9);
+    }
+
+    // A place seen fewer than ten times is the file's: fewer lists, and the play is as good.
+    let learn = |often: u32| {
+        let hero = Learned::new(n, 100.0).from_visit(often);
+        let free: Vec<Learned> = (0..SEATS).map(|_| Learned::new(n, 100.0).from_visit(often)).collect();
+        r.lean(&hero, &free, 1.0, 33, 0, 100_000, FOREVER, 4);
+        (hero.places(30), hero.average(30, &r.file))
+    };
+    let ((many, one), (few, ten)) = (learn(1), learn(10));
+    assert!(many[2] == many[0] && few[2] < many[2] && few[2] >= few[1], "{many:?} {few:?}");
+    let arms = [&one, &ten];
+    let won = r.value(2, |dice, i| r.among(dice, arms[i], None), Cards::new(34, 50_000), 4);
+    assert!(won[1][1].0.abs() < 4.0 * won[1][1].1 + 0.02, "{won:?}");
 }
