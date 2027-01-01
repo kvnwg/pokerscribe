@@ -76,14 +76,14 @@ Reading the limits in four looks stays locked (`../next_program/README.md`): `"t
 - **"They play ahead, and after that help a machine that is behind."** One thing comes before playing ahead: the pieces of a machine that is gone, because the whole round waits for them.
 - **A look asks for 110 sessions, and the pieces end at 112.** The looks read exactly the sessions that the plan names. The last few lie there and are only in the last column of the last page. The attackers and everything that isn't sized ends exactly with the plan.
 - **The first round is sized with old noise,** because nobody measures a new line of words within the hour: the noise and seconds are those of tonight's three kinds of lines (the council changes, the thinking changes, both). The look at the noise after round 1 puts it right, within the same hours.
-- **If a limit refuses early, the tables stop, but the crossed seats and the looks at itself are still played whole** (about @BESIDE@ core hours): without them the page may not say anything.
+- **If a limit refuses early, the tables stop, but the crossed seats and the looks at itself are still played whole** (about 110 core hours): without them the page may not say anything.
 
 ## 5. What it costs in quality, and what it doesn't
 
 | Choice | What it can cost | How we would see it |
 | --- | --- | --- |
 | Four looks instead of one | nothing in false passes (`../next_program`, 100,000 draws); 2% more hands at most | `tools/exam/tests/test_looks.py` |
-| Hands are sized for half of the expected lead | a candidate with less than that is often not seen: with a quarter of it @QUARTER@ | `kit.py close` prints the chances before the first hand |
+| Hands are sized for half of the expected lead | a candidate with less than that is often not seen: with a quarter of it it passes 1 time in 4 (200 made-up exams) | `kit.py close` prints the chances before the first hand |
 | A lead that somebody names too large | too few hands, so a good bot may not pass. Never a false pass: the bars don't move | the same print; `null` keeps tonight's hands |
 | Rounds | the machines wait for each other: about 2% of the time (section 6) | `rehearsal.py` |
 
@@ -93,11 +93,36 @@ No bet size, no thinking time and no bar is changed for speed.
 
 `rehearsal.py` plays an exam in pretended time: the kit's own programs say who plays what, only the hands are made up. For tonight's candidate with its expected leads (1, 21, 4 and 11 bb/100) and 270 core hours for the tables, 17 machines, five made-up exams a line. **Estimated, from the measured seconds of a hand:**
 
-@REHEARSAL@
+| The candidate truly has | Hours from the start line to the last page | Machines waited | Core hours played | Rounds |
+| --- | ---: | ---: | ---: | --- |
+| nothing anywhere | 5.5 (4.9 to 6.8) | 2% | 330 | 2, 2, 4, 2, 2 |
+| a quarter of its leads | 6.7 (6.6 to 6.8) | 2% | 407 | always 4 |
+| half of its leads | 6.6 (6.5 to 6.7) | 2% | 397 | always 4 |
+| all of its leads | 6.4 (6.2 to 6.5) | 2% | 386 | always 4 |
+| half, and the collector is lost after 2.5 hours and another machine after 3 | 7.1 (7.0 to 7.2) | 1% | 400 | always 4 |
+| half, on 10 machines | 10.8 (10.5 to 10.9) | 1% | 397 | always 4 |
+
+The 25 minutes for the build are in it, and the 20 and 45 minutes until somebody is missed. Of the core hours about 110 are the crossed seats and the looks at itself and 26 the attackers, which stay as in tonight's plan. The collector needs about three minutes a round. **A good candidate goes through all four rounds,** because the limits are read once, at the end of their hands. What is settled early saves hours only for a bot that is clearly no better.
 
 ## 7. The tries
 
-@TRIES@
+**With made-up files, a made-up engine and a bare repository on one disk,** three pretended machines with a home and a checkout each (`kit_lab.py`). What runs is the kit itself. All of it passed, and it runs with every check of a pull request:
+
+| Try | What happened |
+| --- | --- |
+| A candidate that is settled after round 1, and two machines that each lack a stranger's file | one look, then only the attackers, the crossed seats and the checks; the page says passes. The split lay on a branch before the first look |
+| A candidate that is never settled, and machine 3 is lost with everything on it in round 2 | four looks; the other two play its pieces to the end |
+| The collector is stopped in the middle and comes back in an empty container | the same split, the same exam. What it had pushed isn't played again |
+| The collector never comes back | machine 2 speaks from then on. The same split |
+| A counted exam through the real queue: the line of `kit.py line`, a job before it and one after | all three jobs are there on all three machines |
+| A table that crashes everywhere | every machine stops and names it. Once it is mended, the same line plays to the end |
+| A bot that says something else than it plays | the collector stops the exam, no verdict |
+
+**Two faults that only these tries showed:** the queue leaves the name of its own folder in the environment when it asks a kit for its `look`, and the kit looked there (it listens to `KIT_W` now); and a session that was played twice took the seconds of whoever pushed first, so two collectors could split the hours a little differently.
+
+@FAULTS@
+
+@REAL@
 
 ## 8. Files
 

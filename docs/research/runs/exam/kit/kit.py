@@ -185,7 +185,7 @@ def pieces(cfg, name, upto):
     least = 900 if set(advisers(cfg)) & set(needs(cfg, p)) else 400
     size = 4 * math.ceil(least / (p["hands"] * cfg["seconds"][P.key_of(cfg, p)]))
     table = (cfg.get("design") or {}).get("tables", {}).get(name, {"fixed": True})
-    return [(name, a, min(size, p["sessions"] - a) if table.get("fixed") else size) for a in range(0, min(upto, p["sessions"]) if table.get("fixed") else upto, size)]
+    return [(name, a, min(size, p["sessions"] - a) if table.get("fixed") else size) for a in range(0, upto, size)]
 
 
 def beside(cfg, shown=False):

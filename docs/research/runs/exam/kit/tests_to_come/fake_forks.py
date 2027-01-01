@@ -8,22 +8,21 @@ import time
 
 ME, ARGS = os.path.basename(sys.argv[0]), sys.argv[1:]
 HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
-FAR = 100_000
 
 
 def get(k, d=None):
     return ARGS[ARGS.index(k) + 1] if k in ARGS else d
 
 
-def asked(place, t, arms):
+def asked(t, arms):
     """What a part asks: a strong table's name, a weak kind, mixed, an attacker, or a look of the exam at itself."""
     if t in ("fcpa6", "wide-t"):
         return t
     if arms[0].startswith("player:"):
-        return {21: "check-bad"}.get(place, "check")
+        return "check-bad" if t.startswith("mixed:3") else "check"
     if arms[0].startswith("more:file:"):
         return "check-ruler"
-    if place >= 25:
+    if "&salt=2&" in arms[0]:
         return "dice"
     return t if t in ("formula", "amateur", "learned") else "mixed" if t.startswith("mixed:") else "think" if t.startswith("minds:") else next(x for x, at in (("small", "/stranger/"), ("second", "/second/"), ("bot", ".plcp")) if at in t)
 
@@ -39,7 +38,7 @@ def main():
         plan = json.load(f)
     time.sleep(plan.get("sleep", 0))
     arms, first, hands = get("--arms").split(","), int(get("--first")), int(get("--hands"))
-    what = asked(first // FAR // 40, get("--table"), arms)
+    what = asked(get("--table"), arms)
     if what in plan.get("fail", []):
         sys.exit("told to crash")
     for number in range(first, first + int(get("--count"))):

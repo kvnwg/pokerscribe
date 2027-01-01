@@ -47,15 +47,14 @@ def exam(cfg, n, share, seed=1, dies=None, can=lambda j, name: True, speed=None)
                     rows.setdefault(piece[0], {})[s] = [r.gauss(lead, err), session * cfg["seconds"][X.P.key_of(cfg, all_[piece[0]])], session]
                 free[j] = now
                 del ends[j]
-        known = {j: lists[j] for j in alive}
-        whole = all(X.there(X.union(known.values()), p) for p in X.needed(cfg, said))
+        whole = all(X.there(X.union(lists.values()), p) for p in X.needed(cfg, said))
         if whole and said["over"]:
             break
         if whole and due is None:
-            due = now + JOIN
+            due = now + JOIN + C.LATE * min(C.rank(cfg, lists, i, n, now, 0.0) for i in alive)
         if due is not None and now >= due:
             got = {t: [x[s] for s in range(len(x))] if set(x) >= set(range(len(x))) else [x[s] for s in range(next(s for s in range(len(x) + 1) if s not in x))] for t, x in rows.items()}
-            said, _, headline = C.step(cfg, said, got, n=n, can=can, there=X.union(known.values()), alive=alive)
+            said, _, headline = C.step(cfg, said, got, n=n, can=can, there=X.union(lists.values()), alive=[j for j in lists if not X.gone(lists, j, now, 0.0)])
             words.append((now / 3600, headline))
             due = None
             continue

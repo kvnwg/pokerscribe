@@ -7,6 +7,7 @@ import os
 import random
 import re
 import sys
+import tarfile
 
 import pytest
 
@@ -52,8 +53,8 @@ SLOW = win(1.2, leads={"formula": 4.5, "amateur": 4.5, "learned": 4.5}, sleep=0.
 
 
 def rounds(lab):
-    """The collector's headlines, oldest first, from whichever branch they are on."""
-    return [x.split("PRACTICE: ")[1] for x in sum((lab.heads(j)[::-1] for j in range(1, lab.n + 1)), []) if re.search("PRACTICE: (ROUND|LOOK|THE COLL)", x)]
+    """The collector's headlines, oldest first, from whichever branch they are on. On a busy computer the next number may think that the collector is gone: then both say the same, and it stands here once."""
+    return list(dict.fromkeys(x.split("PRACTICE: ")[1] for x in sum((lab.heads(j)[::-1] for j in range(1, lab.n + 1)), []) if re.search("PRACTICE: (ROUND|LOOK|THE COLL)", x)))
 
 
 def whole(lab, verdict, j=1):
@@ -224,6 +225,9 @@ def test_the_order_in_which_a_machine_plays(cfg):
     assert turn(cfg, said, 2, m2={"done": share[2][:1]}) == (tuple(share[2][1]), "own")
     assert turn(cfg, said, 2, m3={"playing": [*share[2][0], 99_000]})[0] == tuple(share[2][1])            # somebody helps with it already
     assert turn(cfg, said, 2, m2={"died": [share[2][0]]})[0] == tuple(share[2][1])                       # what crashed once comes last
+    crashed, mine = {"died": [share[3][0], share[3][0]]}, {"done": share[1] + later[1]}
+    assert turn(cfg, said, 1, m1=mine, m2=crashed, m3={"at": 0.0})[0] == tuple(share[3][0])
+    assert turn(cfg, said, 1, m1=mine, m2=crashed, m3={"at": 0.0, **crashed})[0] == tuple(share[3][1])   # four times are enough
     done = {"done": share[2]}
     assert turn(cfg, said, 2, m2=done) == (tuple(later[2][0]), "own, ahead")                              # needed whatever the look says
     silent = {"at": 100_000.0 - X.DEAD - 1}
@@ -314,6 +318,40 @@ def test_odd_rows_stop_the_exam(cfg):
     assert "bot-1: a bot said something else" in C.unsound(cfg, {**good, "bot-1": ([head], {0: {**row, "arms": [{"odd": 1}]}})})
 
 
+def test_nobody_looks_before_the_last_word_lies_on_a_branch(cfg, monkeypatch):
+    """A push that doesn't go through holds the collector up: what it said and what it has joined are on a branch before it says more."""
+    now, seen = [X.first_said(cfg, 1)], []
+
+    class Eyes:
+        lists, i = {}, 1
+        look, newest = (lambda self: self), (lambda self, n: now[0])
+    monkeypatch.setenv("BRANCHES", "claude/lab-1")
+    for name, what in {"Others": lambda *a: Eyes(), "PAUSE": 0, "needed": lambda *a: [], "my_list": lambda *a: lists(1)[1], "push": lambda *a: seen.append("push") or len(seen) > 3, "write": lambda path, x: now.__setitem__(0, x)}.items():
+        monkeypatch.setattr(X, name, what)
+    monkeypatch.setattr(C, "word", lambda *a: seen.append("word") or ({**now[0], "stopped": "the end of this test"}, {}, "a headline"))
+    C.watch(cfg, 1, 1)
+    assert seen == ["push"] * 4 + ["word", "push"]
+
+
+def test_a_session_that_was_played_twice_has_to_be_the_same(cfg, tmp_path):
+    def machine(j, *pieces):
+        os.makedirs(at := tmp_path / "got" / str(j))
+        for first, lead in pieces:
+            rows = [{"number": n, "hands": 300, "seconds": float(j), "arms": [{"chips": lead + n, "ways": [0, 0, 0], "forks": 1, "odd": 0, "thinking": float(j), "pricing": 0.0}], "each": []} for n in range(first, first + 4)]
+            for name, text in (("small-1.json", "{}"), (f"small-1.{first}-4.jsonl", "".join(json.dumps(r) + "\n" for r in rows))):
+                (tmp_path / name).write_text(text)
+            with tarfile.open(at / f"small-1.{first}-4.tar.xz", "w:xz") as tar:
+                for name in ("small-1.json", f"small-1.{first}-4.jsonl"):
+                    tar.add(tmp_path / name, name)
+    machine(1, (0, 1.0), (4, 1.0), (12, 1.0))
+    machine(2, (4, 1.0))
+    got = X.load(cfg, str(tmp_path / "got"))
+    assert [r["number"] for r in X.in_a_row(got, "small-1")] == list(range(8)) and len(got["small-1"][1]) == 12 and X.in_a_row(got, "small-2") == []      # as far as there is no gap; who was faster doesn't matter
+    machine(3, (0, 2.0))
+    with pytest.raises(SystemExit, match="small-1: session 0 was played twice and came out different"):
+        X.load(cfg, str(tmp_path / "got"))
+
+
 def test_who_is_the_collector(cfg):
     now, every = 100_000.0, lists(4)
     assert [C.rank(cfg, every, i, 4, now, 0.0) for i in (1, 2, 3, 4)] == [0, 1, 2, 3]
@@ -330,7 +368,7 @@ def test_it_closes_only_when_everything_is_known_and_tried(said, monkeypatch):
         X.close(said)
     done = {**said, "tried": {"two": {k: said[k] for k in ("base", "candidate")}, "engine": "e", "not tried": []}}
     new, page = X.close(copy.deepcopy(done))
-    assert new["open"] == [] and new["design"]["tables"] and "Beside them" in page and {k: v for k, v in new.items() if k not in ("open", "design")} == {k: v for k, v in done.items() if k != "open"}
+    assert new["open"] == [] and new["design"]["tables"] and "Beside them" in page and abs(sum(h for t, h in X.S.hours(new["design"]).items() if not new["design"]["tables"][t].get("fixed")) - 270) < 3 and {k: v for k, v in new.items() if k not in ("open", "design")} == {k: v for k, v in done.items() if k != "open"}
     X.checked(X.chosen(copy.deepcopy(new)))
     for change, why in (({"exam": ""}, "exam's name"), ({"candidate": {**said["candidate"], "name": ""}}, "the candidate's name"), ({"candidate": {**said["candidate"], "words": ""}}, "has that the base hasn't"), ({"judging": None}, "the seeds"), ({"seeds spent": [said["judging"]["deals"]]}, "dealt an exam before"),
                         ({"judging": json_at("docs/research/runs/exam/pieces/settings.json")["judging"]}, "dealt an exam before")):
@@ -401,7 +439,7 @@ def test_a_whole_exam_that_is_settled_after_round_1(lab):
     first, look = rounds(x)
     assert first.startswith("ROUND 1 IS WHOLE. The hours are split anew") and look.startswith("LOOK 4 OF 4: strong tables settled yes; weak tables settled yes; no limit refuses. THE LOOKS ARE OVER")
     when = next(y.split()[0] for y in x.git("log", "--format=%H %s", "refs/heads/claude/lab-1").splitlines() if "ROUND 1 IS WHOLE" in y)
-    before = json.loads(x.git("show", f"{when}:{KIT}/rows/lab-practice/state.json"))
+    before = json.loads(x.git("show", f"{when}:{x.rows}/state.json"))
     assert before["round"] == 0 and before["split"] and before["split"] == x.state()["split"]            # the hours were split, and that lay on a branch, before anybody looked
     page = whole(x, "passes")
     assert "| strong tables | 1 | the four strong tables, 2.5 errors | settled yes | 1 |" in page
@@ -413,7 +451,7 @@ def test_a_whole_exam_that_is_settled_after_round_1(lab):
 
 
 def test_an_exam_that_is_never_settled_before_its_end_and_a_machine_that_dies_in_round_2(lab):
-    x = lab(fake=SLOW, leads=LEADS)
+    x = lab(fake=SLOW, leads=LEADS, env=kit_lab.QUICKLY)
     for j in (1, 2, 3):
         x.play(j)
     x.until(lambda: (s := x.state()) and s["round"] == 1 and len(x.heads(3)) > 3)
@@ -432,14 +470,16 @@ def test_a_collector_that_is_stopped_in_the_middle_goes_on_with_the_same_line(la
     x.until(lambda: (s := x.state()) and s["round"] == 1)
     split = x.state()["split"]
     x.dies(1)           # a new container too: nothing of it is left but its branch
+    done = json.loads(x.file(1, "machine-1.json"))["done"]
     x.play(1)
     x.over()
+    assert done and not [p for p in done if f"{p[0]}: sessions {p[1]} to" in x.steps(1)]           # and what was pushed isn't played again
     assert x.state()["split"] == split and not x.file(2, "state.json") and not x.file(3, "state.json")
     whole(x, "")
 
 
 def test_a_collector_that_never_comes_back_is_followed_by_the_next_number(lab):
-    x = lab(fake=SLOW, leads=LEADS)
+    x = lab(fake=SLOW, leads=LEADS, env=kit_lab.QUICKLY)
     for j in (1, 2, 3):
         x.play(j)
     x.until(lambda: (s := x.state()) and s["round"] == 1)
@@ -450,13 +490,18 @@ def test_a_collector_that_never_comes_back_is_followed_by_the_next_number(lab):
     whole(x, "", 2)
 
 
-def test_a_table_that_crashes_everywhere_stops_the_exam_and_everybody_says_so(lab):
+def test_a_table_that_crashes_everywhere_stops_the_exam_and_the_same_line_goes_on_once_it_doesnt(lab):
     x = lab(fake=win(400, fail=["second"], sleep=0))
     for j in (1, 2, 3):
         x.play(j)
     x.until(lambda: all("IT DOESN'T RUN" in x.play(j, "look") for j in (1, 2, 3)))
     assert all("STOPPED" in x.steps(j) and "crashed wherever it was tried" in x.steps(j) for j in (1, 2, 3)) and not x.state()
     assert all(any("STOPPED" in y for y in x.heads(j)) for j in (1, 2, 3)) and "isn't over" in x.last().stderr
+    kit_lab.programs(x.env["BIN"], win(400, sleep=0))
+    for j in (1, 2, 3):
+        x.play(j)
+    x.over()
+    whole(x, "passes")
 
 
 def test_rows_that_cant_be_right_stop_the_exam(lab):
@@ -469,12 +514,12 @@ def test_rows_that_cant_be_right_stop_the_exam(lab):
 
 
 def test_it_runs_as_one_line_of_the_machines_list(lab):
-    """The line that kit.py line prints, taken from the list by the real queue (docs/research/runs/queue/queue.sh) on three machines, with a job before it and one after."""
-    x = lab(fake=win(400, sleep=0))
+    """A counted exam as on the night: the line that kit.py line prints, taken from the list by the real queue (docs/research/runs/queue/queue.sh) on three machines, with a job before it and one after."""
+    x = lab(fake=win(400, sleep=0), counted=True)
     x.checkout(1)
     line = x.kit(1, "line", x.at, *x.branches).stdout.strip()
     assert line.startswith("exam-lab | 1 2 3 | " + x.at)
-    line = line.replace("MACHINE=", "PRACTICE=1 PAUSE=0.3 EVERY=3 MACHINE=")
+    line = line.replace("MACHINE=", "PAUSE=0.3 EVERY=3 MACHINE=")
     queue = "docs/research/runs/queue"
     with open(os.path.join(ROOT, queue, "queue.sh"), encoding="utf-8") as f:
         x.branch("claude/list", {f"{queue}/queue.sh": f.read(), f"{queue}/jobs/hello.sh": "echo $N > $OUT/hello\n", f"{queue}/jobs.txt": f"one | all | {x.at} | @hello\n{line}\ntwo | all | {x.at} | @hello\nEND\n"})
@@ -482,4 +527,4 @@ def test_it_runs_as_one_line_of_the_machines_list(lab):
         x.queue(j, "claude/list")
     x.until(lambda: all(any("ALL ITS JOBS ARE DONE" in y for y in x.heads(j)) for j in (1, 2, 3)))
     assert all([y.split(": ")[1] for y in x.heads(j)[::-1] if y.startswith("QUEUE") and "IS THERE" in y] == ["one IS THERE", "exam-lab IS THERE", "two IS THERE"] for j in (1, 2, 3))
-    whole(x, "passes")
+    assert "PRACTICE" not in " ".join(sum((x.heads(j) for j in (1, 2, 3)), [])) and "DRY RUN" not in whole(x, "passes")

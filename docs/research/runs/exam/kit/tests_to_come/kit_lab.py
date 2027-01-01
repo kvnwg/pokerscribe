@@ -12,7 +12,7 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 KIT = "docs/research/runs/exam/kit"
-TAKEN = ["tools/__init__.py", "tools/exam/__init__.py", "tools/exam/looks.py", "tools/exam/sizing.py", "tools/exam/bars.py", "app/play/bots.py"]
+TAKEN = [".gitignore", "engine/.gitignore", "tools/__init__.py", "tools/exam/__init__.py", "tools/exam/looks.py", "tools/exam/sizing.py", "tools/exam/bars.py", "app/play/bots.py"]
 WORDS = "deals=2 margin=0.7 lean=0.5 lean-on=near lean-streets=turn+river lean-when=shut"
 
 
@@ -64,10 +64,10 @@ _made = {}
 
 
 def closed(folder, change):
-    """The kit's programs as they lie here, committed or not, in a repository of their own, and settings that the kit itself has tried and closed. Made once for the same ``change``."""
+    """The kit's programs as they lie here, committed or not, in a repository of their own, with settings that the kit itself has tried and closed there, and their commit, as on the day. Made once for the same ``change``."""
     if (key := json.dumps(change, sort_keys=True)) in _made:
         return _made[key]
-    seed, home, env = os.path.join(folder, "seed"), os.path.join(folder, "home"), {**ENV, "SETTINGS": os.path.join(folder, "settings.json"), "HOME": os.path.join(folder, "home"), "KIT_W": os.path.join(folder, "home", "w"), "BIN": os.path.join(folder, "bin"), "PAUSE": "1"}
+    seed, home, env = os.path.join(folder, "seed"), os.path.join(folder, "home"), {**ENV, "HOME": os.path.join(folder, "home"), "KIT_W": os.path.join(folder, "home", "w"), "BIN": os.path.join(folder, "bin"), "PAUSE": "1"}
     tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "docs/research/runs/exam", "engine/crates/search/src", "engine/crates/council/src", "engine/crates/exam/src"], capture_output=True, text=True).stdout.split("\n")
     for x in TAKEN + [x for x in tracked if x.startswith("engine/") or x.startswith("docs/") and x.count("/") < 8 and x.endswith((".py", ".sh", ".json", ".md")) and os.path.getsize(os.path.join(ROOT, x)) < 200_000]:
         os.makedirs(os.path.dirname(to := os.path.join(seed, x)), exist_ok=True)
@@ -75,38 +75,46 @@ def closed(folder, change):
     sh("git", "init", "-q", "-b", "main", seed)
     sh("git", "-C", seed, "add", "-A")
     sh("git", "-C", seed, "commit", "-q", "-m", "lab", env=env)
-    write(env["SETTINGS"], settings(**change))
+    write(os.path.join(seed, KIT, "settings.json"), settings(**change))
     files(home)
     programs(env["BIN"], {})
     said = [sh(sys.executable, "-B", os.path.join(seed, KIT, "kit.py"), what, env=env) for what in ("try", "close")]
+    sh("git", "-C", seed, "commit", "-q", "-a", "-m", "closed", env=env)
     _made[key] = folder, sh("git", "-C", seed, "rev-parse", "HEAD"), said
     return _made[key]
 
 
 def programs(folder, fake):
-    """The made-up engine, and what it answers."""
+    """The made-up engine, what it answers, and a cargo that builds nothing else."""
     for name in ("examples/forks", "abstraction-build"):
         os.makedirs(os.path.dirname(at := os.path.join(folder, name)), exist_ok=True)
         with open(os.path.join(ROOT, "tools/exam/tests/fake_forks.py"), encoding="utf-8") as f, open(at, "w") as g:
             g.write(f"#!{sys.executable} -B\n" + f.read())
         os.chmod(at, os.stat(at).st_mode | stat.S_IXUSR)
+    with open(at := os.path.join(folder, "cargo"), "w") as g:
+        g.write(f"#!/bin/bash\nmkdir -p target/release && cp -r {folder}/. target/release/\n")
+    os.chmod(at, os.stat(at).st_mode | stat.S_IXUSR)
     write(os.path.join(folder, "fake.json"), {"leads": {}, "noise": {}, "seconds": {}, "sleep": 0.1, **fake})
 
 
 ENV = {**{k: v for k, v in os.environ.items() if k not in ("PRACTICE", "SMALL", "SETTINGS", "W", "KIT_W", "BIN", "BRANCH", "BRANCHES", "MACHINE", "COMMIT", "REMOTE", "WHERE", "EXAM", "N", "T")},
        "GIT_AUTHOR_NAME": "lab", "GIT_AUTHOR_EMAIL": "lab@lab", "GIT_COMMITTER_NAME": "lab", "GIT_COMMITTER_EMAIL": "lab@lab", "GIT_CONFIG_GLOBAL": "/dev/null"}
-WORDS_OF_THE_LINE = {"PRACTICE": "1", "PAUSE": "0.3", "EVERY": "3", "LATE": "4", "DEAD": "12", "PATIENCE": "5"}
+WORDS_OF_THE_LINE = {"PRACTICE": "1", "PAUSE": "0.3", "EVERY": "3", "LATE": "90", "DEAD": "90", "PATIENCE": "5"}
+QUICKLY = {"LATE": "4", "DEAD": "12"}          # where a machine dies, the others notice it soon
 
 
 class Lab:
-    """``folder``: this exam's own. ``base``: where closed settings are kept for all. ``machines``: how many. ``fake``: what the made-up engine answers. ``without``: {machine: files that it doesn't have}. ``change``: of the settings."""
+    """``folder``: this exam's own. ``base``: where closed settings are kept for all. ``machines``: how many. ``fake``: what the made-up engine answers. ``without``: {machine: files that it doesn't have}. ``counted``: not the
+    practice, but everything as on the night, the build too. ``env``: other words of the line. ``change``: of the settings."""
 
-    def __init__(self, folder, base, machines=3, fake=None, without=None, **change):
+    def __init__(self, folder, base, machines=3, fake=None, without=None, counted=False, env=None, **change):
         self.folder, self.n, self.without = str(folder), machines, without or {}
         self.branches = [f"claude/lab-{j}" for j in range(1, machines + 1)]
         made, self.at, (_, self.closed) = closed(str(base), change)
-        self.env = {**ENV, **WORDS_OF_THE_LINE, "SETTINGS": os.path.join(made, "settings.json"), "BIN": os.path.join(self.folder, "bin"), "BRANCHES": " ".join(self.branches)}
+        self.env, self.rows = {**ENV, **WORDS_OF_THE_LINE, **(env or {}), "BIN": os.path.join(self.folder, "bin"), "BRANCHES": " ".join(self.branches)}, f"{KIT}/rows/lab" + "-practice" * (not counted)
         programs(self.env["BIN"], fake or {})
+        if counted:
+            self.env = {**{k: v for k, v in self.env.items() if k not in ("PRACTICE", "BIN")}, "PATH": self.env["BIN"] + ":" + self.env["PATH"]}
         self.bare = os.path.join(self.folder, "bare.git")
         sh("git", "clone", "-q", "--bare", os.path.join(made, "seed"), self.bare)
         for k in ("uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"):
@@ -146,7 +154,7 @@ class Lab:
 
     def file(self, j, name):
         """A file of machine j's branch, or nothing."""
-        return self.git("show", f"refs/heads/{self.branches[j - 1]}:{KIT}/rows/lab-practice/{name}")
+        return self.git("show", f"refs/heads/{self.branches[j - 1]}:{self.rows}/{name}")
 
     def git(self, *what, **env):
         return subprocess.run(["git", "-C", self.bare, *what], capture_output=True, text=True, env={**ENV, **env}).stdout
@@ -169,7 +177,7 @@ class Lab:
         self.git("update-ref", f"refs/heads/{self.branches[j - 1]}", self.at)            # a machine's own branch is there before its first job
         with open(at := os.path.join(self.folder, f"queue-{j}.sh"), "w") as f:
             f.write(sh("git", "-C", tree, "show", "FETCH_HEAD:docs/research/runs/queue/queue.sh") + "\n")
-        env = {k: v for k, v in self.machine(j).items() if k not in ("KIT_W", "COMMIT", "BRANCHES", "PRACTICE", "EVERY")}
+        env = {k: v for k, v in self.machine(j).items() if k not in ("KIT_W", "COMMIT", "BRANCHES", "EVERY")}
         sh("bash", at, cwd=tree, env={**env, "MACHINE": str(j), "LIST": its_list, "PAUSE": "0.5"})
 
     def kit(self, j, *what, **more):
