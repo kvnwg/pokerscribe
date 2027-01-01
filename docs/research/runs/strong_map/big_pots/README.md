@@ -1,6 +1,6 @@
 # Big pots: ask our other files when three or more are in
 
-31 December 2026, $0. **Status, 22:47 UTC: the plan stands and the engine is ready. Nothing is played yet that counts.**
+31 December 2026, $0. **Status, 01:56 UTC, 1 January 2027: the plan stands, and the kit is closed for the queue of the free machines. Nothing is played yet that counts.**
 
 **Like you're five.** When only one other player is left in a hand, our bot stops and thinks. When two or more others are left, it doesn't: that is too much to think about, so it plays what it once learned by heart. In our small lab we tried something cheap there: our bot asks four friends, other files of ours, "What would you do, and how good is it?" In the lab that won. Now we want to know if it also wins with the real, big files.
 
@@ -17,7 +17,7 @@
 **The form: the move with the largest mean lead over all five files** (our own, `near`, `elder`, `other` and `coarse`), if that lead is more than one error of its own (`adviser-form=mean`). It was picked in the lab by a rule written beforehand ([`../README.md`](../README.md), "Which form goes to the real files?", read 22:16 UTC): **+1.34 ± 0.18 at three tables together and +1.53 ± 0.14 at a coarse stranger's,** where the step that two files agree on wins +0.99 ± 0.16 and +0.52 ± 0.10.
 
 - Asked: never an all-in, 1,000 play-outs a move for each file, as in the panel.
-- **Who they are:** the panel's four ([`../panel/advisers.txt`](../panel/advisers.txt)), made by each machine itself (`MADE=yes`, `../advisers.sh`). None of them sits at a table.
+- **Who they are:** the panel's four ([`../panel/advisers.txt`](../panel/advisers.txt)), each checked by its sha256. None of them sits at a table.
 
 **The four tables, five players each:** the outside bot, `second` and `small` (the three strangers), and our own bot, which thinks (its council shut).
 
@@ -50,12 +50,12 @@ The panel's arms have a noise of 8 to 12 an evening, so this is about 15 times c
 
 **What it takes on the real files.** I reckon with twice the lab's seconds and one and a half times its noise, because the files are bigger; a third is added for loading and waiting.
 
-| Evenings a table | Error at all four tables together | A true gain of 1 bb/100 is | Hours of machines (4 cores) | On nine machines |
+| Evenings a table | Error at all four tables together | A true gain of 1 bb/100 is | Hours of machines (4 cores) | On nine machines, as first planned |
 | ---: | ---: | ---: | ---: | ---: |
 | 40 | 0.30 | 3.3 errors | 3.5 | 25 minutes |
 | **120** | **0.17** | **5.8 errors** | **10** | **1.2 hours** |
 
-**So the manager's 0.3 costs about 3.5 hours of machines, and I plan 120 evenings, because that is still only an hour and a quarter on nine machines.** Then even half of the lab's gain would be seen. If the first round shows that an evening takes far longer than that, nothing changes but the end: the number of evenings stays.
+**So the manager's 0.3 costs about 3.5 hours of machines, and I plan 120 evenings, because that is still only an hour or so on the free machines.** Then even half of the lab's gain would be seen. If the first round shows that an evening takes far longer than that, nothing changes but the end: the number of evenings stays.
 
 **The time for a move:** 0.09 seconds at half of these decisions and 0.22 at the longest of 40 (lab files, one core), where our bot takes no time at all today. The clock on the real files runs with machine 1/7's share.
 
@@ -63,20 +63,15 @@ The panel's arms have a noise of 8 to 12 an evening, so this is about 15 times c
 
 ## The start
 
-Each machine (4 cores, 15 GB of memory, $0) needs what tonight's panel needs: `five` with its mend, the four files made by `../advisers.sh`, and the files of the tables that it plays.
-
-| Machines | Tables | Shares |
-| --- | --- | --- |
-| the two that have the outside bot | `TABLES=bot` | 1/2, 2/2 |
-| the seven others | `TABLES=second,small,think` | 1/7 to 7/7 |
+Each machine (4 cores, 15 GB of memory, $0) needs `five` with its mend, the panel's four files (`near`, `elder`, `other`, `coarse`, each checked by its sha256) and the file of its table. **The queue starts it** ([`../../queue/README.md`](../../queue/README.md)), one line for all seventeen; `WHERE` says who plays which table:
 
 ```
-git fetch origin <COMMIT>; git worktree add --detach ~/big-pots-tree <COMMIT>; cd ~/big-pots-tree
-SET=test MADE=yes TABLES=bot COMMIT=<COMMIT, whole> MACHINE=K/2 BRANCH=<its own> bash docs/research/runs/strong_map/big_pots/play.sh
-SET=test MADE=yes TABLES=second,small,think COMMIT=<COMMIT, whole> MACHINE=K/7 BRANCH=<its own> bash docs/research/runs/strong_map/big_pots/play.sh
+big-pots | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | <COMMIT> | MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=7,8,11~~think=6,9,12,13,14,15,16,17 kit docs/research/runs/strong_map/big_pots/play.sh
 ```
 
-`look` and `stop` in the place of nothing at the end of the same line, with the same `SET=` and `TABLES=`. After any stop the same line goes on. Stops, pushes every 15 minutes and shares of a machine that is gone work as in the panel's kit, of which this is a copy with another arm. Before anything counts, a machine plays 40 hands of practice at its first table; `look` then says so.
+Ten blocks each at the strangers' tables and three or four at our own, where an evening takes about three times as long: about an hour a machine.
+
+By hand the same with blanks for `~~` and `MACHINE=3/17 COMMIT=<COMMIT> BRANCH=<its own>` in front of `bash docs/research/runs/strong_map/big_pots/play.sh`; `look` and `stop` at the end need none of the words. After any stop the same line goes on. Stops, pushes every 15 minutes and shares of a machine that is gone work as in the panel's kit, of which this is a copy with another arm. Before anything counts, a machine plays 40 hands of practice at its table; `look` then says so.
 
 **To read it, once, when every share's last headline is there:** `python3 -B docs/research/runs/strong_map/big_pots/read.py docs/research/runs/strong_map/big_pots/rows/test/*.tar.xz`. It shows no figure before the set is whole, and then YES or NO.
 
@@ -88,7 +83,7 @@ SET=test MADE=yes TABLES=second,small,think COMMIT=<COMMIT, whole> MACHINE=K/7 B
 - **Asked where it should be, and nowhere else:** `with_the_word_they_are_asked_with_three_or_more_in` counts 266 questions with three or more in and 209 other moves, and with `only` none in pots of two; `the_pieces_together` has it beside every other piece; the nightly test opens our best bot's whole name with it, alone and with leaning in the same name.
 - **It is refused beside `many=`,** which thinks in these pots itself.
 - **The ruler leaves early:** a hand is left as soon as only two are in and both bots have played it alike, because nothing can differ any more (`--from-three yes`). In its test the figures are the same to the last digit as without it (`hands_in_which_two_cannot_differ_are_left`). With a council there is one small thing: in the hands that are left it plays on without thinking, so its notes on the others come partly from hands played so. The exams' ruler has done the same in small pots all along.
-- **The nine shares** (1/2 and 2/2, 1/7 to 7/7) were run with a stand-in that plays nothing and only writes down how it is called: together they ask for all 120 evenings at each table, none twice, the clock runs once, the rows arrive on nine branches of a copy of the repository, and the reader shows no figure before the last share is there.
+- **The seventeen shares** were run with a stand-in that plays nothing and only writes down how it is called, each started and asked as the queue does it: together they ask for all 120 evenings at each table, none twice, the rows arrive on seventeen branches of a copy of the repository, and the reader takes them as one whole set. (With nine shares, before, it was seen that it shows no figure as long as one is missing.)
 - **The kit with lab files** played 32 practice evenings with a stop and going on. What it hasn't seen are the real files: this container has none of them.
 - All 726 tests of the searcher, the exam, the arena and play pass.
 
