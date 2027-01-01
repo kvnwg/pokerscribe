@@ -55,7 +55,7 @@ Practice in the lab with the whole bot on the lab's small file, 16 evenings at t
 | The figure (practice, it says nothing) | +2.4 ± 0.8 | -1.5 ± 2.9 |
 
 - So after 120 evenings `chart` is CLOSED at anything up to about +4.4, and `chart+fifth` at anything up to about +3.2.
-- An evening takes 221 seconds of one core with the lab's small file, and I reckon with twice that on the real one. **That is 60 blocks of 4 evenings, about 8 minutes each on a machine with 4 cores: 8 hours of machines, under an hour on nine.** In core hours about 30, as the reader had reckoned, for 72,000 hands in place of 20,000.
+- An evening takes 221 seconds of one core with the lab's small file, and I reckon with twice that on the real one. **That is 60 blocks of 4 evenings, about 8 minutes each on a machine with 4 cores: 8 hours of machines, about half an hour on seventeen.** In core hours about 30, as the reader had reckoned, for 72,000 hands in place of 20,000.
 
 ## The mend for the fifth raise (built, off unless named)
 
@@ -83,14 +83,13 @@ Only with two players left in the hand, and only for raises nearer to a call tha
 
 ## The start
 
-Each machine (4 cores, 15 GB of memory, $0) needs `five` in its small form and its mend (`~/bots/five/`), nothing else. The card groups are built if they aren't there (20 minutes).
+Each machine (4 cores, 15 GB of memory, $0) needs `five` in its small form and its mend (`~/bots/five/`), nothing else. The card groups are built if they aren't there (20 minutes). **The queue starts it** ([`../queue/README.md`](../queue/README.md)), on all seventeen: three or four blocks each, about half an hour and the time to build the engine.
 
 ```
-git fetch origin <COMMIT>; git worktree add --detach ~/public-coin-tree <COMMIT>; cd ~/public-coin-tree
-SET=test COMMIT=<COMMIT, whole> MACHINE=K/N BRANCH=<its own> bash docs/research/runs/public_coin/play.sh
+public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | <COMMIT> | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
 ```
 
-`look` and `stop` at the end of the same line, with the same `SET=`. After any stop the same line goes on. Before anything counts, a machine plays 40 hands of practice at each table; `look` then says so. The rows go to the machine's own branch every 15 minutes, unread.
+By hand, from a tree of its own at that commit: `COMMIT=<COMMIT> MACHINE=K/N BRANCH=<its own> bash docs/research/runs/public_coin/play.sh`, and the same with `look` or `stop` at the end. After any stop the same line goes on. Every file is checked by its sha256. Before anything counts, a machine plays 40 hands of practice at each table; they go along with the rows, and the reader stops if two machines played them differently. The rows go to the machine's own branch every 15 minutes, unread.
 
 **To read it, once, when every share's last headline is there:** `python3 -B docs/research/runs/public_coin/read.py docs/research/runs/public_coin/rows/test/*.tar.xz`
 

@@ -1,22 +1,23 @@
 #!/bin/bash
 # THE PUBLIC COIN AND THE FIFTH RAISE (README.md here): what does somebody win from five of our whole bot who looks up how it reads odd raises before the flop? One of N free machines (4 cores, 15 GB of memory), $0.
-#   SET=test COMMIT=... MACHINE=1/9 BRANCH=claude/my-own bash docs/research/runs/public_coin/play.sh      the test. It starts detached and comes back at once
-#   SET=test bash docs/research/runs/public_coin/play.sh look                                             what it is doing
-#   SET=test bash docs/research/runs/public_coin/play.sh stop                                             stops it: at most the block in play is lost
+#   COMMIT=... MACHINE=1/17 BRANCH=claude/my-own bash docs/research/runs/public_coin/play.sh      the test (SET=test, or nothing). It starts detached and comes back at once
+#   bash docs/research/runs/public_coin/play.sh look                                             what it is doing
+#   bash docs/research/runs/public_coin/play.sh stop                                             stops it: at most the block in play is lost
+# In the queue (../queue/README.md): MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
 # The same start line goes on after any stop. It runs from a tree of its own that holds COMMIT to the letter, and touches no other work of the machine: a push lays its rows on top of what BRANCH (at REMOTE, origin if it isn't named) holds, and nothing else.
 # It builds `forks`, checks our file, its mend and its card groups against their sha256, plays its share of the blocks and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T12:00Z). The rows go to BRANCH every 15 minutes, UNREAD.
 # TABLES=mended: only the third table, five of our bot with a coin of its own and the mend for the fifth raise (`small-fifth`), on the same cards; say it with look and stop too. Without it, the two tables of the test.
 # EVENINGS=...: how many a table (the test: 120). ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there. SET=try: a few evenings on practice cards, never counted; read.py says the noise and the hours from them.
-# The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, BIN, and any of SIZE, HANDS, EVERY.
+# The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, BIN, and any of SIZE, HANDS, EVERY, FOLDER.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 fail() { echo "NOT STARTED: $*"; exit 1; }
-case "${SET:-}" in test) EVENINGS=${EVENINGS:-120};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=test or SET=try";; esac
+case "${SET:=test}" in test) EVENINGS=${EVENINGS:-120};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=test or SET=try";; esac
 J=docs/research/runs/public_coin TABLES_HERE=
 for t in public private mended; do for x in $(tr , ' ' <<< "${TABLES:-public,private}"); do [ "$x" != $t ] || TABLES_HERE+="${TABLES_HERE:+ }$t"; done; done
 case "$TABLES_HERE" in "public private") AT=;; mended) AT=-mended;; *) fail "TABLES=public,private (or nothing), or TABLES=mended";; esac
 OWN=public-coin-$SET$AT; KEEP=refs/kit/$OWN
-export SET EVENINGS TABLES=${TABLES_HERE// /,} W="${W:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
+export SET EVENINGS TABLES=${TABLES_HERE// /,} W="${FOLDER:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 runs() { [ -s "$1/pid" ] && [ -r "/proc/$(cat "$1/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$1/pid")/cmdline" 2>/dev/null | grep -q "public_coin/play.sh run\|strong_map/.*/play.sh run"; }
 if [ "${1:-}" = look ]; then
@@ -96,9 +97,9 @@ play() { # TABLE SEED FIRST COUNT HANDS
   "$BIN/examples/forks" --plain "$(plain "$own")" --arms "free:trick:chart:$(plain ""),free:trick:chart+fifth:$(plain "")" --table "bot:$(next "$own")" --seed "$2" --first "$3" --count "$4" --hands "$5" \
     --from-new yes --ways own,all --pairs 400 --each no --threads 4 < /dev/null; }
 declare -A SEED=([test]=1322961 [try]=1322971)      # the same cards at every table
-# Before anything else forty hands of practice at each table: a file, a card group or a word that isn't right shows here, in the first minutes.
+# Before anything else forty hands of practice at each table: a file, a card group or a word that isn't right shows here, in the first minutes. They go along with the rows: the reader looks whether all machines have played them alike.
 [ -e "$W/works" ] || { : > "$W/first.txt"; for t in $TABLES_HERE; do play $t 1322980 0 1 40 > "$W/first.part" 2> "$W/first-said.txt" && [ -s "$W/first.part" ] && cat "$W/first.part" >> "$W/first.txt" || break; done
-  [ "$(wc -l < "$W/first.txt")" = "$(wc -w <<< "$TABLES_HERE")" ] && touch "$W/works" && say "the first forty hands of practice played at: $TABLES_HERE"; } || stop "the first hands didn't play: $(tail -c 200 "$W/first-said.txt" | tr '\n' ' ')"
+  [ "$(wc -l < "$W/first.txt")" = "$(wc -w <<< "$TABLES_HERE")" ] && cp "$W/first.txt" "$OUT/first.jsonl" && touch "$W/works" && say "the first forty hands of practice played at: $TABLES_HERE"; } || stop "the first hands didn't play: $(tail -c 200 "$W/first-said.txt" | tr '\n' ' ')"
 # The blocks, in one list for all machines: TABLE:SEED:FIRST:COUNT, each table EVENINGS evenings from number 1,000 on.
 blocks() { local e t; for ((e = 0; e < EVENINGS; e += ${SIZE:-4})); do for t in $TABLES_HERE; do echo "$t:${SEED[$SET]}:$((1000 + e)):${SIZE:-4}"; done; done; }
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT

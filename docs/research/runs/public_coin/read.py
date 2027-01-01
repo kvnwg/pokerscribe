@@ -31,7 +31,7 @@ def files(place):
 
 def gather(places):
     """The set's words, and table -> evening -> its row. The same evening twice has to say the same."""
-    words, tables, rows = None, set(), {t: {} for t in TABLES}
+    words, tables, first, rows = None, set(), [], {t: {} for t in TABLES}
     for place in places:
         for name, text in files(place):
             lines = [json.loads(line) for line in text.splitlines() if line.strip()]
@@ -40,11 +40,15 @@ def gather(places):
                 assert words in (None, lines[0]), "packs of two different sets: {} and {}".format(words, lines[0])
                 words = lines[0]
                 continue
+            if name == "first.jsonl":       # the forty hands of practice at each table, with which every machine begins
+                first.append(json.dumps([[a["ways"], a["forks"], a["decisions"]] for row in lines for a in row["arms"]]))
+                continue
             table = name.split("-")[0]
             for row in lines:
                 old = rows[table].get(row["number"])
                 assert old is None or [a["ways"] for a in old["arms"]] == [a["ways"] for a in row["arms"]], "evening {} at {} twice, and not the same".format(row["number"], table)
                 rows[table][row["number"]] = row
+    assert len(set(first)) <= 1, "the machines didn't play the first forty hands of practice alike: {} ways in {} packs".format(len(set(first)), len(first))
     return words, {t: rows[t] for t in TABLES if t in tables}
 
 
