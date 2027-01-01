@@ -9,7 +9,7 @@ use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver as _};
 use lbr::{card_mask, combo_cards, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Config, State};
-use search::adviser::{all_in, Adviser, Draws, Form, PlayOuts, Them, Words, KNOWN};
+use search::adviser::{all_in, worked_out, Adviser, Draws, Form, PlayOuts, Them, Words, KNOWN};
 use search::cards::eval_card;
 use search::over::{Helper, Named, Over};
 use search::six::Limit;
@@ -429,6 +429,55 @@ fn whoever_shares_the_play_outs_says_the_same() {
 
 /// The form `least`: whatever all of them pick is its answer too, it has more of them than `agree` has, and nobody who was asked has its move behind.
 #[test]
+fn on_the_river_it_is_worked_out_what_the_play_outs_say() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let today = searcher(&ours);
+    let words = |more: &[(&str, &str)]| advisers(&ours, &[&second, &third], &[&[("form", "mean")], more].concat());
+    let (dice, exact) = (today.advised_by(words(&[])), today.advised_by(words(&[("exact", "on")])));
+    // Several advisers that look in one place say what each says by itself.
+    let shared = Arc::new(PlayOuts::default());
+    let beside = Arc::new(Adviser::new(words(&[("exact", "on")]).words().clone(), them(&ours), vec![them(&second), them(&third)], Arc::new(ours.game().menus().clone())).sharing(shared));
+    let (mut rivers, mut squares, mut count, mut alike, mut other) = (0, 0.0, 0, 0, 0);
+    play(&exact, 7_300, if cfg!(debug_assertions) { 12 } else { 60 }, |public, hand, two| {
+        let (was, p) = (ask(&today, public, hand), ask(&exact, public, hand));
+        if !two || public.street() != Street::River {
+            return assert_eq!(p, ask(&dice, public, hand), "before the river, and with three in, it is played out as before");
+        }
+        rivers += 1;
+        let says = words(&[("exact", "on")]).says(public, hand, &was, &[]);
+        assert_eq!(says, beside.says(public, hand, &was, &[]));
+        // At our first move of the round; after a move of theirs that the thinking hardly makes, our file plays the round out.
+        if !public.history().iter().any(|m| m.street == Street::River && Some(m.seat as usize) == public.current_player()) {
+            assert_eq!(p.as_slice(), says.map_or(was.clone(), |a| { let mut q = ActionProbs::new(); q.push(a, 1.0); q }).as_slice());
+        }
+        let mut own = ActionProbs::new();
+        ours.action_probs(public, hand, &mut own);
+        let moves: Vec<Action> = own.as_slice().iter().chain(was.as_slice()).map(|x| x.0).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
+        for (k, file) in [&ours, &second, &third].into_iter().enumerate() {
+            let its = them(file);
+            let found = worked_out(public, hand, &*ours, &its, &moves);
+            let Some(mut draws) = Draws::new(public, hand, &*ours, &its, &moves, 31 + k as u64) else { assert!(found.is_none()); continue };
+            let (found, every) = (found.expect("the play-outs found somebody"), (0..moves.len()).collect::<Vec<_>>());
+            draws.more(if cfg!(debug_assertions) { 300 } else { 3_000 }, &every).unwrap();
+            for m in every {
+                // Against a mix of nothing at all: what the move itself pays. The dealt hands also leave out the cards of those who folded, which the sums don't: a few hundredths of a blind.
+                let ((a, none), (b, error)) = (found.ahead(m, &[]), draws.ahead(m, &[]));
+                assert_eq!(none, 0.0);
+                assert!((a - b).abs() < 5.0 * error + 0.1, "{}: {a} worked out, {b} ± {error} played out", moves[m]);
+                squares += ((a - b) / (error + 0.02)).powi(2);
+                count += 1;
+            }
+        }
+        match (says, words(&[]).says(public, hand, &was, &[])) {
+            (Some(a), Some(b)) => if a == b { alike += 1 } else { other += 1 },
+            _ => {}
+        }
+    });
+    println!("{rivers} decisions, {count} figures, {:.2} errors apart; the same move {alike} times, another one {other} times", (squares / count as f64).sqrt());
+    assert!(rivers > 5 && count > 30 && squares / (count as f64) < 1.7 && alike > 3 * other);
+}
+
+#[test]
 fn the_smallest_lead_counts_and_nobody_may_be_against_it() {
     let (ours, second, third) = (file(5), file(6), file(7));
     let today = searcher(&ours);
@@ -582,7 +631,7 @@ fn the_name_is_read_and_wrong_ones_refused() {
     assert_eq!((its.file.as_str(), its.cards.as_str(), its.plays, its.least), ("second.bps", "cards", 2000, 0.01));
     let its = named(&format!("{THINKS}&adviser=b?tables=c&adviser-and=d?tables=e&adviser-form=mean&adviser-and=f?tables=g")).unwrap().adviser.unwrap();
     assert_eq!((its.and, its.form), (vec![("d".into(), "e".into()), ("f".into(), "g".into())], Form::Mean));
-    for wrong in ["&adviser=a?tables=b&adviser-among=2", "&adviser-and=a?tables=b", "&adviser=a?tables=b&adviser-and=c", "&adviser=a?tables=b&adviser-form=most", "&adviser=second.bps", "&adviser-plays=1000", "&adviser=a?tables=b&adviser-plays=1", "&adviser=a?tables=b&adviser-what=1", "&adviser=a?tables=b&menu=six-lean", "&adviser=a?tables=b&adviser=a?tables=b"] {
+    for wrong in ["&adviser=a?tables=b&adviser-among=2", "&adviser=a?tables=b&adviser-exact=2", "&adviser-and=a?tables=b", "&adviser=a?tables=b&adviser-and=c", "&adviser=a?tables=b&adviser-form=most", "&adviser=second.bps", "&adviser-plays=1000", "&adviser=a?tables=b&adviser-plays=1", "&adviser=a?tables=b&adviser-what=1", "&adviser=a?tables=b&menu=six-lean", "&adviser=a?tables=b&adviser=a?tables=b"] {
         assert!(named(&format!("{THINKS}{wrong}")).is_err(), "{wrong}");
     }
     // The thinking with three or more in and the advisers there: one or the other.

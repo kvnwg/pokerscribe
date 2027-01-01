@@ -23,6 +23,7 @@ use arena::mix;
 use lbr::{card_mask, combo_cards, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Card, Chips, Config, Rng, State, Street};
 use search::cards::blocked;
+pub use search::quality::rest::AtOnce;
 use search::quality::rest::{oddness, Hands, Moves};
 use search::real::{config, rebuild};
 use search::table::RoundRoot;
@@ -359,34 +360,6 @@ impl Walk<'_> {
             for t in 0..=self.lanes.tricks {
                 add(self.lanes.file() + t, last.file() + t, 0.5 * (counts[0] + counts[1]));
             }
-        }
-        out
-    }
-}
-
-/// A strategy's moves with every hand, asked move by move for all hands at once: the same as [`search::quality::rest::Asked`], and much faster for a file.
-pub struct AtOnce<'a, S: ?Sized>(pub &'a S);
-
-impl<S: Strategy + ?Sized> Moves for AtOnce<'_, S> {
-    fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
-        let (mut out, mut told): (Vec<(Action, Vec<f64>)>, _) = (Vec::new(), vec![0.0; hands.len()]);
-        let mut probs = ActionProbs::new();
-        for h in 0..hands.len() {
-            if weights[h] <= 0.0 || told[h] > 1.0 - 1e-9 {
-                continue;
-            }
-            // This hand makes a move that none before it made.
-            probs.clear();
-            self.0.action_probs(public, hands[h], &mut probs);
-            for &(action, p) in probs.as_slice() {
-                if p > 0.0 && out.iter().all(|m| m.0 != action) {
-                    let mut all = vec![0.0; hands.len()];
-                    self.0.action_prob_for_range(public, action, hands, &mut all);
-                    told.iter_mut().zip(&all).for_each(|(t, p)| *t += p);
-                    out.push((action, all));
-                }
-            }
-            assert!((told[h] - 1.0).abs() < 1e-6, "its chances for one hand and for all hands don't agree");
         }
         out
     }
