@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 06:36 UTC: the plan, its rule and its [settings](#settings-written-before-the-first-counted-hand) are written, the program is ready for the real files ([below](#the-program-for-the-real-files)), and the training that counts has begun. No counted hand is played yet.**
+1 January 2027, $0. **Status, 08:30 UTC: the plan, its rule and its [settings](#settings-written-before-the-first-counted-hand) are written, the program is ready for the real files ([below](#the-program-for-the-real-files)), and the first leaning book and the asking books are trained; the second leaning book and the tables are running.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -41,7 +41,7 @@ Figures in bb/100. **W** is what a play wins more than the file at the three tab
 
 ## Settings (written before the first counted hand)
 
-06:36 UTC, from practice cards alone. The engine is the one of `e002d5dc9`.
+06:33 UTC, from practice cards alone. The engine is the one of `e002d5dc9`.
 
 | | |
 | --- | --- |
@@ -79,9 +79,9 @@ The manager's order of 04:03 UTC: the real files' leads hold one move at a time,
 | | Rounds | Memory for the files | For the learning |
 | --- | --- | --- | --- |
 | `lean`, 13 minutes (measured) | 46.7 million | 8.0 GB | 0.9 GB, and 0.1 GB more for every 3 minutes |
-| `lean`, an hour (worked out from it) | about 210 million | 8.0 GB | 2 to 2.5 GB at most |
+| `lean`, an hour (measured) | 200 million | 8.0 GB | 1.5 GB |
 | `ask`, 3 minutes a mate (measured) | 13 to 14 million a mate with our tree, 5.4 million for one with another tree | 8.0 GB | 0.1 to 0.2 GB a mate |
-| `ask`, an hour for one mate (worked out) | about 270 million, and 110 million with another tree | 8.0 GB | under 1 GB |
+| `ask`, 10 minutes a mate (measured) | 41 to 42 million, and 18 million with another tree: 250 and 107 million an hour | 8.0 GB | 0.2 to 0.4 GB a mate |
 
 Loading takes 2 minutes. A share takes 5 kB a place: the five of 3 minutes each, with the places tried 30 times, 189 MB together. A book takes 3 to 5 MB.
 
