@@ -231,7 +231,8 @@ def test_a_part_names_every_file_that_it_needs(cfg):
 
 # --- the page ------------------------------------------------------------------------------------------
 
-def test_a_made_up_win_passes(cfg):
+def test_a_made_up_win_passes(cfg, monkeypatch, tmp_path):
+    monkeypatch.setattr(X, "HERE", str(tmp_path))      # the played exam's own clocks lie in rows/
     text = page(cfg, WIN)
     assert word(text) == PASSES and "- a clear win among strong players, in both tests" in text
     assert re.search(r"\| \*\*Strong players, four tables\*\* \| 12,000 \| \+2\.00 ± 0\.0\d \| \+2\.00 ± 0\.0\d \| \*\*\+2\.00 ± 0\.0\d\*\* \|", text)
