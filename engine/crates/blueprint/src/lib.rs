@@ -45,6 +45,7 @@
 //! [`Strategy`]: lbr::Strategy
 
 pub mod before_flop;
+pub mod book;
 pub mod buckets;
 pub mod dense;
 pub mod file;
@@ -70,6 +71,7 @@ pub mod table_play;
 pub mod train;
 pub mod weak_seats;
 
+pub use book::{Book, BookId};
 pub use buckets::{tables_info, Buckets, TablesInfo};
 pub use file::{
     check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, GroupsInfo, Header,

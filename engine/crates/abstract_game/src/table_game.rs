@@ -513,13 +513,14 @@ impl std::fmt::Display for TableError {
 
 impl std::error::Error for TableError {}
 
-/// A table of 2 to 6 equal stacks shrunk to a menu of bets and a bucketing of hands.
+/// A table of 2 to 6 equal stacks shrunk to a menu of bets and a bucketing of hands. A copy shares the tree and the groups with the first.
+#[derive(Clone)]
 pub struct TableGame<B> {
     players: usize,
     stack_bb: u32,
     rules: TableRules,
     menus: TableMenus,
-    tree: TableTree,
+    tree: Arc<TableTree>,
     size: TableSize,
     bucketer: B,
     /// Streets with a decision: buckets are worked out for these only.
@@ -631,7 +632,7 @@ impl<B: Bucketer> TableGame<B> {
             stack_bb,
             rules,
             menus: menus.clone(),
-            tree,
+            tree: Arc::new(tree),
             size,
             bucketer,
             streets,
@@ -672,8 +673,8 @@ impl<B: Bucketer> TableGame<B> {
             .expect("the game's table was checked when it was built");
         let meeting = Meeting::of(&self.menus, true);
         if self.meeting != meeting {
-            self.tree = TableTree::default();
-            self.tree = TableTree::build_meeting(&root, &self.menus, &self.rules.rake, meeting);
+            self.tree = Arc::default();
+            self.tree = Arc::new(TableTree::build_meeting(&root, &self.menus, &self.rules.rake, meeting));
             self.size = count_meeting(&root, &self.menus, meeting);
             self.meeting = meeting;
         }

@@ -287,6 +287,28 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
+/// Our own play before the flop from the book at `path`, for a searcher on `base`: the same file with its answers, under the same patch. What is large is shared.
+fn booked(path: &str, base: &Opened) -> Result<crate::over::Mine, String> {
+    let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("book= goes with one of our own files, blueprint:FILE")?;
+    let mut rules = file.read_rules();
+    if rules.book.is_some() {
+        return Err("book= or read=book:, one of them: with read= everybody is read by it".into());
+    }
+    let id = blueprint::BookId::open(Path::new(path)).map_err(|e| format!("book={e}"))?;
+    if !id.book().fits(file.game().tree(), file.game().buckets()[0]) {
+        return Err(format!("book={path}: a book of another file"));
+    }
+    rules.book = Some(id);
+    let twin: Table = Arc::new(file.read_otherwise(rules));
+    Ok(match &base.patched {
+        None => crate::over::Mine { play: twin.clone(), read: twin },
+        Some((patched, _)) => {
+            let patched = Arc::new(crate::patch::Patched { file: twin.clone() as Shared, patch: patched.patch.clone() });
+            crate::over::Mine { play: patched.clone(), read: Arc::new(crate::patch::Reader { patched, file: twin }) }
+        }
+    })
+}
+
 /// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]), and the ante its strategy was trained with. On
 /// one of our own files, with a patch or without, it takes that file's menu and its reading of moves. `None` for any other name.
 #[allow(clippy::type_complexity)]
@@ -310,6 +332,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
         };
         let adviser = named.adviser.map(|words| adviser_on(words, &named.base, &base)).transpose()?;
         let lean = named.lean.map(|words| lean_on(words, &named.base, &base)).transpose()?;
+        let mine = named.book.as_deref().map(|book| booked(book, &base)).transpose()?;
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).staying_on_the_river(named.near_river).offering(named.more);
         let crowd = named.many.map(|rounds| {
             let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
@@ -329,6 +352,10 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
             (None, None, Some((reader, _))) => over.read_by(reader),
             (None, None, None) => over,
+        };
+        let over = match mine {
+            Some(mine) => over.by_a_book(mine),
+            None => over,
         };
         let over = match adviser {
             Some(adviser) => over.advised_by(Arc::new(adviser)),

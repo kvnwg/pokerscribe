@@ -103,6 +103,7 @@ impl Answers {
 }
 
 /// Learned answers to foreign raises.
+#[derive(Clone)]
 pub struct Patch {
     /// The menu whose sizes are ours, and the one with the foreign sizes, as [`blueprint::table_menus`] reads them.
     pub ours: String,

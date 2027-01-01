@@ -55,6 +55,9 @@
 //! - `more-turn=SIZES`, `more-river=SIZES`: on this street the searcher weighs more bets than its file knows, for its own chair alone; the other player keeps the
 //!   file's and may answer everything. SIZES are bets and raises by shares of the pot, `b0.25+b0.75+r0.5` ([`crate::sizes`]). For `known=` such a size is as
 //!   rare as the file's nearest to it ([`nearest`]). They are for a street that begins with two: with `many=` a flop or a turn of three and more is played as without them;
+//! - `book=PATH`: a list of other answers before the flop for our own chair ([`blueprint::Book`], `docs/research/runs/book/README.md`). We play the file with the list in it, and in every
+//!   solve our own hands are read by it; everybody else is read by the plain file, because nobody else has the list. Only on our own files, and not with `adviser-before=`, which
+//!   asks the same question anew at every decision, nor on a file that is read with `read=book:`, where everybody is taken to play the list ([`Mine`]);
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
 //!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`). More files
 //!   with `adviser-and=FILE?tables=CARDS`, once for each, and `adviser-form=mean` or `least` for how all of them are heard ([`crate::adviser::Form`]). `adviser-when=shut`, for
@@ -180,6 +183,8 @@ pub struct Named {
     pub adviser: Option<adviser::Words>,
     /// Leaning on files, when it is asked for ([`crate::lean`]).
     pub lean: Option<lean::Words>,
+    /// Our own play before the flop, when a book for it is named ([`Over::by_a_book`]).
+    pub book: Option<String>,
     /// The menu, when one is named.
     pub menu: Option<String>,
     /// The strategy's own name.
@@ -190,7 +195,7 @@ impl Named {
     /// Reads what follows [`PREFIX`].
     pub fn parse(rest: &str) -> Result<Named, String> {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
-        let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
+        let (mut streets, mut settings, mut menu, mut book, mut seen) = (None, SixSettings::gate().two, None, None, Vec::new());
         let (mut guess, mut told, mut near, mut known, mut least, mut rule, mut many) = (Guess::default(), None, None, None, None, None::<Rule>, None);
         let mut more = [Sizes::default(), Sizes::default()];
         let (mut second, mut about) = (None::<adviser::Words>, Vec::new());
@@ -281,11 +286,12 @@ impl Named {
                 "lean" => lean = Some(lean::Words::parse(value).map_err(|e| format!("lean={e}"))?),
                 _ if key.starts_with("lean-") => about_lean.push((key, value)),
                 "menu" => menu = Some(value.to_string()),
+                "book" => book = Some(value.to_string()),
                 "told" => told = Some(value.to_string()),
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, inside, unless, tiny, many, more-turn, more-river, adviser, lean, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, inside, unless, tiny, book, many, more-turn, more-river, adviser, lean, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -340,6 +346,9 @@ impl Named {
         if second.is_some() && (told.is_some() || menu.is_some()) {
             return Err("adviser= goes with the file's own menu, and not with told=".into());
         }
+        if book.is_some() && second.as_ref().is_some_and(|words| words.before != Before::Off) {
+            return Err("book= or adviser-before=, one of them: both say what we play before the flop".into());
+        }
         if many.is_some() && second.as_ref().is_some_and(|words| words.many != Many::Off) {
             return Err("adviser-many= is for rounds that the strategy plays, and many= thinks there".into());
         }
@@ -362,12 +371,19 @@ impl Named {
         if told.is_some() && (settings.guesses() || guess != Guess::default()) {
             return Err("told= is in place of a guess: no blind=, odd= or safe= beside it".into());
         }
-        Ok(Named { flop, turn, settings, guess, told, near, near_river, many, more, adviser: second, lean, menu, base: base.to_string() })
+        Ok(Named { flop, turn, settings, guess, told, near, near_river, many, more, adviser: second, lean, book, menu, base: base.to_string() })
     }
 }
 
 /// The solves its cache keeps, as `Search6`'s.
 const SOLVES: usize = 1024;
+
+/// Our own play before the flop from a list beside the strategy ([`Over::by_a_book`]), and how our own hands are read from it.
+#[derive(Clone)]
+pub struct Mine {
+    pub play: Arc<dyn Strategy + Send + Sync>,
+    pub read: Arc<dyn ActionModel + Send + Sync>,
+}
 
 /// Somebody who may know more about the others' hands than the strategy says, for one hand of poker ([`Over::helped_by`]).
 pub trait Helper: Send + Sync {
@@ -440,6 +456,7 @@ pub struct Over<S: ?Sized> {
     /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
     leaves: Option<Arc<dyn LeafWorker + Send + Sync>>,
     reader: Option<Arc<dyn ActionModel + Send + Sync>>,
+    mine: Option<Mine>,
     /// How the others really play ([`Over::told`]).
     told: Option<Arc<dyn Strategy + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
@@ -471,7 +488,29 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if settings.grow.is_some() || settings.range_floor.is_some() {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, more: Default::default(), limit, turn, leaves: None, reader: None, told: None, given: None, crowd: None, adviser: None, lean: None, helper: None, usual: None, first: None, caches: Caches::new(), solved: None, asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, more: Default::default(), limit, turn, leaves: None, reader: None, mine: None, told: None, given: None, crowd: None, adviser: None, lean: None, helper: None, usual: None, first: None, caches: Caches::new(), solved: None, asked: Default::default() })
+    }
+
+    /// The same, but before the flop its own chair plays `mine`, and its own hands are read by it. Everybody else goes on being read by the strategy: the others haven't got our book.
+    pub fn by_a_book(mut self, mine: Mine) -> Over<S> {
+        self.mine = Some(mine);
+        self
+    }
+
+    /// What is played where nothing is solved: the strategy, and before the flop our own book ([`Over::by_a_book`]).
+    fn unsolved(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        match &self.mine {
+            Some(mine) if public.street() == Street::Preflop => mine.play.action_probs(public, hole, out),
+            _ => self.base.action_probs(public, hole, out),
+        }
+    }
+
+    /// The same for one move with each of these hands.
+    fn unsolved_for(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        match &self.mine {
+            Some(mine) if public.street() == Street::Preflop => mine.play.action_prob_for_range(public, action, hands, out),
+            _ => self.base.action_prob_for_range(public, action, hands, out),
+        }
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -636,6 +675,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if named.told.is_some() {
             return Err("told= isn't for another searcher on the same strategy".into());
         }
+        if named.book.is_some() {
+            return Err("book= isn't for another searcher on the same strategy".into());
+        }
         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
         Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, near_river: named.near_river, more: named.more.clone(), solved: self.solved.clone(), ..other }.guessing(named.guess)
     }
@@ -654,8 +696,8 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let holds = new.iter().any(|x| ["step", "anchor"].contains(&key(x).as_str()));
         let kept = options.split('&').filter(|x| new.iter().all(|y| key(x) != key(y)) && !(holds && key(x) == "more-river"));
         let named = Named::parse(&format!("{}@{base}", kept.chain(new.iter().copied()).collect::<Vec<_>>().join("&")))?;
-        let over = self.other(&Named { many: None, menu: None, adviser: None, lean: None, ..named })?;
-        let over = Over { crowd: self.crowd.clone(), adviser: self.adviser.clone(), lean: self.lean.clone(), ..over };
+        let over = self.other(&Named { many: None, menu: None, adviser: None, lean: None, book: None, ..named })?;
+        let over = Over { crowd: self.crowd.clone(), adviser: self.adviser.clone(), lean: self.lean.clone(), mine: self.mine.clone(), ..over };
         let late = new.iter().all(|x| RIVERS.contains(&key(x).as_str())) && (over.near_river.is_some() || over.near == self.near);
         Ok(if late { over.after(Street::Turn, Arc::clone(self)) } else { over })
     }
@@ -677,6 +719,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             turn: self.turn && given.is_none(),
             leaves: self.leaves.clone().filter(|_| given.is_none()),
             reader: self.reader.clone(),
+            mine: self.mine.clone(),
             told: self.told.clone(),
             crowd: self.crowd.clone().filter(|_| given.is_none()),
             adviser: self.adviser.clone().filter(|_| given.is_none()),
@@ -790,6 +833,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 _ if own_by_solve && m.seat as usize == me => &Own(self),
                 _ if crowd.is_some() && m.seat as usize == me => crowd.as_ref().expect("asked"),
                 _ if said.is_some() => said.as_ref().expect("asked"),
+                _ if prev == Street::Preflop && m.seat as usize == me && self.mine.is_some() => &*self.mine.as_ref().expect("asked").read,
                 Some(reader) => &**reader,
                 None => &Nearest(&*self.base),
             };
@@ -1190,7 +1234,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return true;
         }
         out.clear();
-        self.base.action_probs(public, hole, out);
+        self.unsolved(public, hole, out);
         false
     }
 
@@ -1474,7 +1518,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Moves for Over<S> {
         by_hand(hands, weights, &mut |hand, out| {
             if !plan.as_ref().is_some_and(|plan| plan_probs(plan, public, hand, out)) {
                 out.clear();
-                self.base.action_probs(public, hand, out);
+                self.unsolved(public, hand, out);
             }
         })
     }
@@ -1505,7 +1549,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
             self.asked[3].fetch_add(1, Relaxed);
         }
         out.clear();
-        self.base.action_probs(public, hole, out)
+        self.unsolved(public, hole, out)
     }
 
     /// One solve answers for every hand. A hand it left out is the strategy's, as in play.
@@ -1524,7 +1568,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
             return;
         }
         let Some(plan) = self.plan(public) else {
-            return self.base.action_prob_for_range(public, action, hands, out);
+            return self.unsolved_for(public, action, hands, out);
         };
         let mut probs = ActionProbs::new();
         let mut left: Vec<usize> = Vec::new();
@@ -1539,7 +1583,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
         if !left.is_empty() {
             let hs: Vec<[Card; 2]> = left.iter().map(|&i| hands[i]).collect();
             let mut p = vec![0.0; hs.len()];
-            self.base.action_prob_for_range(public, action, &hs, &mut p);
+            self.unsolved_for(public, action, &hs, &mut p);
             for (&i, x) in left.iter().zip(p) {
                 out[i] = x;
             }

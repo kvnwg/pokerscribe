@@ -55,6 +55,7 @@ use abstract_game::{
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State, Street};
 
+use crate::book::{Book, BookId};
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
 use crate::held::Held;
@@ -156,6 +157,9 @@ pub struct ReadRules {
     /// session, that nobody else knows, he meets a fair coin. The two readings keep their chances, and everything told by both readings
     /// ([`TableBlueprint::decision_points_mapped`]) stays as it is. Every part of one bot has to be given the same number, or its parts read one hand in two ways.
     pub coin: u64,
+    /// `book:PATH`: other answers before the flop than the file's own ([`crate::book`], `docs/research/runs/book/README.md`), wherever the file is read: when it plays and when somebody asks
+    /// what it holds. Made for one file's tree, and refused on another. Not for a helper that is asked beside our file: it has its own play.
+    pub book: Option<BookId>,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -201,10 +205,14 @@ impl ReadRules {
                         rules.coin = n;
                         continue;
                     }
+                    if let Some(path) = word.strip_prefix("book:") {
+                        rules.book = Some(BookId::open(Path::new(path)).map_err(|e| format!("read={text}: {e}"))?);
+                        continue;
+                    }
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
                          near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, tiny-first-folds, tiny-first, small-folds, small-bets, \
-                         small-folds-many, big-between and coin-NUMBER (from 1)"
+                         small-folds-many, big-between, coin-NUMBER (from 1) and book:PATH (no + in it)"
                     ))
                 }
             }
@@ -220,6 +228,7 @@ impl ReadRules {
     /// The rules as [`ReadRules::parse`] reads them.
     pub fn name(&self) -> String {
         let coin = format!("coin-{}", self.coin);
+        let book = self.book.map_or(String::new(), |id| format!("book:{}", id.path().display()));
         let mut words = Vec::new();
         if self.never_all_in {
             words.push("never-all-in");
@@ -257,6 +266,9 @@ impl ReadRules {
         if self.coin > 0 {
             words.push(&coin);
         }
+        if self.book.is_some() {
+            words.push(&book);
+        }
         if words.is_empty() {
             "none".into()
         } else {
@@ -281,14 +293,16 @@ impl ReadRules {
 /// A trained table strategy, ready to play.
 pub struct TableBlueprint<B> {
     game: TableGame<B>,
-    layout: Layout,
+    layout: Arc<Layout>,
     /// The strategy file's numbers (5.9 GB for six-lean), in memory or mapped ([`Load`]).
-    probs: Probs,
+    probs: Arc<Probs>,
     /// The abstract game's first state as a real `nlhe` hand.
     root: State,
     /// Feeds the hash that draws the mapping of off-menu raises.
     seed: u64,
     rules: ReadRules,
+    /// Other numbers before the flop ([`ReadRules::book`]).
+    book: Option<Arc<Book>>,
     decisions: AtomicU64,
     off_tree: AtomicU64,
 }
@@ -480,13 +494,14 @@ impl<B: Bucketer> TableBlueprint<B> {
             .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
             game,
-            layout,
-            probs: file.probs,
+            layout: Arc::new(layout),
+            probs: Arc::new(file.probs),
             root,
             seed: 0x5053_5441_424C_4550,
             rules: ReadRules::default(),
             decisions: AtomicU64::new(0),
             off_tree: AtomicU64::new(0),
+            book: None,
         })
     }
 
@@ -497,8 +512,16 @@ impl<B: Bucketer> TableBlueprint<B> {
     }
 
     /// The same blueprint reading real raises by `rules`.
+    ///
+    /// # Panics
+    /// If they name a book that was made for another tree ([`TableBlueprint::shared`] says so instead).
     pub fn with_read_rules(mut self, rules: ReadRules) -> TableBlueprint<B> {
         self.rules = rules;
+        self.book = rules.book.map(|id| {
+            let book = id.book();
+            assert!(book.fits(self.game.tree(), self.game.buckets()[0]), "{}: a book of another file", id.path().display());
+            book
+        });
         self
     }
 
@@ -1280,7 +1303,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         let (at, abs, _) = self.answering(&place, public)?;
         let mut actions = vec![Action::Fold; self.layout.node_actions(at)];
         self.real_actions(at, abs, &place.real, &mut actions);
-        let probs = other.map_or(&self.probs, |other| &other.0);
+        let probs = other.map_or(&*self.probs, |other| &other.0);
         let of_group = |group| {
             probs.with(self.layout.node_start(at, group), actions.len(), |stored| {
                 let sum = stored.iter().map(|&x| x as f64).sum::<f64>();
@@ -1294,6 +1317,10 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
+        if let Some(rows) = self.book.as_ref().and_then(|b| b.rows(at)) {
+            let n = self.layout.node_actions(at);
+            return f(&rows[bucket as usize * n..][..n]);
+        }
         self.probs.row(&self.layout, self.layout.block_of(at), bucket, f)
     }
 
@@ -1309,12 +1336,37 @@ impl<B: Bucketer> TableBlueprint<B> {
             return;
         }
         let n = self.layout.node_actions(at);
-        self.probs.rows(&self.layout, self.layout.block_of(at), |all| {
+        let mut read = |all: &[u16]| {
             for (hand, slot) in hands.iter().zip(out.iter_mut()) {
                 let first = bucket(hand) as usize * n;
                 *slot = f(&all[first..first + n]);
             }
-        });
+        };
+        match self.book.as_ref().and_then(|b| b.rows(at)) {
+            Some(rows) => read(rows),
+            None => self.probs.rows(&self.layout, self.layout.block_of(at), read),
+        }
+    }
+}
+
+impl<B: Bucketer + Clone> TableBlueprint<B> {
+    /// The same file read by other rules, sharing everything large with this one. So a bot can play a book ([`ReadRules::book`]) itself and read everybody else by the file without it.
+    ///
+    /// # Panics
+    /// As [`TableBlueprint::with_read_rules`].
+    pub fn read_otherwise(&self, rules: ReadRules) -> TableBlueprint<B> {
+        let twin = TableBlueprint {
+            game: self.game.clone(),
+            layout: Arc::clone(&self.layout),
+            probs: Arc::clone(&self.probs),
+            root: self.root.clone(),
+            seed: self.seed,
+            rules: ReadRules::default(),
+            decisions: AtomicU64::new(0),
+            off_tree: AtomicU64::new(0),
+            book: None,
+        };
+        twin.with_read_rules(rules)
     }
 }
 
@@ -1346,7 +1398,13 @@ impl TableBlueprint<Arc<Buckets>> {
         let about = fs::metadata(path)?;
         let tables_at = tables.map(fs::canonicalize).transpose()?;
         let key = (fs::canonicalize(path)?, about.len(), about.modified()?, tables_at, load, rules);
-        HELD.get(key, || Ok(TableBlueprint::open(path, tables, load)?.with_read_rules(rules)))
+        HELD.get(key, || {
+            let file = TableBlueprint::open(path, tables, load)?;
+            if let Some(id) = rules.book.filter(|id| !id.book().fits(file.game.tree(), file.game.buckets()[0])) {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, format!("{}: a book of another file than {}", id.path().display(), path.display())));
+            }
+            Ok(file.with_read_rules(rules))
+        })
     }
 
     /// Another strategy file for the same game, for [`TableBlueprint::stored_by_group`].
