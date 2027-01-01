@@ -711,7 +711,7 @@ def test_a_whole_exam_that_is_settled_after_round_1(lab):
     assert "isn't over" in x.last().stderr or x.state() and x.state()["over"]
     x.over()
     first, look = rounds(x)
-    assert first.startswith("ROUND 1 IS WHOLE. The hours are split anew") and look.startswith("LOOK 4 OF 4: strong tables settled yes; weak tables settled yes; no limit refuses. THE LOOKS ARE OVER")
+    assert first.startswith("ROUND 1 IS WHOLE. The hours are split anew") and look.startswith("LOOKS 1 TO 4 OF 4: strong tables settled yes; weak tables settled yes; no limit refuses. THE LOOKS ARE OVER")
     when = next(y.split()[0] for y in x.git("log", "--format=%H %s", "refs/heads/claude/lab-1").splitlines() if "ROUND 1 IS WHOLE" in y)
     before = json.loads(x.git("show", f"{when}:{x.rows}/state.json"))
     assert before["round"] == 0 and before["split"] and before["split"] == x.state()["split"]            # the hours were split, and that lay on a branch, before anybody looked
@@ -767,8 +767,9 @@ def test_an_exam_that_is_never_settled_before_its_end_and_a_machine_that_dies_in
     x.dies(3)
     x.over((1, 2))
     said = rounds(x)
-    assert [y[:13] for y in said] == ["ROUND 1 IS WH", "LOOK 1 OF 4: ", "LOOK 2 OF 4: ", "LOOK 3 OF 4: ", "LOOK 4 OF 4: "], said
-    assert all("strong tables go on" in y for y in said[1:4]) and "THE LOOKS ARE OVER" in said[4]
+    spoken = [re.match(r"LOOKS? (\d)(?: TO (\d))? OF 4: ", y) for y in said[1:]]
+    assert said[0].startswith("ROUND 1 IS WHOLE") and [n for m in spoken for n in range(int(m[1]), int(m[2] or m[1]) + 1)] == [1, 2, 3, 4], said          # each once and in their order, also where two are said at once because the machines were far ahead
+    assert all("strong tables go on" in y for y in said[1:-1]) and "THE LOOKS ARE OVER" in said[-1]
     whole(x, "")
 
 

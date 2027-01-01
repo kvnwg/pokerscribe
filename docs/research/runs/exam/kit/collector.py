@@ -71,7 +71,8 @@ def step(cfg, said, rows, **who):
     over = state.over()
     more = {"round": state.round, "split": said["split"], "play": {} if over else state.to_play(state.round + 1), "ahead": {} if over else state.to_play(L.ROUNDS, sure=True), "over": over}
     words = [f"{q} {state.question(q)}" for q in said["split"]["wins"]] + [f"REFUSED by {', '.join(no)}" if (no := state.refused()) else "no limit refuses"]
-    return X.spoken(cfg, stage=said["stage"] + 1, **more, **who), {"words.md": L.words(state, cfg["the owner's yes to looks at limits"]) + "\n"}, f"LOOK {state.round} OF {L.ROUNDS}: " + "; ".join(words) + (". THE LOOKS ARE OVER" if over else "")
+    which = f"LOOK {state.round}" if state.round == said["round"] + 1 else f"LOOKS {said['round'] + 1} TO {state.round}"       # one after the other, each by its own rows; more than one where the machines had played so far ahead
+    return X.spoken(cfg, stage=said["stage"] + 1, **more, **who), {"words.md": L.words(state, cfg["the owner's yes to looks at limits"]) + "\n"}, f"{which} OF {L.ROUNDS}: " + "; ".join(words) + (". THE LOOKS ARE OVER" if over else "")
 
 
 def watch(cfg, i, n):
