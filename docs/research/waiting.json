@@ -1530,22 +1530,22 @@
    "name": "more-trust-again",
    "worth": "big",
    "what": "Three quarters of the trust without the brake, on the flop too: in earnest, on fresh cards, in whole evenings at the four strong tables and at a fifth of strangers who think",
-   "figure": "+2.23 ± 0.65 over the form that stays (a look, without the flop); on the flop +0.57 ± 0.17 one move at a time; somebody who knows everything wins 12.3 ± 1.6 less from it than from today's bot over the three rounds (KNOWN.md), and the stranger who thinks gives 0.57 ± 0.13 less than for the form that stays. 20 packs, about 24 machine hours",
+   "figure": "read once on 1 January 2027, 14:02 UTC: +2.72 ± 0.63 bb/100 over the refused exam's form at four strong tables, +0.08 ± 0.98 at strangers who think; somebody who knows it by heart wins 12.3 ± 1.6 less from it than from today's bot. Into the next bot",
    "where": "docs/research/runs/lean_on_several/MORE_TRUST.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "the queue, lines trust-*-1 to 4; the manager reads them once",
+   "who": "nobody: it goes on inside by-hand and all-pieces-in-whole-evenings",
    "look_again": "2027-01-01"
   },
   {
    "name": "all-pieces-in-whole-evenings",
    "worth": "big",
    "what": "Every new piece that passes its own test (the flop, the turn to its end, the list before the flop) in one bot, in whole evenings against the form of the refused exam: do they add up?",
-   "figure": "the flop's pieces are known (+0.38 and +2.89 one move at a time); the turn, the dear form and the list before the flop aren't yet. About 18 machine hours an arm for an error of 0.6; into the exam from 2.5 errors",
+   "figure": "three quarters of the trust without the brake has passed (+2.72 ± 0.63 over the refused exam's form); the flop and the turn by hand and the list before the flop aren't read yet. About 20 machine hours for an error of 0.6; into the exam from 2.5 errors",
    "where": "docs/research/runs/lean_on_several/evenings/README.md",
    "state": "waiting",
    "waits_for": [],
-   "who": "the manager, as soon as FLOP.md, ENDS.md and REAL.md are read",
+   "who": "the manager, as soon as BY_HAND.md is read (and REAL.md, if its page may lie on the machines by then)",
    "look_again": "2027-01-01"
   },
   {

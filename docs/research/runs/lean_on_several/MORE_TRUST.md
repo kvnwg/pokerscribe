@@ -4,6 +4,24 @@ Like you're five: our bot has five playbooks for what the others do. It can beli
 holds it back. When three forms played whole evenings, the one that believes them three quarters, without the old rule, won 2.2 more in 100 hands. But it only sat there to be looked at, so that
 doesn't count. Now it's asked in earnest, on cards that nobody has seen, and it may believe them on the flop as well.
 
+**Read once, 1 January 2027, 14:02:57 UTC: it goes into the next bot.** At four strong tables it wins **+2.72 ± 0.63 bb/100** more than f, the form of the refused exam, 4.3 errors over nothing and behind at no table. At the fifth, five strangers who think, it is level: +0.08 ± 0.98.
+
+| What it wins more than f, 80 evenings of 150 hands a table | bb/100 | The median evening | Ahead / behind |
+| --- | ---: | ---: | ---: |
+| five of the outside bot | +0.80 ± 1.05 | +0.68 | 42 / 38 |
+| five of `second` | +3.45 ± 1.45 | +2.80 | 51 / 29 |
+| five of `small` | +3.79 ± 1.37 | +2.86 | 52 / 28 |
+| five of our own that thinks | +2.84 ± 1.13 | +0.81 | 47 / 33 |
+| **these four together** | **+2.72 ± 0.63** | | |
+| `thinker`: five of `second` who think as we do | +0.08 ± 0.98 | -0.41 | 38 / 42 |
+
+- **By the rule below:** over 0 by 2.5 errors, 2 errors behind at none of the five: GOES INTO THE NEXT BOT. Nothing for the owner at the fifth table either, he doesn't give less there than for f.
+- **Somebody who knows it by heart** wins 12.26 ± 1.57 less from it than from today's thinking over the three rounds ([KNOWN.md](KNOWN.md), read 13:37 and 13:56 UTC): no more open.
+- **On top of f's own lead.** f won +1.58 ± 0.18 over today's best bot among strong players in its exam. Nobody has added the two in one test; if they add up it is about +4.3 ± 0.7, against strong bots that play from a file or are our own. **A strong stranger who thinks gives nothing for the added trust**, here as in [FREE.md](FREE.md), and the real strong players look more like him than the files do ([LEANING.md](../real_strong/LEANING.md)).
+- **With the hole inside:** where no file ever comes, this form made every move alike ([BY_HAND.md](BY_HAND.md), "Two mends"). In the next bot that is mended.
+- **Exploring, nothing counts:** of the +2.72 the flop brings 0.5, the turn 0.8, the river 1.4. At each table the three biggest evenings hold 22 to 32% of the squares, and without the three best and the three worst the four tables read +1.11, +3.31, +3.54 and +2.66.
+- **What follows:** the form goes on with the repairs; [BY_HAND.md](BY_HAND.md) says how the flop's and the turn's end are priced in it; then everything together in the second set ([evenings](evenings/README.md)), the attacker, the weak kinds, the exam.
+
 **Plan, 1 January 2027, 10:15 UTC, before a hand of it was played.** Two things stood before it: [evenings/README.md](evenings/README.md) says that it is the next to be asked if the books' choice among
 our own moves ([EQUALS.md](EQUALS.md)) fails, and seven practice rivers say that this choice may be an open door for somebody who knows the rule ([KNOWN.md](KNOWN.md), 09:58 UTC). That isn't read yet.
 This form doesn't wait for it, because nothing that is ready lies idle: it goes to the machines first, and the evenings of the choice that haven't begun come after it.
