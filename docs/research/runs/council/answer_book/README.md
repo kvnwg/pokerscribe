@@ -1,6 +1,6 @@
 # The answer book: a second book, only for playing against bad players ($0, lab files)
 
-**Status (31 December 2026, 22:33 UTC): the plan and the rule. No counted hand has been played.**
+**Status (1 January 2027, 02:20 UTC): the files are trained and the plain files are played, unread. Part b) plays since 02:19 UTC, about ten hours.**
 
 **Like you're five:** our robot's book was written for playing against good players. This is a second book, written only for playing against bad ones. The robot may open it only when the lock says that everybody still in the hand is a bad player. Here we ask whether such a book would be worth having at all.
 
@@ -27,6 +27,8 @@ The weak seats' lab ([`lab.sh`](../../trainer_hands/weak_seats/programs/lab.sh))
 | `S` | nobody weak, other card groups, 11 minutes | 0 | 808 | the attackers' own file |
 
 The discounts end after 27% of the rounds that I expect in 20 minutes (measured first: 14.5 million for the base, 8 to 9.5 million for the others).
+
+**Trained from 23:20 to 01:55 UTC.** Million rounds: base 16.7, GR5 13.1, GR9 12.3, TD5 11.1, TD9 9.8, GTDR5 11.6, GTDR9 10.8, S 9.2. That is more than I had expected, so the discounts ended a little earlier than after 27% (base 23%, the books 17 to 22%). Of the situations a training touched, 52% have no average in the base, 64 to 69% in the books with 0.5 and 74 to 85% in those with 0.9 (few people get that far, and there the file plays its last step).
 
 ## How it is judged
 
