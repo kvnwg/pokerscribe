@@ -6,7 +6,7 @@ An exam asks: is the new bot better than the old one? Until now somebody had to 
 the luck is with this very bot. From that the box works out how many hands are needed so that a bot that is just as good as the old one isn't thrown out by bad luck. If that can't be done, it says so and stops. Otherwise the real exam begins, in four rounds. After every round one computer, the collector, puts all cards on
 a pile, looks by itself and tells the others only one thing: which tables may stop and who plays what next. It never says who is ahead, and it can't.
 
-**Status: in progress, not ready yet: the figures in brackets come next.** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
+**Status: in progress, not ready yet: the lines in brackets come next.** $0. Its rule is that of the pieces' exam ([`../pieces/PLAN.md`](../pieces/PLAN.md)), its rounds are [`../next_program/`](../next_program)'s. Nothing in those folders is changed.
 
 **What is new since that exam was read** (1 January 2027: a bot that won clearly was refused, because one attacker's part was too small, and nobody had noticed before): the practice comes first, `fcpa6` plays at least 100,000 hands, and the exam doesn't close if a candidate that is exactly as good as the base would be
 refused more than 15 times in 100 by one limit, or 25 times by any.
@@ -30,7 +30,7 @@ Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the ve
 **Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
 **What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know goes into `new words` with its place. What doesn't fit without work on the engine: a bot that the
-exam's program can't seat. The practice says so before a counted hand. Whoever attacks (`fcpa6`, `wide-t`) always knows the very bot that he sits against, with its list before the flop and the files that it leans on.
+exam's program can't seat. The practice says so before a counted hand. Whoever attacks (`fcpa6`, `wide-t`) is given the very bot that he sits against (`engine/crates/exam/src/forks.rs`, "against the bot he knows the bot"), so its own play before the flop is no secret to him.
 
 ### Another base
 
@@ -44,7 +44,7 @@ another test: **nothing was ever dealt from them by this kit,** neither counted 
 
 ## 2. The practice, and when it says no
 
-**Every part of the exam is played on practice cards,** with practice people, by the same programs with the same words, on all machines: (to come). The looks at itself `check-bad` and `check-mixed` are among them in their mended form (the pieces' exam's commit a125e87219). Each part is also **opened once with the counted seeds and
+**Every part of the exam is played on practice cards,** with practice people, by the same programs with the same words, on all machines: 41 parts, or 36 where only the thinking changes. The looks at itself `check-bad` and `check-mixed` are among them in their mended form (the pieces' exam's commit a125e87219). Each part is also **opened once with the counted seeds and
 asked for no hand:** the engine refuses some things only there, and that is what stopped those two on the night before. Nobody sees a counted card.
 
 **Each kind of table plays long enough to measure its noise** (24 sessions of 300 hands at the strong and the weak tables, 1,000 sessions of 20 for `fcpa6`, 12 for `wide-t`), always with this candidate's own words, the attackers included. Nothing is carried over from an older exam, with one exception that only makes the exam larger:
@@ -113,7 +113,7 @@ Reading the limits in four looks stays locked (`../next_program/README.md`): `"t
 
 ## 5. Where I chose, because the order couldn't be kept to the letter
 
-- **"`close` works out … from noise measured with this candidate's own words."** That takes about (to come) core hours, half a day on one machine. So it isn't a step before the start but the first hour of the night, on all machines, and the collector does the closing. Nobody has to come back for it.
+- **"`close` works out … from noise measured with this candidate's own words."** That takes about 51 core hours, half a day on one machine. So it isn't a step before the start but the first hour of the night, on all machines, and the collector does the closing. Nobody has to come back for it.
 - **"`try` really plays every part."** So does the practice, for the same reason. `try` itself is seven parts, so that a typing error doesn't wait for seventeen machines; `try all` is every part on one machine.
 - **"Inside the hours."** The pieces' plan allows 270 core hours, and no such exam would close with that. The hours may grow for an equal candidate alone, up to 1,200 (`level`, one number, mine). Every other question stays under the 270, or takes the hands that are there anyway.
 - **"All together over 25."** The chances are joined as if the limits had nothing to do with each other. Limits that share a table refuse together more often, so the true figure is a little lower. That is the safe side.
@@ -139,9 +139,20 @@ No bet size, no thinking time and no bar is changed for speed.
 
 `rehearsal.py` plays a night in pretended time: the kit's own programs say who plays what, only the hands are made up. Candidate and leads as in section 2, 17 machines, five made-up exams a line. **Estimated, from the noise and the seconds that its exam showed:**
 
-(to come)
+| The candidate | Truly has | First counted hand, hours after the start line | Last page | Machines waited | Core hours played | Rounds |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| thinks and counts otherwise (like the last one) | nothing anywhere | 1.3 | 12.2 (9.5 to 15.4) | 2% | 780 | 4, 2, 4, 2, 4 |
+| | a quarter of its leads | 1.3 | 13.6 (12.2 to 15.4) | 2% | 877 | always 4 |
+| | half of its leads | 1.3 | 13.7 (12.2 to 15.4) | 2% | 877 | always 4 |
+| | all of its leads | 1.3 | 13.6 (12.2 to 15.4) | 2% | 877 | always 4 |
+| | half, and the collector is lost after 5 hours and another machine after 6 | 1.3 | 14.8 (13.2 to 16.8) | 2% | 881 | always 4 |
+| | half, on 10 machines | 1.8 | 22.7 (20.2 to 25.7) | 1% | 877 | always 4 |
+| changes the council alone | half of its leads | 1.3 | 12.3 (11.0 to 13.8) | 1% | 784 | always 4 |
+| changes the thinking alone | half of its leads | 1.3 | 15.9 (15.3 to 17.3) | 1% | 1,022 | always 4 |
 
-The 25 minutes for the build are in it, and the 20 and 45 minutes until somebody is missed. Of the core hours about (to come) are the practice, 75 the crossed seats and the looks at itself and 80 the attackers. The collector needs about three minutes a round. **A good candidate goes through all four rounds,** because the limits are read
+The nights differ because a practice of 24 sessions measures the noise only roughly, and the exam is sized with what it saw. For the last line there is no measured exam of this kind yet: its noise is the older practice's, which was high.
+
+The 25 minutes for the build are in it, and the 20 and 45 minutes until somebody is missed. Of the core hours about 51 are the practice, 75 the crossed seats and the looks at itself and 80 the attackers. The collector needs about three minutes a round. **A good candidate goes through all four rounds,** because the limits are read
 once, at the end of their hands. What is settled early saves hours only for a bot that is clearly no better.
 
 ## 8. The tries
