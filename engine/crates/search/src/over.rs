@@ -19,7 +19,8 @@
 //! By name ([`Named`], `search::agents`): `over:OPTIONS@NAME`, NAME any agent that can say its chances, OPTIONS
 //! `KEY=VALUE` joined by `&`:
 //!
-//! - `streets=river`, `turn+river`, `flop+river` or `flop+turn+river` (it must be given);
+//! - `streets=river`, `turn+river`, `flop+river` or `flop+turn+river` (it must be given); `streets=none` beside `adviser-before=` or `adviser-many=`: it thinks nowhere, and is the
+//!   strategy with other files asked where those two words say;
 //! - `live=CARDS/PARTNERS/CLASSES`: how the ends of a searched flop get their values ([`crate::live`]), and `live-turn=` the same for a turn
 //!   that stops at the river card, as in a `search6:` name. Only on our own files and the outside bot's;
 //! - `iters=T/R`: the iteration caps of a turn and a river solve (default 300/1000);
@@ -57,7 +58,8 @@
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
 //!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`). More files
 //!   with `adviser-and=FILE?tables=CARDS`, once for each, and `adviser-form=mean` or `least` for how all of them are heard ([`crate::adviser::Form`]). `adviser-when=shut`, for
-//!   `both:` alone: only while the council there isn't open;
+//!   `both:` alone: only while the council there isn't open. `adviser-many=on`, `only`: also, or only, on a street that began with three or more in, where this searcher plays the
+//!   strategy ([`crate::adviser::Many`]); not beside `many=`. `adviser-before=on`, `raised`: also before the flop, or there only where somebody has raised ([`crate::adviser::Before`]);
 //! - `lean=SHARE`: a river (or a turn) solve in which the other player, with this chance, holds and plays what our file would, and else plays as he likes ([`crate::lean`]).
 //!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=` and `lean-when=` go with it. Not with `step=`, `anchor=`
 //!   or `safe=` on the same street, nor with `told=` or `menu=`;
@@ -76,7 +78,7 @@ use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, State, Street};
 
-use crate::adviser::{self, Adviser};
+use crate::adviser::{self, Adviser, Before, Many};
 use crate::anchor::{known_as, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
@@ -192,7 +194,7 @@ impl Named {
         let (mut guess, mut told, mut near, mut known, mut least, mut rule, mut many) = (Guess::default(), None, None, None, None, None::<Rule>, None);
         let mut more = [Sizes::default(), Sizes::default()];
         let (mut second, mut about) = (None::<adviser::Words>, Vec::new());
-        let (mut lean, mut about_lean) = (None::<lean::Words>, Vec::new());
+        let (mut lean, mut about_lean, mut nowhere) = (None::<lean::Words>, Vec::new(), false);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
             // `adviser-and=` and `lean-on=` alone may come again, once for each file.
@@ -204,6 +206,7 @@ impl Named {
                 "streets" => {
                     streets = Some(match value {
                         "river" => (false, false),
+                        "none" => { nowhere = true; (false, false) }
                         "turn+river" => (false, true),
                         "flop+river" => (true, false),
                         "flop+turn+river" => (true, true),
@@ -330,8 +333,15 @@ impl Named {
             let words = second.as_mut().ok_or(format!("{key}= goes with adviser="))?;
             words.read(&key["adviser-".len()..], value).map_err(|e| format!("{key}={e}"))?;
         }
+        if nowhere {
+            let asks = second.as_mut().filter(|words| (words.before != Before::Off || words.many != Many::Off) && lean.is_none() && many.is_none() && known.is_none());
+            asks.ok_or("streets=none thinks nowhere: it goes with adviser-before= or adviser-many=, and with nothing that is for a solve")?.alone = true;
+        }
         if second.is_some() && (told.is_some() || menu.is_some()) {
             return Err("adviser= goes with the file's own menu, and not with told=".into());
+        }
+        if many.is_some() && second.as_ref().is_some_and(|words| words.many != Many::Off) {
+            return Err("adviser-many= is for rounds that the strategy plays, and many= thinks there".into());
         }
         for (key, value) in about_lean {
             let words = lean.as_mut().ok_or(format!("{key}= goes with lean="))?;
@@ -748,6 +758,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// Whether the round of `street` is searched: two players at its start, one of them still to act for chips.
     fn searches(&self, public: &PublicState<'_>, street: Street) -> bool {
         let on = match street {
+            _ if self.adviser.as_ref().is_some_and(|a| a.words().alone) => false,
             Street::River => true,
             Street::Turn => self.turn,
             Street::Flop => self.settings.live.is_some() && self.leaves.is_some(),
@@ -1091,8 +1102,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
                         Some((lean.words().share, rows[id].clone()))
                     };
-                    if lean.is_some() {
+                    if let Some((lean, _)) = &lean {
                         bounded.restrict = Some(&leaned);
+                        bounded.ends = Some((1 - player, lean.words().share)).filter(|_| lean.words().ends && street != Street::River);
                     }
                     // The brake inside the solve ([`Rule::inside`]).
                     let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.is_inside(street));
@@ -1137,14 +1149,25 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 
 /// What is played, with the second file asked ([`crate::adviser`]).
 impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
-    /// The adviser, if it is asked at the decision at `public`: one that is searched, that our file can follow, and where nobody knows the others' hands better.
+    /// The adviser, if it is asked at the decision at `public`: one that is searched, or with `adviser-many=` one of a round that began with three or more in, that our file can
+    /// follow, and where nobody knows the others' hands better.
     fn asks(&self, public: &PublicState<'_>) -> Option<&Adviser> {
         self.would_ask(public).filter(|a| !(a.words().shut_only && self.council_is_open(public)))
     }
 
     /// The same without the word `adviser-when=shut`.
     fn would_ask(&self, public: &PublicState<'_>) -> Option<&Adviser> {
-        let adviser = self.adviser.as_deref().filter(|a| a.on(public.street()) && self.searches(public, public.street()))?;
+        let adviser = self.adviser.as_deref().filter(|a| a.on(public.street()))?;
+        let three_in = || RoundRoot::at(public, public.street()).is_some_and(|round| round.seats.len() > 2);
+        let here = match adviser.words().many {
+            _ if public.street() == Street::Preflop => adviser.words().before.asks(public),
+            Many::Off => self.searches(public, public.street()),
+            Many::On => self.searches(public, public.street()) || three_in(),
+            Many::Only => three_in(),
+        };
+        if !here {
+            return None;
+        }
         (!self.is_lost(public) && !self.helper.as_ref().is_some_and(|h| h.knows(public))).then_some(adviser)
     }
 
@@ -1174,7 +1197,8 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The same with the adviser in it: [`Over::thinks`] into `out`, but from an agreed move on that the solve knows nothing about the strategy for the rest of the round, and
     /// then the move that both files agree on, if there is one.
     fn plays(&self, adviser: &Adviser, public: &PublicState<'_>, plan: Option<&Plan>, hole: [Card; 2], out: &mut ActionProbs) -> bool {
-        let strayed = self.strayed(adviser, public, hole);
+        // Without a solve the strategy plays anyway, whatever the hand did before.
+        let strayed = plan.is_some() && self.strayed(adviser, public, hole);
         let mut solved = self.thinks(plan.filter(|_| !strayed), public, hole, out);
         if let Some(action) = adviser.says(public, hole, out, &self.new_sizes(public)) {
             out.clear();
@@ -1468,7 +1492,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
         if let Some(adviser) = self.asks(public) {
             out.clear();
             let solved = self.plays(adviser, public, self.plan(public).as_ref(), hole, out);
-            self.asked[if solved { 1 } else { 3 }].fetch_add(1, Relaxed);
+            if solved || self.searches(public, public.street()) {
+                self.asked[if solved { 1 } else { 3 }].fetch_add(1, Relaxed);
+            }
             return;
         }
         if self.plan(public).is_some_and(|plan| plan_probs(&plan, public, hole, out)) {
@@ -1552,6 +1578,12 @@ mod tests {
             assert!(Named::parse(&format!("streets=river&{bad}@call")).is_err(), "{bad}");
         }
         assert!(Named::parse("streets=turn+river&safe=0.5@call").is_err());
+        let asks = Named::parse("streets=none&adviser=a.bps?tables=c&adviser-before=raised&adviser-streets=none@call").unwrap();
+        assert!(asks.adviser.as_ref().is_some_and(|words| words.alone && words.before == Before::Raised) && !asks.flop && !asks.turn);
+        assert!(!Named::parse("streets=river&adviser=a.bps?tables=c&adviser-before=raised@call").unwrap().adviser.unwrap().alone);
+        for bad in ["", "&adviser=a.bps?tables=c", "&adviser=a.bps?tables=c&adviser-before=on&lean=0.5", "&adviser=a.bps?tables=c&adviser-many=only&known=0.01"] {
+            assert!(Named::parse(&format!("streets=none{bad}@call")).is_err(), "{bad}");
+        }
         for bad in ["streets=river", "@call", "blind=0.2@call", "streets=flop+river@call", "streets=river&streets=river@call", "streets=river&iters=100@call",
                     "streets=river&iters=0/100@call", "streets=river&blind=2@call", "streets=river&leaf=x@call"] {
             assert!(Named::parse(bad).is_err(), "{bad}");

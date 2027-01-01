@@ -22,5 +22,50 @@ thinks-0 | 7 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 0 f385b
 thinks-5000 | 8 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
 thinks-10000 | 11 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
 thinks-15000 | 12 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+# 4. May the bot trust its books more, with the brake inside? (../lean_on_several/MORE_LEAN.md): twelve blocks of 5,000 rivers
+more-outside-0 | 1 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 0 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-outside-5000 | 2 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-outside-10000 | 10 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-outside-15000 | 17 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers outside 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-0 | 3 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 0 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-5000 | 4 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-10000 | 5 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-second-15000 | 6 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers second 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-0 | 9 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 0 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-5000 | 13 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-10000 | 14 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+more-small-15000 | 15 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+# 7. The turn played on to its end, and how much trust on the turn? (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, two hours or so each
+turn-outside-0 | 1 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 0 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-outside-1 | 2 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 1 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-outside-2 | 10 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 2 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-outside-3 | 17 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 3 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-second-0 | 3 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 0 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-second-1 | 4 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 1 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-second-2 | 5 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 2 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-second-3 | 6 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 3 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-small-0 | 9 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 0 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-small-1 | 13 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 1 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-small-2 | 14 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 2 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+turn-small-3 | 15 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 3 98513ed085002419bf140dade035489bc168412371e69f63a71a905002655de9 turn
+# 8. Asking the helper files before the flop too, with our best bot's own file (../strong_map/BEFORE.md): a whole table each, two hours or so
+before-outside | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
+before-second | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
+before-small | 16 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 0 11b9ac0701317718fb7b8435d067571caabb82f2a8400cf517e6dc2538bd0060 before
+# 9. Lean on the file he plays most like? (../strong_map/WHOM.md): twelve blocks of 40,000 hands, three quarters of an hour each
+whom-outside-0 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 0 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-second-0 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 0 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-small-0 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 0 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-outside-1 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 1 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-second-1 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 1 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-small-1 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 1 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-outside-2 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 2 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-second-2 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 2 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-small-2 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 2 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-outside-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 3 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-second-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 3 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+whom-small-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 3 ecda7d6ccf1aeac79179132eb9c0934641c380c70a225544909becdb78766055 whom
+# 6. What is today's bot worth against people nobody made up, without relatives among its models, and beside a strong one it has never met? (../review_2026_12_31/night/PLAN.md on claude/fresh-eyes-1): 202 core hours, 3.3 hours of 17 machines
+night-kit | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | edf3e7483026459cbe6451560895f90e0b749736 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
 # 5. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
-latecomers | all | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
+latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh

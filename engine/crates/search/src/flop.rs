@@ -110,8 +110,12 @@ pub struct Problem<'a> {
     /// otherwise (L3's data-biased response, `docs/research/runs/l3/DESIGN.md`, 5.3). Not part
     /// of the game: the best responses treat these nodes as free, and only the restricted
     /// measure, the solve's stop in a restricted problem, keeps to them. Set with
-    /// [`Problem::restrict`]. The leaves' picks are never restricted.
+    /// [`Problem::restrict`]. The leaves' picks aren't among them ([`Problem::plays_on`]).
     pub restricted: Vec<Option<subgame::Restriction>>,
+    /// The chance with which each player plays on from every end as the blueprint does, its first continuation, and doesn't pick one
+    /// (`crate::lean`, `lean-ends=on`). As a restriction it isn't part of the game: the best responses pick freely, and only the
+    /// restricted measure keeps to it. 0 for a free player.
+    pub plays_on: [f64; 2],
     /// Moves that hands don't have at a node (`[combo][action]`, true: barred; empty when no
     /// node has any), as `subgame::Game::barred`: part of the game for the player whose hands
     /// they are, his own best response included. Set with [`Problem::bar`].
@@ -156,7 +160,7 @@ impl Problem<'_> {
 
     /// Whether any node is restricted.
     pub fn has_restriction(&self) -> bool {
-        self.restricted.iter().any(|r| r.is_some())
+        self.restricted.iter().any(|r| r.is_some()) || (0..2).any(|q| self.plays_on[q] > 0.0 && self.choices[q] > 1)
     }
 
     /// Takes moves away from hands at decision node `node`: `rows` is `[combo][action]`, true
@@ -1002,6 +1006,12 @@ impl<'a> Solver<'a> {
         for (d, to) in self.leaf[player].iter().zip(&mut sigma.leaf[player]) {
             if !d.regret.is_empty() {
                 *to = mixed(d, p.choices[player], average);
+                let q = p.plays_on[player];
+                if q > 0.0 {
+                    for (i, x) in to.iter_mut().enumerate() {
+                        *x = (1.0 - q) * *x + if i % p.choices[player] == 0 { q } else { 0.0 };
+                    }
+                }
             }
         }
     }
@@ -1240,26 +1250,34 @@ impl<'a> Solver<'a> {
                     let lv = &lane_values[id];
                     let s = &sigma.leaf[player][id];
                     let k = p.choices[player];
+                    let q = p.plays_on[player];
                     let mut v = vec![0.0; n];
                     for (h, x) in v.iter_mut().enumerate() {
+                        let best = || (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max);
                         *x = match mode {
-                            // The picks are never restricted.
-                            Mode::Best | Mode::Held => {
-                                (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max)
-                            }
+                            Mode::Best => best(),
+                            Mode::Held if q > 0.0 => q * lv[h] + (1.0 - q) * best(),
+                            Mode::Held => best(),
                             Mode::Update => (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum(),
                         };
                     }
                     if mode == Mode::Update {
+                        // Who plays on as the blueprint does with some chance learns with the rest, as at a restricted node.
+                        let free = (q > 0.0).then(|| mixed(&self.leaf[player][id], k, false));
+                        let played = free.as_deref().unwrap_or(s);
                         let own = &reach[player][id];
                         let d = &mut self.leaf[player][id];
                         for h in 0..n {
+                            let base = match free {
+                                Some(_) => (0..k).map(|l| played[h * k + l] * lv[l * n + h]).sum(),
+                                None => v[h],
+                            };
                             for l in 0..k {
                                 let i = h * k + l;
-                                d.sum[i] += weight * own[h] * s[i];
+                                d.sum[i] += weight * own[h] * played[i];
                                 let r = d.regret[i];
                                 d.regret[i] = r * if r > 0.0 { keep_pos } else { keep_neg }
-                                    + (lv[l * n + h] - v[h]);
+                                    + (lv[l * n + h] - base);
                             }
                         }
                     }
@@ -1801,6 +1819,7 @@ mod tests {
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
             barred: Vec::new(),
+            plays_on: [0.0; 2],
         }
     }
 
@@ -1956,6 +1975,7 @@ mod tests {
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
             barred: Vec::new(),
+            plays_on: [0.0; 2],
         }
     }
 
@@ -2889,6 +2909,35 @@ mod tests {
     /// Frozen and restricted nodes in one flop: OOP's first decision frozen, IP's
     /// restricted. The solve converges and keeps the frozen rows; a node can't be both,
     /// whether set through `restrict` or straight into the field.
+    #[test]
+    fn a_player_who_plays_on_from_the_ends_as_the_blueprint_does() {
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| 0.03 * (c0 as f64 - c1 as f64) * if (c0 + c1) % 2 == 0 { 1.0 } else { -1.0 });
+        let value = |p: &Problem<'_>| {
+            let sigma = sigma_of(&solve(p, 0.0, 300, false));
+            let mut solver = Solver::new(p);
+            (solver.value_of(0, &sigma) / solver.total, solver.exploitability_of(&sigma), solver.unrestricted_exploitability_of(&sigma), sigma)
+        };
+        let leaned = |q: f64| {
+            let mut p = problem(&s, [LANES; 2], Some(&f as Table<'_>));
+            p.plays_on[1] = q;
+            p
+        };
+        // At 1 it is the game in which he has no pick, and at 0 nothing has changed.
+        let (without, always, free, half) = (value(&problem(&s, [LANES, 1], Some(&f as Table<'_>))), value(&leaned(1.0)), value(&leaned(0.0)), value(&leaned(0.5)));
+        assert!((without.0 - always.0).abs() < 1e-9 && (without.1 - always.1).abs() < 1e-9, "{} and {}", without.0, always.0);
+        assert_eq!(free.0, value(&problem(&s, [LANES; 2], Some(&f as Table<'_>))).0);
+        assert_eq!(free.1, free.2);
+        // Each of these comes near its own restricted game's rest, and the more he plays on as the blueprint does the more is won from him and the more open we are to who doesn't.
+        assert!([&free, &half, &always].iter().all(|x| x.1 < 0.004), "{} {} {}", free.1, half.1, always.1);
+        assert!(free.0 + 1e-4 < half.0 && half.0 + 1e-4 < always.0, "{} {} {}", free.0, half.0, always.0);
+        assert!(free.2 + 1e-3 < half.2 && half.2 + 1e-3 < always.2, "{} {} {}", free.2, half.2, always.2);
+        // Half of the time at the least it is the first way, at every end and with every hand.
+        let rows: Vec<&[f64]> = half.3.leaf[1].iter().filter(|x| !x.is_empty()).flat_map(|x| x.chunks_exact(LANES)).collect();
+        assert!(!rows.is_empty() && rows.iter().all(|r| r[0] >= 0.5 - 1e-12 && (r.iter().sum::<f64>() - 1.0).abs() < 1e-9));
+        assert!(half.3.leaf[0].iter().flat_map(|x| x.chunks_exact(LANES)).any(|r| r[0] < 0.5), "the other player picks freely");
+    }
+
     #[test]
     fn restricted_and_frozen_nodes_together_on_the_flop() {
         let s = setup();

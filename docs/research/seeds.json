@@ -2053,6 +2053,22 @@
       "use": "Hands of five strong players of ours each, in sessions as long as the real ones of Pluribus's 10,000 hands, to hold our books' and our thinking's picture of a river move against what was played (docs/research/runs/real_strong/LEANING.md), $0: 1,323,121 to 1,323,124 the tables, 1,323,160 practice, never counted.",
       "registered_in": "docs/research/runs/real_strong/LEANING.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "lean-turn-ends",
+      "milestone": "later",
+      "seeds": [1323161, 1323200],
+      "use": "Turn decisions in pots of two at three tables of strong strangers: the other player goes on from the round's end as our file does, the brake inside the solve, more trust (docs/research/runs/lean_on_several/ENDS.md), $0: 1,323,161 to 1,323,163 the tables, 36 above them practice, never counted.",
+      "registered_in": "docs/research/runs/lean_on_several/ENDS.md",
+      "date": "2027-01-01"
+    },
+    {
+      "name": "before-the-flop-real",
+      "milestone": "later",
+      "seeds": [1323201, 1323240],
+      "use": "Before the flop at three tables of strong strangers: five files of ours are asked what every move is worth (1,323,201 to 203 the tables, practice 36 higher).",
+      "registered_in": "docs/research/runs/strong_map/BEFORE.md",
+      "date": "2027-01-01"
     }
   ]
 }

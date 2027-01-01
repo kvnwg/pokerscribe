@@ -1,6 +1,6 @@
 # The brake inside, in whole evenings
 
-**Plan, 1 January 2027, committed before the first hand, and before [INSIDE.md](../INSIDE.md) and [MORE_LEAN.md](../MORE_LEAN.md) were read.** $0, free machines. It adopts nothing. **It starts only after a yes there, with the arms that those two let through.**
+**Plan, 1 January 2027, committed before the first hand, and before [INSIDE.md](../INSIDE.md), [MORE_LEAN.md](../MORE_LEAN.md) and [ENDS.md](../ENDS.md) (added at 01:00 UTC) were read.** $0, free machines. It adopts nothing. **It starts only after a yes there, with the arms that those three let through.**
 
 **Like you're five.** Two tests ask about the last card alone: does our new safety rule work, and may we trust our books more with it? If they say yes, the whole bot plays whole evenings that way against strong players. Only then does it go into an exam.
 
@@ -17,8 +17,10 @@ Our best bot [`next`](../../exam/told/FROZEN_NEXT.md), to the letter, with leani
 | n) `most-inside` | 0.75 | as m |
 | p) `most-all` | 0.75 | as o |
 | r) `nearly-inside` | 0.9 | as m |
+| s) `half-ends` | 0.5 | as m, and he goes on from the end of the turn as our file does (`lean-ends=on`) |
+| u) `most-ends` | 0.75 | as s |
 
-- **Who plays:** f; m if INSIDE.md says yes to way g; the one share that MORE_LEAN.md picks (q, n or r); and of the largest share that is let through the form with the flop (o or p; for 0.65 and 0.9 there is none).
+- **Who plays:** f; m if INSIDE.md says yes to way g; the one share that MORE_LEAN.md picks (q, n or r); of the largest share that is let through the form with the flop (o or p; for 0.65 and 0.9 there is none); and if ENDS.md says yes to `b less a` or `e less d`, the form with the round's end of the nearest share at or under the one let through (s or u).
 - **Where:** five of the outside bot, of `second`, of `small`, of our own bot that thinks. 80 evenings of 150 hands a table, on cards that nobody has used (1,323,041 to 044).
 
 ## The rule
@@ -26,9 +28,9 @@ Our best bot [`next`](../../exam/told/FROZEN_NEXT.md), to the letter, with leani
 D is what an arm wins more than f, evening by evening, at the four tables together, each counted alike; e is one standard error.
 
 1. **Nobody takes f's place who is 2 errors behind it at any single table.**
-2. **More trust (q, n, p, r)** takes it if D is over 0 by 2 errors.
-3. **Half the trust with the brake inside (m, o)** is there for safety, which INSIDE.md has measured. It takes f's place if D - 2e is over -0.5.
-4. **Of several** the one with the largest D; of those within one error of it (of the two arms, on the same evenings) the one with the smallest share, and of two alike the one with the brake on the flop too.
+2. **More trust (q, n, p, r, u)** takes it if D is over 0 by 2 errors.
+3. **Half the trust with the brake inside (m, o, s)** is there for safety, which INSIDE.md has measured. It takes f's place if D - 2e is over -0.5.
+4. **Of several** the one with the largest D; of those within one error of it (of the two arms, on the same evenings) the one with the smallest share, of two alike the one without the round's end, and then the one with the brake on the flop too.
 5. **If nobody does,** tonight's form stays. No more evenings after that.
 
 Whoever goes on is played at the three weak kinds with the council in front before an exam (at most 0.5 behind, INSIDE.md).

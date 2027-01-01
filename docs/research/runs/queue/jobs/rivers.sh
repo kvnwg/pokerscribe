@@ -1,5 +1,5 @@
 #!/bin/bash
-# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside, or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
+# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside; whom for ../../strong_map/WHOM.md and turn for ../../lean_on_several/ENDS.md, each in a tree that holds it; before for ../../strong_map/BEFORE.md, a whole table, FIRST is 0; or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
 # Every file is taken by its sha256 from where the exams keep it, and linked into a home of its own (~/queue/rivers), as brake.sh wants it. Before the block 100 practice hands are played, and their row (without its seconds) must have the sha256 CHECK.
 set -uo pipefail
 TABLE=$1 FIRST=$2 CHECK=$3 WAYS=${4:-inside} H=$HOME/queue/rivers KIT=docs/research/runs/lean_on_several/brake.sh; mkdir -p "$H/bots" "$H/abstraction"
@@ -31,10 +31,25 @@ if [ "$TABLE" = outside ]; then
   link "$H/bots/outside/B-small.plcp" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 "${old[@]/%//B/B-small.plcp}" "$HOME/bots/outside/B-small.plcp" "$HOME/exam-four-rows/B/B-small.plcp" || exit 1
   ln -sfn "$(dirname "$(readlink -f "$H/bots/outside/B-small.plcp")")/buckets-200" "$H/bots/outside/buckets-200"; [ -d "$H/bots/outside/buckets-200" ] || { echo "MISSING: the outside bot's card tables"; exit 1; }
 fi
+sum() { python3 -I -c 'import hashlib, json, sys; rows = [json.loads(x) for x in open(sys.argv[1])]; [r.pop(k, None) for r in rows for k in ["seconds", *sys.argv[2:]]]; print(hashlib.sha256("\n".join(sorted(json.dumps(r, sort_keys=True) for r in rows)).encode()).hexdigest())' "$@"; }  # a file's rows without their seconds, and without the other keys named
+if [ "$WAYS" = whom ] || [ "$WAYS" = turn ] || [ "$WAYS" = before ]; then # a block of ../../strong_map/WHOM.md (40,000 hands) or ../../lean_on_several/ENDS.md (9,000): FIRST is its number, 0 to 3
+  (cd engine && cargo build -q --release -p exam --example strong_map) || { echo "the engine didn't build"; exit 1; }
+  M=$PWD/engine/target/release/examples/strong_map T=$(mktemp -d)
+  if [ "$WAYS" = before ]; then
+    HOME=$H TABLES=second bash docs/research/runs/strong_map/before.sh "$M" "$T" 20000 200 4000 36; got=$(sum "$T/before-second.jsonl" t)
+    [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
+    HOME=$H TABLES=$TABLE bash docs/research/runs/strong_map/before.sh "$M" "$OUT"; cat "$OUT/steps.txt"; [ -s "$OUT/before-$TABLE.jsonl" ]; exit
+  fi
+  if [ "$WAYS" = whom ]; then SIZE=40000; block() { HOME=$H LIKE=no TABLES=$1 bash docs/research/runs/strong_map/whom.sh "$M" - "${@:2}"; }
+  else SIZE=9000; block() { HOME=$H TABLES=$1 bash docs/research/runs/lean_on_several/turn.sh "$M" "${@:2}"; }; fi
+  block second "$T" 300 0 36; got=$(sum "$T/second-0.jsonl" t)
+  [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
+  block "$TABLE" "$OUT" $SIZE "$FIRST"; cat "$OUT/steps.txt"; [ -s "$OUT/$TABLE-$FIRST.jsonl" ]; exit
+fi
 (cd engine && cargo build -q --release -p exam --example truth) || { echo "the engine didn't build"; exit 1; }
 M=$PWD/engine/target/release/examples/truth T=$(mktemp -d)
 HOME=$H SHIFT=36 EACH=100 BLOCK=100 THREADS=4 SET=$WAYS bash $KIT "$M" "$T" 100 0 second
-got=$(python3 -I -c 'import hashlib, json, sys; r = json.loads(open(sys.argv[1]).readline()); r.pop("seconds", None); print(hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest())' "$T/second-0.jsonl")
+got=$(sum "$T/second-0.jsonl")
 [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
 HOME=$H THREADS=4 SET=$WAYS bash $KIT "$M" "$OUT" 5000 "$FIRST" "$TABLE"; cat "$OUT/steps.txt"
 [ -s "$OUT/$TABLE-$FIRST.jsonl" ] && [ "$(wc -l < "$OUT/$TABLE-$FIRST.jsonl")" = 5 ]

@@ -10,8 +10,9 @@ SPEC = importlib.util.spec_from_file_location("panel_read", os.path.join(os.path
 panel = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(panel)
 BASE = "lean-half"
-SHARE = {BASE: 0.5, "half-inside": 0.5, "half-all": 0.5, "more-inside": 0.65, "most-inside": 0.75, "most-all": 0.75, "nearly-inside": 0.9}
+SHARE = {BASE: 0.5, "half-inside": 0.5, "half-all": 0.5, "more-inside": 0.65, "most-inside": 0.75, "most-all": 0.75, "nearly-inside": 0.9, "half-ends": 0.5, "most-ends": 0.75}
 FLOP = ("half-all", "most-all")
+ENDS = ("half-ends", "most-ends")
 
 
 def apart(one, other):
@@ -43,7 +44,7 @@ def goes_on(rows):
         return BASE, said + [f"nobody takes its place: {BASE} stays"]
     first = max(found, key=found.get)
     near = [a for a in found if a == first or (lambda d: d[0] <= d[1])(apart(rows[first], rows[a])[1])]
-    goes = min(near, key=lambda a: (SHARE[a], a not in FLOP))
+    goes = min(near, key=lambda a: (SHARE[a], a in ENDS, a not in FLOP))
     return goes, said + [f"{goes} GOES ON" + ("" if goes == first else f" ({first} has the most, and isn't an error ahead of it)")]
 
 

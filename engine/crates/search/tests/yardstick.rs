@@ -771,6 +771,8 @@ fn x_pot(state: &State) -> f64 {
 ///   agreed move, never an all-in and never a bet that the files don't know, or the file's own mix after one that the thinking didn't know;
 /// - `adviser-when=shut`: the bot with the second file while the council isn't open, and the one without it where it is; and beside a council that is never open the bot without the word;
 /// - more files than two, in the form `least` (the panel's, with `adviser-when=shut`): the bot without a second file at every decision where nobody is asked, and else a move that they have ahead;
+/// - `adviser-many=on` with `adviser-when=shut`: with three or more in the file's own play or one move of the files', and while the council is open the file's own play alone. Where nobody
+///   but two saw the flop it is the bot without the word;
 /// - `lean=` on more files (the panel's too, with `lean-when=shut`): the bot without it but on a river of two while the council isn't open. With files that are asked beside it, what is
 ///   played is what they have ahead or the leaning bot's own mix;
 /// - the council, planning ahead: when it speaks, and what it says, is the same whatever the thinking has.
@@ -814,6 +816,7 @@ fn the_pieces_together() {
         bot(format!("{many}{sizes}{second}&adviser-and=third?tables=cards&adviser-form=least&adviser-when=shut"), Some(sign)),
         bot(format!("{many}{sizes}&unless=lost{lean}"), None),
         bot(format!("{many}{sizes}{second}&adviser-when=shut{lean}"), None),
+        bot(format!("{sizes}{second}&adviser-many=on&adviser-when=shut"), Some(sign)),
     ];
     let mut closed = ["", "&adviser-when=shut"].map(|when| with(&never_open, format!("{many}{sizes}{second}{when}"), None));
     let mut rng = Rng::new(81);
@@ -825,6 +828,8 @@ fn the_pieces_together() {
     let mut left_out = [0; 2];
     // Moves of the three files' smallest lead.
     let mut of_three = 0;
+    // Decisions with three or more in while the council was open, and moves of the files' there while it was shut.
+    let (mut crowd_open, mut joined) = (0, 0);
     // Rivers on which leaning changed the mix, and decisions of all streets where a move of the files that were asked beside it took the place of the leaning bot's.
     let (mut leaned, mut beside) = (0, 0);
     for deal in 0..1_000u64 {
@@ -853,13 +858,13 @@ fn the_pieces_together() {
                 let others: Vec<usize> = (1..PLAYERS).filter(|&s| !state.is_folded(s)).collect();
                 let notes = bots[0].adviser().notes().get(&(others[0] as u32));
                 let up = others.len() == 1 && notes.is_some_and(|x| x.hands() >= sign.hands && x.leaning() <= sign.most);
-                let [(all, from), low, high, unsized_, uncrowded, never, unasked, shut, panel, leans, leans_and_asks] = bots.each_mut().map(|b| b.chances(&view));
+                let [(all, from), low, high, unsized_, uncrowded, never, unasked, shut, panel, leans, leans_and_asks, joins] = bots.each_mut().map(|b| b.chances(&view));
                 was_open.push(bots[0].adviser().judged());
-                assert!([&low, &high, &unsized_, &uncrowded, &never, &unasked, &shut, &panel, &leans, &leans_and_asks].iter().all(|x| x.1 == from), "the council speaks when it speaks");
+                assert!([&low, &high, &unsized_, &uncrowded, &never, &unasked, &shut, &panel, &leans, &leans_and_asks, &joins].iter().all(|x| x.1 == from), "the council speaks when it speaks");
                 assert_eq!(never.0, low.0, "too few hands on the notes");
                 let public = PublicState::new(&state);
                 if from == From::Council || state.street() == Street::Preflop {
-                    assert!([&low, &high, &unsized_, &uncrowded, &unasked, &shut, &panel, &leans, &leans_and_asks].iter().all(|x| x.0 == all));
+                    assert!([&low, &high, &unsized_, &uncrowded, &unasked, &shut, &panel, &leans, &leans_and_asks, &joins].iter().all(|x| x.0 == all));
                     spoke += usize::from(from == From::Council);
                 } else {
                     assert_eq!(all, if up { high.0 } else { low.0.clone() });
@@ -874,6 +879,18 @@ fn the_pieces_together() {
                     }
                     // If it opened or shut within the round, an earlier agreed move of the one is none of the other's.
                     let open = *was_open.last().unwrap();
+                    if began > 2 {
+                        let mut own = ActionProbs::new();
+                        file.action_probs(&public, state.hole_cards(0), &mut own);
+                        assert_eq!(uncrowded.0, own.as_slice(), "the file plays there");
+                        crowd_open += usize::from(open);
+                        if joins.0 != uncrowded.0 {
+                            assert!(!open && matches!(joins.0[..], [(a, x)] if x == 1.0 && !all_in(&public, a)), "{joins:?} for {uncrowded:?}");
+                            joined += 1;
+                        }
+                    } else if most <= 2 && was_open.iter().all(|&x| x == open) {
+                        assert_eq!(joins.0, shut.0, "nobody else was there");
+                    }
                     if was_open.iter().all(|&x| x == open) {
                         assert_eq!(shut.0, if open { unasked.0.clone() } else { all.clone() }, "the second file is asked while the council is shut");
                         left_out[usize::from(!open)] += usize::from(all != unasked.0);
@@ -947,4 +964,6 @@ fn the_pieces_together() {
     assert!(agreed.iter().all(|&n| n > 2) && told > 0, "{agreed:?} {told}");
     assert!(left_out.iter().all(|&n| n > 0) && of_three > 0, "{left_out:?} {of_three}");
     assert!(leaned > 0 && beside > 0, "{leaned} {beside}");
+    println!("with three or more in {crowd_open} while the council was open, {joined} moves of the files' while it was shut");
+    assert!(crowd_open > 0 && joined > 0, "{crowd_open} {joined}");
 }

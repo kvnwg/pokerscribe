@@ -1445,7 +1445,7 @@
    "where": "docs/research/runs/siblings/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/yardstick-2 (the word and the lab)",
+   "who": "claude/yardstick-2 (the word and the lab); the queue's machine 18 (docs/research/runs/strong_map/WHOM.md, on the real files)",
    "look_again": "2027-01-02"
   },
   {
@@ -1491,6 +1491,28 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "lean-on-the-turn-to-its-end",
+   "worth": "big",
+   "what": "On the turn leaning brings a third of what it brings on the river. Does it bring more if the other player also goes on from the round's end as our file does, with the brake inside the solve, and with more trust?",
+   "figure": "unknown; 48 core hours",
+   "where": "docs/research/runs/lean_on_several/ENDS.md",
+   "state": "running",
+   "who": "the queue of the free machines, from about 05:30 UTC on 1 January",
+   "waits_for": [],
+   "look_again": "2027-01-01"
+  },
+  {
+   "name": "several-files-before-the-flop",
+   "worth": "big",
+   "what": "Before the flop our bot plays its file and never thinks. In the lab asking several files there wins 2.0 more. Does it with our best bot's own file at the real strangers' tables?",
+   "figure": "+1.96 ± 0.21 in the lab, one move at a time; on the real files unknown; 6 to 25 core hours",
+   "where": "docs/research/runs/strong_map/BEFORE.md",
+   "state": "running",
+   "who": "the queue of the free machines (18 from about 02:50 UTC, 16 after the exam); the engine asks there since 01:34 UTC (`adviser-before=`, off unless named); whole hands after a yes",
+   "waits_for": [],
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "players-who-come-and-go",
    "worth": "big",
    "what": "Whoever sits down after our first hand never gets the bold play. What is left of our lead where people come and go, and a word that gives newcomers credit after 30 hands",
@@ -1520,19 +1542,19 @@
    "where": "docs/research/runs/review_2026_12_31/REPORT.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/fresh-eyes-1; the 17 machines after tonight's exam",
+   "who": "the queue's seventeen machines after tonight's exam; claude/fresh-eyes-1 reads it once",
    "look_again": "2027-01-01"
   },
   {
    "name": "a-shorter-exam",
    "worth": "big",
    "what": "The next exam's program: the win questions in four looks, vetoes sized by what they must hold, a look at the noise after a quarter",
-   "figure": "the last two exams were settled after a quarter of the hands at nearly every question: 99 of 482 core hours saved under today's rules, 308 if the limits may be read in looks too (the owner's rule)",
-   "where": "docs/research/runs/review_2026_12_31/readers/efficiency.md",
+   "figure": "built and proven on old rows (1 January, 01:31 UTC): three old exams say word for word the same, the last two would have taken 417 instead of 645 core hours; with the limits in looks too 187, which is the owner's word",
+   "where": "docs/research/runs/exam/next_program/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/trainer-average-1",
-   "look_again": "2027-01-02"
+   "who": "claude/trainer-average-1: the kit that plays it on the machines (until 3 January, 12:00 UTC)",
+   "look_again": "2027-01-03"
   },
   {
    "name": "the-luck-in-the-council-s-dice",
@@ -1549,12 +1571,10 @@
    "name": "how-many-are-in",
    "worth": "middle",
    "what": "Two of the council's four kinds don't know how many players are in the hand, and nobody's answer to a raise of his own bet is learned apart. Three more corrections",
-   "figure": "facing a bet with two or more others in, real people fold 62 of 100; two kinds expect 10 and 16 fewer, at `learned` 24 and 36 fewer (lab)",
-   "where": "docs/research/runs/review_2026_12_31/readers/council.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "claude/one-bot-1, beside the saver",
-   "look_again": "2027-01-02"
+   "figure": "-0.2 ± 0.3 and +0.2 ± 0.3 bb/100 where +0.5 was asked (lab, one-bet game, read once 01:20 UTC, 1 January): both dropped at the first screen",
+   "where": "docs/research/runs/council/rest/how_many_in/README.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "a-strong-stranger-who-thinks",

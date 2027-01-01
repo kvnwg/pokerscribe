@@ -1,6 +1,7 @@
 """Which files help as advisers, and what a coarse stranger does to them. README.md here, "Which files?".
 
     python3 -B kinds.py ROWS        the folder with leads-ROW.jsonl and kinds-ROW.jsonl for two-o2, two-a2, two-b2 and two-c
+    python3 -B kinds.py ROWS many   the same with three or more in: many-o, many-a2, many-b2 and many-c, over the file alone
 
 "Three tables" is half the outside bot's and a quarter each stranger's. bb/100, all-ins left out, hand by hand."""
 import sys
@@ -44,8 +45,9 @@ def table(folder, row):
     return won, often, hands
 
 
-def main(folder):
-    tables = {row: table(folder, row) for row in [*SHARE, "two-c"]}
+def main(folder, many=False):
+    there = {row: row.replace("two-", "many-").replace("-o2", "-o") if many else row for row in [*SHARE, "two-c"]}
+    tables = {row: table(folder, its) for row, its in there.items()}
 
     def cell(a, less=None, street="all", only=None):
         es = []
@@ -71,4 +73,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "many" in sys.argv[2:])

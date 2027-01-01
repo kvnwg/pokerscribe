@@ -1,5 +1,5 @@
 #!/bin/bash
-# The rows of WHOM.md: whom.sh STRONG_MAP FAMILIES OUT [SIZE BLOCKS SEED-SHIFT SESSIONS]. The files in the usual places (~/bots/NAME/small.bps, ~/abstraction/GROUPS). What is there isn't played again.
+# The rows of WHOM.md: whom.sh STRONG_MAP FAMILIES OUT [SIZE BLOCKS SEED-SHIFT SESSIONS]. TABLES="small": only these; LIKE=no: without whom they look like (for one block on another machine, ../queue/jobs/rivers.sh). The files in the usual places (~/bots/NAME/small.bps, ~/abstraction/GROUPS). What is there isn't played again.
 set -eu
 M=$1 F=$2 O=$3 SIZE=${4:-40000} BLOCKS=${5:-"0 1 2 3"} SHIFT=${6:-0} SESSIONS=${7:-40} A=$HOME/abstraction B=$HOME/bots; mkdir -p "$O"
 T="read=never-all-in+near-all-in+tiny-first&map=1" S="read=never-all-in+near-all-in&map=1"
@@ -16,10 +16,11 @@ sits() {
   esac
 }
 say() { echo "$(date -u +%FT%TZ) $*" >> "$O/steps.txt"; }
-for table in small second outside; do sits $table; f=$O/like-$table
+TABLES=${TABLES:-small second outside}
+for table in $([ "${LIKE:-yes}" = no ] || echo "$TABLES"); do sits $table; f=$O/like-$table
   [ -s "$f.jsonl" ] || { at=$(date +%s); "$F" --file "$FIVE" --others "$others" --models "$MODELS$FIVE;$others" --seed $((1322763 + n + SHIFT)) --sessions "$SESSIONS" --threads 4 > "$f.part" 2> "$f.txt" < /dev/null && mv "$f.part" "$f.jsonl"; say "whom $table looks like: $(($(date +%s) - at)) s"; }
 done
-for k in $BLOCKS; do for table in small second outside; do sits $table; f=$O/$table-$k; [ ! -s "$f.jsonl" ] || continue; at=$(date +%s)
+for k in $BLOCKS; do for table in $TABLES; do sits $table; f=$O/$table-$k; [ ! -s "$f.jsonl" ] || continue; at=$(date +%s)
   "$M" --file "$FIVE" --others "$others" --helpers "" --part two --from 3 --first $((k * SIZE)) --hands "$SIZE" --draws 1000 --seed $((1322760 + n + SHIFT)) --leads yes --threads 4 \
     --bot "over:$THINKS@$FIVE" --also "$EACH;$(lean "$ALL")" > "$f.part" 2> "$f.txt" < /dev/null && mv "$f.part" "$f.jsonl" && say "$table block $k: $(($(date +%s) - at)) s" || say "$table block $k DIED"
 done; done

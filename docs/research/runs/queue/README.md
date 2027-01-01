@@ -19,6 +19,8 @@ git fetch -q origin COMMIT && git show COMMIT:docs/research/runs/queue/queue.sh 
 
 It comes back at once, waits until the exam is through on your machine (helping included), and then works off the list. Nothing else may run there.
 
+Machine 18 is `claude/next-tree-lines-4`, which sat in no exam and played [`BRAKE.md`](../lean_on_several/BRAKE.md): the same line without `AFTER`, once its twelve blocks are there.
+
 1. Keep a background wait open so that the container stays awake (`sleep 3000`, again and again) and look every 50 minutes: `bash ~/queue.sh look`. If it says IT DOESN'T RUN, give the start line again. If that fails twice, push a commit with the headline `QUEUE, MACHINE N: STOPPED` and the last five lines.
 2. Don't look into rows, don't merge your branch into another one, no pull request, no messages, nothing paid.
 3. You are through when it says THE QUEUE HAS ENDED: three lines, no more.

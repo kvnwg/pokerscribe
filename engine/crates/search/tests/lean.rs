@@ -118,7 +118,9 @@ fn it_leans_on_the_streets_it_names_and_nowhere_else() {
     let river = Arc::new(bot(0.5, &[]));
     let (both, alone, free) = (bot(0.5, &[("streets", "turn+river")]), river.beside(None), bot(0.5, &[("known", "0")]));
     let flop = bot(0.5, &[("streets", "flop")]);
-    let (mut flops, mut turns, mut rivers, mut brakes) = ((0, 0), (0, 0), (0, 0), 0);
+    // Whoever also goes on from the round's end as our file does plays the turn otherwise, and the river, which ends with the hand, as before.
+    let (ends, last) = (bot(0.5, &[("streets", "turn+river"), ("ends", "on")]), bot(0.5, &[("ends", "on")]));
+    let (mut flops, mut turns, mut rivers, mut brakes, mut on) = ((0, 0), (0, 0), (0, 0), 0, 0);
     play(&*river, 900, DEALS, |state, hand, two| {
         let public = PublicState::new(state);
         let (was, p) = (ask(&*today, &public, hand), ask(&*river, &public, hand));
@@ -127,11 +129,14 @@ fn it_leans_on_the_streets_it_names_and_nowhere_else() {
             Street::River if two => {
                 rivers = (rivers.0 + 1, rivers.1 + usize::from(p != was));
                 brakes += usize::from(ask(&free, &public, hand) != p);
+                assert_eq!(ask(&last, &public, hand), p);
             }
             Street::Turn if two => {
                 assert_eq!(p, was);
                 if turns.0 < 8 {
-                    turns = (turns.0 + 1, turns.1 + usize::from(ask(&both, &public, hand) != was));
+                    let leans = ask(&both, &public, hand);
+                    turns = (turns.0 + 1, turns.1 + usize::from(leans != was));
+                    on += usize::from(ask(&ends, &public, hand) != leans);
                 }
             }
             at => {
@@ -148,7 +153,8 @@ fn it_leans_on_the_streets_it_names_and_nowhere_else() {
             }
         }
     });
-    println!("flop {flops:?}, turn {turns:?}, river {rivers:?}, the brake in {brakes}");
+    println!("flop {flops:?}, turn {turns:?} and {on} otherwise with the round's end, river {rivers:?}, the brake in {brakes}");
+    assert!(on * 2 > turns.0);
     assert!(flops.1 * 2 > flops.0 && flops.0 > 3 && turns.1 * 2 > turns.0 && turns.0 > 3 && rivers.1 * 2 > rivers.0 && rivers.0 > 3 && brakes > 0);
 }
 
