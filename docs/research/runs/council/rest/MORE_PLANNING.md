@@ -20,6 +20,18 @@ bb/100 over today's plan `12:2`, 38 evenings each of the exam's three weak kinds
 
 (`12:2` itself: 172 ms.)
 
+**The folk in the mood of their evening** (added 1 January 2027, 02:35 UTC). The ruler had asked our players made of real people as if every hand were the first of their evening ([MOODS.md](more_planning/MOODS.md)). Their 19 evenings are priced anew from the same rows, no move changes:
+
+| bb/100 more than `12:2` at the folk | As it stood | In their moods |
+| --- | ---: | ---: |
+| B, no plan | -8.9 ± 1.6 | -10.2 ± 1.8 |
+| `24:2` | -1.4 ± 1.0 | -1.7 ± 0.9 |
+| `12:4` | -1.1 ± 0.9 | -1.0 ± 1.1 |
+| `24:4` | +0.6 ± 0.9 | +0.6 ± 0.8 |
+| `deals=2` with `12:2` | +0.8 ± 1.6 | -0.8 ± 1.3 |
+
+**No decision changes:** the folk had no bar here, no bigger plan passes, and the plan itself is worth a little more at their tables than it stood. Rows: [folk_in_moods.tar.xz](more_planning/folk_in_moods.tar.xz).
+
 1. **The ruler knows what we know:** `12:2` is 24.8 ± 1.7 ahead of B, 14 errors.
 2. **No bigger plan passes.** The best of the three, `24:2`, wins 1.3 ± 0.6 more; 3 were asked for. `12:2` stays.
 3. **Where the plan helps** (`12:2` over B, mean of the three): before the flop +17.2 ± 1.0, on the flop +3.6 ± 0.9, on the turn +4.1 ± 1.0, on the river -0.1 ± 0.4. It isn't the same everywhere: at `formula` all of it comes before the flop, at `amateur` most of it on the flop and the turn (+10.7 ± 1.8 and +14.9 ± 2.1), at the folk too (+3.8 ± 0.8 and +2.5 ± 0.8).

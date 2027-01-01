@@ -16,6 +16,18 @@ bb/100 more than today's plan `12:2`, 152 evenings of 300 hands on the lab file,
 
 `12:2` itself takes 184 ms.
 
+**The folk in the mood of their evening** (added 1 January 2027, 02:35 UTC). The ruler had asked our players made of real people as if every hand were the first of their evening ([MOODS.md](more_planning/MOODS.md)). Their 38 evenings are priced anew from the same rows, no move changes, and the three kinds came out as before to the last digit:
+
+| bb/100 more than `12:2` at the folk | As it stood | In their moods |
+| --- | ---: | ---: |
+| `deals=2` | +0.7 ± 1.1 | -0.1 ± 1.3 |
+| `margin=0.7` | +0.3 ± 0.9 | +0.9 ± 0.8 |
+| `deals=2` over `margin=0.7` | +0.4 ± 1.1 | -1.0 ± 1.1 |
+| B, no plan | -7.8 ± 1.6 | -8.8 ± 1.4 |
+| B with `deals=2` | -9.7 ± 1.6 | -10.5 ± 1.5 |
+
+**No decision changes:** `deals=2` is still not behind at the folk by 2 errors (line 1), line 2 doesn't ask them, and `margin=0.7` stays the candidate. Rows: [folk_in_moods.tar.xz](more_dice/folk_in_moods.tar.xz).
+
 1. **Line 1: the lead holds.** `deals=2` is over 3 bb/100 with 4.9 errors, and not behind at the folk.
 2. **Line 2: the dice aren't worth their time.** They don't win more than `margin=0.7`, which passes line 1 by itself, with 8.2 errors. So as far as these evenings can tell, what won last night was the daring.
 3. **So `margin=0.7` is the candidate**, and no more than that. Mixed tables, the cheats and the real file come next. The real file has its own page, [MORE_DICE_REAL.md](MORE_DICE_REAL.md).

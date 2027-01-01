@@ -4,6 +4,8 @@
 
 **What changed, and why.** At 16:59 UTC the evenings began on the ruler of the last pages. At 17:34 I found that this ruler is too strict with whoever stays in more hands ([THE_EXAMS_RULER.md](THE_EXAMS_RULER.md)), so it would have leaned against daring, the very thing that is asked here. By then no evening had been finished (the container ran out of memory at 18:00 and all of them broke off). Their rows are deleted unread. The same evenings start anew on the mended ruler. Its price is that the tighter line can no longer be asked of every form by the way: it sits as one form of its own, and lines 1 to 3 ask today's line alone.
 
+**1 January 2027, 02:36 UTC, before any reading:** the folk's evenings that were finished are put aside unread and are played anew, with the ruler that asks real people in the mood of their evening ([MOODS.md](more_planning/MOODS.md)). The three kinds' evenings stay: they have no moods, and the mended program gives the same to the last digit. These evenings wait behind [LUCK.md](LUCK.md) and [EACH.md](EACH.md).
+
 **Like you're five:** our robot got better by being a little less careful and by trying its moves out on more made-up deals ([MORE_DICE_REAL.md](MORE_DICE_REAL.md)). What if it is less careful still? Somewhere that stops paying. And could it do without the extra deals, which cost time?
 
 ## Who sits
