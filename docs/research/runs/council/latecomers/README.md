@@ -1,6 +1,6 @@
 # Latecomers: what is our best bot worth where people come and go?
 
-**Status, 31 December 2026, 23:55 UTC: the plan and the rules, before the first counted hand; the kit for the machines is tried ([`play.sh`](play.sh), [`share.py`](share.py), [`read.py`](read.py), the start text [`START.md`](START.md)).** $0, free machines and one container. It adopts nothing.
+**Status, 31 December 2026, 23:55 UTC: the plan and the rules, before the first counted hand; the kit for the machines is tried ([`play.sh`](play.sh), [`share.py`](share.py), [`read.py`](read.py), the start text [`START.md`](START.md)).** $0, free machines and one container. It adopts nothing. **The cheat is read (1 January 2027, 01:33 UTC; section 4):** with the word somebody who comes back under a new name after every strike keeps +4.3 ± 0.5 bb/100 of their hands (at most +7.3), from today's bot +1.9 ± 0.3, from the bot before +0.8 ± 0.2.
 
 **Like you're five:** our robot is brave only against people whom it met at the very start of the evening. Whoever sits down later gets the old, careful robot. In all our exams the same six people sat there the whole evening, so nobody noticed. At a real table somebody gets up every few minutes. So: how much of our lead is left there? And can the robot learn to trust a newcomer after it has watched them for 30 hands, without a cheat walking out and in again with a new hat?
 
@@ -66,6 +66,23 @@ Somebody strong who knows all of our bot, gets up after a strike and comes back 
 | 30 hands in costume, then takes all; a new name once the door has been shut for 4 hands after the 40th | played | played | played |
 
 **What they keep,** bb/100 of their hands: an open hand in which they take all counts as a whole strike, one in costume as 0.32 of it (measured, 352 evenings), a strike is worth 0.338 blinds where our council plans ahead against them (after 30 hands of the name and under the line of `trust=`) and 0.196 where it doesn't, the bot before always (0.522 and 0.380 at most: two errors more; all measured on the real file, [`fits`](../alone/told_cheat/fits/README.md)), and what the costume costs them comes off. Our gifts by the lab's own count stand beside it; they scatter too much over 24 evenings to decide anything. **No rule:** the three figures go to the owner. No limit of ours is moved.
+
+### What they kept (read once, 1 January 2027, 01:33 UTC)
+
+24 evenings a way, bb/100 of their hands. Behind "at most" a strike is worth two errors more.
+
+| Way | The bot before | Today's bot | With the word | The word more than today's bot |
+|---|---:|---:|---:|---:|
+| comes once and stays, in costume | +0.0 ± 0.0 (at most +0.4) | +0.4 ± 0.1 (at most +0.9) | +1.2 ± 0.4 (at most +2.2 ± 0.6) | +0.8 ± 0.3 |
+| **a new name after every strike** | +0.8 ± 0.2 (at most +1.9) | +1.9 ± 0.3 (at most +3.6 ± 0.5) | **+4.3 ± 0.5 (at most +7.3 ± 0.7)** | **+2.4 ± 0.4** |
+| *the door is open to the second one in so many of 100 hands* | *11* | *17* | *24* | |
+
+- **The word makes the cheat who changes their hat worth about twice as much:** from +1.9 to +4.3. That is as much as somebody who sits there from the first hand and stays already keeps from today's bot (+4.8, at most +7.6), and under the 5 allowed so far; the most that it may be lies over them.
+- The reckoning above said +12. In truth the door opens more slowly, and they lose hands while it is still shut: they needed eight names an evening of 300 hands.
+- Today's bot already gives a latecomer something, the bot before little.
+- **What our lab's own count of the gifts says** scatters too much to decide, as foreseen: +3.1 ± 1.3 with the word, +2.1 ± 1.3 from today's bot, for the one who changes their hat.
+
+**For the owner:** with the word a cheat who knows all of our bot and changes their name after every strike keeps about 4 bb/100 of their hands (7 at most), today about 2 (4 at most). What the word brings is read from the machines' evenings (1 to 3). Rows: [`rows.tar.xz`](cheat/rows.tar.xz).
 
 ## How long it takes
 
