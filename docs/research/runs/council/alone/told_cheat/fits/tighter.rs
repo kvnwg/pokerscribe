@@ -3,6 +3,8 @@
 //! One council sits with the line of today and moves. Behind it sits our untold bot's (its door is the second one, which has no line). At every decision at which the
 //! first is open it is written how tight a line everybody still in would pass; where its move isn't our file's, the two are played out on the same deals, as in
 //! `more_price.rs` of `../../../../rest/more_planning/`, from which this comes, and our file plays on for us: a hand that a line shuts is our file's to the end.
+//! That is right for a hand in which the line leaves the file alone at the table. Where the council stays in without its plan (`trust=`), or the untold door opens later in
+//! the hand, the council has to play on, or the planned move is told that nothing comes later: `tighter on` prices those decisions anew from the rows.
 //! Any further councils only check the reading: they carry the tighter lines and have to be open, and to move, exactly as it says.
 use std::io::Write;
 use std::sync::{Arc, Mutex};
@@ -11,10 +13,11 @@ use arena::{play_sessions, Agent, Player, SessionConfig, View};
 use council::agent::{Adviser, Council, Named};
 use council::cards::{mask, Starts};
 use council::dice::{mix, Dice};
+use council::seated::AsSeated;
 use council::spot::Did;
 use exam::open_book::Open;
 use gut::{player::Head, Gut};
-use lbr::{ActionProbs, PublicState};
+use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, EvalRanker, State, Street};
 
 /// So many heads for each hand that a `gut` could hold.
@@ -239,8 +242,8 @@ fn held(s: &State, us: usize, them: &[Option<&Them>], seed: u64) -> (Vec<Held>, 
     (all, odd)
 }
 
-/// What each of `moves` brings us in chips, in the mean of `n` deals, and one standard error of what it brings more than the first.
-fn price(s: &State, us: usize, moves: &[Action], n: u64, seed: u64, them: &[Option<&Them>], file: &Council) -> (Vec<f64>, Vec<f64>, u32) {
+/// What each of `moves` brings us in chips, in the mean of `n` deals, and one standard error of what it brings more than the first. Our file plays on for us, or the council `on`.
+fn price(s: &State, us: usize, moves: &[Action], n: u64, seed: u64, them: &[Option<&Them>], file: &Council, on: Option<&AsSeated>) -> (Vec<f64>, Vec<f64>, u32) {
     let (held, odd) = held(s, us, them, seed);
     let hands = &Starts::get().hands;
     let (mut sums, mut squares) = (vec![0.0; moves.len()], vec![0.0; moves.len()]);
@@ -285,7 +288,14 @@ fn price(s: &State, us: usize, moves: &[Action], n: u64, seed: u64, them: &[Opti
                     (_, Some(x)) => x.act(&view),
                     (Some(Them::File(x)), _) => x.home(&view, &at, &mut probs),
                     (Some(x), _) => x.act(&view),
-                    _ => file.home(&view, &at, &mut probs),
+                    _ => match on {
+                        None => file.home(&view, &at, &mut probs),
+                        Some(x) => {
+                            probs.clear();
+                            x.action_probs(&PublicState::new(&at), s.hole_cards(us), &mut probs);
+                            probs.sample(Dice::new(mix(seed, 99 + at.history().len() as u64)).unit()).expect("it has a move")
+                        }
+                    },
                 };
                 at.apply(action).expect("a legal move");
             }
@@ -387,7 +397,7 @@ impl Player for Beside {
                 let now = moody(&self.them);
                 let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &now[v.player_id(p).expect("a session") as usize - 1])).collect();
                 let seed = mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64);
-                let (worth, errors, odd) = price(&s, us, &[file, first, bare.unwrap_or(file)], self.deals, seed, &them, self.all[0].council());
+                let (worth, errors, odd) = price(&s, us, &[file, first, bare.unwrap_or(file)], self.deals, seed, &them, self.all[0].council(), None);
                 (worth[1] - worth[0], errors[1], odd, worth[2] - worth[0])
             } else {
                 (0.0, 0.0, 0, 0.0)
@@ -418,6 +428,8 @@ struct Again {
     file: Arc<Council>,
     /// The council without its plan, for two columns more ([`tail`]).
     bare: Option<Adviser>,
+    /// `bare` carries a line itself and plays on (`tighter on`): two columns more, what our move is worth more than its, and one standard error, where somebody is over its line.
+    on: Option<(f64, Option<AsSeated>)>,
     rows: Arc<Vec<Vec<String>>>,
     next: usize,
     kind: String,
@@ -439,6 +451,9 @@ impl Player for Again {
     }
     fn begin_hand(&mut self, v: &View<'_>) {
         self.bare.iter_mut().for_each(|x| x.begin_hand(v));
+        if let (Some((_, now)), Some(x)) = (&mut self.on, &self.bare) {
+            *now = Some(AsSeated::new(Arc::clone(x.council()), Some(x.frozen(v))));
+        }
     }
     fn act(&mut self, v: &View<'_>) -> Action {
         let bare = self.bare.as_mut().map(|x| x.act(v));
@@ -461,6 +476,24 @@ impl Player for Again {
             x => Action::RaiseTo(x[1..].parse().expect("a raise")),
         };
         let mut row = row.clone();
+        if let Some((line, on)) = &self.on {
+            let (mut worth, mut error, over) = (0.0, 0.0, row[10].parse::<f64>().unwrap() > *line);
+            if over {
+                let bare = bare.expect("a council that plays on");
+                let open = self.bare.as_ref().is_some_and(|x| x.judged());
+                assert!(open == (row[9] == "1") && word(&bare) == if open { row[13].clone() } else { row[6].clone() }, "the council that plays on is open {open} and moves {}: evening {} hand {}", word(&bare), self.session, self.hand);
+                if bare != first {
+                    let now = moody(&self.them);
+                    let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &now[v.player_id(p).expect("a session") as usize - 1])).collect();
+                    let seed = mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64);
+                    let (x, errors, _) = price(&s, us, &[bare, first], self.deals, seed, &them, &self.file, on.as_ref());
+                    (worth, error) = ((x[1] - x[0]) / s.big_blind() as f64, errors[1] / s.big_blind() as f64);
+                }
+            }
+            row.truncate(15);
+            writeln!(self.out.lock().unwrap(), "{},{worth:.4},{error:.4}", row.join(",")).unwrap();
+            return first;
+        }
         assert!(self.bare.as_ref().is_none_or(|x| x.judged()), "without its plan it has another door: evening {} hand {}", self.session, self.hand);
         row.truncate(13);
         let bare = bare.filter(|_| row[9] == "1");
@@ -469,7 +502,7 @@ impl Player for Again {
             let now = moody(&self.them);
             let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &now[v.player_id(p).expect("a session") as usize - 1])).collect();
             let seed = mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64);
-            let (worth, errors, odd) = price(&s, us, &[file, first, bare.unwrap_or(file)], self.deals, seed, &them, &self.file);
+            let (worth, errors, odd) = price(&s, us, &[file, first, bare.unwrap_or(file)], self.deals, seed, &them, &self.file, None);
             let bb = s.big_blind() as f64;
             plain = (worth[2] - worth[0]) / bb;
             (row[4], row[7], row[8]) = (odd.to_string(), format!("{:.4}", (worth[1] - worth[0]) / bb), format!("{:.4}", errors[1] / bb));
@@ -564,15 +597,16 @@ fn main() {
         let [_, file, kind, players, seed, first, sessions, hands] = &a[..] else { panic!("check and seven words") };
         return checks(plain(file), strangers, kind, [players, seed, first, sessions, hands].map(|x| x.parse().unwrap()));
     }
-    if a[0] == "again" {
-        let ([_, file, kind, players, seed, first, sessions, hands, deals, rows, out], bare) = a.split_first_chunk().expect("again and ten words");
+    if a[0] == "again" || a[0] == "on" {
+        let ([mode, file, kind, players, seed, first, sessions, hands, deals, rows, out], bare) = a.split_first_chunk().expect("again and ten words");
         let bare = bare.first().map(|x| Arc::new(Named::open_on_trial(&format!("{file}&{x}")).unwrap_or_else(|e| panic!("{x}: {e}"))));
         let (players, deals): (u64, u64) = (players.parse().unwrap(), deals.parse().unwrap());
         let rows: Arc<Vec<Vec<String>>> = Arc::new(std::fs::read_to_string(rows).expect("the rows").lines().map(|x| x.split(',').map(String::from).collect()).collect());
         let out = Arc::new(Mutex::new(std::fs::File::create(out).expect("a file")));
         let (file, kind_, strangers_) = (plain(file), kind.clone(), Arc::clone(&strangers));
+        let on = (mode == "on").then(|| bare.as_ref().and(Some(0.1)).expect("the council that plays on, with the line 10 + 0.1"));
         let us = Agent::new("again", move || {
-            Box::new(Again { file: Arc::clone(&file), bare: bare.as_ref().map(|x| Adviser::new(Arc::clone(x))), rows: Arc::clone(&rows), next: 0, kind: kind_.clone(), players, deals, them: vec![], strangers: Arc::clone(&strangers_), session: 0, hand: 0, out: Arc::clone(&out) }) as Box<dyn Player>
+            Box::new(Again { file: Arc::clone(&file), bare: bare.as_ref().map(|x| Adviser::new(Arc::clone(x))), on: on.map(|x| (x, None)), rows: Arc::clone(&rows), next: 0, kind: kind_.clone(), players, deals, them: vec![], strangers: Arc::clone(&strangers_), session: 0, hand: 0, out: Arc::clone(&out) }) as Box<dyn Player>
         });
         let config = SessionConfig { hands: hands.parse().unwrap(), threads: 1, first: first.parse().unwrap(), ..SessionConfig::new(seed.parse().unwrap(), sessions.parse().unwrap()) };
         let who = |session: u64| -> Vec<Agent> { Them::table(kind, players, session, &strangers).into_iter().enumerate().map(|(i, x)| x.agent(i)).collect() };

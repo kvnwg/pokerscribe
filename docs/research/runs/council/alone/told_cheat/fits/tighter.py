@@ -3,9 +3,9 @@
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
 sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/COSTUME/LINE/second/PASS/told, COSTUME plain or saver.
 ours: what a line costs us at the weak tables, the rows of tighter.rs, WEAK/KIND-EVENING.csv and -starts.csv.
-braver: the same for the exam's new form (deals=2, margin=0.7), beside `next` on the same evenings; no figure before 192 evenings are there.
+braver: the same for the exam's new form (deals=2, margin=0.7), beside `next` on the same evenings (WEAK `-`: by itself); no figure before 192 evenings are there.
 gut: WHOM_IT_SHUTS.md, section 3: the rows of `gut.sh play`, whose chair has no lock at all; no figure before both gut tables have EVENINGS (64).
-These three want the rows of `gut.sh again` or `gut.sh play`, with the council without its plan in the last two columns.
+These three want the rows of `gut.sh on`: what a tighter line takes is priced there with a council of that line playing on.
 """
 
 import csv
@@ -136,18 +136,22 @@ def cheat(settle, live=None, only=None):
                     says(f"10 + {rate:g}, plain, both together: DECIDES FOR THE PLAIN COSTUME", {**off, **now}, free)
 
 
-VERSIONS = (("the door's lock alone", lambda rate: (rate, TODAY)), ("both locks", lambda rate: (rate, rate)))
-
-
 def rows_of(folder, name):
-    """Our decisions of an evening: hand, worth over the file, is our untold door open, how tight a line lets everybody in, worth of the council without its plan (nan where the untold door is shut), is it another move than the file's."""
+    """Our decisions of an evening: hand, what our move is worth over the file's with the file playing on, is our untold door open, how tight a line lets everybody in, what our move is worth over the one of a council with a tighter line with that council playing on (`gut.sh on`: 0 where nobody is over 10 + 0.1)."""
     rows = [x.split(",") for x in (Path(folder) / f"{name}.csv").read_text().split()]
-    return np.array([[float(x[i]) for i in (1, 7, 9, 10, 14)] + [x[5] != x[6]] for x in rows]).reshape(-1, 6)
+    return np.array([[float(x[i]) for i in (1, 7, 9, 10, 15)] for x in rows]).reshape(-1, 5)
 
 
 def takes(d, door, plan):
-    """What the two locks take at each decision, in big blinds: where the told door is the only open one, all that our move is worth over the file's; where the untold one lets him in all the same, what the plan is worth over the council without it."""
-    return np.where(d[:, 2] == 0, np.where(d[:, 3] > door, d[:, 1], 0), np.where(d[:, 3] > plan, d[:, 1] - d[:, 4], 0))
+    """What the two locks take at each decision, in big blinds: where the told door is the only open one, what our move is worth over the file's; where the untold one lets him in all the same, what it is worth over the move of the council without its plan."""
+    return np.where(d[:, 3] > np.where(d[:, 2] == 0, door, plan), d[:, 4], 0)
+
+
+VERSIONS = (
+    ("the door's lock alone", lambda d, rate: takes(d, rate, TODAY)),
+    ("both locks", lambda d, rate: takes(d, rate, rate)),
+    ("the door's lock alone by the ruler before", lambda d, rate: np.where((d[:, 2] == 0) & (d[:, 3] > rate), d[:, 1], 0)),
+)
 
 
 def mean_of(parts):
@@ -165,7 +169,7 @@ def ours(weak, only=None):
         line = lambda rate, other: (d[:, 2] == other) & (d[:, 3] > rate)
         by.setdefault(kind, []).append([
             100 * d[:, 1].sum() / hands, 100 * d[d[:, 2] == 0, 1].sum() / hands,  # what we win over our file, and through the told door alone
-            *[100 * takes(d, *both(rate)).sum() / hands for _, both in VERSIONS for rate in LINES],
+            *[100 * price(d, rate).sum() / hands for _, price in VERSIONS for rate in LINES],
             len(np.unique(d[:, 0])), *[len(np.unique(d[line(rate, other), 0])) for other in (0, 1) for rate in LINES],  # hands in which we were open, in which a line shuts us, in which it takes the plan
             open_.sum(), *[(open_ & (need > rate)).sum() for rate in LINES],  # players x hands
         ])
@@ -178,9 +182,9 @@ def ours(weak, only=None):
         return
     for kind, x in by.items():
         share = lambda a, b: f"{x[:, a].sum() / max(x[:, b].sum(), 1):.1%}"
-        print(f"{kind}, {len(x)} evenings: over our file {say([x[:, 0]])}, of it through the told door alone {say([x[:, 1]])}")
+        print(f"{kind}, {len(x)} evenings, by our file playing on: over our file {say([x[:, 0]])}, of it through the told door alone {say([x[:, 1]])}")
         for i, rate in enumerate(LINES):
-            print(f"    10 + {rate:g}: the door's lock alone costs {say([x[:, 2 + i]])}, both locks {say([x[:, 4 + i]])}; of the hands in which we are open it shuts us out in {share(7 + i, 6)} and takes the plan in {share(9 + i, 6)}; of the players let in today {share(12 + i, 11)} are over the line")
+            print(f"    10 + {rate:g}: the door's lock alone costs {say([x[:, 2 + i]])}, both locks {say([x[:, 4 + i]])} (by the ruler before, the door's alone {say([x[:, 6 + i]])}); of the hands in which we are open it shuts us out in {share(9 + i, 8)} and takes the plan in {share(11 + i, 8)}; of the players let in today {share(14 + i, 13)} are over the line")
     for v, (version, _) in enumerate(VERSIONS):
         for i, rate in enumerate(LINES):
             three, folk = [[x[:, 2 + 2 * v + i] for x in parts] for name, parts in sorted(groups, key=lambda g: g[0], reverse=True) if name in ("folk", "the three kinds")]
@@ -193,8 +197,8 @@ def braver(weak, daring, only=None):
     names = sorted(x.name[:-11] for x in Path(daring).glob("*-starts.csv"))
     if len(names) < 192 or len(names) % 64:
         sys.exit(f"{len(names)} evenings: whole at 192, then every 64")
-    what = [(version, rate, both) for version, both in VERSIONS for rate in LINES]
-    cost = lambda folder, name: (lambda d: [100 * takes(d, *both(rate)).sum() / 300 for _, rate, both in what])(rows_of(folder, name))
+    what = [(version, rate, price) for version, price in VERSIONS for rate in LINES]
+    cost = lambda folder, name: (lambda d: [100 * price(d, rate).sum() / 300 for _, rate, price in what])(rows_of(folder, name))
     own = {k: np.array([cost(daring, n) for n in names if n.startswith(k + "-")]) for k in KINDS}
     if only == "errors":
         enough = {}
@@ -202,7 +206,11 @@ def braver(weak, daring, only=None):
             three, folk = mean_of([own[k][:, i] for k in KINDS[:3]])[1], mean_of([own["folk"][:, i]])[1]
             enough[version] = enough.get(version, True) and three <= 0.5 and folk <= 0.65
             print(f"10 + {rate:g}, {version}, errors only: the three kinds ± {three:.2f}, the folk ± {folk:.2f}; {len(names)} evenings")
-        print("ENOUGH" if enough[what[0][0]] and (enough[what[-1][0]] or len(names) >= 256) else "MORE")
+        print("ENOUGH" if enough[what[0][0]] and (enough[what[2][0]] or len(names) >= 256) else "MORE")
+        return
+    if weak == "-":
+        for i, (version, rate, _) in enumerate(what):
+            print(f"10 + {rate:g}, {version}, {len(names)} evenings of the braver form: " + ", ".join("{} {:+.2f} ± {:.2f}".format(name, *mean_of([own[k][:, i] for k in kinds])) for name, kinds in [(k, [k]) for k in KINDS] + [("the three kinds", KINDS[:3])]))
         return
     all_ = {k: np.array([cost(weak, x.name[:-11]) for x in sorted(Path(weak).glob(f"{k}-*-starts.csv"))]) for k in KINDS}
     diff_ = {k: np.array([np.subtract(cost(daring, n), cost(weak, n)) for n in names if n.startswith(k + "-") and (Path(weak) / f"{n}.csv").exists()]) for k in KINDS}
@@ -218,7 +226,7 @@ def braver(weak, daring, only=None):
 
 def gut(folder, evenings=64):
     """What each line takes at `gut`, five of them and one among strangers, and at one of the folk among strangers; the chair has no lock at all, so today's line has its price too."""
-    what = [("today's 10 + 0.2", (TODAY, TODAY))] + [(f"10 + {rate:g}, {version}", both(rate)) for version, both in VERSIONS for rate in LINES]
+    what = [("today's 10 + 0.2", (TODAY, TODAY))] + [(f"10 + {rate:g}, {version}", (rate, plan or rate)) for version, plan in (("the door's lock alone", TODAY), ("both locks", None)) for rate in LINES]
     by = {}
     for path in sorted(Path(folder).glob("*-starts.csv")):
         kind, evening = path.name[:-11].rsplit("-", 1)
