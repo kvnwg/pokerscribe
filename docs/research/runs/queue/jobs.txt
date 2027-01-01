@@ -35,5 +35,7 @@ more-small-0 | 9 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 0 30
 more-small-5000 | 13 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 5000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
 more-small-10000 | 14 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 10000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
 more-small-15000 | 15 | bdfd6a12d07f427dc34368223f2023d7f9bef600 | @rivers small 15000 308619452dfead791c2e306fb85b18dc681d79880f80c9e78862760c980f2fbf more
+# 6. What is today's bot worth against people nobody made up, without relatives among its models, and beside a strong one it has never met? (../review_2026_12_31/night/PLAN.md on claude/fresh-eyes-1): 202 core hours, 3.3 hours of 17 machines
+night-kit | all | edf3e7483026459cbe6451560895f90e0b749736 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
 # 5. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
 latecomers | all | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-02T03:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh

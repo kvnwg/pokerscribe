@@ -194,6 +194,7 @@ fn solve_level(opts: &HashMap<String, String>) {
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
             barred: Vec::new(),
+            plays_on: [0.0; 2],
         };
         let exact = problem(make(&|v, _| v as f32));
         let half = problem(make(&|v, _| search::leaf::round_f16(v as f32)));

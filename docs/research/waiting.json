@@ -1491,6 +1491,17 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "lean-on-the-turn-to-its-end",
+   "worth": "big",
+   "what": "On the turn leaning brings a third of what it brings on the river. Does it bring more if the other player also goes on from the round's end as our file does, with the brake inside the solve, and with more trust?",
+   "figure": "unknown; 48 core hours",
+   "where": "docs/research/runs/lean_on_several/ENDS.md",
+   "state": "running",
+   "who": "the queue of the free machines, from about 05:30 UTC on 1 January",
+   "waits_for": [],
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "players-who-come-and-go",
    "worth": "big",
    "what": "Whoever sits down after our first hand never gets the bold play. What is left of our lead where people come and go, and a word that gives newcomers credit after 30 hands",

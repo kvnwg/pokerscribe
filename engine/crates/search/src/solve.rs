@@ -820,6 +820,9 @@ pub struct Extras<'a> {
     /// [combo][action] rows)` (`subgame::Game::restrict`, [`flop::Problem::restrict`]), or
     /// `None` to leave it free. p = 0 leaves it free too. A frozen node can't be restricted.
     pub restrict: Option<&'a Restrict<'a>>,
+    /// A player who plays on from the street's ends as the blueprint does, with this chance, instead of picking his way
+    /// ([`flop::Problem::plays_on`]). The flop and the turn.
+    pub ends: Option<(usize, f64)>,
     /// Moves that hands don't have while the solve runs ([`Bar`], `subgame::Game::bar`, [`flop::Problem::bar`]). A frozen node can't be barred.
     pub bar: Option<&'a Bar<'a>>,
     /// For each player, combos kept in the solve besides its live ones ([`live_combos_keeping`]).
@@ -1500,6 +1503,7 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         frozen: frozen_by_id,
         restricted: Vec::new(),
         barred: Vec::new(),
+        plays_on: [0.0; 2],
         net,
         rake: settings.postflop_rake(),
         ip_tables,
@@ -1514,6 +1518,9 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
                 problem.restrict(id, p, rows);
             }
         }
+    }
+    if let Some((player, chance)) = extras.ends {
+        problem.plays_on[player] = chance;
     }
     if let Some(bar) = extras.bar {
         for (id, node) in tree.nodes.iter().enumerate() {

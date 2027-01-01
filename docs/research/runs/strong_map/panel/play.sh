@@ -128,11 +128,12 @@ while read -r _ arm all; do
   words='' shut='' shas='' how=''
   while read -r form who; do
     street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river
+    ends=; [[ "$form" != *:ends ]] || ends="&lean-ends=on" form=${form%:ends}      # he goes on from the end of the turn as our file does, with the same chance
     brake=; [[ "$form" != *:inside ]] || brake="inside=$street&"; [[ "$form" != *:all ]] || brake="inside=flop+turn+river&"      # the brake stands inside the solves of these streets, whether they lean or not
     word=adviser-and; [[ "$form" != lean=* ]] || word=lean-on
     its=; for x in $who; do its+="&$word=${HIS[$x]:-}?tables=${GROUPS_OF[$x]:-}"; [[ "+$shas=" == *"+$x="* ]] || shas+="${shas:++}$x=${SHA[$x]:-}"; done
     case $form in
-      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }${brake:+, ${brake%&}}";;
+      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$ends$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }${brake:+, ${brake%&}}${ends/&/, }";;
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
     esac
   done <<< "${all// + /$'\n'}"

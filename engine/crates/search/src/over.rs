@@ -1091,8 +1091,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
                         Some((lean.words().share, rows[id].clone()))
                     };
-                    if lean.is_some() {
+                    if let Some((lean, _)) = &lean {
                         bounded.restrict = Some(&leaned);
+                        bounded.ends = Some((1 - player, lean.words().share)).filter(|_| lean.words().ends && street != Street::River);
                     }
                     // The brake inside the solve ([`Rule::inside`]).
                     let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.is_inside(street));

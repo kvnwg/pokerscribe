@@ -1,5 +1,5 @@
 #!/bin/bash
-# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside; whom for ../../strong_map/WHOM.md; or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
+# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside; whom for ../../strong_map/WHOM.md and turn for ../../lean_on_several/ENDS.md, each in a tree that holds it; or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
 # Every file is taken by its sha256 from where the exams keep it, and linked into a home of its own (~/queue/rivers), as brake.sh wants it. Before the block 100 practice hands are played, and their row (without its seconds) must have the sha256 CHECK.
 set -uo pipefail
 TABLE=$1 FIRST=$2 CHECK=$3 WAYS=${4:-inside} H=$HOME/queue/rivers KIT=docs/research/runs/lean_on_several/brake.sh; mkdir -p "$H/bots" "$H/abstraction"
@@ -32,13 +32,14 @@ if [ "$TABLE" = outside ]; then
   ln -sfn "$(dirname "$(readlink -f "$H/bots/outside/B-small.plcp")")/buckets-200" "$H/bots/outside/buckets-200"; [ -d "$H/bots/outside/buckets-200" ] || { echo "MISSING: the outside bot's card tables"; exit 1; }
 fi
 sum() { python3 -I -c 'import hashlib, json, sys; rows = [json.loads(x) for x in open(sys.argv[1])]; [r.pop("seconds", None) for r in rows]; print(hashlib.sha256("\n".join(sorted(json.dumps(r, sort_keys=True) for r in rows)).encode()).hexdigest())' "$1"; }
-if [ "$WAYS" = whom ]; then # a block of 40,000 hands of ../../strong_map/WHOM.md: FIRST is its number, 0 to 3
+if [ "$WAYS" = whom ] || [ "$WAYS" = turn ]; then # a block of ../../strong_map/WHOM.md (40,000 hands) or ../../lean_on_several/ENDS.md (9,000): FIRST is its number, 0 to 3
   (cd engine && cargo build -q --release -p exam --example strong_map) || { echo "the engine didn't build"; exit 1; }
   M=$PWD/engine/target/release/examples/strong_map T=$(mktemp -d)
-  whom() { HOME=$H LIKE=no TABLES=$1 bash docs/research/runs/strong_map/whom.sh "$M" - "${@:2}"; }
-  whom second "$T" 300 0 36; got=$(sum "$T/second-0.jsonl")
+  if [ "$WAYS" = whom ]; then SIZE=40000; block() { HOME=$H LIKE=no TABLES=$1 bash docs/research/runs/strong_map/whom.sh "$M" - "${@:2}"; }
+  else SIZE=9000; block() { HOME=$H TABLES=$1 bash docs/research/runs/lean_on_several/turn.sh "$M" "${@:2}"; }; fi
+  block second "$T" 300 0 36; got=$(sum "$T/second-0.jsonl")
   [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
-  whom "$TABLE" "$OUT" 40000 "$FIRST"; cat "$OUT/steps.txt"; [ -s "$OUT/$TABLE-$FIRST.jsonl" ]; exit
+  block "$TABLE" "$OUT" $SIZE "$FIRST"; cat "$OUT/steps.txt"; [ -s "$OUT/$TABLE-$FIRST.jsonl" ]; exit
 fi
 (cd engine && cargo build -q --release -p exam --example truth) || { echo "the engine didn't build"; exit 1; }
 M=$PWD/engine/target/release/examples/truth T=$(mktemp -d)

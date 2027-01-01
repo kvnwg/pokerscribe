@@ -80,6 +80,32 @@ def test_the_rule_of_the_whole_evenings():
     assert goes(half_inside=level, most_inside=more) == "most-inside"
     assert goes(most_inside=more, nearly_inside=evenings([2.5] * 4, seed=6)) == "most-inside"      # level with each other: the smaller share
     assert goes(half_inside=level, half_all=evenings([1.5] * 4, seed=8)) == "half-all"      # level: the brake on the flop too
+    assert goes(half_inside=level, half_ends=evenings([1.5] * 4, seed=10)) == "half-inside"      # level: without the round's end
+    assert goes(half_inside=level, most_ends=more) == "most-ends"
     assert goes(most_inside=evenings([4, 4, 4, -1], seed=9)) == "lean-half"      # behind at one table
     said = E.goes_on({"lean-half": base, "most-inside": more})[1]
     assert any("MAY" in x for x in said) and said[-1] == "most-inside GOES ON"
+
+
+TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
+T = importlib.util.module_from_spec(TURN)
+TURN.loader.exec_module(T)
+
+
+def test_the_rule_of_the_turn(tmp_path, capsys):
+    assert T.yes((0.3, 0.1), [(0.3, 0.17)] * 3) == "YES"
+    assert T.yes((0.3, 0.1), [(0.9, 0.17), (0.6, 0.17), (-0.6, 0.17)]) == "NO"      # behind at one table
+    assert T.yes((0.0, 0.07), [(0.0, 0.12)] * 3) == "NO"                            # too little to care
+    assert T.yes((0.1, 0.1), [(0.1, 0.17)] * 3) == "NOT SURE"
+    assert T.brake((0.0, 0.05), [(0.0, 0.09)] * 3) == "IT COSTS NOTHING"
+    assert T.brake((-0.5, 0.1), [(-0.5, 0.17)] * 3) == "IT COSTS"
+    assert T.brake((-0.2, 0.1), [(-0.2, 0.17)] * 3) == "NOT SURE"
+    # Rows as strong_map writes them: two hands of 100 with a turn decision, where the second move pays 2 blinds more; today never makes it, a half of the time, b always.
+    for t in T.TABLES:
+        rows = [{"hand": h, "street": 2, "b": [1, 0], "v": [0, 2], "c": [[0.5, 0.5], [0, 1], [0.5, 0.5], [0, 1], [0, 1]]} for h in (3, 7)] + [{"done": True, "hands": 100, "seconds": 1}]
+        (tmp_path / f"{t}-0.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    T.main(str(tmp_path), "1")
+    said = capsys.readouterr().out
+    assert "| a: half, today's brake | +2.00" in said and "| b: a, and he goes on from the end as our file does | +4.00" in said and "| the round's end: b less a | +2.00" in said
+    T.main(str(tmp_path), "1", "noise")
+    assert "+2.00" not in capsys.readouterr().out
