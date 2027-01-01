@@ -506,6 +506,34 @@ fn rare_moves_are_left_out() {
     assert!(seen > 6 && cut > 3, "{seen} {cut}");
 }
 
+/// `lean-share=0.25:river`: on the round that it names the bot is the one with that share, elsewhere the one with the name's own.
+#[test]
+fn a_round_can_have_a_share_of_its_own() {
+    let (ours, second) = (file(5), file(6));
+    for (round, words) in [("flop", "streets=flop+river&live=4/2/s8&iters=12/12/40"), ("river", "streets=river&iters=12/12/40")] {
+        let bot = |share, more: &[(&str, &str)]| searcher(&ours, &format!("{words}&stop=0.001&blind=0.2&known=0.01")).leaning(leaning(&ours, &[&second], share, &[&[("streets", round), ("known", "0")], more].concat()));
+        let (most, least, named) = (bot(0.75, &[]), bot(0.25, &[]), bot(0.75, &[("share", "0.25:turn+river")]));
+        let (like, other) = if round == "flop" { (&most, &least) } else { (&least, &most) };
+        let (mut seen, mut apart) = (0, 0);
+        for from in (7_300..7_300 + DEALS * 3).step_by(5) {
+            if seen > 8 && apart > 2 {
+                break;
+            }
+            play(&*ours, from, 5, |state, hand, two| {
+                if two && state.street().index() == (if round == "flop" { 1 } else { 3 }) {
+                    let public = PublicState::new(state);
+                    let p = ask(&named, &public, hand);
+                    assert_eq!(p, ask(like, &public, hand), "{round}");
+                    seen += 1;
+                    apart += usize::from(p != ask(other, &public, hand));
+                }
+            });
+        }
+        println!("{round}: {seen} decisions, {apart} where the other share plays otherwise");
+        assert!(seen > 4 && apart > 2, "{round}: {seen} {apart}");
+    }
+}
+
 /// Somebody who drew one of the files before the hand and plays it to the end, by a whole hand's moves: every file that brings any hand to the river at `start` counts the same there.
 struct OneOf<'a> {
     files: Vec<&'a Arc<File>>,
@@ -583,7 +611,7 @@ fn the_rows_are_those_of_somebody_who_is_one_of_the_files() {
             }
             // Half today's guess, here all hands alike, and half the mean of the files that bring any.
             let some_files = one.each.iter().filter(|e| **e > 0.0).count() as f64;
-            let mixed = lean.mixed(TableRanges::uniform(PLAYERS).seat(seat), &hands);
+            let mixed = lean.mixed(TableRanges::uniform(PLAYERS).seat(seat), &hands, start.street());
             assert!((mixed.iter().sum::<f64>() - 1.0).abs() < 1e-9);
             for (&c, w) in all.iter().zip(one.hands(start, &list)) {
                 let (his, by_hand) = (2.0 * mixed[c] - 1.0 / NUM_COMBOS as f64, w / some_files);
@@ -712,12 +740,12 @@ fn a_file_that_has_lost_the_hand_is_left_out() {
             let seat = tree.seats[player];
             let Some(hands) = out.hands(&public, seat) else { continue };
             let (before, fewer) = (today.hands(&public, seat).unwrap(), two.hands(&public, seat));
-            let (with, was) = (out.mixed(TableRanges::uniform(PLAYERS).seat(seat), &hands), today.mixed(TableRanges::uniform(PLAYERS).seat(seat), &before));
+            let (with, was) = (out.mixed(TableRanges::uniform(PLAYERS).seat(seat), &hands, start.street()), today.mixed(TableRanges::uniform(PLAYERS).seat(seat), &before, start.street()));
             let rows = out.rows(&tree, &[], player, &combos, &hands);
             if narrow.decision_point(&public).is_none() {
                 let Some(fewer) = fewer else { continue };
                 gone += 1;
-                assert!(same(&with, &two.mixed(TableRanges::uniform(PLAYERS).seat(seat), &fewer)));
+                assert!(same(&with, &two.mixed(TableRanges::uniform(PLAYERS).seat(seat), &fewer, start.street())));
                 assert!(rows.iter().zip(two.rows(&tree, &[], player, &combos, &fewer)).all(|(a, b)| same(a, &b)));
                 continue;
             }

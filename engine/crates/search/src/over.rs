@@ -64,7 +64,7 @@
 //!   `both:` alone: only while the council there isn't open. `adviser-many=on`, `only`: also, or only, on a street that began with three or more in, where this searcher plays the
 //!   strategy ([`crate::adviser::Many`]); not beside `many=`. `adviser-before=on`, `raised`: also before the flop, or there only where somebody has raised ([`crate::adviser::Before`]);
 //! - `lean=SHARE`: a river (or a turn) solve in which the other player, with this chance, holds and plays what our file would, and else plays as he likes ([`crate::lean`]).
-//!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=`, `lean-when=`, `lean-lost=`, `lean-ends=` and `lean-pick=` (the last two again for each round that they name, as in `lean-ends=files:flop`) go with it. Not with `step=`, `anchor=`
+//!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=`, `lean-when=`, `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-share=`, `lean-ends=` and `lean-pick=` (the last three again for each round that they name, as in `lean-ends=files:flop`) go with it. Not with `step=`, `anchor=`
 //!   or `safe=` on the same street, nor with `told=` or `menu=`;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
@@ -202,8 +202,8 @@ impl Named {
         let (mut lean, mut about_lean, mut nowhere) = (None::<lean::Words>, Vec::new(), false);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
-            // `adviser-and=` and `lean-on=` may come again, once for each file, and `lean-ends=` and `lean-pick=` once for each round that they name.
-            if seen.contains(&key) && !["adviser-and", "lean-on"].contains(&key) && !(["lean-ends", "lean-pick"].contains(&key) && value.contains(':')) {
+            // `adviser-and=` and `lean-on=` may come again, once for each file, and `lean-ends=`, `lean-pick=` and `lean-share=` once for each round that they name.
+            if seen.contains(&key) && !["adviser-and", "lean-on"].contains(&key) && !(["lean-ends", "lean-pick", "lean-share"].contains(&key) && value.contains(':')) {
                 return Err(format!("{key}= is given twice"));
             }
             seen.push(key);
@@ -1128,7 +1128,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 let lean = lean.and_then(|l| Some((l, l.hands(&PublicState::new(&start_state), them)?)));
                 let by_hand = lean.as_ref().is_some_and(|l| l.0.words().ends_at(street) == Later::Hand);
                 if let Some((lean, hands)) = lean.as_ref().filter(|_| !by_hand) {
-                    let mixed = lean.mixed(ranges.seat(them), hands);
+                    let mixed = lean.mixed(ranges.seat(them), hands, street);
                     Arc::make_mut(&mut ranges).seat_mut(them).copy_from_slice(&mixed);
                 }
                 let inputs = Inputs {
@@ -1157,7 +1157,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         return None;
                     }
                     let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
-                    Some((lean.words().share, rows[id].clone()))
+                    Some((lean.words().share_at(street), rows[id].clone()))
                 };
                 let later = lean.as_ref().map(|l| l.0.later()).unwrap_or_default();
                 let alone = lean.as_ref().filter(|l| l.0.words().picks_at(street).is_some()).map(|(l, hands)| l.alone(hands)).unwrap_or_default();
@@ -1172,13 +1172,13 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 };
                 if let Some((lean, _)) = lean.as_ref().filter(|_| by_hand) {
                     // The free player keeps today's guess of his hands, and the files bring their own, which may be others.
-                    bounded.beside = Some(Beside { player: 1 - player, chance: lean.words().share, files: &later, there: &there });
+                    bounded.beside = Some(Beside { player: 1 - player, chance: lean.words().share_at(street), files: &later, there: &there });
                     bounded.keep[1 - player] = Some(&every);
                 } else if let Some((lean, _)) = &lean {
                     bounded.restrict = Some(&leaned);
                     let ends = lean.words().ends_at(street);
                     let files = (ends == Later::Files).then_some((&later[..], &by_end as _));
-                    bounded.ends = Some(Ends { player: 1 - player, chance: lean.words().share, files }).filter(|_| ends != Later::Free);
+                    bounded.ends = Some(Ends { player: 1 - player, chance: lean.words().share_at(street), files }).filter(|_| ends != Later::Free);
                     bounded.choose = lean.words().picks_at(street).map(|least| Choose { player, least, all_in: false, hands: &alone });
                 }
                 // The brake inside the solve ([`Rule::inside`]).
