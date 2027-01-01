@@ -18,7 +18,7 @@
 //!   `--raised`: the same, but only where somebody has raised. `--leads`: keeps the sums, so that the mates, and shares of one mate on other cards (another `--seed`), can be asked on several machines.
 //!   It holds the places that were tried at least `--keep` times (`--least` if not given), some 5 kB each; with several shares of one mate, `--keep` has to be smaller than the `--least` of the join.
 //! - `join`: the books from such shares.
-//! - `attack`: for each play, somebody who learns to beat it, always from the same deals; then what he wins, bb/100, from five of it (`--alone yes`: from one of it among four of the mates, whose chair he knows), and how much more than the file in his chair.
+//! - `attack`: for each play, somebody who learns to beat it, always from the same deals; then what he wins, bb/100, from five of it (`--alone yes`: from one of it among four of the mates, whose chair he knows), and how much more than the file in his chair; and what one of ours wins with the file in his chair, and how much more (less) with him there.
 //! - `value`: what each play wins alone among five of the mates, and more than the first. `--each yes`: also among five of each.
 //! - `table`: what our file wins with each of these plays before the flop, alone at the real table among five of NAME, who bets his own sizes; and more than the first.
 //! - `rows`: for every spot of a row of the strong map (`strong_map --part before`) what each of these strategies does with its hand there: a JSON list for each line, by strategy, then move.
@@ -171,10 +171,12 @@ fn main() -> Result<(), String> {
                 let arms = [&files, &knows];
                 let say = |block: u64, won: &[f64]| tell(json!({"from": name, "alone": alone}), &["the file".into(), "he".into()], block, won);
                 let won = room.value(2, |dice, a| room.attacked(dice, arms[a], &play, alone), Cards { seed: seed ^ 0xffff_0000, first, rounds: hands, tell: Some(&say) }, threads);
+                let say = |block: u64, won: &[f64]| tell(json!({"from": name, "alone": alone, "chair": "ours"}), &["with the file".into(), "with him".into()], block, won);
+                let ours = room.value(2, |dice, a| room.facing(dice, arms[a], &play, alone), Cards { seed: seed ^ 0xfffe_0000, first, rounds: hands, tell: Some(&say) }, threads);
                 if let Some(stem) = args.get("--out") {
                     room.book(&knows[0]).save(Path::new(&format!("{stem}-{name}.book"))).map_err(|e| e.to_string())?;
                 }
-                println!("{}", json!({"from": name, "alone": alone, "rounds": rounds, "hands": hands, "he wins": hundred(won[1][0]), "the file wins": hundred(won[0][0]), "he wins more": hundred(won[1][1]),
+                println!("{}", json!({"from": name, "alone": alone, "rounds": rounds, "hands": hands, "he wins": hundred(won[1][0]), "the file wins": hundred(won[0][0]), "he wins more": hundred(won[1][1]), "ours wins with the file": hundred(ours[0][0]), "ours wins more with him": hundred(ours[1][1]),
                     "places": him.iter().map(|h| h.places(least)).collect::<Vec<_>>(), "memory": memory(), "seconds": from.elapsed().as_secs()}));
             }
         }

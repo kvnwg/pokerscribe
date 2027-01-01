@@ -176,6 +176,11 @@ fn who_learns_gets_better() {
         let (knows, files): (Vec<Fixed>, Vec<Fixed>) = him.iter().map(|h| (h.average(1, &r.file), Fixed::with(&r.file, Default::default()))).unzip();
         let won = r.value(2, |dice, a| r.attacked(dice, if a == 0 { &files } else { &knows }, &r.file, alone), Cards::new(25, rounds / 4), 4);
         assert!(won[1][1].0 > 3.0 * won[1][1].1, "{alone} {won:?}");
+        if !alone {
+            // What he wins more, the five of ours lose.
+            let ours = r.value(2, |dice, a| r.facing(dice, if a == 0 { &files } else { &knows }, &r.file, alone), Cards::new(26, rounds / 2), 4);
+            assert!(ours[1][1].0 < 0.0 && near(won[1][1], (-5.0 * ours[1][1].0, 5.0 * ours[1][1].1), 4.0), "{won:?} {ours:?}");
+        }
     }
 }
 

@@ -1034,6 +1034,11 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         Seats { who, chairs, after: std::array::from_fn(|s| mate[s].map_or(0, |m| m + 1)) }
     }
 
+    /// The same table, but the chair that counts is ours: what he costs us.
+    pub fn facing<'a>(&'a self, dice: u64, him: &'a [Fixed], play: &'a Fixed, alone: bool) -> Seats<'a> {
+        Seats { who: self.against(dice, alone).1, ..self.attacked(dice, him, play, alone) }
+    }
+
     /// A play of ours alone among five of the mates, drawn anew each (`only`: all of them this one).
     pub fn among<'a>(&'a self, dice: u64, play: &'a Fixed, only: Option<usize>) -> Seats<'a> {
         let coin = |k: usize| die(dice, 50, k);

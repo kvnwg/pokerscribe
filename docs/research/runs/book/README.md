@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 10:55 UTC: read once at 10:50 UTC, p = 0.5 is BETWEEN ([below](#the-result-for-p--05)). So p = 0.75 and 0.25 follow.**
+1 January 2027, $0. **Status, 12:55 UTC: p = 0.5 is BETWEEN ([below](#the-result-for-p--05)). p = 0.75 is trained, p = 0.25 is training; then both go to the same tables.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -77,7 +77,16 @@ Read once, 1 January 2027, 10:50 UTC, by [`read.py`](read.py). **BETWEEN, and bo
 
 **In words.** The leaning book keeps nearly all of the safety and gets two fifths of the winnings. It wins them from the strong strangers; from the weak ones it wins nothing more than the file, where the asking wins 1 to 2. The asking's winnings come with an open door: five of them give a player who knows them 34 bb/100, by nothing but his play before the flop.
 
-**What the figures don't say.** He is measured against *five* of each play. How much one of ours loses to him when it sits alone among others is the look that runs now. And he learned only before the flop, so each X is the least he can win.
+**The look: one of ours alone** among four of the mates, and he knows its play and its chair (11:45 UTC, not in the rule):
+
+| | The file | Asking, everywhere | Asking, after a raise | Leaning, first |
+| --- | --- | --- | --- | --- |
+| He wins | +2.07 ± 0.13 | +5.82 ± 0.17 | +5.53 ± 0.16 | +2.03 ± 0.13 |
+| More than where the file sits | | **+3.75 ± 0.10** | +3.46 ± 0.08 | **-0.03 ± 0.03** |
+
+So one asking seat is a ninth as harmful as five. But even one such player at the table wins more from it than it wins by asking (+2.67), if all he gains came out of our seat. How much of it does is measured next, with our own chair counted (`attack` now says that too).
+
+**What the figures don't say.** He learned only before the flop, so each figure is the least he can win.
 
 ## What this gives away (trade-offs)
 
