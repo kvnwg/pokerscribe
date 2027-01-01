@@ -1,6 +1,19 @@
 # Big pots: ask our other files when three or more are in
 
-31 December 2026, $0. **Status, 22:47 UTC: the plan stands and the engine is ready. Nothing is played yet that counts.**
+**Read once, 1 January 2027, 17:29:13 UTC: YES. Asking the other files with three or more in wins +1.46 ± 0.24 bb/100 in whole evenings at four strong tables,** six errors over nothing, 120 evenings of 150 hands a table on fresh cards, today's best bot with this one piece against itself without it:
+
+| Table | bb/100 | flop | turn | river |
+| --- | ---: | ---: | ---: | ---: |
+| the outside bot | +0.38 ± 0.44 | +0.11 ± 0.13 | +0.27 ± 0.39 | -0.01 ± 0.15 |
+| `second` | +2.24 ± 0.61 | +1.12 ± 0.21 | +1.05 ± 0.52 | +0.07 ± 0.17 |
+| `small` | +1.52 ± 0.36 | +1.04 ± 0.20 | +0.04 ± 0.21 | +0.44 ± 0.29 |
+| five of ours, who think | +1.72 ± 0.47 | +0.54 ± 0.15 | +0.97 ± 0.39 | +0.21 ± 0.14 |
+| **all four** | **+1.46 ± 0.24** | | | |
+| the three strangers | +1.38 ± 0.28 | | | |
+
+All three points of the rule say yes. Most of it (+0.5 to +1.5 a table) comes from steps that our own file mixes anyway. It costs about a tenth of a second a move. The piece goes into the arm `everything` ([evenings](../../lean_on_several/evenings/README.md)) and, if that holds, into the next exam. What an enemy who knows our whole way of playing wins from it is still not measured; [ATTACKER.md](../../lean_on_several/ATTACKER.md)'s `fcpa6` is asked about the whole form now. The rows lie on the seventeen machines' branches (`big_pots/rows/test/`).
+
+31 December 2026, $0. What follows is the plan as it stood before the first hand.
 
 **Like you're five.** When only one other player is left in a hand, our bot stops and thinks. When two or more others are left, it doesn't: that is too much to think about, so it plays what it once learned by heart. In our small lab we tried something cheap there: our bot asks four friends, other files of ours, "What would you do, and how good is it?" In the lab that won. Now we want to know if it also wins with the real, big files.
 
