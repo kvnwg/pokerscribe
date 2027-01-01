@@ -15,6 +15,7 @@ bot() { # a form, or nothing for today's best
   [ "${1:-}" != trust ] || { share=0.75 streets=flop+turn+river free="$free&lean-ends=on:flop"; }
   [ "${1:-}" != inside ] || { share=0.5 streets=flop+turn+river free="$free&lean-ends=files:flop&lean-pick=0.01"; }
   [[ "${1:-}" != words:* ]] || { IFS=: read -r _ share streets free <<< "$1"; free="&$free"; }      # words:0.75:flop+turn+river:lean-known=0&lean-blank=today: any other form, by its trust, its rounds and its words
+  [[ "$free" != *"&three=mean" ]] || free="${free%"&three=mean"}$ASK&adviser-form=mean&adviser-many=only&adviser-when=shut"      # its last word: with three or more in the four files are asked (../strong_map/big_pots)
   echo "both:hands=posterior@river:$COUNCIL${1:+&deals=2&margin=0.7}|over:${1:+lean=${share%:*}$FOUR&lean-streets=$streets&lean-when=shut$free&}$THINK"; }
 ARMS=$(bot); for form in ${FORMS:-0.5 0.75}; do ARMS="$ARMS,$(bot "$form")"; done
 say() { echo "$(date -u +%FT%TZ) $*" >> "$O/steps.txt"; }

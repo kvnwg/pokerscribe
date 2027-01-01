@@ -810,11 +810,12 @@
    "name": "strong-guess",
    "worth": "big",
    "what": "A better guess of the others' hands among strong strangers, for search",
-   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers)",
+   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers). **Asked once more since 1 January 2027, 15:51 UTC** (runs/real_strong/LEANING.md): real strong players' turn moves are foretold best with 0.69 ± 0.03 of our five books and 0.31 of our own solve, so the hands of whoever is none of our books are read by our own solve of the turn, in chips, at the stranger who thinks",
    "where": "docs/research/runs/strong_guess/README.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2027-01-03"
+   "look_again": "2027-01-02",
+   "who": "the manager: the word for the searcher and the ruler at the stranger who thinks, after BY_HAND.md is read"
   },
   {
    "name": "safe-thinking",
@@ -1754,7 +1755,7 @@
    "name": "two-friends",
    "worth": "big",
    "what": "Two players who pay each other, one of them dressed up as weak in cheap pots, at the told door. At the old door no price stopped them; at the new one nobody has tried",
-   "figure": "HOLE (1 January 2027, 05:13 UTC): two who shove at each other keep +25.0 ± 1.7 bb/100 together through the old door, which has no lock. The mend `lock=both` shuts them out (the door open in 0.15% of their hands, 98% before). Two who take turns still keep +7.7 ± 1.3 by the lab's way (real gifts +1.4 ± 1.4), and a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one patient cheat finds (+6.2 ± 0.5), so the work on the mend stops. It goes into the next version; its price at weak tables goes to the owner",
+   "figure": "HOLE (1 January 2027, 05:13 UTC): two who shove at each other keep +25.0 ± 1.7 bb/100 together through the old door, which has no lock. The mend `lock=both` shuts them out (the door open in 0.15% of their hands, 98% before). Two who take turns still keep +7.7 ± 1.3 by the lab's way (real gifts +1.4 ± 1.4), and a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one patient cheat finds (+6.2 ± 0.5), so the work on the mend stops. IT STAYS OUT of the next version until the owner has both figures (changed 1 January, 15:50 UTC): by lab rows that were there (claude/bold-safety-1) it costs 0.7 ± 0.2 at the exam's three weak kinds, but 10.6 ± 1.8 at five of the folk, who are copies of real people. The real file's price is being played",
    "where": "docs/research/runs/council/alone/told_cheat/friends/README.md on claude/one-bot-1",
    "state": "running",
    "waits_for": [],

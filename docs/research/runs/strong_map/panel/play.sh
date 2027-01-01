@@ -149,6 +149,7 @@ while read -r _ arm all; do
       mean:*) IFS=: read -r _ street lead blinds among <<< "$form"; words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=mean&adviser-streets=$street&adviser-lead=$lead${blinds:+&adviser-blinds=$blinds}${among:+&adviser-among=$among}" shut+="&adviser-when=shut"
         how+="${how:+, }the files' own move on the $street from a lead of $lead errors${blinds:+ and $blinds blinds}${among:+, only among its own moves from $among on}";;
       lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$free$mend$ends$pick$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street//+/ and }${brake:+, ${brake%&}}${free/&/, }${mend/&/, }${ends/&/, }${pick/&/, }";;
+      many:*) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=${form#many:}&adviser-many=only" shut+="&adviser-when=shut" how+="${how:+, }asked by ${form#many:} with three or more in";;      # ../big_pots: the other files are asked where the thinking doesn't think
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
     esac
   done <<< "${all// + /$'\n'}"
