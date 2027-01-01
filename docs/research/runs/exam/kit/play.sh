@@ -71,7 +71,9 @@ why=$(python3 $J/kit.py ready "$MACHINE" 2>&1) || stop "$(tail -n 1 <<< "$why" |
 [ -z "$why" ] || say "$(tr '\n' ' ' <<< "$why")"
 export KIT_STAGE=practice; half
 how=$(KIT_STAGE='' python3 $J/kit.py closed); code=$?; say "$how"
-[ $code = 0 ] || [ $code = 4 ] || stop "the practice ended, and nobody knows how"
-[ $code = 0 ] || done_ "ALL ITS PRACTICE ROWS ARE THERE. $how" ". The practice's alone: $how"
-[ $code = 4 ] || { export KIT_STAGE=; half; done_ "ALL ITS ROWS ARE THERE" ", and the exam is over."; }
+case $code in
+  0) export KIT_STAGE=; half; done_ "ALL ITS ROWS ARE THERE" ", and the exam is over.";;
+  4) done_ "ALL ITS PRACTICE ROWS ARE THERE. $how" ". The practice's alone: $how";;      # the exam wouldn't be fair: no counted hand is dealt
+  *) stop "the practice ended, and nobody knows how";;
+esac
 say "NOT PUSHED for an hour. The rows are here in $W: the line again, before this container is gone"; exit 1
