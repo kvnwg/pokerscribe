@@ -89,6 +89,35 @@ def test_the_rule_of_the_whole_evenings():
     assert any("MAY" in x for x in said) and said[-1] == "most-inside GOES ON"
 
 
+def evening_packs(folder, tables, arms, ahead, less="lean-half"):
+    """Packs as the kit writes them: each arm straight against tonight's form, `ahead[arm]` blinds a hand over it, a little more at every second evening."""
+    folder.mkdir()
+    (folder / "set.jsonl").write_text(json.dumps({"set": "inside", "evenings": 4, "made": "no", **({"less": less} if less else {})}) + "\n")
+    (folder / "arms.jsonl").write_text("".join(json.dumps({"arm": a, "how": "lean", "asks": "near=1"}) + "\n" for a in arms))
+    for t in tables:
+        own = t in E.panel.WEAK      # there our own hands alone are counted, and `all` reads 0
+        row = lambda a, n: {"odd": 0, "ways": [0, 15000 * (ahead[a] + 0.001 * (n % 2)) if own else 7, 0 if own else 15000 * (ahead[a] + 0.001 * (n % 2))], "streets": [0, 0, 0, 0]}
+        (folder / f"{t}-1000.jsonl").write_text("".join(json.dumps({"number": n, "hands": 150, "seconds": 9, "arms": [row(a, n) for a in arms]}) + "\n" for n in range(1000, 1004)))
+    return str(folder)
+
+
+def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, capsys):
+    strong = evening_packs(tmp_path / "strong", E.panel.TABLES, ["more-free", "most-free"], {"more-free": 0.01, "most-free": 0.02})
+    E.main([strong])
+    said = capsys.readouterr().out
+    assert "most-free less lean-half: +2.05 ± 0.01" in said and "most-free GOES ON" in said
+    E.main(["noise", strong])
+    assert "+" not in (quiet := capsys.readouterr().out) and "GOES ON" not in quiet and "± 0.03" in quiet
+    weak = evening_packs(tmp_path / "weak", E.panel.WEAK, ["more-free", "most-free"], {"more-free": -0.001, "most-free": -0.01})
+    E.main([weak])
+    said = capsys.readouterr().out
+    assert "more-free at the weak kinds: HARMLESS (-0.05 ± 0.02" in said and "most-free at the weak kinds: NOT SHOWN HARMLESS" in said
+    with pytest.raises(AssertionError, match="one set at a time"):
+        E.main([strong, weak])
+    with pytest.raises(AssertionError, match="weren't held against tonight's form"):
+        E.main([evening_packs(tmp_path / "other", E.panel.TABLES, ["most-free"], {"most-free": 0}, less=None)])
+
+
 TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
 T = importlib.util.module_from_spec(TURN)
 TURN.loader.exec_module(T)

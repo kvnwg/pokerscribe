@@ -1,8 +1,9 @@
 """Reads the evenings of README.md here by its rule: python3 -B read.py [noise] rows/*.tar.xz (or folders with the .jsonl files)
 
-What our best bot wins more with each arm, and what the arms win more than `lean-half`, evening by evening. Figures are shown only when every arm that was played has every evening at every
-table; until then, and with `noise`, only how many there are and the errors."""
+What the arms win more than `lean-half`, tonight's form, evening by evening: they were played straight against it, in one chair. Strong tables and weak ones come in packs of their own and are
+read one set at a time. Figures are shown only when every arm has every evening at every table of the set; until then, and with `noise`, only how many there are and the errors."""
 import importlib.util
+import json
 import os
 import sys
 
@@ -49,24 +50,41 @@ def goes_on(rows):
     return goes, said + [f"{goes} GOES ON" + ("" if goes == first else f" ({first} has the most, and isn't an error ahead of it)")]
 
 
+def harmless(rows):
+    """What is said about each arm at the weak kinds, with the council in front."""
+    for arm, tables in rows.items():
+        each = {k: panel.mean([x[0] for x in t.values()]) for k, t in tables.items()}
+        D = panel.together(list(each.values()))
+        ok = D[0] - 2 * D[1] > -0.5
+        yield f"{arm} at the weak kinds: {'HARMLESS' if ok else 'NOT SHOWN HARMLESS: no exam with it'} ({D[0]:+.2f} ± {D[1]:.2f}; less 2 errors over -0.5 is asked)"
+
+
 def main(places):
     noise = places[0] == "noise"
-    how, name, evenings, rows, took, _, who, made, _ = panel.gather(places[noise:])
+    packs = places[noise:]
+    how, name, evenings, rows, took, _, who, made, _ = panel.gather(packs)
     assert name == "inside", ("not the rows of these evenings", name)
-    assert set(rows) <= set(SHARE) and BASE in rows, sorted(rows)
+    assert {json.loads(panel.pack(p)["set.jsonl"]).get("less") for p in packs} == {BASE}, "these arms weren't held against tonight's form"
+    assert set(rows) <= set(SHARE) - {BASE}, sorted(rows)
+    weak = {bool(set(t) & set(panel.WEAK)) for t in rows.values()}
+    assert len(weak) == 1 and not any(set(t) & set(panel.WEAK) and set(t) & set(panel.TABLES) for t in rows.values()), "strong tables and weak ones are read one set at a time"
+    at = panel.WEAK if weak == {True} else tuple(panel.TABLES)
     due = set(range(panel.FIRST, panel.FIRST + evenings))
-    missing = {a: {k: len(due - set(rows[a].get(k, {}))) for k in panel.TABLES} for a in rows}
-    print(f"{len(places) - noise} packs, {made} with advisers that their own machine made; {evenings} evenings a table are asked for; the arms: " + ", ".join(f"{a} ({how[a]})" for a in rows))
+    missing = {a: {k: len(due - set(rows[a].get(k, {}))) for k in at} for a in rows}
+    print(f"{len(packs)} packs, {made} with advisers that their own machine made; {evenings} evenings a table are asked for; the arms, each less {BASE}: " + ", ".join(f"{a} ({how[a]})" for a in rows))
     whole = not any(n for t in missing.values() for n in t.values())
     if not whole:
         print("NOT YET: " + "; ".join(f"{a} lacks " + ", ".join(f"{n} at {k}" for k, n in t.items() if n) for a, t in missing.items() if any(t.values())))
     shown = whole and not noise
     for arm, tables in rows.items():
-        each = {k: panel.mean([x[0] for x in tables[k].values()]) for k in panel.TABLES if len(tables.get(k, {})) > 1}
+        each = {k: panel.mean([x[0] for x in tables[k].values()]) for k in at if len(tables.get(k, {})) > 1}
         if each:
-            print(f"{arm} over the bot: " + ", ".join(f"{k} " + (f"{m:+.2f} " if shown else "") + f"± {e:.2f}" for k, (m, e) in {**each, "all": panel.together(list(each.values()))}.items()))
-    if shown:
-        print("\n".join(goes_on(rows)[1]))
+            hours = sum(x for arms, t in took.items() if arm in arms for k in t.values() for x in k.values()) / 3600
+            print(f"{arm}: " + ", ".join(f"{k} " + (f"{m:+.2f} " if shown else "") + f"± {e:.2f}" for k, (m, e) in {**each, "all": panel.together(list(each.values()))}.items()) + f"; {hours:.1f} machine hours with those beside it")
+    if shown and weak == {True}:
+        print("\n".join(harmless(rows)))
+    elif shown:
+        print("\n".join(goes_on({BASE: {k: {e: (0.0,) for e in due} for k in at}, **rows})[1]))
 
 
 if __name__ == "__main__":
