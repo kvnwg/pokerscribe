@@ -1544,10 +1544,10 @@
    "what": "Every new piece that passes its own test (the flop, the turn to its end, the list before the flop) in one bot, in whole evenings against the form of the refused exam: do they add up?",
    "figure": "three quarters of the trust without the brake has passed (+2.72 ± 0.63 over the refused exam's form); the flop and the turn by hand and the list before the flop aren't read yet. About 20 machine hours for an error of 0.6; into the exam from 2.5 errors",
    "where": "docs/research/runs/lean_on_several/evenings/README.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [],
-   "who": "the manager, as soon as BY_HAND.md is read (and REAL.md, if its page may lie on the machines by then)",
-   "look_again": "2027-01-01"
+   "who": "the machines' list since 1 January 2027, 17:32 UTC (everything-*); the manager reads the strong tables once, then the weak ones",
+   "look_again": "2027-01-02"
   },
   {
    "name": "the-attacker-before-the-exam",
@@ -1557,7 +1557,7 @@
    "where": "docs/research/runs/lean_on_several/ATTACKER.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager: the form he was asked about has a hole that a wild raiser finds by himself (BY_HAND.md), so the lines that hadn't begun are off the list; he is asked about the repaired form that goes on, as soon as BY_HAND.md is read",
+   "who": "the machines' list since 1 January 2027, 17:32 UTC (fcpa6-*, 102,000 hands on the final form); the manager reads it once",
    "look_again": "2027-01-02"
   },
   {
@@ -1755,9 +1755,9 @@
    "name": "two-friends",
    "worth": "big",
    "what": "Two players who pay each other, one of them dressed up as weak in cheap pots, at the told door. At the old door no price stopped them; at the new one nobody has tried",
-   "figure": "HOLE (1 January 2027, 05:13 UTC): two who shove at each other keep +25.0 ± 1.7 bb/100 together through the old door, which has no lock. The mend `lock=both` shuts them out (the door open in 0.15% of their hands, 98% before). Two who take turns still keep +7.7 ± 1.3 by the lab's way (real gifts +1.4 ± 1.4), and a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one patient cheat finds (+6.2 ± 0.5), so the work on the mend stops. IT STAYS OUT of the next version until the owner has both figures (changed 1 January, 15:50 UTC): by lab rows that were there (claude/bold-safety-1) it costs 0.7 ± 0.2 at the exam's three weak kinds, but 10.6 ± 1.8 at five of the folk, who are copies of real people. The real file's price is being played",
+   "figure": "not taken: on the real file the lock costs 1.4 ± 0.4 bb/100 at the exam's weak kinds, 11.8 ± 3.1 at the folk, 42 ± 6.5 at `gut`, and by its own bar it doesn't close the hole; the owner hears it with the next adoption",
    "where": "docs/research/runs/council/alone/told_cheat/friends/README.md on claude/one-bot-1",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
    "who": "claude/one-bot-1",
    "look_again": "2027-01-01"
@@ -1799,12 +1799,12 @@
    "name": "by-hand",
    "worth": "big",
    "what": "Whoever is one of our five files pays each hand of ours by itself, without the classes of twenty hands: leaning on the flop and the turn with exact prices for the files' part",
-   "figure": "+0.4 to +0.8 (errors 0.6) over the leaning that plays its evenings now, a look at 173 read flop decisions; 30 blocks, about 23 machine hours",
+   "figure": "YES on the flop (+1.12 ± 0.14 over the form that passed), on the turn (+0.60 ± 0.15) and for the river's rare moves (+0.29 ± 0.02), read on 1 January 2027; what somebody wins who knows it by heart is nearly played",
    "where": "docs/research/runs/lean_on_several/BY_HAND.md",
    "state": "running",
    "waits_for": [],
-   "who": "the queue, lines hand-flop-* and hand-turn-*; the manager reads each round once",
-   "look_again": "2027-01-01"
+   "who": "the machines' list (heart-*); the manager reads it once",
+   "look_again": "2027-01-02"
   },
   {
    "name": "where-leaning-says-nothing",
@@ -1815,6 +1815,17 @@
    "state": "done",
    "waits_for": [],
    "who": "built and tested by the manager; it goes into every further form"
+  },
+  {
+   "name": "three-in-asked",
+   "worth": "big",
+   "what": "With three or more in, where our bot doesn't think, it asks our four other files and makes the move with the largest mean lead",
+   "figure": "YES: +1.46 ± 0.24 bb/100 in whole evenings at four strong tables (read 1 January 2027, 17:29 UTC); it is in the arm `everything`",
+   "where": "docs/research/runs/strong_map/big_pots/README.md",
+   "state": "done",
+   "waits_for": [],
+   "who": "claude/mixed-pots-1 built it, the machines played it, the manager read it",
+   "look_again": "2027-01-01"
   }
  ]
 }
