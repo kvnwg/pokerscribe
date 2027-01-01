@@ -1519,7 +1519,7 @@
    "name": "choosing-among-equals",
    "worth": "big",
    "what": "Where our bot's own thinking makes two or more moves with a hand, our five books choose which: on the flop, the turn and the river, and before the flop in a list",
-   "figure": "found in rows that were read before, so no result: +2.5 before the flop, +2.5 on the flop, +2.1 on the river, on top of half the trust, one move at a time; by theory next to nothing is lost against somebody who plays better than the books think",
+   "figure": "found in rows that were read before, so no result: +2.5 before the flop, +2.5 on the flop, +2.1 on the river, on top of half the trust, one move at a time. But on seven practice rivers somebody who knows the rule won 47 to 61 bb/100 more from it than from today's bot (KNOWN.md): that is asked first, and the evenings that haven't begun wait behind more trust",
    "where": "docs/research/runs/lean_on_several/EQUALS.md",
    "state": "running",
    "waits_for": [],
@@ -1528,14 +1528,14 @@
   },
   {
    "name": "more-trust-again",
-   "worth": "middle",
-   "what": "Three quarters of the trust without the brake, which was 3.4 errors ahead as a look in whole evenings, on fresh cards, with a table of strong strangers who think beside the four",
-   "figure": "+2.23 ± 0.65 over the form that stays (a look); on the river the stranger who thinks gives 0.57 ± 0.13 less than for that form. About 25 machine hours",
-   "where": "docs/research/runs/lean_on_several/evenings/README.md",
-   "state": "waiting",
+   "worth": "big",
+   "what": "Three quarters of the trust without the brake, on the flop too: in earnest, on fresh cards, in whole evenings at the four strong tables and at a fifth of strangers who think",
+   "figure": "+2.23 ± 0.65 over the form that stays (a look, without the flop); on the flop +0.57 ± 0.17 one move at a time; on the river somebody who knows everything wins 6.17 ± 0.41 less from it than from today's bot, and the stranger who thinks gives 0.57 ± 0.13 less than for the form that stays. 20 packs, about 24 machine hours",
+   "where": "docs/research/runs/lean_on_several/MORE_TRUST.md",
+   "state": "running",
    "waits_for": [],
-   "who": "the manager: only if the arm equals isn't taken",
-   "look_again": "2027-01-02"
+   "who": "the queue, lines trust-*-1 to 4; the manager reads them once",
+   "look_again": "2027-01-01"
   },
   {
    "name": "all-pieces-in-whole-evenings",
@@ -1551,7 +1551,7 @@
   {
    "name": "the-attacker-before-the-exam",
    "worth": "big",
-   "what": "fcpa6, who refused the pieces' exam, is asked about the next form (the books choosing among our own moves) before its exam: how much more does he win, and how many hands does the exam have to give him?",
+   "what": "fcpa6, who refused the pieces' exam, is asked about the next form (three quarters of the trust without the brake, on the flop too) before its exam: how much more does he win, and how many hands does the exam have to give him?",
    "figure": "+4.50 ± 3.40 from the form with the brake; 100,000 hands, about 40 core hours, an hour on the machines. Out if he wins over 2.4 more",
    "where": "docs/research/runs/lean_on_several/ATTACKER.md",
    "state": "running",
@@ -1791,7 +1791,7 @@
    "where": "docs/research/runs/lean_on_several/KNOWN.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager: the plan and its rule are written, the blocks go on the machines' list",
+   "who": "the manager: the river's first look is played on his own machine on 1 January, then the flop and the turn go on the machines' list",
    "look_again": "2027-01-02"
   }
  ]
