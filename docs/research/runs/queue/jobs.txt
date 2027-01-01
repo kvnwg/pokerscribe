@@ -290,7 +290,7 @@ book-lean75-x | 16 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book attack lea
 book-lean50 | 17 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book lean lean50 0.5 1323603 240 --trust 10000 --late 1
 book-lean50-w | 17 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book tables lean50
 book-lean50-x | 17 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book attack lean50
-book-lean50-s | 17 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean50
+#held# book-lean50-s | 17 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean50
 book-lean90 | 10 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book lean lean90 0.9 1323604 240 --trust 10000 --late 1
 book-lean90-w | 10 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book tables lean90
 book-lean90-x | 10 | e002d5dc98edfb9029e1cc6268acdc22ec91fb7c | @book attack lean90
