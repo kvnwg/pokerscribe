@@ -481,17 +481,18 @@ impl Leads {
         Ok(())
     }
 
-    /// The mate, the rounds, and each place's sums: 169 hands' ways, then by hand and move the leads and their squares.
-    pub fn write(&self, out: &mut impl Write) -> io::Result<()> {
+    /// The mate, the rounds, and the sums of each place that was tried at least `least` times: 169 hands' ways, then by hand and move the leads and their squares. Some 5 kB a place.
+    pub fn write(&self, out: &mut impl Write, least: u32) -> io::Result<()> {
         let played = self.played.lock().unwrap();
+        let places = || self.spots.iter().enumerate().filter_map(|(i, s)| Some((i, s.get()?.lock().unwrap()))).filter(|(_, s)| s.visits >= least);
         out.write_all(&self.mate.to_le_bytes())?;
-        for n in [self.spots.len(), played.len(), self.places()] {
+        for n in [self.spots.len(), played.len(), places().count()] {
             out.write_all(&(n as u32).to_le_bytes())?;
         }
         for x in played.iter().flat_map(|p| [p.0, p.1, p.2]) {
             out.write_all(&x.to_le_bytes())?;
         }
-        for (place, spot) in self.spots.iter().enumerate().filter_map(|(i, s)| Some((i, s.get()?.lock().unwrap()))) {
+        for (place, spot) in places() {
             let k = spot.now.len() / CLASSES;
             for n in [place as u32, spot.visits, k as u32] {
                 out.write_all(&n.to_le_bytes())?;

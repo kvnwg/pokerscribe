@@ -191,7 +191,7 @@ fn shares_and_blocks_add_up() {
         let leads = Leads::new(n, r.print(m)).from_visit(1);
         r.leads(&leads, m, 31, first, rounds, FOREVER, 4);
         let mut out = Vec::new();
-        leads.write(&mut out).unwrap();
+        leads.write(&mut out, 1).unwrap();
         out
     };
     let read = |x: &[u8]| Leads::read(&mut &x[..], n).unwrap().unwrap();
