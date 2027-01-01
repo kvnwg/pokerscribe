@@ -87,6 +87,38 @@ evenings-v-second-3 | 5 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside 
 evenings-v-small-1 | 7 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=1/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-2 | 8 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=2/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-3 | 11 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=3/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+# 2b'. The dear form on the flop: he goes on from its end as the book does that he is (../lean_on_several/FLOP.md, rule 4): the hands of the eighteen blocks above once more, about forty minutes each
+files-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-small-0 | 7 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-small-1 | 8 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-2 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/quick-bot-1:10
+files-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/search-road-1:17
+files-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-4 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/shared-tree-lines-4:16
+files-second-4 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-small-4 | 13 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-outside-5 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-second-5 | 14 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+files-small-5 | 7 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
+# 2b''. The turn without the brake, and the same word for its end (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, an hour or so each
+ends-outside-0 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-0 | 8 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 0 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-1 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-2 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-outside-3 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
+ends-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 0e1edb0f47804bf7c6afaa155d76fea2357d037ba5d4def22e8bd73ee421e927 turn
 # 2e. The book before the flop with the real files (../book/REAL.md): the pages that ask on machine 18, and how far may a page lean? Three trainings of four hours on 16, 17 and 10, and 0.75 from a second seed on 18
 book-asked | 18 | 291d74fbde25ad26e2418311d833cfed7b58e963 | @book asked 100 1323601
 book-asked-w | 18 | 291d74fbde25ad26e2418311d833cfed7b58e963 | @book tables asked raised quarter

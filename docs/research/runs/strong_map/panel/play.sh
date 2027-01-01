@@ -133,8 +133,8 @@ while read -r _ arm all; do
   words='' shut='' shas='' how=''
   while read -r form who; do
     street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river; [[ "$form" != *:flop* ]] || street=flop+turn+river
-    ends=; if [[ "$form" =~ :(ends|files)(-flop|-turn)?$ ]]; then      # from a round's end he goes on as our file does (ends) or as the file does that he is (files), with the same chance; files-flop: from the flop's end alone
-      ends="&lean-ends=${BASH_REMATCH[1]/ends/on}${BASH_REMATCH[2]/-/:}" form=${form%"${BASH_REMATCH[0]}"}; fi
+    ends=; while [[ "$form" =~ :(ends|files)(-flop|-turn)?$ ]]; do      # from a round's end he goes on as our file does (ends) or as the file does that he is (files), with the same chance; files-flop: from the flop's end alone, and another word for the turn may follow
+      ends="&lean-ends=${BASH_REMATCH[1]/ends/on}${BASH_REMATCH[2]/-/:}$ends" form=${form%"${BASH_REMATCH[0]}"}; done
     brake=; [[ "$form" != *:inside ]] || brake="inside=$street&"; [[ "$form" != *:all ]] || brake="inside=flop+turn+river&"      # the brake stands inside the solves of these streets, whether they lean or not
     free=; [[ "$form" != *:free ]] || free="&lean-known=0"      # the solves that lean have no brake at all
     word=adviser-and; [[ "$form" != lean=* ]] || word=lean-on
