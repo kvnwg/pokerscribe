@@ -81,8 +81,8 @@ def half(cfg, n, share, seed, now, dies, can, speed):
 
 
 def exam(cfg, n, share, seed=1, dies=None, can=lambda j, name: True, speed=None):
-    """One whole night. ``dies``: {machine: hour}. ``speed``: {machine: how fast, 1 as measured}. ``can``: who has which part's files."""
-    dies, speed = {j: h * 3600 for j, h in (dies or {}).items()}, speed or {}
+    """One whole night. ``dies``: {machine: hour}. ``speed``: {machine: how fast, 1 as measured}, else as the settings say. ``can``: who has which part's files."""
+    dies, speed = {j: h * 3600 for j, h in (dies or {}).items()}, speed or {j: X.speed(cfg, j) for j in range(1, n + 1)}
     with X.in_the_practice(cfg) as first:
         one = half(first, n, share, seed, float(START), dies, can, speed)
     if not one["said"]["design"]:

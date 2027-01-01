@@ -95,7 +95,7 @@ def json_at(path):
 def said():
     """The kit's own settings, filled in as they would have been for tonight's candidate."""
     out = json_at(f"{KIT}/settings.json")
-    out.update(exam="tonights", leads={"strong": 1.0, "formula": 21.0, "amateur": 4.0, "learned": 11.0}, tried=None)
+    out.update(exam="tonights", leads={"strong": 1.0, "formula": 21.0, "amateur": 4.0, "learned": 11.0}, tried=None, speed={})
     out["candidate"] = {"name": "the pieces", "strong": "next", "weak": "B", "words": A}
     return out
 
@@ -321,6 +321,40 @@ def test_every_piece_is_dealt_once_and_to_somebody_who_has_its_files(cfg):
     load = [sum(X.minutes(cfg, p) for p in x) for x in dealt.values()]
     assert max(load) - min(load) < 45
     assert X.shares(cfg, some, 5, can, alive=[2, 4])["1"] == [] and X.shares(cfg, some, 5, can) == dealt
+
+
+def test_a_slow_machine_gets_less_and_is_helped_first(said, cfg):
+    whole_, cfg = cfg, on(said, speed={"about": "", "2": 0.5, "4": 0.67})
+    some = [x for name in X.parts(cfg) for x in X.pieces(cfg, name, min(24, X.parts(cfg)[name]["sessions"]))]
+    dealt = X.shares(cfg, some, 5, lambda j, name: True)
+    assert sorted(tuple(p) for x in dealt.values() for p in x) == sorted(some)
+    hours = {j: sum(X.lasts(cfg, p) for p in x) for j, x in dealt.items()}
+    assert hours["2"] < 0.65 * hours["1"] and hours["4"] < 0.85 * hours["1"]
+    through = {j: h / X.speed(cfg, j) for j, h in hours.items()}
+    assert max(through.values()) - min(through.values()) < 2 * max(X.lasts(cfg, p) for p in some)
+    even = X.shares(on(said), some, 5, lambda j, name: True)
+    assert X.shares(on(said, speed={"about": "", "7": 0.5}), some, 5, lambda j, name: True) == even          # a number that isn't among them
+    # Two who owe the same hands: the slow one takes longer over them, so he is helped.
+    one, two = [list(x) for x in some[:2]], [list(x) for x in some[2:4]]
+    say = {**X.first_said(whole_, 3), "shares": {"1": [], "2": one, "3": two}, "later": {"1": [], "2": [], "3": []}}
+    slow = lambda j: {**whole_, "speed": {str(j): 0.1}}
+    assert list(turn(slow(2), say, 1)[0]) == one[-1] and list(turn(slow(3), say, 1)[0]) == two[-1]
+
+
+def test_a_try_may_have_stand_ins_and_says_so(said, tmp_path, monkeypatch, capsys):
+    """Not every machine has every file. Others of the same kind show as well that the engine knows the words, but it is written down who stood in, and nobody stands in for our own file."""
+    at, them = tmp_path / "stand-ins.json", {"near": {"at": "~/x.bps", "sha256": "0" * 64, "cards": "k10"}, "second": {"at": "~/y.bps", "sha256": "1" * 64, "cards": "k10"}}
+    at.write_text(json.dumps(them))
+    cfg = on(said)
+    assert X.with_stand_ins(cfg) is cfg
+    monkeypatch.setenv("STAND_INS", str(at))
+    new = X.with_stand_ins(cfg)
+    assert new["stand-ins"] == ["near", "second"] and new["files"]["near"] == them["near"] and new["files"]["elder"] == cfg["files"]["elder"] and "stand-ins" not in cfg
+    assert "/x.bps" in X.bots(new)["both"] and "/x.bps" not in X.bots(cfg)["both"] and X.tried(new) == X.tried(cfg)
+    for bad in ({"five": them["near"]}, {"patch": them["near"]}, {"nobody": them["near"]}, {"near": {**them["near"], "words": "x"}}):
+        at.write_text(json.dumps(bad))
+        with pytest.raises(SystemExit, match="can't have a stand-in"):
+            X.with_stand_ins(cfg)
 
 
 def lists(n, **more):

@@ -20,6 +20,8 @@ On one machine that has the files, in a tree of the newest commit. (How long: co
    `python3 kit.py open` says what is still missing, `kit.py names` prints both bots as the engine gets them.
 2. **Build and try:** `(cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks --example whole_clock)`, then `python3 kit.py try`: a few practice hands at seven parts, both bots word for word. It shows that the engine knows every word, and it prints no figure.
    (`try all` plays a few hands at every part on this one machine. The night's own practice does that too, on all machines.)
+   **A machine that lacks some of the files** may try with others of the same kind in their place: `STAND_INS=FILE`, a small list with `at`, `sha256` and `cards` for each. Nobody stands in for our own file or its mend. Who stood in is written down with the try, and `ready-to-go` says so: then the practice is the first
+   to meet the real files, before any counted hand.
 3. **`python3 kit.py ready-to-go`** checks every name, file and seed, and says what the exam will cost if the noise is what the settings expect. Without a good try on this engine it refuses.
 4. **One commit** with the settings, and a push.
 5. **One line for the machines' list** ([`../../queue/`](../../queue/README.md)): `python3 kit.py line COMMIT BRANCH BRANCH ..` prints it, with all machines' own branches in the order of their numbers. `WHERE="bot=1,2 second=3,4"` in front says who has which stranger's file; without it the kit finds out by itself in the
@@ -27,7 +29,10 @@ On one machine that has the files, in a tree of the newest commit. (How long: co
 
 Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the verdict. Before the exam is over and every row is on a branch it refuses. If the practice didn't close the exam, it says that and why.
 
-**Left open on purpose:** the name, the candidate, its leads, and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
+**The candidate is filled in** (the manager, 1 January 2027, 17:35 UTC: "final, unless tonight's whole evenings refuse it"): `everything`, which is `next` with the words in `settings.json`. They are letter S of [`arms.txt`](../../lean_on_several/evenings/arms.txt), compared word for word with the program that plays its evenings. `lock=both` and a page
+before the flop aren't in it. **Its leads are for the sums only so far** (4 at the strong tables, at the weak kinds what the pieces' exam measured). The real ones come when its evenings are read: then the four numbers, `ready-to-go`, one commit and the line.
+
+**Left open on purpose:** the leads and `ready-to-go`. Everything else stands. A table without a lead (`null`) keeps the hands of the pieces' plan, or more if a limit needs them, and is read once at the end, like every question without a lead.
 
 **What kinds of candidates fit:** new words for the thinking or the council, other files to ask or lean on, a page before the flop, our file read otherwise, another file of our own, or a whole name that somebody types into `bots`. A word that the pieces' exam didn't know stands in `new words` with its place. There already, for the next form:
 `lock=` in the council; `book=`, `adviser-many=` (other files asked where three or more are in), `lean-lost=`, `lean-blank=`, `lean-least=`, `lean-ends=` and `lean-share=` in the thinking (`lean-known=` was known). The last three may come once for each round that they name, as in `lean-ends=hand:flop lean-ends=hand:turn lean-share=0.5:flop`.
@@ -88,6 +93,8 @@ go into `settings.json` before the start: `sessions`, `fcpa6`, hands divided by 
 **The pieces.** Every table is cut into pieces of four sessions or a multiple, one for each core, at least 10 minutes long (25 where a program opens many files). The cuts lie on one grid that doesn't depend on any look, so a piece that somebody has played ahead fits whatever the collector says. Every piece is pushed as soon as
 it is played, unread.
 
+**Slow machines** stand in the settings under `speed` (8 and 15 two thirds as fast, 16 half): they get less to do, and whoever is through helps the one who needs longest.
+
 **What a machine does next,** in this order: its own share of the round; the share of a machine that is gone (nothing heard for 45 minutes); ahead, what is needed whatever the next look says (the hands of the limits, the attackers, the crossed seats, the looks at itself); then it helps whoever owes the most, from his end. It says what
 it takes before it plays it, and of two that took the same piece one lets go.
 
@@ -129,6 +136,7 @@ one, estimated). It is in no question, in no limit and in no look; a test holds 
 - **"All together over 25."** The chances are joined as if the limits had nothing to do with each other. Limits that share a table refuse together more often, so the true figure is a little lower. That is the safe side.
 - **After round 1 the noise is measured once more,** with far more hands, and the sizes follow, within the same hours. If a table turns out louder than the 1,200 hours can pay for, the page says by how much the chance has grown. The attackers' hands don't move.
 - **"One machine is the collector."** It is one, named in the settings (`collector`). But one lost container would end the night, so the next number steps in after 20 minutes of silence. Two that speak at once say the same.
+- **The try with stand-ins** (section 1). This machine lacks five of the real files. A try on a machine that has all of them would say a little more, but would have to wait for one.
 - **"They play ahead, and after that help a machine that is behind."** One thing comes before playing ahead: the pieces of a machine that is gone, because the whole round waits for them.
 - **A look asks for 110 sessions, and the pieces end at 112.** The looks read exactly the sessions that the plan names. The last few lie there and are only in the last column of the last page. The attackers and everything that isn't sized ends exactly with the plan.
 - **If a limit refuses early, the tables stop, but the crossed seats and the looks at itself are still played whole** (about 100 core hours, the shown table among them): without them the page may not say anything.
@@ -182,7 +190,7 @@ once, at the end of their hands. What is settled early saves hours only for a bo
 
 **Two faults that only these tries showed:** the queue leaves the name of its own folder in the environment when it asks a kit for its `look`, and the kit looked there (it listens to `KIT_W` now); and a session that was played twice took the seconds of whoever pushed first, so two collectors could split the hours a little differently.
 
-**Faults put in on purpose:** 65 of them, one at a time, in copies of the kit: a limit turned round, a machine that forgets what it has pushed, an exam that isn't fair and goes on all the same, a crash that is counted as played. Every one of them is noticed by a test now. 15 weren't at first and got tests of their own. Once the tries found
+**Faults put in on purpose:** 69 of them, one at a time, in copies of the kit: a limit turned round, a machine that forgets what it has pushed, an exam that isn't fair and goes on all the same, a crash that is counted as played. Every one of them is noticed by a test now. 15 weren't at first and got tests of their own. Once the tries found
 a real one: a piece that ended while a machine was packing its rows stood in its list without its row. And once a test cried wolf: it took `again-bot-2` for `bot-2` and said that a piece had been played twice.
 
 **With real files:** comes with the last try.

@@ -1,12 +1,13 @@
 {
  "about": "THE NEXT EXAM (README.md). Two bots, each a name and a line of words; kit.py does the rest. While \"open\" isn't empty nothing starts; kit.py ready-to-go empties it. The sizes of the tables come from the practice of the night itself",
  "open": ["ready-to-go"],
- "exam": "",
+ "exam": "everything",
  "base": {"name": "`next`", "strong": "next", "weak": "B", "words": "", "reads": ""},
- "candidate": {"name": "", "strong": "next", "weak": "B", "words": "", "reads": ""},
+ "candidate": {"name": "`everything`", "strong": "next", "weak": "B", "words": "deals=2 margin=0.7 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-blank=today lean-lost=out lean-least=0.1 lean-ends=hand adviser=near adviser-and=elder adviser-and=other adviser-and=coarse adviser-form=mean adviser-many=only adviser-when=shut", "reads": ""},
  "two about": "name: what the page calls it. strong, weak: which entry of \"bots\" it is made from: the council of the strong tables, and the one that sits at weak tables where only the thinking changes. words: ONE line, WORD=VALUE with a space between them, in any order; kit.py names shows where each goes. reads: how this bot reads our own file beside what \"read\" says for both, in the engine's words joined by +",
  "new words": {"about": "Words that the pieces' exam didn't know, and their place: \"council\", \"thinking\", or \"front\" for what stands before the council; \"by round\" behind it: once for each round that it names, as in lean-ends=hand:flop. book=NAME: what this bot plays before the flop, NAME being an entry of \"files\" without cards", "lock": "council", "book": "thinking", "adviser-many": "thinking", "lean-lost": "thinking", "lean-blank": "thinking", "lean-least": "thinking, by round", "lean-ends": "thinking, by round", "lean-share": "thinking, by round"},
- "leads": {"about": "What the candidate is expected to win more, bb/100, by its own tests. Every size is made for half of it. null: nothing is expected there, and the table keeps the hands that \"by case\" gives it", "strong": null, "formula": null, "amateur": null, "learned": null},
+ "leads": {"about": "What the candidate is expected to win more, bb/100, by its own tests. Every size is made for half of it. null: nothing is expected there, and the table keeps the hands that \"by case\" gives it. THE FOUR HERE ARE FOR THE SUMS ONLY (the manager, 1 January 2027, 17:35 UTC): 4 at the strong tables, at the weak kinds what the pieces' exam measured; the real ones come when the second set and the weak evenings are read", "strong": 4.0, "formula": 21.2, "amateur": 8.4, "learned": 10.7},
+ "speed": {"about": "How fast a machine is that isn't as fast as the others, by its number in the list; 1 is what the seconds were measured on (the manager, 1 January 2027). It changes who plays how much and nothing else", "8": 0.67, "15": 0.67, "16": 0.5},
  "hours": 270,
  "level": {"about": "A candidate that is exactly as good as the base: so often, at most, may one limit (each) or any of them (together) refuse it. What that takes comes before the wins, and for it alone the hours may grow up to these core hours. The exam doesn't close if that isn't enough", "each": 0.15, "together": 0.25, "hours": 1200},
  "first": {"about": "The practice before the first counted hand, on practice cards: sessions at each kind of table, which its noise is measured from; and how many hands a session has at every other part, which is only to run", "sessions": {"strong": 24, "weak": 24, "fcpa6": 1000, "wide-t": 12}, "hands elsewhere": 12},
@@ -56,5 +57,5 @@
  "judging": {"deals": 1323481, "players": [1316756, 1316757]},
  "seeds spent": [],
  "later": ["tries before", "two about", "noise", "seconds", "tried", "by case"],
- "tried": null
+ "tried": {"two": {"base": {"name": "`next`", "strong": "next", "weak": "B", "words": "", "reads": ""}, "candidate": {"name": "`everything`", "strong": "next", "weak": "B", "words": "deals=2 margin=0.7 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=flop+turn+river lean-when=shut lean-known=0 lean-blank=today lean-lost=out lean-least=0.1 lean-ends=hand adviser=near adviser-and=elder adviser-and=other adviser-and=coarse adviser-form=mean adviser-many=only adviser-when=shut", "reads": ""}}, "engine": "e4d66287c7822de73cb4b44bfca10dafaaeaa68c", "not tried": [], "stand-ins": ["coarse", "elder", "near", "other", "second"]}
 }

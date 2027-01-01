@@ -363,13 +363,19 @@ def whole(cfg, names):
     return [x for name in names for x in pieces(cfg, name, parts(cfg)[name]["sessions"])]
 
 
+def speed(cfg, j):
+    """How fast machine ``j`` is, 1 being the machines that the seconds were measured on."""
+    return cfg.get("speed", {}).get(str(j), 1.0)
+
+
 def shares(cfg, some, n, can, alive=None):
-    """The pieces dealt to the machines: what few can play first, then the longest ones, each to whoever has the least to do."""
+    """The pieces dealt to the machines: what few can play first, then the longest ones, each to whoever would be through with it first."""
     load, out, numbers = dict.fromkeys(range(1, n + 1), 0.0), {j: [] for j in range(1, n + 1)}, sorted(alive or range(1, n + 1))
     able = {name: [j for j in numbers if can(j, name)] for name in {p[0] for p in some}}
     for p in sorted(some, key=lambda p: (len(able[p[0]]) or n + 1, -lasts(cfg, p), p)):
-        j = min(able[p[0]] or numbers, key=lambda j: (load[j], j))
-        load[j] += lasts(cfg, p)
+        then = {j: load[j] + lasts(cfg, p) / speed(cfg, j) for j in able[p[0]] or numbers}
+        j = min(then, key=lambda j: (round(then[j], 6), j))
+        load[j] = then[j]
         out[j].append(list(p))
     return {str(j): x for j, x in out.items()}
 
@@ -434,7 +440,8 @@ def next_piece(cfg, said, i, mine, lists, now, began, able):
         return any(name == q and first < p[1] + p[2] and p[1] < first + count for name, first, count in mine["done"])
     left = lambda some: [p for p in some if not there(done, p) and not given_up(every.values(), p)]
     free = lambda some: sorted((p for p in left(some) if p not in taken and able(p[0]) and mine_died(p) < 2), key=lambda p: (twin(p), mine_died(p) > 0))
-    owes = lambda share: sorted((x for j in others if (x := free(share[j]))), key=lambda x: -sum(lasts(cfg, p) for p in x))
+    debt = lambda share, j: sum(lasts(cfg, p) for p in free(share[j])) / speed(cfg, j)
+    owes = lambda share: [x for j in sorted(others, key=lambda j: -debt(share, j)) if (x := free(share[j]))]
     now_, later = shares_
     if x := free(now_[i]):
         return x[0], "own"
@@ -703,6 +710,17 @@ def tried(cfg):
     return {"two": cfg["two"], "engine": K.made_by(cfg)["engine"]}
 
 
+def with_stand_ins(cfg):
+    """For a try on a machine that lacks some of the files: STAND_INS names a JSON file with others of the same kind, {"near": {"at": .., "sha256": .., "cards": ..}}. It shows that the engine knows every word, which is all
+    that a try is for; the real files are met in the practice, on all machines, before any counted hand. Who stood in is written down with the try."""
+    if not (at := os.environ.get("STAND_INS")):
+        return cfg
+    them = read_json(at)
+    if bad := [f for f in them if f not in cfg["files"] or f in (cfg["file"], "patch") or set(them[f]) - {"at", "sha256", "cards"}]:
+        sys.exit(f"{bad[0]} can't have a stand-in: only a file of the settings that isn't our bot's own, with at, sha256 and cards")
+    return {**cfg, "files": {**cfg["files"], **them}, "other forms": {k: v for k, v in cfg["other forms"].items() if k not in them}, "stand-ins": sorted(them)}
+
+
 def ready_to_go(said):
     """The settings with nothing open any more, and what the exam will cost if the noise is what they expect; or why not. ``said``: as they stand in the file. The sizes themselves come after the practice."""
     cfg = chosen(said)
@@ -718,7 +736,8 @@ def ready_to_go(said):
     design, page_, words = closing(cfg, {"noise": {}, "seconds": {}})
     beside_ = sum(4 * P.hours_of(cfg, p) for name, p in _parts(cfg).items() if name not in design_of(cfg)["tables"])
     return {**said, "open": []}, ("**Estimated, with the noise that the settings expect.** The collector does this once more after the practice, with this candidate's own noise, and only that counts.\n\n"
-                                  + ("" if design else "**IT WOULDN'T CLOSE:** ") + f"{words}.\n\n{page_}\n\nBeside them the crossed seats and the looks at itself, {beside_:.0f} core hours, and the practice before, {practice_hours(cfg):.0f}.")
+                                  + ("" if design else "**IT WOULDN'T CLOSE:** ") + f"{words}.\n\n{page_}\n\nBeside them the crossed seats and the looks at itself, {beside_:.0f} core hours, and the practice before, {practice_hours(cfg):.0f}."
+                                  + (f"\n\nIn the try others stood in for {', '.join(them)}: the practice is the first to meet the real ones." if (them := cfg["tried"].get("stand-ins")) else ""))
 
 
 def practice_hours(cfg):
@@ -946,12 +965,13 @@ def main(what="", *rest):
         if not cfg["judging"]:
             sys.exit("still open: the seeds")
         right(cfg)
+        cfg = with_stand_ins(cfg)
         os.environ.update(PRACTICE="1", W=os.path.join(K.work(), "try-" + hashlib.sha256(json.dumps(tried(cfg), sort_keys=True).encode()).hexdigest()[:8]))
         os.makedirs(K.work(), exist_ok=True)
         older_cards()
         left = try_all(cfg, bool(rest))
         now = read_json(path)
-        B.write({**now, "tried": {**tried(cfg), "not tried": left}}, path)
+        B.write({**now, "tried": {**tried(cfg), "not tried": left, "stand-ins": cfg.get("stand-ins", [])}}, path)
         print("everything that was asked ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left)}" if left else ""))
     elif what == "ready-to-go":
         new, said = ready_to_go(read_json(path))
