@@ -87,6 +87,15 @@ The bot of tonight's exam leans by 0.5, which is under all of these. 0.65 would 
 
 **Changed on 1 January 2027, 05:14 UTC, before any figure of the turn was seen:** a session takes 3 to 6 minutes on the one machine that has these hands, and a table has 92. So only the real hands are asked, every third day of them (days 0, 3, 6, ...), and the robots' tables, which neither rule needs, are left out. The errors get 1.7 times as large; at the size of the river's answer that is still five errors.
 
+## And on the flop?
+
+**Plan, 1 January 2027, 15:58 UTC, before the first figure on the flop.** [BY_HAND.md](../lean_on_several/BY_HAND.md) asks for it: on the flop nine tenths of the trust win 0.5 more from our test files than three quarters. Are real strong players that much like the books there? The same as on the turn: the real hands alone, every third day, every move on the flop in a pot of two, B the mean of the five files, T our own thinking on the flop without the brake (`streets=flop+river&live=98/16/s60`, its other words as on the turn). `STREET=flop leaning.sh`, then `leaning.py OUT flop` and `leaning_mix.py OUT flop`, once.
+
+- **The books have ground on the flop** by the same rule: D over 0 by 2 errors at all real players together.
+- **Nine tenths go on on the flop** only if the books' part in the best mix is at least 0.8, and by 2 errors over 0.75; else three quarters stays the most.
+- **If the best part is under 0.6 by 2 errors,** half by hand is held against three quarters once more in the second set's evenings, and the owner hears of it.
+- What I expect: D over 0 as on the turn, the best part between 0.6 and 0.75.
+
 ## And before the flop?
 
 **Read once, 1 January 2027, 05:11 UTC: THE FRIENDS HAVE GROUND BEFORE THE FLOP,** and more than I expected. D is +0.0122 ± 0.0008 over 61,700 moves of real strong players, fifteen errors over 0.

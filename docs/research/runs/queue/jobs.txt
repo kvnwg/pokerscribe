@@ -246,25 +246,11 @@ evenings-v-weak-13 | 13 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside 
 evenings-v-weak-14 | 14 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=14/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-15 | 15 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=15/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-17 | 17 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=17/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-# 2b'. The dear form on the flop: he goes on from its end as the book does that he is (../lean_on_several/FLOP.md, rule 4): the hands of the eighteen blocks above once more, about forty minutes each. Behind the attacker since it is only needed if the books don't choose among our moves (../lean_on_several/EQUALS.md)
+# 2b'. The dear form on the flop: he goes on from its end as the book does that he is (../lean_on_several/FLOP.md, rule 4): the hands of the eighteen blocks above once more, about forty minutes each. Behind the attacker since it is only needed if the books don't choose among our moves (../lean_on_several/EQUALS.md) (1 January, 15:57 UTC: by hand has said yes on the flop, ../lean_on_several/BY_HAND.md, so fourteen of the eighteen are off the list and the four played ones stay unread)
 files-outside-1 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-small-0 | 7 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 files-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/search-road-1:17
 files-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-small-1 | 8 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-2 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/quick-bot-1:10
-files-second-2 | 5 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-small-2 | 11 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 2 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-0 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 0 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/exam-four-1:1
-files-second-3 | 6 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-small-3 | 12 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-4 | 15 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/shared-tree-lines-4:16
-files-second-4 | 9 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-small-4 | 13 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 4 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-outside-5 | 1 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/shared-tree-lines-2:15
-files-second-5 | 14 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
-files-small-5 | 7 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers small 5 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 # 3. Our players made of real people, asked in the mood of their evening (../council/rest/more_planning/MOODS.md)
 folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
 folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4

@@ -67,6 +67,36 @@ Decisions in pots of two, one at a time, five of the outside bot, of `second` an
 
 **What I expect (the manager):** on the flop c less a +0.4 (before the look above I had written +1 to +1.5), on the turn +0.3; rare moves under 5 in 100 +0.1 on both. In whole evenings two thirds of that.
 
+**Added at 15:57 UTC on 1 January 2027, after the flop was read and before a row of the turn was: three quarters is the most trust that goes on, and nine tenths stays a look.** [LEANING.md](../real_strong/LEANING.md) was read at 15:51 UTC: on the turn real strong players' moves are foretold best with 0.69 ± 0.03 of our five books in the mix, on the river with 0.67. Nine tenths is more than they are, whatever our test files pay for it (on the flop they pay 0.52 ± 0.14 for the step from c to d, and this line gives that away). For the flop the same question is asked at the real hands next ([LEANING.md](../real_strong/LEANING.md), "And on the flop?"): only if the books' part there is at least 0.8, and by 2 errors over 0.75, does d go on on the flop after all. So on the turn b and c are held against a, by the same words as before.
+
+## What came out on the flop
+
+**Read once, 1 January 2027, 15:55:55 UTC: BY HAND GOES ON, and it is the biggest step that the flop has seen.** 24,000 hands a table, 14,255 decisions, one at a time, bb/100 over today's thinking:
+
+| Form | Outside bot | `second` | `small` | Together | Other moves in 100 hands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| a: three quarters, as in MORE_TRUST.md, with the mend | +0.57 ± 0.22 | +1.42 ± 0.34 | +0.50 ± 0.38 | **+0.83 ± 0.19** | 6.1 |
+| b: half, by hand | +0.87 ± 0.22 | +1.04 ± 0.22 | +1.38 ± 0.27 | **+1.10 ± 0.14** | 4.9 |
+| **c: three quarters, by hand** | +1.31 ± 0.24 | +2.06 ± 0.31 | +2.46 ± 0.43 | **+1.94 ± 0.19** | 6.3 |
+| **... without its moves under 10 in 100** | +1.38 ± 0.25 | +2.17 ± 0.32 | +2.70 ± 0.43 | **+2.08 ± 0.20** | 6.3 |
+| d: nine tenths, by hand | +1.59 ± 0.33 | +2.84 ± 0.39 | +2.96 ± 0.51 | +2.47 ± 0.24 | 7.5 |
+| the files' own move, any lead (a look) | +2.58 ± 0.39 | +4.44 ± 0.44 | +4.17 ± 0.47 | +3.73 ± 0.25 | 7.5 |
+| ... half a blind ahead or more (a look) | +2.22 ± 0.38 | +3.73 ± 0.43 | +3.26 ± 0.46 | +3.07 ± 0.24 | 3.0 |
+
+| One form less another | Outside bot | `second` | `small` | Together |
+| --- | ---: | ---: | ---: | ---: |
+| **c less a** | +0.74 ± 0.23 | +0.64 ± 0.23 | +1.97 ± 0.28 | **+1.12 ± 0.14** |
+| b less a | +0.30 ± 0.24 | -0.37 ± 0.28 | +0.89 ± 0.30 | +0.27 ± 0.16 |
+| c less b | +0.44 ± 0.14 | +1.02 ± 0.23 | +1.08 ± 0.30 | +0.85 ± 0.13 |
+| d less c | +0.28 ± 0.19 | +0.77 ± 0.24 | +0.50 ± 0.31 | +0.52 ± 0.14 |
+| c without the moves under 5 in 100, less c | +0.07 ± 0.01 | +0.08 ± 0.02 | +0.17 ± 0.02 | +0.11 ± 0.01 |
+| c without those under 10 in 100, less c | +0.07 ± 0.02 | +0.11 ± 0.03 | +0.24 ± 0.04 | +0.14 ± 0.02 |
+
+- **By the rule** c goes on in a's place (8 errors, ahead everywhere), b doesn't take c's, and d would take c's. The line added above holds d back. Rare moves under 5 and under 10 in 100 are both clearly better left out, so the form for the flop is **`lean-ends=hand:flop` at three quarters with `lean-least=0.1:flop`**.
+- I had expected c less a to be +0.4. Two things are in it that these rows don't tell apart: the prices hand by hand, and that he is one of the files for the whole round. In a he follows them at each of his moves with a chance of three quarters, so over three moves only with four tenths; half by hand (b) wins about what three quarters do there.
+- It now wins more than half of what the files' own move wins (+2.08 of +3.73), and it mixes its moves, which that one doesn't.
+- [FLOP.md](FLOP.md)'s rule 4 (half the trust, `lean-ends=files`) is left out unread: its blocks that hadn't begun are off the list.
+
 ## What it can't say
 
 - All three tables are files. A strong stranger who thinks gives less, perhaps nothing ([FREE.md](FREE.md)); the evenings' fourth and fifth tables are there for that.

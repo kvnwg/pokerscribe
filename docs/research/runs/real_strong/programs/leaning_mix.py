@@ -1,11 +1,11 @@
 """After the one reading of ../LEANING.md; no rule hangs on it. Which part of the books in the mix, s books + (1 - s) thinking, foretells the river moves best?
-python3 -B leaning_mix.py OUT [turn]"""
+python3 -B leaning_mix.py OUT [turn|flop]"""
 import json
 import math
 import os
 import sys
 
-from leaning import NAMES, RIVER, TURN, mark
+from leaning import FLOP, NAMES, RIVER, TURN, mark
 
 
 def moves(path, asked):
@@ -50,4 +50,4 @@ def main(folder, asked):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], TURN if "turn" in sys.argv[2:] else RIVER)
+    main(sys.argv[1], next((s for w, s in (("turn", TURN), ("flop", FLOP)) if w in sys.argv[2:]), RIVER))
