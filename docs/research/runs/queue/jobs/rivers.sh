@@ -1,5 +1,5 @@
 #!/bin/bash
-# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside; free, thinker or weak for ../../lean_on_several/FREE.md; whom for ../../strong_map/WHOM.md, attacker for ../../lean_on_several/ATTACKER.md, hands for ../../strong_map/BEFORE.md and turn for ../../lean_on_several/ENDS.md, each in a tree that holds it; before for ../../strong_map/BEFORE.md, a whole table, FIRST is 0, and hands for its whole hands, FORMS of them (raised, or "raised on") as the job's X=Y word, FIRST is the number of the first of ten sessions; or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
+# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside; free, thinker or weak for ../../lean_on_several/FREE.md; whom for ../../strong_map/WHOM.md, attacker for ../../lean_on_several/ATTACKER.md, hands for ../../strong_map/BEFORE.md and turn for ../../lean_on_several/ENDS.md, known for ../../lean_on_several/KNOWN.md, each in a tree that holds it; before for ../../strong_map/BEFORE.md, a whole table, FIRST is 0, and hands for its whole hands, FORMS of them (raised, or "raised on") as the job's X=Y word, FIRST is the number of the first of ten sessions; or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
 # Every file is taken by its sha256 from where the exams keep it, and linked into a home of its own (~/queue/rivers), as brake.sh wants it. Before the block 100 practice hands are played, and their row (without its seconds) must have the sha256 CHECK.
 set -uo pipefail
 TABLE=$1 FIRST=$2 CHECK=$3 WAYS=${4:-inside} H=$HOME/queue/rivers KIT=docs/research/runs/lean_on_several/brake.sh; mkdir -p "$H/bots" "$H/abstraction"
@@ -76,6 +76,13 @@ if [ "$WAYS" = hands ] || [ "$WAYS" = attacker ]; then # FIRST is the first sess
   else many=250; block() { HOME=$H bash docs/research/runs/lean_on_several/attacker.sh "$M" "${@:2}"; }; FORMS=0.5 block fcpa6 "$T" 0 2 36; tried=$T/fcpa6-0.jsonl its=$OUT/fcpa6-$FIRST.jsonl; fi
   got=$(sum_forks "$tried"); [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
   FORMS="${FORMS:?FORMS=..., the forms that are asked}" block "$TABLE" "$OUT" "$FIRST" $many; cat "$OUT/steps.txt"; [ -s "$its" ] && [ "$(wc -l < "$its")" = $many ]; exit
+fi
+if [ "$WAYS" = known ]; then # the flop or the turn of ../../lean_on_several/KNOWN.md: @rivers TABLE FIRST CHECK known flop|turn MANY: so many table numbers of 400 hands from FIRST on
+  build known
+  STREET=$5 MANY=$6 M=$PWD/engine/target/release/examples/known T=$(mktemp -d) K=docs/research/runs/lean_on_several/known.sh
+  HOME=$H ONE_IN=40 TABLES=second THREADS=4 bash $K "$M" "$T" "$STREET" 4 0 36; got=$(sum "$T/$STREET-second-0.jsonl")
+  [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
+  HOME=$H TABLES=$TABLE THREADS=4 bash $K "$M" "$OUT" "$STREET" "$MANY" "$FIRST"; cat "$OUT/steps.txt"; [ -s "$OUT/$STREET-$TABLE-$FIRST.jsonl" ]; exit
 fi
 build truth
 M=$PWD/engine/target/release/examples/truth T=$(mktemp -d) EACH=1000; [ "$WAYS" != weak ] || EACH=250      # the weak kinds of ../../lean_on_several/FREE.md: twenty tables of weak players a block
