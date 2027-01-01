@@ -411,3 +411,27 @@ def test_the_rule_of_the_book(tmp_path, capsys):
     capsys.readouterr()
     PAGES.main(str(tmp_path), "without=lean50")
     assert "GOES ON: lean90" in (said := capsys.readouterr().out) and "lean50" not in said
+
+
+def test_a_page_s_lead_is_split_by_sizes(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("real_sizes", HERE.parents[1] / "book/real_sizes.py")
+    sizes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sizes)
+    # He has opened to 2.5 blinds (250 chips). Ours: fold, call, a third bet of 3 times that, which everybody knows, one of 4 times, which the strangers never learned, and all in.
+    spot = {"moves": ["f", "c", "r750", "r1000", "r10000"], "line": "f f r250", "raises": 1, "b": [0.5, 0.5, 0.0, 0.0, 0.0], "paid": [[-0.1, 0.0], [0.1, 0.0], [0.4, 0.1], [0.9, 0.2], [-3.0, 0.5]], "k": 10, "came": 10}
+    assert [sizes.big(spot, m) for m in range(5)] == [False, False, False, True, False]
+    fourth = {**spot, "line": "r250 r750", "raises": 2, "moves": ["f", "c", "r1700", "r1800", "r10000"]}
+    assert [sizes.big(fourth, m) for m in range(5)] == [False, False, False, True, False] and not sizes.big({**spot, "raises": 0, "line": "f f"}, 3)
+    # A page that folds no more: a quarter of the time it bets 3 times, a quarter 4 times. What they win is counted over the fold that they take the place of.
+    (unknown, _), (known, _) = sizes.split(spot, [0.0, 0.5, 0.25, 0.25, 0.0])
+    assert abs(unknown - 0.25 * 1.0) < 1e-9 and abs(known - 0.25 * 0.5) < 1e-9 and sizes.split(spot, spot["b"]) == ((0.0, 0.0), (0.0, 0.0))
+    job = tmp_path / "book-equal-s"
+    job.mkdir()
+    (job / "sizes.txt").write_text("sizes asked equal1\n")
+    for t in sizes.TABLES:
+        rows = [{**spot, "c": [[0.0, 0.5, 0.25, 0.25, 0.0], [0.25, 0.5, 0.25, 0.0, 0.0]]}] * 10 + [{"done": True, "hands": 1000}]
+        (job / f"sizes-{t}.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    sizes.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| asked | big re-raises | +2.50 ± 0.16 |" in said and "| asked | the rest | +1.25 ± 0.08 |" in said and "| asked | **share of the big re-raises** | | | | 0.67 |" in said
+    assert "| equal1 | big re-raises | +0.00 ± 0.00 |" in said and "| equal1 | the rest | +1.25 ± 0.08 |" in said and "0.00 |" in said
