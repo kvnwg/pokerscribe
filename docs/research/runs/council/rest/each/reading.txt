@@ -1,0 +1,9 @@
+bb/100 more than both together (deals=2&margin=0.7)
+no plan      weak -44.10 ± 1.80  formula -59.04 ± 3.37  amateur -47.86 ± 3.69  learned -25.39 ± 2.03  folk -15.06 ± 2.12 
+             before the flop -31.38 ± 1.24  flop  -6.04 ± 0.85  turn  -5.22 ± 0.91  river  -1.45 ± 0.63 
+each=0       weak  +1.90 ± 0.51  formula  +3.33 ± 1.10  amateur  +0.60 ± 0.84  learned  +1.78 ± 0.64  folk  -1.08 ± 0.57 YES
+             before the flop  +0.38 ± 0.26  flop  +0.75 ± 0.29  turn  +0.24 ± 0.27  river  +0.53 ± 0.23 
+formula: 30939 decisions at the table; moves other than both's, of 100: no plan 25.6, each=0 2.7 ; ms 4, 298, 296
+amateur: 29667 decisions at the table; moves other than both's, of 100: no plan 24.7, each=0 2.0 ; ms 4, 272, 270
+learned: 26428 decisions at the table; moves other than both's, of 100: no plan 19.0, each=0 1.9 ; ms 3, 225, 222
+folk: 27815 decisions at the table; moves other than both's, of 100: no plan 18.2, each=0 1.9 ; ms 4, 203, 201

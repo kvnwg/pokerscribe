@@ -1,8 +1,26 @@
 # Four kinds must agree: must each of them be careful, too? ($0, the lab file; the rule stands here before the first counted hand)
 
-**Status, 1 January 2027, 03:13 UTC: the evenings play.** No figure has been seen. The idea is 9b of the [council's reader](../../review_2026_12_31/readers/council.md) in the review of 31 December.
+**Status, 1 January 2027, 12:20 UTC: answered by the rule below, read once: YES, and a close one.** It wins 1.90 ± 0.51 bb/100 more than both together at the three weak kinds, and loses 1.08 ± 0.57 at the folk, 1.9 errors where 2 would have been a no. It changes no bot: next come the cheats and fcpa6, and the owner decides with both figures. The idea is 9b of the [council's reader](../../review_2026_12_31/readers/council.md) in the review of 31 December.
 
 **Like you're five:** our robot has four advisers. If it wants to bet another amount than its book says, all four have to nod. And each of them nods only if it is sure, which means: after something is taken off for bad luck with its own made-up deals. So one of four has bad luck quite often, and a good bet isn't made. What if all four still have to nod, but each just says what it thinks?
+
+## The answer (192 evenings, read once, 12:19 UTC)
+
+bb/100 more than both together (`deals=2&margin=0.7`), ± one standard error ([reading.txt](each/reading.txt), rows [`rows.tar.xz`](each/rows.tar.xz)):
+
+| | Three weak kinds | `formula` | `amateur` | `learned` | The folk |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **`each=0` on top** | **+1.90 ± 0.51** | +3.33 ± 1.10 | +0.60 ± 0.84 | +1.78 ± 0.64 | **-1.08 ± 0.57** |
+| The council without its plan | -44.10 ± 1.80 | -59.04 ± 3.37 | -47.86 ± 3.69 | -25.39 ± 2.03 | -15.06 ± 2.12 |
+
+| `each=0`, by street | Before the flop | Flop | Turn | River |
+| --- | ---: | ---: | ---: | ---: |
+| Three weak kinds | +0.38 ± 0.26 | +0.75 ± 0.29 | +0.24 ± 0.27 | +0.53 ± 0.23 |
+
+- **By the rule it is a yes:** over 1.5, 3.7 errors over nothing, and behind at the folk by less than 2 errors. **On both lines it is narrow.** The lead is over 1.5 by less than one error, so the true one may well lie under it, and at the folk a little more would have made it a no.
+- **The folk are the warning.** The reader's one-bet game had promised +1.8 ± 0.5 from real people; played out they cost 1.1 ± 0.6. The folk were written blind to test the council, from other real people than the two advisers that learned from real hands (the types and the doubles). That would fit a looser agreement: four guesses that are each a bit too sure agree on a move that is wrong for somebody they don't know. This is a guess, not shown.
+- It moves otherwise in about 2 of 100 decisions (2.7 at `formula`, 1.9 to 2.0 at the others) and costs no time.
+- **Not shown:** that it repeats, on fresh evenings or on the real file, and what a cheat makes of it.
 
 ## What changes
 
