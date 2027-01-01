@@ -54,12 +54,13 @@ def goes_on(rows):
 
 
 def harmless(rows):
-    """What is said about each arm at the weak kinds, with the council in front."""
+    """What is said about each arm at the weak kinds, with the council in front: the exam's own line, what it may lose there at most."""
     for arm, tables in rows.items():
         each = {k: panel.mean([x[0] for x in t.values()]) for k, t in tables.items()}
         D = panel.together(list(each.values()))
-        ok = D[0] - 2 * D[1] > -0.5
-        yield f"{arm} at the weak kinds: {'HARMLESS' if ok else 'NOT SHOWN HARMLESS: no exam with it'} ({D[0]:+.2f} ± {D[1]:.2f}; less 2 errors over -0.5 is asked)"
+        behind = [k for k, (m, e) in each.items() if m < -2 * e]
+        ok = D[0] - 2 * D[1] > -2.0 and not behind
+        yield f"{arm} at the weak kinds: {'HARMLESS' if ok else 'NOT SHOWN HARMLESS: no exam with it'} ({D[0]:+.2f} ± {D[1]:.2f}; less 2 errors over -2.0 is asked{', and it is 2 errors behind at ' + ', '.join(behind) if behind else ''})"
 
 
 def adds_up(rows, evenings, less=SECOND):

@@ -113,6 +113,10 @@ def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, c
     E.main([weak])
     said = capsys.readouterr().out
     assert "more-free at the weak kinds: HARMLESS (-0.05 ± 0.02" in said and "most-free at the weak kinds: NOT SHOWN HARMLESS" in said
+    # The exam's own line: nobody is harmless of whom two errors say that he may lose 2 bb/100 or more there, or who is two errors behind at one kind.
+    weak_ones = lambda luck, last=0.0: next(E.harmless({"x": {k: {n: (last * (k == "learned") + luck * (-1) ** n,) for n in range(50)} for k in E.panel.WEAK}}))
+    assert ": HARMLESS (+0.00 ± 0.5" in weak_ones(6.7) and "NOT SHOWN HARMLESS" in weak_ones(13.0)
+    assert ": HARMLESS" in weak_ones(6.7, 3.0) and "NOT SHOWN HARMLESS" in weak_ones(6.7, -3.0) and "2 errors behind at learned" in weak_ones(6.7, -3.0)
     with pytest.raises(AssertionError, match="one set at a time"):
         E.main([strong, weak])
     with pytest.raises(AssertionError, match="weren't held against tonight's form"):
