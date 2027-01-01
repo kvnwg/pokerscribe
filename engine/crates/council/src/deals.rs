@@ -139,6 +139,8 @@ pub struct Ours<'a> {
     worth: [Vec<f64>; 4],
     /// At the showdown; 0 until it is asked for.
     rank: Vec<u32>,
+    /// [`crate::fixed::Weighing::boards`].
+    boards: u32,
 }
 
 impl<'a> Ours<'a> {
@@ -148,7 +150,13 @@ impl<'a> Ours<'a> {
             real_draws,
             worth: std::array::from_fn(|_| vec![f64::NAN; hands.len()]),
             rank: vec![0; hands.len()],
+            boards: 0,
         }
+    }
+
+    /// Where everybody is all in before the river, the mean of so many boards counts, and with one card to come that of every card. 0: the board that was dealt.
+    pub fn on_boards(self, boards: u32) -> Ours<'a> {
+        Ours { boards, ..self }
     }
 
     /// Another deal: the streets after `street` get other cards.
@@ -315,6 +323,47 @@ impl Round<'_, '_> {
         }
     }
 
+    /// Everybody is all in at `s` and only `lay` cards of the board lay there then. Which others would come has nothing to do with what anybody did, so the mean over many boards says the
+    /// same as the one that was dealt, with less luck.
+    fn all_in(&mut self, s: &State, lay: usize, ways: &[Way]) {
+        let (us, left) = (self.us, s.active_mask());
+        let them: Vec<usize> = (0..s.num_players()).filter(|&p| p != us && left & 1 << p != 0).collect();
+        let mut done: Vec<(u32, i32)> = vec![];
+        for w in ways {
+            let chips = done.iter().find(|x| x.0 == w.hand).map(|x| x.1).unwrap_or_else(|| {
+                // What can still come: not the others' cards, nor ours. So a hand of ours meets the same boards whichever others are asked about beside it.
+                let hand = self.ours.hands[w.hand as usize];
+                let gone = self.deal.cards & !mask(s.board()) | mask(&s.board()[..lay]) | mask(&hand);
+                let mut known = Known([(255, 0); SEATS]);
+                let mut count = |board: &[Card; 5]| {
+                    them.iter().for_each(|&p| known.0[p] = (s.hole_cards(p)[0], rank(s.hole_cards(p), board)));
+                    known.0[us] = (s.hole_cards(us)[0], rank(hand, board));
+                    s.payouts(&known).expect("the hand is over")[us] as i64
+                };
+                let mut board: [Card; 5] = s.board().try_into().expect("a whole board");
+                let (mut sum, mut n) = (0, 0);
+                if lay == 4 {
+                    for c in (0..52 as Card).filter(|c| gone & 1 << c == 0) {
+                        board[4] = c;
+                        sum += count(&board);
+                        n += 1;
+                    }
+                } else {
+                    for k in 0..self.ours.boards {
+                        let (mut dice, mut used) = (Dice::new(mix(self.deal.seed ^ 0xB0A2D5, k as u64)), gone);
+                        board[lay..].iter_mut().for_each(|c| *c = dice.card(&mut used));
+                        sum += count(&board);
+                        n += 1;
+                    }
+                }
+                let chips = (sum as f64 / n as f64).round() as i32;
+                done.push((w.hand, chips));
+                chips
+            });
+            self.results[w.to as usize] = chips;
+        }
+    }
+
     /// The hand is over at `s`: counts our chips with each hand.
     fn end(&mut self, s: &State, ways: &[Way]) {
         let us = self.us;
@@ -322,6 +371,11 @@ impl Round<'_, '_> {
         if left.count_ones() == 1 {
             let chips = s.payouts(&EvalRanker).expect("the hand is over")[us];
             return self.write(ways, chips as i32);
+        }
+        // How many cards lay there when somebody moved for the last time.
+        let lay = s.history().last().map_or(5, |m| [0, 3, 4, 5][m.street.index()]);
+        if self.ours.boards > 0 && lay < 5 {
+            return self.all_in(s, lay, ways);
         }
         let mut known = Known([(255, 0); SEATS]);
         for p in (0..s.num_players()).filter(|&p| p != us && left & 1 << p != 0) {
@@ -455,5 +509,61 @@ mod tests {
             }
         }
         assert!(counted_ways > 500 && after_the_flop > 100 && parted > 50, "{counted_ways} {after_the_flop} {parted}");
+    }
+
+    /// Many boards for an all-in: the same in the mean with less luck, nothing else changes, and each hand gets what it gets alone.
+    #[test]
+    fn an_all_in_is_counted_over_many_boards() {
+        let library = library_with(&[Kind::Learned, Kind::Invented], 1, None, None);
+        let game = Config::new(&[3_000; 6], 50, 100, 0, 0).unwrap();
+        let anything = Drawer::new([1.0; HANDS].into_iter());
+        let (mut apart, mut changed, mut spread) = ((0.0, 0.0, 0.0), 0, [0.0; 2]);
+        for number in 0..12u64 {
+            let mut s = State::from_seed(&game, 1_318_841_000 + number);
+            let mut dice = Dice::new(number);
+            while let Some(us) = s.current_player() {
+                let live: Vec<usize> = (0..6).filter(|&p| p != us && !s.is_folded(p)).collect();
+                let mut hands: Vec<[Card; 2]> = vec![];
+                for hand in std::iter::repeat_with(|| Starts::get().hands[dice.below(HANDS)]).filter(|h| mask(h) & mask(s.board()) == 0).take(3) {
+                    hands.push(hand);
+                }
+                let moves: Vec<Action> = crate::rule::moves(&s).into_iter().filter(|a| *a != Action::Fold).collect();
+                for k in 0..30 {
+                    let deal = || dealt(&s, &live, mix(number, k), |k, dice| (Some(&library[k % 2][dice.below(library[k % 2].len())]), &anything));
+                    let fits: Vec<[Card; 2]> = hands.iter().copied().filter(|h| !deal().clashes(mask(h))).collect();
+                    let lines = PLANS.len();
+                    let play = |hands: &[[Card; 2]], boards: u32| {
+                        let mut ways: Vec<Way> = (0..hands.len() * moves.len() * lines)
+                            .map(|to| Way { hand: (to / lines / moves.len()) as u32, plan: (to % lines) as u8, to: to as u32, next: moves[to / lines % moves.len()] })
+                            .collect();
+                        let (mut results, mut deal) = (vec![i32::MIN; ways.len()], deal());
+                        let (mut ours, mut probs) = (Ours::new(hands, false).on_boards(boards), ActionProbs::new());
+                        Round { us, deal: &mut deal, ours: &mut ours, file: None, own: None, anew: None, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
+                        results
+                    };
+                    let (one, many) = (play(&fits, 0), play(&fits, 40));
+                    let alone: Vec<i32> = fits.iter().flat_map(|h| play(&[*h], 40)).collect();
+                    assert_eq!(many, alone, "a hand meets its own boards");
+                    assert!(s.board().len() < 5 || one == many, "no card comes any more");
+                    let mean = |x: &[i32]| x.iter().map(|&x| x as f64).sum::<f64>() / x.len().max(1) as f64;
+                    for (one, many) in one.iter().zip(&many).filter(|x| x.0 != x.1) {
+                        changed += 1;
+                        // Nobody wins more than everything, and no single board decides.
+                        assert!((-3_000..=15_000).contains(many), "{one} {many}");
+                    }
+                    let d = mean(&many) - mean(&one);
+                    apart = (apart.0 + 1.0, apart.1 + d, apart.2 + d * d);
+                    spread[0] += mean(&one).powi(2);
+                    spread[1] += mean(&many).powi(2);
+                }
+                let next = crate::rule::moves(&s);
+                let stay: Vec<Action> = next.iter().copied().filter(|a| *a != Action::Fold).collect();
+                s.apply(if dice.unit() < 0.25 && next.contains(&Action::Fold) { Action::Fold } else { stay[dice.below(stay.len()).min(1)] }).unwrap();
+            }
+        }
+        let (n, sum, squares) = apart;
+        let se = ((squares - sum * sum / n) / (n - 1.0) / n).sqrt();
+        assert!(changed > 1000 && (sum / n).abs() < 3.0 * se, "{changed} {} {se}", sum / n);
+        assert!(spread[1] < 0.9 * spread[0], "{spread:?}");
     }
 }

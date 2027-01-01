@@ -1,6 +1,6 @@
 # The luck in the council's dice ($0, the lab file; the rule stands here before the first counted spot)
 
-**Answer, 1 January 2027, 03:13 UTC, read once: in between.** Taking all the luck off that we can see makes the error of a move's gain 23.0 ± 0.7% smaller (30 were asked for, under 15 it is dropped). The last bet alone saves 9.4 ± 0.5, many boards alone 9.9 ± 0.6: both are dropped as ways of their own. Nothing is built, and the manager decides. The idea is I5 of the [review of 31 December](../../review_2026_12_31/REPORT.md).
+**Answer, 1 January 2027, 03:13 UTC, read once: in between.** Taking all the luck off that we can see makes the error of a move's gain 23.0 ± 0.7% smaller (30 were asked for, under 15 it is dropped). The last bet alone saves 9.4 ± 0.5, many boards alone 9.9 ± 0.6: both are dropped as ways of their own. **The manager at 03:14 UTC: way 3 is dropped too, and the form at the end of the answer is built and played in its place: [STREETS.md](STREETS.md).** The idea is I5 of the [review of 31 December](../../review_2026_12_31/REPORT.md).
 
 **Like you're five:** before our robot dares a move of its own, it plays it out in its head on a pile of made-up deals. Some piles are lucky. But for each deal it can also say what the move would bring if nobody bet any more, and that it knows exactly for all deals together. So it can see how lucky its pile was, and take that off. How much luck is gone then?
 
@@ -36,7 +36,7 @@ So after the flop more deals are the cheaper way to less luck, and before it the
 
 Six tenths of what the dice cost lie on the flop and nearly all of it after it, says the reader's one-bet game (+4.9 ± 1.2 bb/100 from the next exam's form to an exact sum at the exam's three kinds, +0.6 ± 1.1 at real people). By that, this form would win about +2 at the three kinds and little at real people: a guess, not a measurement.
 
-**Question for the manager:** drop way 3, and may I build that form in its place (one word for the boards, one for the deals by street, off unless named) and play it on the same 192 evenings as [EACH.md](EACH.md), with the same rule? The evenings of EACH.md play already, without it. The ruler gives the same cards again, so a form can be added to them later.
+**What became of it:** yes from the manager. Two words, `boards=40` and `streets=2:4:10`, and the same 192 evenings as [EACH.md](EACH.md): [STREETS.md](STREETS.md).
 
 Rows: [rows.tar.xz](luck/rows.tar.xz), everything that was read: [reading.txt](luck/reading.txt).
 

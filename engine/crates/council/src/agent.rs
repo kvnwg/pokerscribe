@@ -221,6 +221,10 @@ pub struct Trial {
     pub agree: bool,
     pub margin: f64,
     pub deals: f64,
+    /// Times that on the flop, the turn and the river, where a deal costs less and less time. `None`: as before the flop. `docs/research/runs/council/rest/STREETS.md`.
+    pub streets: Option<[f64; 3]>,
+    /// [`Weighing::boards`]: only for the moves that are tried at the table, not for those that are asked about on the way ([`Weighing::ahead`]).
+    pub boards: u32,
     /// Another margin for a move that raises more than the file's, everywhere or only as far as it is meant for somebody who is still in ([`crate::push`]). `None`: [`Trial::margin`] too.
     pub push: Option<Push>,
     /// Errors taken off each kind's own figure where all of them must see the gain (`sizes=agree`, `bluffs=agree`; [`Weighing::each`]). `None`: [`Trial::margin`], as everywhere.
@@ -362,7 +366,7 @@ fn power(p: f64, hands: u32) -> f64 {
 }
 
 impl Trial {
-    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `each=X`, `deals=X`, `push=X[:people|:stays]` ([`Push`]), `pool=on|off`, `within=X`, `between=X`,
+    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `each=X`, `deals=X`, `streets=F:T:R`, `boards=N`, `push=X[:people|:stays]` ([`Push`]), `pool=on|off`, `within=X`, `between=X`,
     /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `shout=X`, `ahead=N:K`, `trust=FREE:RATE`, `later=N`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `doubles=rows|large|small` ([`Smooth`]), `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
@@ -452,6 +456,11 @@ impl Trial {
                 Some(("shy", x)) => trial.shy = Some(ByKind::of_words(x).ok_or_else(wrong)?),
                 Some(("diary", x)) => trial.diary = x.parse().ok().filter(|n| (0.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
+                Some(("streets", x)) => {
+                    let times = x.split(':').map(|x| x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong));
+                    trial.streets = Some(times.collect::<Result<Vec<f64>, _>>()?.try_into().map_err(|_| wrong())?);
+                }
+                Some(("boards", x)) => trial.boards = x.parse().ok().filter(|n| (2..=1000).contains(n)).ok_or_else(wrong)?,
                 // Only for measurements: no agent's name may hold these three.
                 Some(("ahead", x)) => {
                     let (deals, few) = x.split_once(':').ok_or_else(wrong)?;
@@ -482,7 +491,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, push: None, each: None, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, later: None, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, streets: None, boards: 0, push: None, each: None, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, later: None, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -1071,11 +1080,13 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, push, each, pool, within, between, keep, pull, allowed, by_file, raises, real_draws, ahead, .. } = self.trial;
+        let Trial { agree, margin, deals, streets, boards, push, each, pool, within, between, keep, pull, allowed, by_file, raises, real_draws, ahead, .. } = self.trial;
+        // By the street of this decision, whatever comes later in the hand.
+        let deals = deals * streets.filter(|_| !s.board().is_empty()).map_or(1.0, |x| x[s.board().len() - 3]);
         let trusted = self.trial.trust.is_none_or(|line| others.live().iter().all(|&seat| explained(line, seat, known)));
         let (by_file, ahead) = (by_file.at(s) && trusted, ahead.filter(|_| trusted));
         let push = push.map(|x| x.margin(margin, &self.options.kinds, others.live().iter().filter_map(|&seat| known[seat])));
-        let weighing = Weighing { agree, margin, push, each, hedge: self.options.hedge, keep, deals, allowed, by_file, raises, real_draws, ahead };
+        let weighing = Weighing { agree, margin, push, each, hedge: self.options.hedge, keep, deals, boards, allowed, by_file, raises, real_draws, ahead };
         let braver = if guests.is_some() { self.trial.guests.and_then(|x| x.way) } else { self.bold_at(s, known).map(|x| x.way) };
         let weighing = braver.map_or(weighing, |x| x.weigh(weighing));
         let pooled;
@@ -1094,7 +1105,7 @@ impl Council {
         }
         if let (true, [x], [answer]) = (self.trial.diary > 0.0, asked, &answers[..]) {
             for (&home, &answer) in x.homes.iter().zip(answer).filter(|x| x.0 != x.1) {
-                assert!(keep == 0.0 && !pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none(), "a diary knows only the plain average");
+                assert!(keep == 0.0 && !pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none() && boards == 0, "a diary knows only the plain average");
                 let mut asks = |seed, times| diary::reckon(s, others, say, x.hand, [answer, home], (by_file.then_some(file), real_draws), followed, seed, times).unwrap_or_default();
                 let told = |kind: usize| others.live().iter().filter_map(|&p| known[p]).filter(|_| kind < self.library.len()).map(|notes| notes.told(kind)).sum();
                 diary::write(diary::Entry {
@@ -1107,7 +1118,7 @@ impl Council {
         }
         if let (true, [x], [answer]) = (self.trial.log, asked, &answers[..]) {
             // With fitted models (`pull`) too every kind has an equal say as long as `between` isn't asked for.
-            assert!(!pool && between.is_none() && within == 1.0 && louder.is_none() && deals == 1.0, "a log knows only the plain average");
+            assert!(!pool && between.is_none() && within == 1.0 && louder.is_none() && deals == 1.0 && boards == 0, "a log knows only the plain average");
             let many = self.sharing(self.own_door(), s.num_players(), s.current_player().expect("our turn"), known);
             let players = self.read(others, followed, known, &many);
             let way = self.bold_way(s, known);
@@ -1930,7 +1941,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 35] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "shout", "opens", "own", "shy", "moves", "plans", "ahead", "trust", "later", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger", "deals", "margin", "each"];
+const WEIGHED: [&str; 37] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "shout", "opens", "own", "shy", "moves", "plans", "ahead", "trust", "later", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger", "deals", "streets", "boards", "margin", "each"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1956,6 +1967,8 @@ impl<'a> Named<'a> {
     /// tried out, and `plans=file-before`, the same at our decisions before the flop only ([`Trial::by_file`]);
     /// `deals=X` from 1 to 100, so many times the usual deals for each move that is tried, and `margin=X` from 0 to 10, so many standard errors taken off what it seems to win
     /// ([`Trial::deals`], [`Trial::margin`]); `each=X` from 0 to 10, the same off each kind's own figure where all four must agree ([`Trial::each`]);
+    /// `streets=F:T:R`, each from 1 to 100, so many times the deals on the flop, the turn and the river ([`Trial::streets`]), and `boards=N` from 2 to 1000, an all-in before the river
+    /// that is counted over so many boards ([`Trial::boards`]);
     /// `raises=average`, the average of the kinds decides about a raise with a good hand after the flop where the file calls ([`Trial::raises`]).
     /// `draws=real`, invented players, amateurs and play-outs of ours that see draws as people do ([`Trial::real_draws`]);
     /// `doubles=large|small`, doubles of people drawn from a smooth distribution ([`Trial::smooth`]);

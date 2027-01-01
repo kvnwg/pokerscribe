@@ -169,6 +169,25 @@ fn each_kinds_own_error_counts_apart() {
     assert!(without > with_it && with_it > 0 && other > 0, "{with_it} {without} {other}");
 }
 
+/// `streets=F:T:R`: so many times the deals on each street after the flop, and before it nothing changes. `boards=N` says the same where nobody can be all in before the river.
+#[test]
+fn more_deals_by_street() {
+    let spots = spots(25);
+    let words = ["", "&streets=2:4:10", "&deals=2", "&deals=4", "&deals=10", "&boards=40", "&deals=2&streets=1:2:5"];
+    let all = words.map(|words| council(&format!("&agree=off{words}")));
+    let (mut other, mut by_boards) = ([0; 6], [0; 6]);
+    for s in &spots {
+        let [usual, streets, two, four, ten, boards, both] = all.each_ref().map(|c| answers(c, s).1);
+        let n = s.board().len();
+        assert_eq!(streets, *[&usual, &two, &four, &ten][[0, 0, 0, 1, 2, 3][n]], "{n} cards");
+        assert_eq!(both, *[&two, &two, &four, &ten][[0, 0, 0, 1, 2, 3][n]], "{n} cards");
+        other[n] += (streets != usual) as usize;
+        by_boards[n] += (boards != usual) as usize;
+    }
+    assert!(other[0] == 0 && other[3] > 0 && other[4] + other[5] > 0, "{other:?}");
+    assert!(by_boards[5] == 0 && by_boards[0] > 0, "{by_boards:?}");
+}
+
 /// All three off at once: it still folds more, but never bluffs, calls for a fold or takes another size.
 #[test]
 fn the_words_go_together() {
@@ -197,8 +216,11 @@ fn a_name_may_ask_for_them() {
     assert_eq!(dice, Trial { agree: false, deals: 2.0, margin: 0.7, ..Trial::default() });
     let each = Named::parse("file?salt=1&agree=off&sizes=agree&margin=0.7&each=0").expect("a name").trial;
     assert_eq!((each.each, each.margin, Trial::default().each), (Some(0.0), 0.7, None));
+    let streets = Named::parse("file?salt=1&agree=off&deals=2&streets=2:4:10&boards=40").expect("a name").trial;
+    assert_eq!((streets.deals, streets.streets, streets.boards), (2.0, Some([2.0, 4.0, 10.0]), 40));
+    assert_eq!((Trial::default().streets, Trial::default().boards), (None, 0));
     // The other words of a trial aren't in reach of a name, and nothing here is without a fixed council.
-    for wrong in ["margin=0.7", "deals=2", "salt=1&margin=11", "salt=1&margin=-1", "salt=1&agree=off&sizes=agree&each=-1", "salt=1&agree=off&each=0", "salt=1&sizes=agree&each=0", "each=0", "salt=1&deals=0", "salt=1&deals=a", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
+    for wrong in ["margin=0.7", "deals=2", "salt=1&margin=11", "salt=1&margin=-1", "salt=1&agree=off&sizes=agree&each=-1", "salt=1&agree=off&each=0", "salt=1&sizes=agree&each=0", "each=0", "salt=1&streets=2:4", "salt=1&streets=2:4:0.5", "salt=1&streets=2:4:10:20", "salt=1&boards=1", "salt=1&boards=a", "streets=2:4:10", "boards=40", "salt=1&deals=0", "salt=1&deals=a", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
         assert!(Named::parse(&format!("file?{wrong}")).is_err(), "{wrong}");
     }
 }

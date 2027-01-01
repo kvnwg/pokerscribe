@@ -576,6 +576,8 @@ pub struct Weighing {
     pub keep: f64,
     /// This many times the usual number of deals, in both looks. 1.5 is allowed, for a fair comparison of two kinds with three.
     pub deals: f64,
+    /// Over so many boards an all-in before the river is counted when a move is played out ([`crate::agent::Trial::boards`]). 0: on the one that was dealt.
+    pub boards: u32,
     pub allowed: Allowed,
     /// We may also play on by our own file, a fifth plan beside the four of [`PLANS`] ([`crate::agent::Trial::by_file`]).
     pub by_file: bool,
@@ -604,7 +606,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, push: None, each: None, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
+        Weighing { agree: true, margin: 1.0, push: None, each: None, hedge, keep: 0.0, deals: 1.0, boards: 0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
     }
 }
 
@@ -820,7 +822,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, push, each: each_kind, hedge, keep, deals, allowed, by_file, raises, real_draws, ahead } = weighing;
+    let &Weighing { agree, margin, push, each: each_kind, hedge, keep, deals, boards, allowed, by_file, raises, real_draws, ahead } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
@@ -849,7 +851,7 @@ pub fn judge_by<'a>(
     };
     let care = |home: usize, a: usize| push.filter(|_| raises_more(all[home], all[a])).unwrap_or(margin);
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
-    let mut ours = Ours::new(&hands, real_draws);
+    let mut ours = Ours::new(&hands, real_draws).on_boards(boards);
     let mut probs = lbr::ActionProbs::new();
     let mut ways: Vec<Way> = vec![];
     let folded = lost(s, us) as i32;

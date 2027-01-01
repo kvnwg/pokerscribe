@@ -52,7 +52,7 @@ impl<'a> Again<'a> {
             moods: others.moods(),
             louder: others.loudest().and_then(|(kind, much)| Some((order.iter().position(|k| *k == kind)?, much))),
             file,
-            weighing: Weighing { margin, push, each, hedge: 0.0, deals, ahead: None, ..*weighing },
+            weighing: Weighing { margin, push, each, hedge: 0.0, deals, boards: 0, ahead: None, ..*weighing },
             seed,
             kept: RefCell::default(),
         }
