@@ -1,6 +1,6 @@
 # Leaning on whom he plays like
 
-**Status, 31 December 2026, 21:00 UTC: the word is in the engine and tested, the plan stands, no figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
+**Status, 1 January 2027, 11:55 UTC: done and read. By the written rule neither form goes on: `notes` +0.31 ± 0.14 bb/100 over equal weights among three strangers (2.2 errors, 2.5 asked), `hand` +0.10 ± 0.08. An enemy who steers the weights gets more than that back (part 3).** $0, one container, lab files. A look: it adopts nothing.
 
 **Like you're five.** When our bot thinks a hand through, it reckons that half the time the other one plays like one of our books, and is as nasty as can be the rest of the time. Today all books count the same, whoever sits there. But if somebody has played like the red book all evening, shouldn't the red book count more?
 
@@ -8,7 +8,7 @@
 
 ## The word
 
-`lean-weigh=` ([`lean.rs`](../../../../engine/crates/search/src/lean.rs)), off unless named:
+`lean-weigh=` (`engine/crates/search/src/lean.rs` on the branch claude/yardstick-2; neither form went on, so the word isn't in main), off unless named:
 
 | | How much a file counts at the start of a round |
 | --- | --- |
@@ -55,7 +55,25 @@ Our whole best bot (`next`, on the lab file with its mend) with `lean=0.5` on th
 
 **The rule (the manager's):** a form goes on to the real files if it is **at least 2.5 errors better than equal weights over the three strangers' tables together (alike) and nowhere 2 errors behind**, ours' table among them. If both pass, it is `notes` only if that is ahead of `hand` by 2 errors too, else `hand`, the simpler one. The roof decides nothing; it says how much of the gain a better library could still bring.
 
-**How many sessions** is fixed here after the practice (seeds 1,322,711 to 720, never counted) and before the first counted hand. Read once, when all are there.
+**How many (fixed at 23:40 UTC, 31 December 2026, before the first counted hand): 60 sessions at each of the four tables.** The practice (8 sessions a table, seeds 1,322,711 to 714, never counted) ran without an error, at 150 to 450 core seconds a session. From its spread, 60 sessions give the three strangers' tables together an error of about 0.12 bb/100 for `notes` and 0.06 for `hand`, so a gain of about 0.3 for `notes` would be seen; a smaller one can be missed, and the page will say so. That is about 7 hours on this container. Read once, when all are there.
+
+### Read, 1 January 2027, 11:48 UTC
+
+60 sessions of 300 hands a table, all there, read once ([`results/sessions.txt`](results/sessions.txt)). What a form wins more than equal weights, bb/100:
+
+| | A | B | C | **The three alike** | Errors | Ours |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `hand` | +0.09 ± 0.12 | -0.06 ± 0.13 | +0.26 ± 0.16 | **+0.10 ± 0.08** | 1.2 | +0.31 ± 0.19 |
+| `notes` | +0.39 ± 0.18 | +0.41 ± 0.25 | +0.11 ± 0.28 | **+0.31 ± 0.14** | 2.2 | +1.74 ± 0.24 |
+| `roof` | +0.76 ± 0.26 | +0.93 ± 0.25 | +0.30 ± 0.31 | **+0.67 ± 0.16** | 4.2 | (none) |
+| `notes` less `hand` | +0.31 ± 0.18 | +0.48 ± 0.23 | -0.16 ± 0.24 | +0.21 ± 0.13 | 1.7 | +1.43 ± 0.21 |
+
+**By the rule neither form goes on to the real files.** `notes` is 2.2 errors ahead and 2.5 were asked; `hand` is 1.2. Nowhere is either behind.
+
+- **That isn't "no gain".** `notes` is ahead at every table, and the test was known beforehand to miss gains under about 0.3. To see a true gain of 0.3 with a chance of 0.8 it takes about 140 fresh sessions a table, some 21 hours on a container like this one. More sessions are not added to these 60: that would be looking until it passes.
+- **A library that holds his recipe would be worth about twice as much** (+0.67 ± 0.16): part of what is missing is the files, not the telling apart.
+- **At ours' table `notes` wins +1.74 ± 0.24**, but there the library holds exactly the file that sits there. A win over copies of our own file is no strength; it only shows that the weights do find the right file when it is there.
+- **With part 3:** the gain among strangers is about 0.3, and who knows all of it and steers us takes 2.3 more with one file all evening, up to 9.3 if he could steer each river anew. So today equal weights are the better bargain.
 
 ## 3. The enemy who steers
 
@@ -65,7 +83,35 @@ Real rivers of two at A's, B's and C's table worked out over every hand, no luck
 - **More real:** one K for all rivers, the worst of the six. Who steers us with an evening's moves can't choose anew for each river.
 - **Beside it, what each K wins from who really sits there.** If no K wins more than equal weights, there is nothing for `notes` to find at that table, however well it tells people apart.
 
+**How many (fixed at the same time): 8 thousand hands at each table**, about 650 rivers each: errors of about 0.15 for what we win and 0.4 for what the enemy wins, a table. These run first, about two and a half hours; they are read when whole, and nothing about the sessions changes by what they say.
+
 No line here, as the manager asked for the figure. My own yardstick, said beforehand: equal weights gave an enemy +2.2 on the real files; if the bound is over 2.2 more than that, I will say that the floor is too low.
+
+### Read, 1 January 2027, 02:50 UTC
+
+24 thousand hands, 2,050 rivers, none left out ([`results/enemy.md`](results/enemy.md)). bb/100 over all hands, the three tables alike:
+
+| Against equal weights | We win from who sits there | An enemy who knows everything wins |
+| --- | ---: | ---: |
+| `only:0`, ours | -0.39 ± 0.18 | **+2.30 ± 0.24** |
+| `only:1` | -0.05 ± 0.11 | +1.40 ± 0.19 |
+| `only:2` | +0.09 ± 0.09 | +0.40 ± 0.19 |
+| `only:3` | -0.29 ± 0.10 | +0.77 ± 0.17 |
+| `only:4` | -0.03 ± 0.14 | +1.88 ± 0.20 |
+| `only:5` | -0.93 ± 0.19 | +2.19 ± 0.28 |
+| the worst K for each river | -3.63 ± 0.21 | **+9.31 ± 0.39** |
+| the best K for each river, seen afterwards | +2.74 ± 0.18 | -4.22 ± 0.18 |
+
+Equal weights themselves win 2.52 ± 0.19 more than today's thinking here, and give the enemy nothing more (+0.03 ± 0.17).
+
+- **The floor is too low, by the yardstick written above.** Steered anew on every river, the weights would give the enemy 9.31 ± 0.39 more than equal weights do; the line was 2.2. The share of 0.5 doesn't hold him to what he gets from equal weights.
+- **Steered with one file for the whole evening**, the more real case, it is 2.30 ± 0.24 at the worst file, which is ours: about at the line, not clearly over it.
+- **There is little for `notes` to find.** The best single file is +0.32 ± 0.23 at A's table (ours), +0.29 ± 0.26 at B's (file 4) and +0.68 ± 0.12 at C's (file 2), each picked afterwards as the best of six, so the truth is rather less. Only C's stands clear of its error. The wrong file costs up to 1.3.
+- **From river to river there would be more** (+2.74 with the best file each time), but that is with hindsight, so it is a roof for `hand` and no forecast.
+
+**What this can't say:** rivers of two only, without the council, on lab files. And "the worst K" tries the six corners, not the weights in between, so it is the steerer's figure as far as it was tried and not a proof that nothing is worse.
+
+The sessions went on as planned; nothing about them was changed.
 
 ## Seeds
 

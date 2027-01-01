@@ -168,6 +168,7 @@ impl Flop {
             choices,
             frozen: vec![None; self.tree.nodes.len()],
             restricted: Vec::new(),
+            beside: None,
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),

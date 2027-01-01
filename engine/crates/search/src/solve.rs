@@ -831,6 +831,8 @@ pub struct Extras<'a> {
     /// A player who plays on from the street's ends as the blueprint does, or as other files do, with some chance, instead of picking his way
     /// ([`flop::Problem::plays_on`]). The flop and the turn.
     pub ends: Option<Ends<'a>>,
+    /// The other player is one of several files for the whole round, with some chance ([`Beside`]). The flop and the turn, with leaves worked out on the spot; instead of the two above.
+    pub beside: Option<Beside<'a>>,
     /// Moves that hands don't have while the solve runs ([`Bar`], `subgame::Game::bar`, [`flop::Problem::bar`]). A frozen node can't be barred.
     pub bar: Option<&'a Bar<'a>>,
     /// For each player, combos kept in the solve besides its live ones ([`live_combos_keeping`]).
@@ -866,6 +868,21 @@ pub struct Ends<'a> {
     /// blueprint first and the files after the blueprint's own four ways. With them that player picks among all these ways where he picks; the other one has the ways that he has without.
     pub files: Option<(&'a [&'a dyn crate::live::GoesOn], &'a ByEnd<'a>)>,
 }
+
+/// Somebody who is with the chance `chance` one of several files for the whole round, our own or one of `files` ([`flop::Beside`], `lean-ends=hand` in `crate::lean`): each brings its own hands, plays
+/// the round and goes on from its ends as it does, and with the rest of the chance he is free. What he pays is worked out for every hand of ours by itself ([`crate::live::LeafWorker::values_by_hand`]).
+#[derive(Clone, Copy)]
+pub struct Beside<'a> {
+    pub player: usize,
+    pub chance: f64,
+    /// The files beside our own.
+    pub files: &'a [&'a dyn crate::live::GoesOn],
+    /// By file (our own first), node of the street's tree and combo of his in the solve: how often he gets there with it as that file, on any one scale for all.
+    pub there: &'a There<'a>,
+}
+
+/// See [`Beside::there`]: asked with the tree and his combos in the solve.
+pub type There<'a> = dyn Fn(&StreetTree, &[usize]) -> Vec<Vec<Vec<f64>>> + Sync + 'a;
 
 /// Of the moves that a solve mixes with a hand, the one that wins the most if the other player is surely who [`Extras::restrict`] says, and not only now and then: he plays those rows at all his
 /// decisions, goes on from the ends as [`Extras::ends`] says (without it as the blueprint does), and holds `hands`. The mixed moves are about equally good against the solve, so choosing among them costs next to
@@ -1479,7 +1496,11 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         false => (settings.flop_target, settings.flop_iterations),
     };
     let leaf = leaf.filter(|_| !turn);
+    let there = extras.beside.map(|his| (his, (his.there)(tree, &out.combos[his.player])));
+    // By node, what each hand of the searcher gets from him at a leaf.
+    let mut gets: Vec<Vec<f32>> = vec![Vec::new(); tree.nodes.len()];
     let mut live = match if turn { settings.live_turn } else { settings.live } {
+        None if there.is_some() => return Err(SolveError("somebody beside the free player needs leaf values on the spot".into())),
         None => None,
         Some(_) if by_net || leaf.is_some() || !settings.rake.is_none() => {
             return Err(SolveError("leaf values on the spot go with no leaf tables, no value network and no rake".into()))
@@ -1488,9 +1509,18 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
             let worker = extras.live.ok_or_else(|| SolveError("leaf values on the spot need the file".into()))?;
             let ends: Vec<&nlhe::State> = tree.nodes.iter().filter(|n| matches!(n.kind, Kind::End)).map(|n| &n.state).collect();
             let combos = [&out.combos[0][..], &out.combos[1][..]];
-            let values = match by_files {
-                None => worker.values(&how, flop, combos, &ends, choices),
-                Some((him, (files, _))) => {
+            let values = match (by_files, &there) {
+                (Some(_), Some(_)) => return Err(SolveError("he goes on as the files do, or he is one of them for the whole round: one of the two".into())),
+                (None, None) => worker.values(&how, flop, combos, &ends, choices),
+                (None, Some((his, there))) => {
+                    let at: Vec<usize> = (0..tree.nodes.len()).filter(|&id| matches!(tree.nodes[id].kind, Kind::End)).collect();
+                    let there: Vec<Vec<Vec<f64>>> = at.iter().map(|&id| there.iter().map(|file| file[id].clone()).collect()).collect();
+                    let his = crate::live::AsFiles { him: his.player, files: his.files, there: &there, equity: &eq };
+                    let (values, hands) = worker.values_by_hand(&how, flop, combos, &ends, choices, &his).ok_or_else(|| SolveError("this file can't look at every hand by itself".into()))?;
+                    at.iter().zip(hands).for_each(|(&id, hands)| gets[id] = hands.unwrap_or_default());
+                    values
+                }
+                (Some((him, (files, _))), None) => {
                     let values = worker.values_beside(&how, flop, combos, &ends, choices, him, files);
                     choices[him] = flop::WAYS;
                     values.ok_or_else(|| SolveError("this file can't play on beside others".into()))?
@@ -1574,7 +1604,18 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         net,
         rake: settings.postflop_rake(),
         ip_tables,
+        beside: None,
     };
+    if let Some((his, there)) = there {
+        // Both on one scale: as many hands of his at the start of the round as the free player has.
+        let all = |w: &[f64]| w.iter().sum::<f64>();
+        let scale = all(&problem.weights[his.player]) / there.iter().map(|file| all(&file[0])).sum::<f64>();
+        if !(scale.is_finite() && scale > 0.0) || extras.restrict.is_some() || extras.ends.is_some() || extras.choose.is_some() {
+            return Err(SolveError("somebody beside the free player brings hands, and goes with no restriction, no other way to go on and no choice".into()));
+        }
+        let there = (0..tree.nodes.len()).map(|id| (0..problem.combos[his.player].len()).map(|h| scale * there.iter().map(|file| file[id][h]).sum::<f64>()).collect()).collect();
+        problem.beside = Some(flop::Beside { player: 1 - his.player, share: his.chance, there, gets });
+    }
     if let Some(restrict) = extras.restrict {
         for (id, node) in tree.nodes.iter().enumerate() {
             let Kind::Decision { player, .. } = &node.kind else {

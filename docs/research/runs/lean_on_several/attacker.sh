@@ -1,6 +1,6 @@
 #!/bin/bash
 # The rows of ATTACKER.md: attacker.sh FORKS OUT [FIRST COUNT SEED-SHIFT]. fcpa6, who knows our file by heart, sits alone among five of our bot, sessions of 20 hands, played and priced as in the exam of 31 December (../exam/pieces).
-# Bots: today's best, and one for each of FORMS: a share of trust on the four files without the brake (0.5), or as that exam had it, with the brake laid over the plan afterwards (0.5:brake), or MORE_TRUST.md's whole form, three quarters without the brake on the flop too (`trust`), or EQUALS.md's whole forms, half the trust on the flop too and the books choosing among our own moves: `equals` by play-outs, `inside` inside the solve. All on the same cards, each row with what he wins more from each bot than from our plain file.
+# Bots: today's best, and one for each of FORMS: a share of trust on the four files without the brake (0.5), or as that exam had it, with the brake laid over the plan afterwards (0.5:brake), or MORE_TRUST.md's whole form, three quarters without the brake on the flop too (`trust`), or EQUALS.md's whole forms, half the trust on the flop too and the books choosing among our own moves: `equals` by play-outs, `inside` inside the solve; or words:TRUST:ROUNDS:WORDS for any other. All on the same cards, each row with what he wins more from each bot than from our plain file.
 # The files in the usual places (~/bots/NAME/small.bps, ~/abstraction/GROUPS). What is there isn't played again.
 set -eu
 M=$1 O=$2 FIRST=${3:-0} COUNT=${4:-250} SHIFT=${5:-0} A=$HOME/abstraction B=$HOME/bots; mkdir -p "$O"
@@ -14,6 +14,7 @@ bot() { # a form, or nothing for today's best
   [ "${1:-}" != equals ] || { share=0.5 streets=flop+turn+river free="$free&lean-ends=on:flop$ASK&adviser-form=mean&adviser-streets=$streets&adviser-among=0.01&adviser-when=shut"; }
   [ "${1:-}" != trust ] || { share=0.75 streets=flop+turn+river free="$free&lean-ends=on:flop"; }
   [ "${1:-}" != inside ] || { share=0.5 streets=flop+turn+river free="$free&lean-ends=files:flop&lean-pick=0.01"; }
+  [[ "${1:-}" != words:* ]] || { IFS=: read -r _ share streets free <<< "$1"; free="&$free"; }      # words:0.75:flop+turn+river:lean-known=0&lean-blank=today: any other form, by its trust, its rounds and its words
   echo "both:hands=posterior@river:$COUNCIL${1:+&deals=2&margin=0.7}|over:${1:+lean=${share%:*}$FOUR&lean-streets=$streets&lean-when=shut$free&}$THINK"; }
 ARMS=$(bot); for form in ${FORMS:-0.5 0.75}; do ARMS="$ARMS,$(bot "$form")"; done
 say() { echo "$(date -u +%FT%TZ) $*" >> "$O/steps.txt"; }

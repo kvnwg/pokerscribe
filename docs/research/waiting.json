@@ -1445,11 +1445,11 @@
    "name": "lean-by-whom-he-plays-like",
    "worth": "big",
    "what": "Leaning on several files counts every file the same at the start of each round. Weigh them by how likely his moves were by each file, in this hand and in his earlier ones, with a floor for each",
-   "figure": "in the lab the right family is worth +18.8 ± 1.1 bb/100 by the mean with our own file and the wrong one +5.4 ± 1.2; judged hand by hand over a session about +12.6 and +19.0 where the family is known, +0.7 and +1.7 where it isn't (an estimate made afterwards)",
+   "figure": "the lab says no (11:48 UTC, 1 January): +0.31 ± 0.14 over equal weights among three strangers, 2.2 errors where 2.5 were asked; who steers us takes 2.3 to 9.3 more. Real files: twelve river blocks, five there",
    "where": "docs/research/runs/siblings/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/yardstick-2 (the word and the lab); the queue's machine 18 (docs/research/runs/strong_map/WHOM.md, on the real files)",
+   "who": "the queue's machine 18 (docs/research/runs/strong_map/WHOM.md); the manager reads it once. claude/yardstick-2's part is done",
    "look_again": "2027-01-02"
   },
   {
@@ -1556,7 +1556,7 @@
    "where": "docs/research/runs/lean_on_several/ATTACKER.md",
    "state": "running",
    "waits_for": [],
-   "who": "the queue, lines attacker-0 to 19; the manager reads it once",
+   "who": "the manager: the form he was asked about has a hole that a wild raiser finds by himself (BY_HAND.md), so the lines that hadn't begun are off the list; he is asked about the repaired form that goes on, as soon as BY_HAND.md is read",
    "look_again": "2027-01-02"
   },
   {
@@ -1793,6 +1793,27 @@
    "waits_for": [],
    "who": "the manager: the flop's and the turn's blocks go on the machines' list as soon as their practice is through",
    "look_again": "2027-01-02"
+  },
+  {
+   "name": "by-hand",
+   "worth": "big",
+   "what": "Whoever is one of our five files pays each hand of ours by itself, without the classes of twenty hands: leaning on the flop and the turn with exact prices for the files' part",
+   "figure": "+0.4 to +0.8 (errors 0.6) over the leaning that plays its evenings now, a look at 173 read flop decisions; 30 blocks, about 23 machine hours",
+   "where": "docs/research/runs/lean_on_several/BY_HAND.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the queue, lines hand-flop-* and hand-turn-*; the manager reads each round once",
+   "look_again": "2027-01-01"
+  },
+  {
+   "name": "where-leaning-says-nothing",
+   "worth": "middle",
+   "what": "Where nobody whom a leaning solve expects can have come, it gave every move the same chance; without the brake the bot then played by lot. Now today's thinking answers there (`lean-blank=today`), and moves that a solve makes only now and then can be left out (`lean-least=`)",
+   "figure": "0.10 ± 0.04 bb/100 on the flop with three quarters of the trust, 1.18 ± 0.18 with all of it (read rows); on the river about the same",
+   "where": "docs/research/runs/lean_on_several/BY_HAND.md",
+   "state": "done",
+   "waits_for": [],
+   "who": "built and tested by the manager; it goes into every further form"
   }
  ]
 }
