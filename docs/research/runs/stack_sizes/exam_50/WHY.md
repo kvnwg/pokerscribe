@@ -173,3 +173,5 @@ If 1 or 2 fails, the figure for today's bot isn't read before the reason is foun
 **What it can't say:** nothing about the other weak kinds, and nothing about the thinking beside the council. A yes here only opens the question again; the book would still need its whole exam.
 
 **Paused at 20:39 UTC, two minutes after its start,** before its first block was whole: the manager needs this machine for the library of small files ([`../../strong_map/library/README.md`](../../strong_map/library/README.md)) and calls the question of the 50-blind book closed for now. No figure exists. It is about seven hours of this machine, `why/night.sh`, whenever there is time.
+
+**Goes on since 1 January 2027, 02:58 UTC:** the library is done and the machine is free. Nothing in the rule above is changed. All of it is there at about 10:00 UTC; it stops at once if something more important comes.
