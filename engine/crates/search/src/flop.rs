@@ -50,6 +50,10 @@ const GAMMA: f64 = 2.0;
 /// toward folding, toward checking or calling, toward betting or raising.
 pub const LANES: usize = crate::leaf::CHOICES;
 
+/// Those four, and after them a way for each of up to four other files: he goes on as that file does, with its own card groups
+/// (`crate::lean`, `lean-ends=files`).
+pub const WAYS: usize = 2 * LANES;
+
 /// How one end of the flop is valued.
 #[derive(Clone, Debug)]
 pub enum Leaf {
@@ -101,7 +105,7 @@ pub struct Problem<'a> {
     pub num_buckets: [usize; 2],
     /// How many continuation strategies each player picks among at the leaves: 1 (it plays
     /// the blueprint) or [`LANES`]. Modicum: the searcher 1 and its opponent 4; Pluribus:
-    /// both 4.
+    /// both 4. [`WAYS`] for an opponent with other files' ways beside them.
     pub choices: [usize; 2],
     /// Fixed strategies by node id (`[combo][action]`).
     pub frozen: Vec<Option<Vec<f64>>>,
@@ -116,6 +120,8 @@ pub struct Problem<'a> {
     /// (`crate::lean`, `lean-ends=on`). As a restriction it isn't part of the game: the best responses pick freely, and only the
     /// restricted measure keeps to it. 0 for a free player.
     pub plays_on: [f64; 2],
+    /// By node id: at this end such a player goes on by these chances, `[combo][choice]`, and not by its first continuation alone (empty: by that one).
+    pub goes_on: Vec<Vec<f64>>,
     /// Moves that hands don't have at a node (`[combo][action]`, true: barred; empty when no
     /// node has any), as `subgame::Game::barred`: part of the game for the player whose hands
     /// they are, his own best response included. Set with [`Problem::bar`].
@@ -156,6 +162,14 @@ impl Problem<'_> {
             .get(node)
             .and_then(|r| r.as_ref())
             .map(|r| (r.p, r.fixed.as_slice()))
+    }
+
+    /// With what chance a player who plays on without a pick takes way `way` at the end `id` with its hand `h`.
+    fn given(&self, player: usize, id: usize, h: usize, way: usize) -> f64 {
+        match self.goes_on.get(id) {
+            Some(rows) if !rows.is_empty() => rows[h * self.choices[player] + way],
+            _ => f64::from(way == 0),
+        }
     }
 
     /// Whether any node is restricted.
@@ -508,9 +522,13 @@ impl<'a> Solver<'a> {
             .collect();
         for &k in &p.choices {
             assert!(
-                k == 1 || k == LANES,
-                "a player picks among 1 or {LANES} at a leaf"
+                k == 1 || k == LANES || k == WAYS,
+                "a player picks among 1, {LANES} or {WAYS} at a leaf"
             );
+        }
+        for rows in p.goes_on.iter().filter(|x| !x.is_empty()) {
+            let of = (0..2).find(|&q| p.plays_on[q] > 0.0).expect("somebody who plays on without a pick");
+            assert_eq!(rows.len(), p.combos[of].len() * p.choices[of], "a row of ways for each hand");
         }
         for (id, leaf) in p.leaves.iter().enumerate() {
             if let Leaf::Table(q) = leaf {
@@ -714,6 +732,10 @@ impl<'a> Solver<'a> {
             (1, LANES) => self.table_leaf_with::<1, LANES>(q, id, player, opp, opp_picks, out, picks_out),
             (LANES, 1) => self.table_leaf_with::<LANES, 1>(q, id, player, opp, opp_picks, out, picks_out),
             (LANES, LANES) => self.table_leaf_with::<LANES, LANES>(q, id, player, opp, opp_picks, out, picks_out),
+            (1, WAYS) => self.table_leaf_with::<1, WAYS>(q, id, player, opp, opp_picks, out, picks_out),
+            (WAYS, 1) => self.table_leaf_with::<WAYS, 1>(q, id, player, opp, opp_picks, out, picks_out),
+            (LANES, WAYS) => self.table_leaf_with::<LANES, WAYS>(q, id, player, opp, opp_picks, out, picks_out),
+            (WAYS, LANES) => self.table_leaf_with::<WAYS, LANES>(q, id, player, opp, opp_picks, out, picks_out),
             k => unreachable!("{k:?} picks"),
         }
     }
@@ -1003,13 +1025,14 @@ impl<'a> Solver<'a> {
             }
             sigma.node[id] = rows;
         }
-        for (d, to) in self.leaf[player].iter().zip(&mut sigma.leaf[player]) {
+        for (id, (d, to)) in self.leaf[player].iter().zip(&mut sigma.leaf[player]).enumerate() {
             if !d.regret.is_empty() {
-                *to = mixed(d, p.choices[player], average);
+                let k = p.choices[player];
+                *to = mixed(d, k, average);
                 let q = p.plays_on[player];
                 if q > 0.0 {
                     for (i, x) in to.iter_mut().enumerate() {
-                        *x = (1.0 - q) * *x + if i % p.choices[player] == 0 { q } else { 0.0 };
+                        *x = (1.0 - q) * *x + q * p.given(player, id, i / k, i % k);
                     }
                 }
             }
@@ -1256,7 +1279,7 @@ impl<'a> Solver<'a> {
                         let best = || (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max);
                         *x = match mode {
                             Mode::Best => best(),
-                            Mode::Held if q > 0.0 => q * lv[h] + (1.0 - q) * best(),
+                            Mode::Held if q > 0.0 => q * (0..k).map(|l| p.given(player, id, h, l) * lv[l * n + h]).sum::<f64>() + (1.0 - q) * best(),
                             Mode::Held => best(),
                             Mode::Update => (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum(),
                         };
@@ -1820,6 +1843,7 @@ mod tests {
             ip_tables: Vec::new(),
             barred: Vec::new(),
             plays_on: [0.0; 2],
+            goes_on: Vec::new(),
         }
     }
 
@@ -1976,6 +2000,7 @@ mod tests {
             ip_tables: Vec::new(),
             barred: Vec::new(),
             plays_on: [0.0; 2],
+            goes_on: Vec::new(),
         }
     }
 
@@ -2904,6 +2929,51 @@ mod tests {
         let ((v0, t0), (v1, t1)) = (seen[0], seen[2]);
         assert!(v1 > v0 + 0.02 * plain.pot, "value {v0} to {v1}");
         assert!(t1 > t0 + 0.02 * plain.pot, "taken {t0} to {t1}");
+    }
+
+    /// Beside the blueprint's four ways another player has those of up to four files, and how likely he is which file is said for each hand.
+    #[test]
+    fn a_player_who_goes_on_as_other_files_do() {
+        let s = setup();
+        // Way 5 is a file that loses more than the blueprint, the other three places say what the blueprint's first way says.
+        let by_way = |way: usize| match way { 5 => 0.12, 1..=3 => [0.0, -0.03, 0.02, -0.05][way], _ => 0.0 };
+        let wide = equity_table(&s, |_, c1| by_way(c1));
+        let (first, fifth) = (equity_table(&s, |_, _| by_way(0)), equity_table(&s, |_, _| by_way(5)));
+        let value = |p: &Problem<'_>| {
+            let sigma = sigma_of(&solve(p, 0.0, 300, false));
+            let mut solver = Solver::new(p);
+            (solver.value_of(0, &sigma) / solver.total, solver.exploitability_of(&sigma), sigma)
+        };
+        let goes = |q: f64, row: Option<[f64; WAYS]>| {
+            let mut p = problem(&s, [1, WAYS], Some(&wide as Table<'_>));
+            p.plays_on[1] = q;
+            if let Some(row) = row {
+                p.goes_on = p.leaves.iter().map(|l| if matches!(l, Leaf::Table(_)) { row.repeat(p.combos[1].len()) } else { vec![] }).collect();
+            }
+            p
+        };
+        let (mut at_five, mut half) = ([0.0; WAYS], [0.0; WAYS]);
+        (at_five[5], half[0], half[5]) = (1.0, 0.5, 0.5);
+        let alone = |f| value(&problem(&s, [1, 1], Some(f)));
+        // Always that file: the game in which he has no other way. Always the blueprint, said or not said: the same with its first way.
+        let (five, one) = (value(&goes(1.0, Some(at_five))), alone(&fifth as Table<'_>));
+        assert!((five.0 - one.0).abs() < 1e-9 && (five.1 - one.1).abs() < 1e-9, "{} and {}", five.0, one.0);
+        let (unsaid, own) = (value(&goes(1.0, None)), alone(&first as Table<'_>));
+        assert!((unsaid.0 - own.0).abs() < 1e-9, "{} and {}", unsaid.0, own.0);
+        // One or the other, and with the rest of his chance he picks the way that hurts.
+        let (mixed, leaned, free) = (value(&goes(1.0, Some(half))), value(&goes(0.5, Some(half))), value(&goes(0.0, None)));
+        assert!(own.0 + 1e-4 < mixed.0 && mixed.0 + 1e-4 < one.0, "{} {} {}", own.0, mixed.0, one.0);
+        assert!(free.0 + 1e-4 < leaned.0 && leaned.0 + 1e-4 < mixed.0, "{} {} {}", free.0, leaned.0, mixed.0);
+        assert!([&five, &mixed, &leaned, &free].iter().all(|x| x.1 < 0.004), "{} {} {} {}", five.1, mixed.1, leaned.1, free.1);
+        // We pick among our four ways too, and three of them are worse whatever he does: the same again.
+        let widest = equity_table(&s, |c0, c1| by_way(c1) - if c0 == 0 { 0.0 } else { 0.1 });
+        let mut both = problem(&s, [LANES, WAYS], Some(&widest as Table<'_>));
+        both.plays_on[1] = 0.5;
+        both.goes_on = both.leaves.iter().map(|l| if matches!(l, Leaf::Table(_)) { half.repeat(both.combos[1].len()) } else { vec![] }).collect();
+        let both = value(&both);
+        assert!((both.0 - leaned.0).abs() < 0.004 && both.1 < 0.004, "{} and {}, {}", both.0, leaned.0, both.1);
+        let rows: Vec<&[f64]> = leaned.2.leaf[1].iter().filter(|x| !x.is_empty()).flat_map(|x| x.chunks_exact(WAYS)).collect();
+        assert!(!rows.is_empty() && rows.iter().all(|r| r[0] >= 0.25 - 1e-12 && r[5] >= 0.25 - 1e-12 && (r.iter().sum::<f64>() - 1.0).abs() < 1e-9));
     }
 
     /// Frozen and restricted nodes in one flop: OOP's first decision frozen, IP's

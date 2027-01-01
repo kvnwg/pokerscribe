@@ -47,6 +47,7 @@ fn rules_are_named_and_split_from_a_file_name() {
             small_folds_many: false,
             big_between: false,
             coin: 0,
+            book: None,
         }
     );
     let near = ReadRules {

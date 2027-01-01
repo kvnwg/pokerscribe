@@ -820,9 +820,9 @@ pub struct Extras<'a> {
     /// [combo][action] rows)` (`subgame::Game::restrict`, [`flop::Problem::restrict`]), or
     /// `None` to leave it free. p = 0 leaves it free too. A frozen node can't be restricted.
     pub restrict: Option<&'a Restrict<'a>>,
-    /// A player who plays on from the street's ends as the blueprint does, with this chance, instead of picking his way
+    /// A player who plays on from the street's ends as the blueprint does, or as other files do, with some chance, instead of picking his way
     /// ([`flop::Problem::plays_on`]). The flop and the turn.
-    pub ends: Option<(usize, f64)>,
+    pub ends: Option<Ends<'a>>,
     /// Moves that hands don't have while the solve runs ([`Bar`], `subgame::Game::bar`, [`flop::Problem::bar`]). A frozen node can't be barred.
     pub bar: Option<&'a Bar<'a>>,
     /// For each player, combos kept in the solve besides its live ones ([`live_combos_keeping`]).
@@ -845,6 +845,19 @@ pub struct Extras<'a> {
     /// What works the flop's leaf values out when [`Settings::live`] asks for it. The flop only.
     pub live: Option<&'a dyn crate::live::LeafWorker>,
 }
+
+/// Who plays on from the ends of a street without a pick, and with what chance ([`Extras::ends`]). By the blueprint alone, or with `files` by it and by them.
+#[derive(Clone, Copy)]
+pub struct Ends<'a> {
+    pub player: usize,
+    pub chance: f64,
+    /// The other files ([`crate::live::GoesOn`], up to four), and by end and hand how likely he is the blueprint or one of them: `[combo][`[`flop::WAYS`]`]`, the
+    /// blueprint first and the files after the blueprint's own four ways. With them that player picks among all these ways where he picks; the other one has the ways that he has without.
+    pub files: Option<(&'a [&'a dyn crate::live::GoesOn], &'a ByEnd<'a>)>,
+}
+
+/// Asked at an end of the street's tree, with the node and the player's combos in the solve.
+pub type ByEnd<'a> = dyn Fn(&StreetTree, usize, &[usize]) -> Vec<f64> + Sync + 'a;
 
 /// The safeguard of a guessed range (`crate::over`, `safe=SHARE`): beside the range the solve is given for the other player, this
 /// share of all its hands is any hand, every one alike, and each of those may walk away at the start with the most it could win
@@ -1409,11 +1422,12 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
             )))
         }
     };
-    let choices = if by_net {
+    let mut choices = if by_net {
         [1, 1]
     } else {
         settings.leaf_choice.choices(inputs.searcher)
     };
+    let by_files = extras.ends.and_then(|e| Some((e.player, e.files?)));
     // A turn comes here only when it stops at the river card ([`Settings::live_turn`]).
     let turn = flop.len() == 4;
     let (target, most) = match turn {
@@ -1429,7 +1443,15 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         Some(how) => {
             let worker = extras.live.ok_or_else(|| SolveError("leaf values on the spot need the file".into()))?;
             let ends: Vec<&nlhe::State> = tree.nodes.iter().filter(|n| matches!(n.kind, Kind::End)).map(|n| &n.state).collect();
-            let values = worker.values(&how, flop, [&out.combos[0], &out.combos[1]], &ends, choices);
+            let combos = [&out.combos[0][..], &out.combos[1][..]];
+            let values = match by_files {
+                None => worker.values(&how, flop, combos, &ends, choices),
+                Some((him, (files, _))) => {
+                    let values = worker.values_beside(&how, flop, combos, &ends, choices, him, files);
+                    choices[him] = flop::WAYS;
+                    values.ok_or_else(|| SolveError("this file can't play on beside others".into()))?
+                }
+            };
             (buckets, num_buckets) = (values.classes, values.sizes);
             Some(values.tables.into_iter())
         }
@@ -1504,6 +1526,7 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         restricted: Vec::new(),
         barred: Vec::new(),
         plays_on: [0.0; 2],
+        goes_on: Vec::new(),
         net,
         rake: settings.postflop_rake(),
         ip_tables,
@@ -1519,8 +1542,14 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
             }
         }
     }
-    if let Some((player, chance)) = extras.ends {
+    if let Some(Ends { player, chance, files }) = extras.ends {
         problem.plays_on[player] = chance;
+        if let Some((_, ways)) = files.filter(|_| choices[player] == flop::WAYS) {
+            problem.goes_on = tree.nodes.iter().enumerate().map(|(id, _)| match &problem.leaves[id] {
+                Leaf::Table(_) => ways(tree, id, &out.combos[player]),
+                _ => Vec::new(),
+            }).collect();
+        }
     }
     if let Some(bar) = extras.bar {
         for (id, node) in tree.nodes.iter().enumerate() {

@@ -14,6 +14,7 @@ use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, Deal, EvalRanker, HandRanker, State};
 
 use crate::cards::{mask, Starts, HANDS};
+use crate::crowd::{self, Look};
 use crate::dice::{mix, Dice};
 use crate::models::{Drawer, Held, Model};
 use crate::people::Moods;
@@ -35,6 +36,24 @@ pub struct Dealt<'a> {
     held: Vec<((usize, usize), Held)>,
     /// What each player has been through at the table, by seat; 0 if nobody knows.
     moods: [Moods; SEATS],
+    /// Of players of a crowd ([`crate::crowd`]): what their hands look like, by seat and street, and how much their models count after each of their moves, by seat and by what was done
+    /// since the spot.
+    looks: Vec<((usize, usize), Look)>,
+    after: Vec<((usize, u64), crowd::Row)>,
+}
+
+/// One number for the moves that were made since a spot.
+fn done(moves: &[nlhe::Move]) -> u64 {
+    moves.iter().fold(0xC20D, |sum, m| mix(sum, code(m.action)))
+}
+
+fn code(action: Action) -> u64 {
+    match action {
+        Action::Fold => 1,
+        Action::Check => 2,
+        Action::Call => 3,
+        Action::RaiseTo(to) => 4 + to as u64,
+    }
 }
 
 impl Dealt<'_> {
@@ -56,12 +75,36 @@ impl Dealt<'_> {
     pub(crate) fn acts(&mut self, s: &State, p: usize, dice: &mut Dice) -> Action {
         let model = self.them[p].expect("everybody still in has a model");
         let (street, seed) = (s.street().index(), self.seed);
+        if let Model::Crowd(player) = model {
+            return self.acts_in_a_crowd(player, s, p, dice);
+        }
         let at = self.held.iter().position(|x| x.0 == (p, street)).unwrap_or_else(|| {
             let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
             self.held.push(((p, street), model.hold(s.hole_cards(p), s.board(), &mut dice)));
             self.held.len() - 1
         });
         model.act_feeling(s, &self.held[at].1, &self.moods[p], dice)
+    }
+
+    /// The same of a player of a crowd, whose models count by what the player has done since the spot too.
+    fn acts_in_a_crowd(&mut self, player: &crowd::Player, s: &State, p: usize, dice: &mut Dice) -> Action {
+        let (street, hand) = (s.street().index(), s.hole_cards(p));
+        let look = self.looks.iter().find(|x| x.0 == (p, street)).map(|x| x.1).unwrap_or_else(|| {
+            let look = player.look(hand, s.board(), &mut Dice::new(mix(self.seed ^ 0x4E1D, (p as u64) << 8 | street as u64)));
+            self.looks.push(((p, street), look));
+            look
+        });
+        let since = &s.history()[self.at.history().len()..];
+        let row = match since.iter().rposition(|m| m.seat as usize == p) {
+            None => player.models(hand),
+            Some(last) => {
+                let key = (p, done(&since[..=last]));
+                self.after.iter().rev().find(|x| x.0 == key).expect("it made that move here").1
+            }
+        };
+        let (action, row) = player.act(s, &look, &row, dice);
+        self.after.push(((p, mix(done(since), code(action))), row));
+        action
     }
 }
 
@@ -114,6 +157,8 @@ pub fn dealt<'a, 'd>(
         seed: mix(seed, 0xABCD),
         held: vec![],
         moods: Default::default(),
+        looks: vec![],
+        after: vec![],
     }
 }
 

@@ -31,9 +31,27 @@ if [ "$TABLE" = outside ]; then
   link "$H/bots/outside/B-small.plcp" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 "${old[@]/%//B/B-small.plcp}" "$HOME/bots/outside/B-small.plcp" "$HOME/exam-four-rows/B/B-small.plcp" || exit 1
   ln -sfn "$(dirname "$(readlink -f "$H/bots/outside/B-small.plcp")")/buckets-200" "$H/bots/outside/buckets-200"; [ -d "$H/bots/outside/buckets-200" ] || { echo "MISSING: the outside bot's card tables"; exit 1; }
 fi
+build() { # EXAMPLE. Where the disk is nearly full, what older builds left in this tree's own build folder goes first
+  [ "$(df -k --output=avail "$PWD" | tail -n 1)" -gt 1200000 ] || (cd engine && cargo clean -q --release)
+  (cd engine && cargo build -q --release -p exam --example "$1") || { echo "the engine didn't build"; exit 1; }; }
 sum() { python3 -I -c 'import hashlib, json, sys; rows = [json.loads(x) for x in open(sys.argv[1])]; [r.pop(k, None) for r in rows for k in ["seconds", *sys.argv[2:]]]; print(hashlib.sha256("\n".join(sorted(json.dumps(r, sort_keys=True) for r in rows)).encode()).hexdigest())' "$@"; }  # a file's rows without their seconds, and without the other keys named
+if [ "$WAYS" = files ]; then # the dear form of ../../lean_on_several/FLOP.md at the hands of the job flop-TABLE-FIRST, whose rows lie on this very machine, or unread on the branch of machine N if a word BRANCH:N follows
+  ROWS=$HOME/queue/out/flop-$TABLE-$FIRST/$TABLE-$FIRST.jsonl T=$(mktemp -d) K=docs/research/runs/lean_on_several THEIRS=${5:-}
+  if [ ! -s "$ROWS" ] && [ -n "$THEIRS" ]; then
+    git fetch -q origin "+refs/heads/${THEIRS%:*}:refs/queue-rows/${THEIRS%:*}" && git show "refs/queue-rows/${THEIRS%:*}:docs/research/runs/queue/rows/flop-$TABLE-$FIRST-${THEIRS##*:}.tar.xz" > "$T/theirs.tar.xz" && tar -xJf "$T/theirs.tar.xz" -C "$T"
+    ROWS=$(find "$T" -name "$TABLE-$FIRST.jsonl" | head -n 1)
+  fi
+  [ -s "$ROWS" ] || { echo "MISSING: the rows of flop-$TABLE-$FIRST"; exit 1; }
+  build strong_map
+  M=$PWD/engine/target/release/examples/strong_map
+  HOME=$H TABLES=second bash $K/flop.sh "$M" "$T" 60 0 36 && HOME=$H bash $K/flop_files.sh "$M" "$T/second-0.jsonl" "$T/files.jsonl" 1323598; got=$(sum "$T/files.jsonl" t)
+  [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
+  case $TABLE in outside) SEED=1323561;; second) SEED=1323562;; small) SEED=1323563;; esac
+  (head -n 40 "$ROWS"; tail -n 1 "$ROWS") > "$T/first.jsonl"; HOME=$H bash $K/flop_files.sh "$M" "$T/first.jsonl" "$OUT/first-$TABLE-$FIRST.jsonl" "$SEED" a || exit 1      # are they the same hands? The reader holds form a of the first 40 decisions against ROWS
+  HOME=$H bash $K/flop_files.sh "$M" "$ROWS" "$OUT/files-$TABLE-$FIRST.jsonl" "$SEED" g; [ -s "$OUT/files-$TABLE-$FIRST.jsonl" ]; exit
+fi
 if [ "$WAYS" = whom ] || [ "$WAYS" = turn ] || [ "$WAYS" = flop ] || [ "$WAYS" = before ]; then # a block of ../../strong_map/WHOM.md (40,000 hands) or ../../lean_on_several/ENDS.md (9,000): FIRST is its number, 0 to 3; flop: 4,000 hands of ../../lean_on_several/FLOP.md, 0 to 5
-  (cd engine && cargo build -q --release -p exam --example strong_map) || { echo "the engine didn't build"; exit 1; }
+  build strong_map
   M=$PWD/engine/target/release/examples/strong_map T=$(mktemp -d)
   if [ "$WAYS" = before ]; then
     HOME=$H TABLES=second bash docs/research/runs/strong_map/before.sh "$M" "$T" 20000 200 4000 36; got=$(sum "$T/before-second.jsonl" t)
@@ -51,7 +69,7 @@ fi
 # the rows of `forks` without their seconds, which stand in every bot's own part too
 sum_forks() { python3 -I -c 'import hashlib, json, sys; rows = [json.loads(x) for x in open(sys.argv[1])]; [x.pop(k, None) for r in rows for x in [r, *r["arms"]] for k in ("seconds", "pricing", "thinking")]; print(hashlib.sha256("\n".join(sorted(json.dumps(r, sort_keys=True) for r in rows)).encode()).hexdigest())' "$@"; }
 if [ "$WAYS" = hands ] || [ "$WAYS" = attacker ]; then # FIRST is the first session's number. hands: ten sessions of 300 whole hands of ../../strong_map/BEFORE.md. attacker: 250 sessions of 20 hands of ../../lean_on_several/ATTACKER.md (TABLE fcpa6)
-  (cd engine && cargo build -q --release -p exam --example forks) || { echo "the engine didn't build"; exit 1; }
+  build forks
   M=$PWD/engine/target/release/examples/forks T=$(mktemp -d)
   if [ "$WAYS" = hands ]; then
     many=10; block() { HOME=$H TABLES=$1 bash docs/research/runs/strong_map/before_hands.sh "$M" "${@:2}"; }; FORMS="raised on" HANDS=30 PAIRS=20 block second "$T" 0 1 20; tried=$T/hands-second-0.jsonl its=$OUT/hands-$TABLE-$FIRST.jsonl
@@ -59,7 +77,7 @@ if [ "$WAYS" = hands ] || [ "$WAYS" = attacker ]; then # FIRST is the first sess
   got=$(sum_forks "$tried"); [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
   FORMS="${FORMS:?FORMS=..., the forms that are asked}" block "$TABLE" "$OUT" "$FIRST" $many; cat "$OUT/steps.txt"; [ -s "$its" ] && [ "$(wc -l < "$its")" = $many ]; exit
 fi
-(cd engine && cargo build -q --release -p exam --example truth) || { echo "the engine didn't build"; exit 1; }
+build truth
 M=$PWD/engine/target/release/examples/truth T=$(mktemp -d) EACH=1000; [ "$WAYS" != weak ] || EACH=250      # the weak kinds of ../../lean_on_several/FREE.md: twenty tables of weak players a block
 HOME=$H SHIFT=36 EACH=100 BLOCK=100 THREADS=4 SET=$WAYS bash $KIT "$M" "$T" 100 0 second
 got=$(sum "$T/second-0.jsonl")

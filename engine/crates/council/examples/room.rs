@@ -1037,7 +1037,9 @@ fn main() {
     let folk = table == "folk";
     let five: Vec<Agent> = get("five", "").split(';').filter(|x| !x.is_empty()).map(opponent).collect();
     assert_eq!(table == "files", !five.is_empty(), "--table files and --five go together");
-    let tuning = if table == "files" { true } else if folk { folk::Range::Tuning.seeds().contains(&weak) } else if own.is_some() { own::seed(weak) } else { (1_316_601..=1_316_700).contains(&weak) };
+    // The judging people of docs/research/runs/council/crowd/README.md, on the cards of that page only. Their books stay shut: `Open::table` refuses them.
+    let judged = (1_316_746..=1_316_755).contains(&weak) && (1_323_401..=1_323_440).contains(&seed);
+    let tuning = if table == "files" { true } else if folk { folk::Range::Tuning.seeds().contains(&weak) } else if own.is_some() { own::seed(weak) } else { (1_316_601..=1_316_700).contains(&weak) || judged };
     assert!(tuning, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";

@@ -116,6 +116,37 @@ def test_the_whole_evenings_are_read_straight_against_tonight_s_form(tmp_path, c
         E.main([strong, weak])
     with pytest.raises(AssertionError, match="weren't held against tonight's form"):
         E.main([evening_packs(tmp_path / "other", E.panel.TABLES, ["most-free"], {"most-free": 0}, less=None)])
+    with pytest.raises(AssertionError, match="not all against the same one"):
+        E.main([strong, evening_packs(tmp_path / "second", E.panel.TABLES, ["everything"], {"everything": 0.02}, less="half-free")])
+
+
+def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
+    pack = evening_packs(tmp_path / "all", E.panel.TABLES, ["everything"], {"everything": 0.02}, less="half-free")
+    E.main([pack])
+    assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and "GOES INTO THE NEXT EXAM" in said
+    E.main(["noise", pack])
+    assert "+" not in (quiet := capsys.readouterr().out) and "EXAM" not in quiet
+    with pytest.raises(AssertionError):      # an arm of the first set isn't read by the second one's rule
+        E.main([evening_packs(tmp_path / "wrong", E.panel.TABLES, ["most-free"], {"most-free": 0.02}, less="half-free")])
+
+    def word(ahead, noise=3.0, seed=3, n=80):
+        rows = {k: {e: x for e, x in t.items() if e < 1000 + n} for k, t in own_luck(ahead, noise, seed, n).items()}
+        return next(E.adds_up({"everything": rows}, n)).split("): ")[1]
+
+    def own_luck(ahead, noise, seed, n):
+        luck = random.Random(seed)
+        rows = {}
+        for i, k in enumerate(E.panel.TABLES):
+            x = [luck.gauss(0, noise) for _ in range(n)]
+            rows[k] = {1000 + e: (ahead[i] + x[e] - sum(x) / n, 0, 0, 0) for e in range(n)}      # its mean is `ahead` to the digit
+        return rows
+
+    # 80 evenings with a noise of 3 an evening: an error of a third a table, a sixth together.
+    assert word([1.0] * 4) == "GOES INTO THE NEXT EXAM" and word([0.3] * 4) == "NOT CLEAR: 80 evenings more at all four"
+    assert word([-1.0, -0.6, -0.6, -0.6]).startswith("80 evenings more there: 2 errors behind at bot") and word([-0.45] * 4) == "THE PIECES DON'T ADD UP"
+    assert word([2, 2, 2, -1]) == "80 evenings more there: 2 errors behind at think"
+    assert word([0.25] * 4, n=160) == "THE PIECES DON'T ADD UP" and word([1.0] * 4, n=160) == "GOES INTO THE NEXT EXAM"
+    assert word([2, 2, 2, -1], n=160) == "THE PIECES DON'T ADD UP: 2 errors behind at think"
 
 
 TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
@@ -131,20 +162,72 @@ def test_the_rule_of_the_turn(tmp_path, capsys):
     assert T.brake((0.0, 0.05), [(0.0, 0.09)] * 3) == "IT COSTS NOTHING"
     assert T.brake((-0.5, 0.1), [(-0.5, 0.17)] * 3) == "IT COSTS"
     assert T.brake((-0.2, 0.1), [(-0.2, 0.17)] * 3) == "NOT SURE"
-    # Rows as strong_map writes them: two hands of 100 with a turn decision, where the second move pays 2 blinds more; today never makes it, a half of the time, b always.
+    # Rows as strong_map writes them: two hands of 100 with a turn decision, where the second move pays 2 blinds more; today never makes it, a and b a half of the time, c and d three quarters and always.
+    leads = [[[0, 0], [0.6, 0.1]]] * 5
     for t in T.TABLES:
-        rows = [{"hand": h, "street": 2, "b": [1, 0], "v": [0, 2], "c": [[0.5, 0.5], [0, 1], [0.5, 0.5], [0, 1], [0, 1], [0, 1]]} for h in (3, 7)] + [{"done": True, "hands": 100, "seconds": 1}]
+        rows = [{"hand": h, "street": 2, "b": [1, 0], "v": [0, 2], "moves": ["x", "r300"], "behind": 90, "leads": leads,
+                 "c": [[0.5, 0.5], [0.5, 0.5], [0.25, 0.75], [0, 1], [0, 1]]} for h in (3, 7)] + [{"done": True, "hands": 100, "seconds": 1}]
         (tmp_path / f"{t}-0.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     T.main(str(tmp_path), "1")
     said = capsys.readouterr().out
-    assert "| a: half, today's brake | +2.00" in said and "| b: a, and he goes on from the end as our file does | +4.00" in said and "| the round's end: b less a | +2.00" in said
+    assert "| a: half, today's brake | +2.00" in said and "| d: b, and he goes on from the end as the five files do | +4.00" in said and "| the round's end, the dear form: d less b | +2.00" in said
+    assert "| files 0.5: the files' own move, lead at least 0.5 (a look) | +4.00" in said and "| files 1: the files' own move, lead at least 1 (a look) | +0.00" in said
+    assert "Into the whole evenings on the turn: " in said
     T.main(str(tmp_path), "1", "noise")
-    assert "+2.00" not in capsys.readouterr().out
+    assert "+" not in (said := capsys.readouterr().out) and "evenings" not in said
 
 
 BEFORE = importlib.util.spec_from_file_location("before_read", HERE.parents[1] / "strong_map/before_read.py")
 B = importlib.util.module_from_spec(BEFORE)
 BEFORE.loader.exec_module(B)
+
+
+FLOP_SPEC = importlib.util.spec_from_file_location("flop_read", HERE.parent / "flop_read.py")
+FLOP = importlib.util.module_from_spec(FLOP_SPEC)
+FLOP_SPEC.loader.exec_module(FLOP)
+
+
+def flop_rows(folder, bets, lead=0.6):
+    """Two blocks a table in which a bet of half the pot wins a blind more than today's check: `bets` says how often each form makes it, `lead` what the five files think of it."""
+    folder.mkdir()
+    luck = random.Random(5)
+    for t, k in ((t, k) for t in FLOP.TABLES for k in range(2)):
+        lines = {"flop": [], "files": [], "first": []}
+        for hand in range(150):
+            what = {"hand": hand, "line": "f f f r250 f c x", "moves": ["x", "r250", "r9750"]}
+            mix = lambda f: [1 - bets[f], bets[f], 0.0]
+            lines["flop"].append({**what, "street": 1, "behind": 97.5, "b": [1.0, 0.0, 0.0], "v": [0.0, luck.gauss(1, 1), -5.0], "c": [mix(f) for f in FLOP.FORMS], "leads": [[[0.0, 0.0], [lead, 0.01], [9.0, 0.01]]] * 5})
+            lines["files"].append({**what, "c": [mix("g")]})
+            lines["first"].append({**what, "c": [mix("a")]})
+        lines["flop"].append({"done": True, "hands": 300, "seconds": 1})
+        (folder / f"{t}-{k}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines["flop"]))
+        for name, rows in (("files", lines["files"]), ("first", lines["first"][:40])):
+            (folder / f"{name}-{t}-{k}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in [*rows, {"done": True, "hands": 300}]))
+    return str(folder)
+
+
+def test_the_rule_of_the_flop(tmp_path, capsys):
+    bets = {"a": 0.1, "b": 0.2, "c": 0.5, "d": 0.6, "e": 0.9, "f": 0.9, "g": 0.4}
+    there = flop_rows(tmp_path / "flop", bets)
+    FLOP.main(there, "2", "trust=0.5")
+    said = capsys.readouterr().out
+    assert "outside: 600 hands, 300 flop decisions" in said and "at most 0.5: b GOES INTO THE WHOLE EVENINGS" in said and "g less" not in said      # c and d win more, but half is the most that may go on
+    assert "the files' own move, lead at least 0.5 |" in said and "less b: +" in said and "THE FILES KNOW MORE THAN THE THINKING USES" in said
+    FLOP.main(there, "2", "trust=0.5", f"files={there}")
+    said = capsys.readouterr().out
+    assert "THE DEAR FORM TAKES ITS PLACE" in said and "less g: +" in said
+    FLOP.main(there, "2", "noise", f"files={there}")
+    assert "+" not in (quiet := capsys.readouterr().out) and "GOES" not in quiet and "| g: half, and he goes on from the end as the five files do | ±" in quiet
+    # No better than what is there: it takes nobody's place. And a lead under half a blind isn't played by the move that is asked about.
+    small = flop_rows(tmp_path / "small", {**bets, "g": 0.2}, lead=0.3)
+    FLOP.main(small, "2", "trust=0.5", f"files={small}")
+    said = capsys.readouterr().out
+    assert "it doesn't take its place" in said and "not clearly more than the thinking uses" in said
+    # Other hands than those of the rows show at the first decisions.
+    first = tmp_path / "flop/first-small-1.jsonl"
+    first.write_text(first.read_text().replace("[0.9, 0.1, 0.0]", "[0.8, 0.2, 0.0]"))
+    with pytest.raises(AssertionError, match="form a came out otherwise"):
+        FLOP.main(there, "2", "trust=0.5", f"files={there}")
 
 
 def test_the_rule_before_the_flop(tmp_path, capsys):
@@ -258,3 +341,39 @@ def test_the_attacker_is_asked_before_the_exam(tmp_path, capsys):
     assert "GOES" not in (quiet := capsys.readouterr().out) and "+" not in quiet and "-" not in quiet
     with pytest.raises(AssertionError, match="100000 are asked for"):
         a.main(both)
+
+
+BOOK = importlib.util.spec_from_file_location("real_read", HERE.parents[1] / "book/real_read.py")
+PAGES = importlib.util.module_from_spec(BOOK)
+BOOK.loader.exec_module(PAGES)
+
+
+def test_the_rule_of_the_book(tmp_path, capsys):
+    assert PAGES.can((2.0, 0.1), [(2.0, 0.2)] * 3, (1.0, 0.3)) == "CAN GO ON"
+    assert PAGES.can((2.0, 0.1), [(2.0, 0.2)] * 3, (2.0, 0.3)) == "NO: X"                   # 2.6 with two errors
+    assert PAGES.can((2.0, 0.1), [(4.0, 0.2), (3.0, 0.2), (-1.0, 0.2)], (1.0, 0.3)) == "NO: behind at a table"
+    assert PAGES.can((0.9, 0.1), [(0.9, 0.2)] * 3, (0.0, 0.3)) == PAGES.can((1.2, 0.5), [(1.2, 0.9)] * 3, (0.0, 0.3)) == "NO: W"
+    assert PAGES.pick({"lean90": (2.0, 0.1, 1.5), "lean75": (1.95, 0.1, 0.9), "lean50": (1.5, 0.1, 0.1)}) == "lean75"      # within one error the smaller price
+    # Rows as `book` writes them, sums over a thousand hands in big blinds: every page wins a given figure more than the file, and he wins a given figure more from it.
+    wins = {"asked": 30, "raised": 25, "quarter": 20, "lean90": 22, "lean75": 21, "lean50": 15, "lean75b": 1}
+    price = {"asked": 60, "raised": 50, "quarter": 30, "lean90": 15, "lean75": 8, "lean50": 2, "lean75b": 8}
+    machines = [["asked", "raised", "quarter"], ["lean90"], ["lean75"], ["lean50"], ["lean75b"]]
+    for made in machines:
+        job = tmp_path / f"book-{made[0]}"
+        job.mkdir()
+        swing = lambda b: 10 * (-1) ** b
+        for t in PAGES.TABLES:
+            rows = [{"others": t, "block": b, "won": {"file": swing(b), **{f"/home/x/queue/book/{p}.book": swing(b) + wins[p] + b % 3 for p in made}}} for b in range(12)]
+            (job / f"table-{t}-rows.jsonl").write_text("\n".join(json.dumps(r) for r in reversed(rows)))
+        rows = [{"from": p, "alone": False, "block": b, "won": {"the file": 0.0, "he": swing(b) + price.get(p, 0) + (b % 3 if p != "file" else 0)}} for p in ("file", *made) for b in range(12)]
+        (job / "attack-rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    PAGES.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| lean75 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.01 | +0.90 ± 0.02 | CAN GO ON |" in said and "| asked | +3.10 ± 0.02" in said and said.count("NO: X") == 3
+    assert "GOES ON: lean90" in said and "lean75 trained once more: W -2.00 ± 0.02, MORE THAN 3 ERRORS LOWER" in said
+    PAGES.main(str(tmp_path), "noise")
+    quiet = capsys.readouterr().out
+    assert "+" not in quiet and "GO" not in quiet
+    (tmp_path / "book-lean50" / "table-small-rows.jsonl").write_text(json.dumps({"others": "small", "block": 0, "won": {"file": 99.0, "/home/x/queue/book/lean50.book": 99.0}}))
+    with pytest.raises(AssertionError, match="own rows differ"):
+        PAGES.main(str(tmp_path))
