@@ -1,6 +1,6 @@
 # More deals where they are cheap ($0, the lab file; the rule stands here before the first counted hand)
 
-**Status, 1 January 2027, 03:25 UTC: the plan.** No hand of it has been played, and nobody has seen a figure of the evenings that it joins ([EACH.md](EACH.md)). It comes out of [LUCK.md](LUCK.md); the manager said yes at 03:14 UTC.
+**Status, 1 January 2027, 03:25 UTC: the plan.** No hand of it has been played, and nobody has seen a figure of the evenings that it joins ([EACH.md](EACH.md)). It comes out of [LUCK.md](LUCK.md); the manager said yes at 03:14 UTC. Since 12:46 UTC on 1 January two evenings play at a time and not four, because the cheats against `each=0` ([CHEATS.md](CHEATS.md)) have the other two cores. During the first eight evenings builds and practice ran beside them, so their times a decision are a little too long, for every form alike.
 
 **Like you're five:** our robot tries its moves out in its head on a pile of made-up deals. Before the flop a pile takes long, because the whole hand is still to come. On the river it takes no time at all. But it has always made all piles the same size. Now it makes them bigger, the later it is in the hand. And when everybody has pushed all their chips in, it looks at forty boards instead of one, for nearly nothing.
 

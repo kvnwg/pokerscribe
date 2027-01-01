@@ -1,0 +1,17 @@
+diff --git a/engine/crates/search/src/agents.rs b/engine/crates/search/src/agents.rs
+index 40c3c56f1..ff68dd0b9 100644
+--- a/engine/crates/search/src/agents.rs
++++ b/engine/crates/search/src/agents.rs
+@@ -815,9 +815,11 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
+     let rest = name.strip_prefix(council::agent::PREFIX)?;
+     let open = || {
+         let (rest, patch) = without_patch(rest);
++        // Measuring only: the words that no name holds (`deals=`, `margin=`, `each=` ...) may stand in it here.
++        let (trial, rest) = council::agent::Trial::split(&rest).map_err(|e| format!("{name}: {e}"))?;
+         let named = council::agent::Named::parse(&rest).map_err(|e| format!("{name}: {e}"))?;
+         check_council_ante(name, named.file, ante)?;
+-        council_on(&named, patch).map(Arc::new).map_err(|e| format!("{name}: {e}"))
++        council_on(&named, patch).map(|council| Arc::new(council.on_trial(trial))).map_err(|e| format!("{name}: {e}"))
+     };
+     Some(open())
+ }

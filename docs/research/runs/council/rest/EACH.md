@@ -1,6 +1,6 @@
 # Four kinds must agree: must each of them be careful, too? ($0, the lab file; the rule stands here before the first counted hand)
 
-**Status, 1 January 2027, 12:20 UTC: answered by the rule below, read once: YES, and a close one.** It wins 1.90 ± 0.51 bb/100 more than both together at the three weak kinds, and loses 1.08 ± 0.57 at the folk, 1.9 errors where 2 would have been a no. It changes no bot: next come the cheats and fcpa6, and the owner decides with both figures. The idea is 9b of the [council's reader](../../review_2026_12_31/readers/council.md) in the review of 31 December.
+**Status, 1 January 2027, 12:20 UTC: answered by the rule below, read once: YES, and a close one.** It wins 1.90 ± 0.51 bb/100 more than both together at the three weak kinds, and loses 1.08 ± 0.57 at the folk, 1.9 errors where 2 would have been a no. It changes no bot: next come the cheats and fcpa6 ([CHEATS.md](CHEATS.md)), and the owner decides with both figures. The idea is 9b of the [council's reader](../../review_2026_12_31/readers/council.md) in the review of 31 December.
 
 **Like you're five:** our robot has four advisers. If it wants to bet another amount than its book says, all four have to nod. And each of them nods only if it is sure, which means: after something is taken off for bad luck with its own made-up deals. So one of four has bad luck quite often, and a good bet isn't made. What if all four still have to nod, but each just says what it thinks?
 
