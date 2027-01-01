@@ -4,7 +4,8 @@
 
 bb/100 over all hands, one flop decision at a time, paid by whoever really sits there; the three tables count the same. In a row `b` is today's mix of moves, `c` the forms' in the order of FORMS,
 `v` what each move pays, `leads` how far each of the five files puts every move ahead of today's mix, with the error. `noise`: errors and counts alone, never a mean. `trust`: the most that
-FREE.md lets the bot have. `files`: where the rows of flop_files.sh lie, what the dear form would do at the same decisions; its first mix is form a once more and has to be the same."""
+FREE.md lets the bot have. `files`: where the rows of flop_files.sh lie: `files-TABLE-K.jsonl`, what the dear form would do at the same
+decisions, and `first-TABLE-K.jsonl`, form a once more at the first ones, which has to come out the same: else they weren't the same hands."""
 import json
 import sys
 from math import sqrt
@@ -12,7 +13,7 @@ from math import sqrt
 TABLES = ["outside", "second", "small"]
 FORMS = {"a": "half", "b": "half, and he goes on from the end as our file does", "c": "three quarters", "d": "three quarters, and he goes on as our file does", "e": "all (a look)", "f": "all, and he goes on as our file does (a look)"}
 TRUST = {"a": 0.5, "b": 0.5, "c": 0.75, "d": 0.75}
-DEAR = {"g": "half, and he goes on from the end as the five files do", "h": "all, and he goes on as the five files do (a look)"}
+DEAR = {"g": "half, and he goes on from the end as the five files do"}
 LEADS = (0, 0.25, 0.5, 1)                                # blinds: the least mean lead with which the files' move is played outright
 ASKED = [("b", "a", "the round's end at half"), ("d", "c", "the round's end at three quarters"), ("c", "a", "more trust"), ("d", "a", "both")]
 
@@ -46,7 +47,8 @@ def table(folder, name, blocks, files=None):
     hands, asked, won, other = 0, 0, {}, {}
     for k in range(blocks):
         lines = [json.loads(line) for line in open(f"{folder}/{name}-{k}.jsonl")]
-        beside = {(x["hand"], x["line"]): x for x in map(json.loads, open(f"{files}/files-{name}-{k}.jsonl"))} if files else {}
+        beside, first = [{(x["hand"], x["line"]): x for x in map(json.loads, open(f"{files}/{what}-{name}-{k}.jsonl")) if not x.get("done")} if files else {} for what in ("files", "first")]
+        assert not files or len(first) >= 10, f"{name}-{k}: too few decisions to see whether they are the same hands"
         (end,) = [x for x in lines if x.get("done")]
         hands += end["hands"]
         for x in lines:
@@ -58,8 +60,10 @@ def table(folder, name, blocks, files=None):
             mixes = list(zip(FORMS, x["c"]))
             if files:
                 y = beside.pop((x["hand"], x["line"]))
-                assert y["moves"] == x["moves"] and all(abs(p - q) < 2e-4 for p, q in zip(y["c"][0], x["c"][0])), f"{name}-{k}, hand {x['hand']}: form a came out otherwise the second time"
-                mixes += zip(DEAR, y["c"][1:])
+                assert y["moves"] == x["moves"] and len(y["c"]) == len(DEAR)
+                mixes += zip(DEAR, y["c"])
+                again = first.pop((x["hand"], x["line"]), None)
+                assert not again or again["moves"] == x["moves"] and all(abs(p - q) < 2e-4 for p, q in zip(again["c"][0], x["c"][0])), f"{name}-{k}, hand {x['hand']}: form a came out otherwise the second time"
             for f, mix in mixes:
                 its[f] = its.get(f, 0.0) + sum(p * v for p, v in zip(mix, x["v"])) - now
                 other[f] = other.get(f, 0.0) + sum(abs(p - q) for p, q in zip(mix, x["b"])) / 2
@@ -67,7 +71,7 @@ def table(folder, name, blocks, files=None):
                 m, key = outright(x, least if least in LEADS else 0, who), f"files {least}"
                 its[key] = its.get(key, 0.0) + (0.0 if m is None else x["v"][m] - now)
                 other[key] = other.get(key, 0.0) + (0.0 if m is None else 1 - x["b"][m])
-        assert not beside, "a decision too many"
+        assert not beside and not first, "a decision too many"
     return hands, asked, list(won.values()), other
 
 

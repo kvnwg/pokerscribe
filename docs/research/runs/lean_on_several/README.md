@@ -37,7 +37,7 @@ Output of the reader: `turn.txt`. Rows: this branch, `rows/turn-search-road-1.ta
 - **But turning the dial from 0.5 to 0.75 brings `five` alone little:** +1.15 ± 0.16 here, +0.77 ± 0.07 at 0.5 in the runs before (other hands). At `small` it brings nothing: +0.40 ± 0.27 and +0.57 ± 0.12. With all files the same turn of the dial brought +1.0.
 - **The further we lean, the more the other files matter.** At 0.75 they add +1.01 ± 0.13. They hold back what `five` gets wrong about others, and that is what hurts at the end of the dial: leaning on `five` alone all the way loses 4 bb/100 at `small`.
 - **At the outside bot's table, the only real stranger, `five` alone does nearly as well as all files** (+0.34 ± 0.20 less).
-- **So for `five` alone too, 0.5 looks like the share:** most of the gain, and by the enemy's figures for all files a small part of the price. What the enemy wins from `five` alone is being worked out (`RUN=enemy-alone`).
+- **So for `five` alone too, 0.5 looks like the share:** most of the gain, and by the enemy's figures for all files a small part of the price. What the enemy wins from `five` alone (`RUN=enemy-alone`) is played and stays unread: its reader wants the same rivers to come out the same in both runs, and the ruler cuts rare lines by the ways that stand beside each other, so they don't (found in [FREE.md](FREE.md), 1 January 2027). The form is no candidate any more, so the reader isn't mended for it.
 
 Output of the reader: `alone.txt`. Rows: the branches of machines 1, 3 and 5.
 

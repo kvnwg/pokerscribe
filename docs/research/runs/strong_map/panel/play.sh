@@ -13,7 +13,7 @@
 # EVENINGS=...: how long the check is; read.py says it with the pick, and again if the check has to be longer. ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
 # SET=inside: the evenings of ../../lean_on_several/evenings (its own arms.txt, seeds and rows; 80 evenings a table unless EVENINGS says otherwise). ARMS, TABLES, TURN, MADE as for the pick. Every arm there is held straight against its first one,
 # tonight's form, in one chair, both with the council of tonight's exam (MORE). TABLES=formula,amateur,learned: the exam's three weak kinds, evenings of 300 hands; only where they are named.
-# LESS_THAN=half-free: what the arms of SET=inside are held against in place of the first one. Newer words in its arms.txt: `late:flop` leans on all three streets, `files` after them: he goes on from a round's end as the file does that he is;
+# LESS_THAN=half-free: what the arms of SET=inside are held against in place of the first one; SEED_AT=1323051: that second set's own cards. Newer words in its arms.txt: `late:flop` leans on all three streets, `files` after them: he goes on from a round's end as the file does that he is;
 # `mean:flop:2 near elder`: on the flop the files' own move from a mean lead of 2 errors; `book lean75`: our play before the flop from that page of ../../book/REAL.md (BOOKS, ~/queue/book unless it is named).
 # SET=try: a few evenings of all arms on practice seeds, never counted; read.py says the noise and the hours from them.
 # The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
@@ -133,14 +133,15 @@ while read -r _ arm all; do
   words='' shut='' shas='' how=''
   while read -r form who; do
     street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river; [[ "$form" != *:flop* ]] || street=flop+turn+river
-    ends=; [[ "$form" != *:ends ]] || ends="&lean-ends=on" form=${form%:ends}      # he goes on from the end of the turn as our file does, with the same chance
-    [[ "$form" != *:files ]] || ends="&lean-ends=files" form=${form%:files}      # or as the file does that he is
+    ends=; if [[ "$form" =~ :(ends|files)(-flop|-turn)?$ ]]; then      # from a round's end he goes on as our file does (ends) or as the file does that he is (files), with the same chance; files-flop: from the flop's end alone
+      ends="&lean-ends=${BASH_REMATCH[1]/ends/on}${BASH_REMATCH[2]/-/:}" form=${form%"${BASH_REMATCH[0]}"}; fi
     brake=; [[ "$form" != *:inside ]] || brake="inside=$street&"; [[ "$form" != *:all ]] || brake="inside=flop+turn+river&"      # the brake stands inside the solves of these streets, whether they lean or not
     free=; [[ "$form" != *:free ]] || free="&lean-known=0"      # the solves that lean have no brake at all
     word=adviser-and; [[ "$form" != lean=* ]] || word=lean-on
     its=; for x in $who; do its+="&$word=${HIS[$x]:-}?tables=${GROUPS_OF[$x]:-}"; [[ "+$shas=" == *"+$x="* ]] || shas+="${shas:++}$x=${SHA[$x]:-}"; done
     case $form in
       book) at=${BOOKS:-$HOME/queue/book}/$who.book; [ -s "$at" ] || stop "the book $who isn't here"; words+="${words:+&}book=$at" shas+="${shas:++}$who=$(sha256sum "$at" | cut -d ' ' -f 1)" how+="${how:+, }the book $who";;
+      sizes) words+="${words:+&}more-turn=$who&more-river=$who" how+="${how:+, }our own chair also bets $who of the pot on the turn and the river";;
       mean:*) IFS=: read -r _ street lead <<< "$form"; words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=mean&adviser-streets=$street&adviser-lead=$lead" shut+="&adviser-when=shut" how+="${how:+, }the files' own move on the $street from a lead of $lead errors";;
       lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$free$ends$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street//+/ and }${brake:+, ${brake%&}}${free/&/, }${ends/&/, }";;
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
@@ -164,7 +165,7 @@ play() { # WHAT SEED FIRST COUNT HANDS
   local how="--hands $5 --pairs 150 --ways all --own-parts 40 --last-cards 24"
   case $1 in formula|learned) how="--players 1316691 --hands $(($5 * 2)) --pairs 20 --ways own --own-parts 20 --whole-from 10";; amateur) how="--players 1316691 --hands $(($5 * 2)) --pairs 20 --ways own --own-parts 20 --whole-from 5";; esac      # as the exam plays them
   "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" $how --each no --steps yes --threads 4 < /dev/null; }
-declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163 [inside]=1323041)
+declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163 [inside]=${SEED_AT:-1323041})
 # Before anything else two hands of practice with every arm: a file, a card group or a word that isn't right shows here, in the first minutes.
 for t in second bot small think $WEAK; do [ -z "${TABLE[$t]}" ] || break; done
 [ -e "$W/works" ] || { play $t 1322170 0 1 2 > "$W/first.txt" 2> "$W/first-said.txt" && [ -s "$W/first.txt" ] && touch "$W/works" && say "the first two hands of practice played, with ${ARMS_HERE% } at $t"; } || stop "the first hands didn't play: $(tail -c 200 "$W/first-said.txt" | tr '\n' ' ')"
