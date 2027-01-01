@@ -502,16 +502,18 @@ def my_list(cfg, i):
 
 
 def pack(cfg, i):
-    """One archive for every piece, unread, and never written again; and this machine's list."""
+    """One archive for every piece, unread, and never written again; and this machine's list. The list is taken once, before the packing: a piece that ends meanwhile belongs to the next push. Somebody who read of it here and
+    found no rows would never play it again, and if this machine were gone by then, nobody would."""
     os.makedirs(packed(), exist_ok=True)
-    for name, first, count in my_list(cfg, i)["done"]:
+    mine = my_list(cfg, i)
+    for name, first, count in mine["done"]:
         path = os.path.join(packed(), f"{name}.{first}-{count}.tar.xz")
         if not os.path.exists(path):
             with tarfile.open(part := f"{path}.part", "w:xz") as tar:
                 for g in (f"{name}.json", f"{name}.{first}-{count}.jsonl"):
                     tar.add(os.path.join(K.rows_at(), g), g)
             os.replace(part, path)
-    write(os.path.join(packed(), f"machine-{i}.json"), my_list(cfg, i))
+    write(os.path.join(packed(), f"machine-{i}.json"), mine)
 
 
 def git(*what, **env):

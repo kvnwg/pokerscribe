@@ -606,6 +606,22 @@ def test_nobody_carries_the_file_of_somebody_at_the_table(said):
         X.right(on(said, files={**said["files"], "near": {**said["files"]["near"], "sha256": said["files"]["five"]["sha256"]}}))
 
 
+def test_a_list_names_only_what_is_packed(said, tmp_path, monkeypatch):
+    """A piece ends while the other program of this machine packs (a collector that died in just that second, 1 January 2027): it may not be on the list before its rows are there."""
+    cfg, rows = on(said), tmp_path / "rows"
+    monkeypatch.setenv("W", str(tmp_path))
+    monkeypatch.setattr(X.K, "rows_at", lambda: str(rows))
+    rows.mkdir()
+    ends = lambda name: [(rows / f"{name}{x}").write_text("{}\n") for x in (".json", ".0-20.jsonl")]
+    ends("small-1")
+    opened = X.tarfile.open
+    monkeypatch.setattr(X.tarfile, "open", lambda *a, **k: (ends("bot-2"), opened(*a, **k))[1])
+    for there in (["small-1"], ["bot-2", "small-1"]):
+        X.pack(cfg, 1)
+        assert [x[0] for x in json.loads(open(os.path.join(X.packed(), "machine-1.json")).read())["done"]] == there
+        assert sorted(x for x in os.listdir(X.packed()) if x.endswith(".xz")) == [f"{x}.0-20.tar.xz" for x in there]
+
+
 def test_the_line_for_the_list(cfg):
     line = X.line(cfg, "c" * 40, ["claude/a-1", "claude/b-2"], "bot=1 second=1,2")
     assert line == f"exam-tonights | 1 2 | {'c' * 40} | MACHINE={{N}}/2 COMMIT={{COMMIT}} BRANCHES=claude/a-1~~claude/b-2 WHERE=bot=1~~second=1,2 kit {KIT}/play.sh"
