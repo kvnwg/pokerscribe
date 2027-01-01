@@ -57,3 +57,29 @@ def test_more_is_held_against_both_forms_river_by_river(tmp_path, capsys):
     assert "YES" not in (quiet := capsys.readouterr().out) and "+" not in quiet
     with pytest.raises(AssertionError, match="today's thinking came out otherwise"):
         R.more(rows(tmp_path / "other", R.MORE, {"today": (0, 0.5)}), inside, False)
+
+
+EVE = importlib.util.spec_from_file_location("evenings_read", HERE.parent / "evenings/read.py")
+E = importlib.util.module_from_spec(EVE)
+EVE.loader.exec_module(E)
+
+
+def evenings(ahead, noise=1.0, seed=1):
+    """An arm's figures: `ahead` of a shared run of luck at each of the four tables."""
+    luck, own = random.Random(7), random.Random(seed)
+    return {k: {e: (luck.gauss(0, 9) + ahead[i] + own.gauss(0, noise), 0, 0, 0) for e in range(1000, 1080)} for i, k in enumerate(E.panel.TABLES)}
+
+
+def test_the_rule_of_the_whole_evenings():
+    base = evenings([1.5] * 4, seed=2)
+    goes = lambda **arms: E.goes_on({"lean-half": base, **{a.replace("_", "-"): x for a, x in arms.items()}})[0]
+    level, more, less = evenings([1.5] * 4, seed=3), evenings([2.5] * 4, seed=4), evenings([0.5] * 4, seed=5)
+    assert goes(half_inside=level) == "half-inside"      # the brake inside need only not be behind
+    assert goes(half_inside=less) == "lean-half"
+    assert goes(most_inside=level) == "lean-half"      # more trust has to win more
+    assert goes(half_inside=level, most_inside=more) == "most-inside"
+    assert goes(most_inside=more, nearly_inside=evenings([2.5] * 4, seed=6)) == "most-inside"      # level with each other: the smaller share
+    assert goes(half_inside=level, half_all=evenings([1.5] * 4, seed=8)) == "half-all"      # level: the brake on the flop too
+    assert goes(most_inside=evenings([4, 4, 4, -1], seed=9)) == "lean-half"      # behind at one table
+    said = E.goes_on({"lean-half": base, "most-inside": more})[1]
+    assert any("MAY" in x for x in said) and said[-1] == "most-inside GOES ON"

@@ -1,0 +1,9 @@
+# The arms of the evenings (README.md here), as in ../../strong_map/panel/arms.txt. `late`: with TURN=yes on the turn too. `inside`: the brake stands inside the solves of the streets on which the arm leans;
+# `all`: inside those of the flop too. Without either word it is laid over the plan afterwards, as in today's best bot.
+f  lean-half        lean=0.5:late near elder other coarse
+m  half-inside      lean=0.5:late:inside near elder other coarse
+o  half-all         lean=0.5:late:all near elder other coarse
+q  more-inside      lean=0.65:late:inside near elder other coarse
+n  most-inside      lean=0.75:late:inside near elder other coarse
+p  most-all         lean=0.75:late:all near elder other coarse
+r  nearly-inside    lean=0.9:late:inside near elder other coarse

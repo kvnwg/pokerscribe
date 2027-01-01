@@ -182,7 +182,9 @@ The bot got bolder three times in a week. Does it now fall upon real strong play
 | Bold play open against the five professionals | 7.5% | **5.4 ± 0.8%** |
 | Chance of another move than its book's, all decisions | 0.25 ± 0.03% (1 in 400) | **0.52 ± 0.08% (1 in 190)** |
 
-If every showdown is seen, 4.3%, 6.7% and 0.72 ± 0.13%. A warning was due over 15% or 1%, "no warning" under 0.5%: it lies just over the lower line. It is open less often and then moves more often. What that costs in chips these hands can't say. Tonight's braver form is being asked the same.
+If every showdown is seen, 4.3%, 6.7% and 0.72 ± 0.13%. A warning was due over 15% or 1%, "no warning" under 0.5%: it lies just over the lower line. It is open less often and then moves more often. What that costs in chips these hands can't say.
+
+**Tonight's braver form** (`deals=2&margin=0.7`, asked the same, read once on 1 January 2027 at 00:27 UTC): open in the very same hands (2.8 ± 0.9% and 5.4 ± 0.8%), for the notes and locks are the same; the chance of another move is 0.62 ± 0.10%, with every showdown seen 0.89 ± 0.17%. Under the 1% of the warning, and a little more than today's.
 
 ### 3.10 Our bot reads odd raises by a coin that anybody can look up (new, played for this review)
 

@@ -11,15 +11,17 @@
 # TABLES=bot (or second,small,think ...): only these tables. Only their files are asked for, the shares are counted within them (1/2 and 2/2 for the machines that play `bot`, 1/7 to 7/7 for those that play the others), and folder and pack have their names in them: say TABLES= with look and stop too.
 # TURN=yes: the arms that lean (`late` in arms.txt) do it on the turn too, and not on the river alone. All machines of a set alike; the rows say it, and read.py takes no set with both.
 # EVENINGS=...: how long the check is; read.py says it with the pick, and again if the check has to be longer. ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
+# SET=inside: the evenings of ../../lean_on_several/evenings (its own arms.txt, seeds and rows; 80 evenings a table unless EVENINGS says otherwise). ARMS, TABLES, TURN, MADE as for the pick.
 # SET=try: a few evenings of all arms on practice seeds, never counted; read.py says the noise and the hours from them.
 # The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
 set -uo pipefail; ARMS=${ARMS:-} TABLES=${TABLES:-}
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 fail() { echo "NOT STARTED: $*"; exit 1; }
-case "${SET:-}" in pick) EVENINGS=${EVENINGS:-120};; check) EVENINGS=${EVENINGS:-};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=pick, SET=check or SET=try";; esac
+case "${SET:-}" in pick) EVENINGS=${EVENINGS:-120};; check) EVENINGS=${EVENINGS:-};; try) EVENINGS=${EVENINGS:-8};; inside) EVENINGS=${EVENINGS:-80};; *) fail "SET=pick, SET=check, SET=inside or SET=try";; esac
 J=docs/research/runs/strong_map/panel; rows_of() { grep -v '^#' "$1"; }
-ALL=$(rows_of $J/arms.txt | awk '{print $2}' | tr '\n' ' ') ARMS_HERE= TAG=; [ "$SET" != check ] || ARMS=
-while read -r letter arm _; do for x in ${ARMS//,/ }; do [ "$x" != "$letter" ] && [ "$x" != "$arm" ] || { ARMS_HERE+="$arm "; TAG+=$letter; }; done; done < <(rows_of $J/arms.txt)      # always in the file's order
+F=$J/arms.txt ROWS=$J/rows/$SET-2; [ "$SET${OF:-}" != inside ] && [ "${OF:-}" != inside ] || { F=docs/research/runs/lean_on_several/evenings/arms.txt ROWS=docs/research/runs/lean_on_several/evenings/rows; }      # OF=inside beside SET=try: a try of those arms
+ALL=$(rows_of $F | awk '{print $2}' | tr '\n' ' ') ARMS_HERE= TAG=; [ "$SET" != check ] || ARMS=
+while read -r letter arm _; do for x in ${ARMS//,/ }; do [ "$x" != "$letter" ] && [ "$x" != "$arm" ] || { ARMS_HERE+="$arm "; TAG+=$letter; }; done; done < <(rows_of $F)      # always in the file's order
 [ "$(wc -w <<< "$ARMS_HERE")" = "$(wc -w <<< "${ARMS//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$ARMS_HERE" | grep . | uniq -d)" ] || fail "ARMS=h, or b,c,d: letters or names of arms.txt, each once"
 if [ -z "$ARMS_HERE" ] || [ "$ARMS_HERE" = "$ALL" ]; then ARMS_HERE=$ALL TAG=; fi
 TABLES_HERE= AT=
@@ -27,7 +29,7 @@ for t in second small think bot; do for x in ${TABLES//,/ }; do [ "$x" != $t ] |
 [ "$(wc -w <<< "$TABLES_HERE")" = "$(wc -w <<< "${TABLES//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$TABLES_HERE" | grep . | uniq -d)" ] || fail "TABLES=bot, or second,small,think: each once"
 if [ -z "$AT" ] || [ "$AT" = second-small-think-bot ]; then TABLES_HERE="second small think bot " AT=; fi
 sits() { [[ " $TABLES_HERE" == *" $1 "* ]]; }      # is this table played here?
-OWN=panel-2-$SET${TAG:+-$TAG}${AT:+-$AT}; KEEP=refs/kit/$OWN
+OWN=panel-2-$SET${OF:+-$OF}${TAG:+-$TAG}${AT:+-$AT}; KEEP=refs/kit/$OWN
 [[ "${MADE:-no} ${TURN:-no}" =~ ^(yes|no)\ (yes|no)$ ]] || fail "MADE=yes and TURN=yes, or nothing"
 export SET EVENINGS MADE=${MADE:-no} TURN=${TURN:-no} W="${W:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
@@ -46,7 +48,7 @@ fi
 [ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2027-01-01T06:00Z"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 [ "$SET" != check ] || { [[ " $ALL" == *" ${PICK:-none} "* ]] || fail "PICK=... the arm that read.py picked, one of: $ALL"; ARMS_HERE=$PICK; }
-export COMMIT MACHINE BRANCH; PACK=$J/rows/$SET-2/machine-$M-of-$N${TAG:+-$TAG}${AT:+-$AT}.tar.xz
+export COMMIT MACHINE BRANCH; PACK=$ROWS/machine-$M-of-$N${TAG:+-$TAG}${AT:+-$AT}.tar.xz
 
 branch() { # what a branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
   local heads; heads=$(git ls-remote "${REMOTE:-origin}" "refs/heads/$1") || return 1
@@ -106,7 +108,7 @@ fi
 # Whoever is asked in one of these arms: his file, his card groups, his sha256.
 declare -A HIS GROUPS_OF SHA
 while read -r name sum groups build; do
-  rows_of $J/arms.txt | awk -v here=" $ARMS_HERE " 'index(here, " " $2 " ")' | grep -qw -- "$name" || continue
+  rows_of $F | awk -v here=" $ARMS_HERE " 'index(here, " " $2 " ")' | grep -qw -- "$name" || continue
   if [ -n "${LAB:-}" ]; then HIS[$name]=$sum GROUPS_OF[$name]=$groups
   else
     if [ "$MADE" = yes ]; then HIS[$name]=~/bots/$name/small.bps; [ -s "${HIS[$name]}" ] || stop "$name isn't made here yet: ../advisers.sh"
@@ -125,16 +127,17 @@ declare -A WORDS SHUT SHAS HOW
 while read -r _ arm all; do
   words='' shut='' shas='' how=''
   while read -r form who; do
-    street=river; [[ "$form" != *:late ]] || [ "$TURN" = no ] || street=turn+river
+    street=river; [[ "$form" != *:late* ]] || [ "$TURN" = no ] || street=turn+river
+    brake=; [[ "$form" != *:inside ]] || brake="inside=$street&"; [[ "$form" != *:all ]] || brake="inside=flop+turn+river&"      # the brake stands inside the solves of these streets, whether they lean or not
     word=adviser-and; [[ "$form" != lean=* ]] || word=lean-on
     its=; for x in $who; do its+="&$word=${HIS[$x]:-}?tables=${GROUPS_OF[$x]:-}"; [[ "+$shas=" == *"+$x="* ]] || shas+="${shas:++}$x=${SHA[$x]:-}"; done
     case $form in
-      lean=*) form=${form%:late} words+="${words:+&}$form&lean-streets=$street$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }";;
+      lean=*) form=${form%%:*} words+="${words:+&}$brake$form&lean-streets=$street$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }${brake:+, ${brake%&}}";;
       *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
     esac
   done <<< "${all// + /$'\n'}"
   WORDS[$arm]=$words SHUT[$arm]=$shut SHAS[$arm]=$shas HOW[$arm]=$how
-done < <(rows_of $J/arms.txt)
+done < <(rows_of $F)
 ARMS=; for a in $ARMS_HERE; do ARMS+="${ARMS:+,}more:both:hands=posterior@river:$COUNCIL|over:${WORDS[$a]}${SHUT[$a]}&$THINK than both:hands=posterior@river:$COUNCIL|over:$THINK"; done
 # Who is asked goes into the rows; a machine that has other files than the rows from before doesn't play on.
 who=$(for a in $ARMS_HERE; do echo "{\"arm\":\"$a\",\"how\":\"${HOW[$a]}\",\"asks\":\"${SHAS[$a]}\"}"; done)
@@ -146,7 +149,7 @@ declare -A TABLE=([bot]="${BOT:+strong:plcp:$BOT?tables=${BOT_CARDS:-}}" [small]
 for t in "${!TABLE[@]}"; do sits "$t" || TABLE[$t]=; done
 play() { # WHAT SEED FIRST COUNT HANDS
   "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" --hands "$5" --pairs 150 --ways all --own-parts 40 --last-cards 24 --each no --steps yes --threads 4 < /dev/null; }
-declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163)
+declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163 [inside]=1323041)
 # Before anything else two hands of practice with every arm: a file, a card group or a word that isn't right shows here, in the first minutes.
 for t in second bot small think; do [ -z "${TABLE[$t]}" ] || break; done
 [ -e "$W/works" ] || { play $t 1322170 0 1 2 > "$W/first.txt" 2> "$W/first-said.txt" && [ -s "$W/first.txt" ] && touch "$W/works" && say "the first two hands of practice played, with ${ARMS_HERE% } at $t"; } || stop "the first hands didn't play: $(tail -c 200 "$W/first-said.txt" | tr '\n' ' ')"
