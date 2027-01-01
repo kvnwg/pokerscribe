@@ -1,12 +1,15 @@
 """Reads the rows of BRAKE.md by its rule: brake_read.py DIR [noise]. `noise` prints only errors and seconds, never a mean, so that the size can be checked before the end.
 
 brake_read.py DIR inside [noise] does the same for INSIDE.md. brake_read.py DIR both DIR2 holds the ways of INSIDE.md (DIR2) against those of BRAKE.md (DIR) on the same rivers.
-brake_read.py DIR thinks [noise] reads THINKING_STRANGER.md: one table, each way that leans less today's."""
+brake_read.py DIR thinks [noise] reads THINKING_STRANGER.md: one table, each way that leans less today's.
+brake_read.py DIR more DIR2 [noise] reads MORE_LEAN.md: its rows (DIR) beside those of INSIDE.md (DIR2) on the same rivers."""
 import glob, json, math, os, sys
 
 TABLES = ["outside", "second", "small"]
 WAYS = ["plain file", "today", "today, told", "a", "b", "c", "d"]      # as brake.sh names them: the first three are `truth attack`'s own
 INSIDE = WAYS[:4] + ["g", "h", "i"]
+MORE = WAYS[:3] + ["j", "k", "l"]
+SHARES = {"j": 0.65, "k": 0.75, "l": 0.9}
 A = 3
 AGAINST = {"i": 1}      # way i doesn't lean: it is held against today's, all others against way a
 
@@ -113,8 +116,36 @@ def thinks(folder, noise):
             print("  By the rule: " + ("YES, leaning beats a strong player who thinks" if W > 2 * e else "NO: only against bots that don't think") + ("" if hands == 20_000 else f", but {hands} hands aren't the plan's 20,000"))
 
 
+def go_on(E, W, each):
+    """The rule of MORE_LEAN.md for one share: E less today's, W less the form it would take the place of."""
+    if W[0] <= 2.5 * W[1] or any(w + 2 * e < 0 for w, e in each):
+        return "NO: it doesn't win more"
+    if E[0] + 2 * E[1] <= 0:
+        return "YES"
+    return "the owner's: it wins more, and who knows everything wins more than today" if E[0] - 2 * E[1] > 0 else "NOT SURE: whether who knows everything wins more than today"
+
+
+def more(folder, second, noise):
+    """Each share of MORE_LEAN.md: what the enemy wins less today's (its own run), what we win less ways a and g of INSIDE.md, river by river."""
+    data = {t: (load(folder, t, MORE), load(second, t, INSIDE)) for t in TABLES}
+    for t, ((hands, failed, seconds, x), (also, _, _, y)) in data.items():
+        assert hands == also and x.keys() == y.keys(), (t, "not the same rivers")
+        assert all(p["values"][1] == q["values"][1] for k in x for p, q in zip(x[k], y[k])), (t, "today's thinking came out otherwise")
+        print(f"{t}: {hands} hands, {sum(map(len, x.values()))} rivers, {failed} not worked out, {seconds / hands:.2f} s a hand")
+    for w in range(3, len(MORE)):
+        es = [figure(d[0][0], d[0][3], less(enemy(w), enemy(1))) for d in data.values()]
+        E = alike(es)
+        print(f"lean {SHARES[MORE[w]]}: " + (f"error of E {E[1]:.2f}" if noise else "E less today {:+.2f} ± {:.2f}".format(*E) + f" ({', '.join(f'{m:+.2f} ± {e:.2f}' for m, e in es)})"))
+        for a in ("a", "g"):
+            ws = [figure(x[0], {k: list(zip(x[3][k], y[3][k])) for k in x[3]}, lambda r: won(w)(r[0]) - won(INSIDE.index(a))(r[1])) for x, y in data.values()]
+            W = alike(ws)
+            print(f"  W less {a}: " + (f"error {W[1]:.2f}" if noise else "{:+.2f} ± {:.2f}".format(*W) + f" ({', '.join(f'{m:+.2f} ± {e:.2f}' for m, e in ws)}): {go_on(E, W, ws)}"))
+
+
 if __name__ == "__main__":
-    if "thinks" in sys.argv[2:]:
+    if "more" in sys.argv[2:]:
+        more(sys.argv[1], sys.argv[3], "noise" in sys.argv[2:])
+    elif "thinks" in sys.argv[2:]:
         thinks(sys.argv[1], "noise" in sys.argv[2:])
     elif "both" in sys.argv[2:]:
         both(sys.argv[1], sys.argv[3])

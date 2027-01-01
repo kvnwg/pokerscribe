@@ -1481,6 +1481,16 @@
    "look_again": "2027-01-01"
   },
   {
+   "name": "lean-more-with-the-brake-inside",
+   "worth": "big",
+   "what": "Trust our books at 0.65, 0.75 or 0.9 instead of 0.5 on the river, now that the brake can stand inside the solve",
+   "figure": "0.75 wins +1.27 more than 0.5 on the river among strong strangers; with the brake after the solve the enemy who knows everything won 11.2 more than today, which is why it was left out",
+   "where": "docs/research/runs/lean_on_several/MORE_LEAN.md",
+   "state": "running",
+   "who": "the queue (docs/research/runs/queue), after INSIDE's blocks; the manager reads it once",
+   "look_again": "2027-01-01"
+  },
+  {
    "name": "players-who-come-and-go",
    "worth": "big",
    "what": "Whoever sits down after our first hand never gets the bold play. What is left of our lead where people come and go, and a word that gives newcomers credit after 30 hands",

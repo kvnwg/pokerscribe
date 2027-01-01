@@ -1,8 +1,8 @@
 #!/bin/bash
-# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK, in a tree of INSIDE's kit commit. TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
+# One block of 5,000 rivers of ../../lean_on_several/INSIDE.md on a machine that has played an exam: @rivers TABLE FIRST CHECK [SET], in a tree of INSIDE's kit commit (SET: inside, or more for ../../lean_on_several/MORE_LEAN.md in a tree that knows it). TABLE: outside, second, small, or thinks (../../lean_on_several/THINKING_STRANGER.md, in a tree that knows it).
 # Every file is taken by its sha256 from where the exams keep it, and linked into a home of its own (~/queue/rivers), as brake.sh wants it. Before the block 100 practice hands are played, and their row (without its seconds) must have the sha256 CHECK.
 set -uo pipefail
-TABLE=$1 FIRST=$2 CHECK=$3 H=$HOME/queue/rivers KIT=docs/research/runs/lean_on_several/brake.sh; mkdir -p "$H/bots" "$H/abstraction"
+TABLE=$1 FIRST=$2 CHECK=$3 WAYS=${4:-inside} H=$HOME/queue/rivers KIT=docs/research/runs/lean_on_several/brake.sh; mkdir -p "$H/bots" "$H/abstraction"
 link() { # THERE SHA256 PLACE...: a link to the first place that holds the very file
   local there=$1 sha=$2 x; shift 2
   [ ! -e "$there.$sha" ] || [ ! -e "$there" ] || return 0
@@ -33,8 +33,8 @@ if [ "$TABLE" = outside ]; then
 fi
 (cd engine && cargo build -q --release -p exam --example truth) || { echo "the engine didn't build"; exit 1; }
 M=$PWD/engine/target/release/examples/truth T=$(mktemp -d)
-HOME=$H SHIFT=36 EACH=100 BLOCK=100 THREADS=4 SET=inside bash $KIT "$M" "$T" 100 0 second
+HOME=$H SHIFT=36 EACH=100 BLOCK=100 THREADS=4 SET=$WAYS bash $KIT "$M" "$T" 100 0 second
 got=$(python3 -I -c 'import hashlib, json, sys; r = json.loads(open(sys.argv[1]).readline()); r.pop("seconds", None); print(hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest())' "$T/second-0.jsonl")
 [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
-HOME=$H THREADS=4 SET=inside bash $KIT "$M" "$OUT" 5000 "$FIRST" "$TABLE"; cat "$OUT/steps.txt"
+HOME=$H THREADS=4 SET=$WAYS bash $KIT "$M" "$OUT" 5000 "$FIRST" "$TABLE"; cat "$OUT/steps.txt"
 [ -s "$OUT/$TABLE-$FIRST.jsonl" ] && [ "$(wc -l < "$OUT/$TABLE-$FIRST.jsonl")" = 5 ]

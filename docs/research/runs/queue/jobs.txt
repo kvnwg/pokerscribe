@@ -17,3 +17,8 @@ folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
 folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4
 folk-3 | 14 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 3/4
 folk-4 | 15 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 4/4
+# 3. Does leaning also beat a strong player who thinks? (../lean_on_several/THINKING_STRANGER.md)
+thinks-0 | 7 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 0 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+thinks-5000 | 8 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 5000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+thinks-10000 | 11 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 10000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
+thinks-15000 | 12 | 4d59173b9c9d7bd5055f96f79ae2e2ab04543736 | @rivers thinks 15000 f385bcae9fb93d27b0c22ed73df4ea1dba408f304d6e6d831f776829a3c8d291
