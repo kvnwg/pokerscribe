@@ -68,12 +68,12 @@ if [ "$WAYS" = whom ] || [ "$WAYS" = turn ] || [ "$WAYS" = flop ] || [ "$WAYS" =
 fi
 # the rows of `forks` without their seconds, which stand in every bot's own part too
 sum_forks() { python3 -I -c 'import hashlib, json, sys; rows = [json.loads(x) for x in open(sys.argv[1])]; [x.pop(k, None) for r in rows for x in [r, *r["arms"]] for k in ("seconds", "pricing", "thinking")]; print(hashlib.sha256("\n".join(sorted(json.dumps(r, sort_keys=True) for r in rows)).encode()).hexdigest())' "$@"; }
-if [ "$WAYS" = hands ] || [ "$WAYS" = attacker ]; then # FIRST is the first session's number. hands: ten sessions of 300 whole hands of ../../strong_map/BEFORE.md. attacker: 250 sessions of 20 hands of ../../lean_on_several/ATTACKER.md (TABLE fcpa6)
+if [ "$WAYS" = hands ] || [ "$WAYS" = attacker ]; then # FIRST is the first session's number. hands: ten sessions of 300 whole hands of ../../strong_map/BEFORE.md. attacker: 250 sessions of 20 hands of ../../lean_on_several/ATTACKER.md, or SESSIONS of them (TABLE fcpa6)
   build forks
   M=$PWD/engine/target/release/examples/forks T=$(mktemp -d)
   if [ "$WAYS" = hands ]; then
     many=10; block() { HOME=$H TABLES=$1 bash docs/research/runs/strong_map/before_hands.sh "$M" "${@:2}"; }; FORMS="raised on" HANDS=30 PAIRS=20 block second "$T" 0 1 20; tried=$T/hands-second-0.jsonl its=$OUT/hands-$TABLE-$FIRST.jsonl
-  else many=250; block() { HOME=$H bash docs/research/runs/lean_on_several/attacker.sh "$M" "${@:2}"; }; FORMS=0.5 block fcpa6 "$T" 0 2 36; tried=$T/fcpa6-0.jsonl its=$OUT/fcpa6-$FIRST.jsonl; fi
+  else many=${SESSIONS:-250}; block() { HOME=$H bash docs/research/runs/lean_on_several/attacker.sh "$M" "${@:2}"; }; FORMS=0.5 block fcpa6 "$T" 0 2 36; tried=$T/fcpa6-0.jsonl its=$OUT/fcpa6-$FIRST.jsonl; fi
   got=$(sum_forks "$tried"); [ "$got" = "$CHECK" ] || { echo "THE PRACTICE HANDS CAME OUT OTHERWISE: $got"; exit 1; }
   FORMS="${FORMS:?FORMS=..., the forms that are asked}" block "$TABLE" "$OUT" "$FIRST" $many; cat "$OUT/steps.txt"; [ -s "$its" ] && [ "$(wc -l < "$its")" = $many ]; exit
 fi
