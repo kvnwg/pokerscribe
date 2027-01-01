@@ -30,3 +30,5 @@ a  book-75          lean=0.5:late:free near elder other coarse + book lean75
 d  equals           lean=0.5:late:flop:free:ends-flop near elder other coarse + mean:flop+turn+river:1::0.01 near elder other coarse
 # The same with the choice made inside the solve (`pick=0.01`: `lean-pick=`, no play-outs), and he goes on from the end of the flop as the book does that he is.
 P  equals-inside    lean=0.5:late:flop:free:files-flop:pick=0.01 near elder other coarse
+# ../MORE_TRUST.md: three quarters of the trust without the brake, on the flop too, and he goes on from the flop's end as our file does.
+Q  trust-flop       lean=0.75:late:flop:free:ends-flop near elder other coarse

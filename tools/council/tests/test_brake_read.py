@@ -172,6 +172,24 @@ def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
         assert next(E.adds_up({"equals": own_luck([ahead] * 4, 3.0, 3, 80)}, 80)).split("): ")[1] == says
 
 
+def test_more_trust_is_read_at_a_fifth_table_too(tmp_path, capsys):
+    five = [*E.panel.TABLES, E.THINKER]
+    four = evening_packs(tmp_path / "four", E.panel.TABLES, ["trust-flop"], {"trust-flop": 0.02})
+    E.main([four])
+    assert "NOT YET: trust-flop lacks 4 at thinker" in (said := capsys.readouterr().out) and "+" not in said
+    for share, says in ((0.01, "+1."), (-0.01, "-")):
+        fifth = evening_packs(tmp_path / f"fifth-{share}", [E.THINKER], ["trust-flop"], {"trust-flop": share})
+        E.main([four, fifth])
+        said = capsys.readouterr().out
+        # The fifth table doesn't count in the sum, but nobody may be two errors behind there.
+        assert "trust-flop less lean-half: +2.05 ± 0.01" in said and ("GOES INTO THE NEXT BOT" in said) == (share > 0) and ("80 evenings more there: 2 errors behind at thinker" in said) == (share < 0)
+        assert f"who don't count in the sum: {says}" in said and ("the owner hears" in said) == (share < 0)
+        E.main(["noise", four, fifth])
+        assert "+" not in (quiet := capsys.readouterr().out) and "BOT" not in quiet and "thinker ± " in quiet
+    with pytest.raises(AssertionError, match="read by themselves"):
+        E.main([evening_packs(tmp_path / "beside", five, ["trust-flop", "equals"], {"trust-flop": 0.02, "equals": 0.02})])
+
+
 TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
 T = importlib.util.module_from_spec(TURN)
 TURN.loader.exec_module(T)

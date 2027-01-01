@@ -16,6 +16,8 @@ SHARE = {BASE: 0.5, "half-inside": 0.5, "half-all": 0.5, "more-inside": 0.65, "m
 FLOP = ("half-all", "most-all")
 ENDS = ("half-ends", "most-ends", "half-free-ends", "more-free-ends", "most-free-ends")
 EQUALS = ("equals", "equals-inside")      # ../EQUALS.md: the books choose among the moves that the thinking mixes, by play-outs or inside the solve
+TRUST = ("trust-flop",)      # ../MORE_TRUST.md: read by themselves, also at a fifth table that doesn't count in the sum but at which they mustn't be behind
+THINKER = "thinker"
 
 
 def apart(one, other):
@@ -61,12 +63,12 @@ def harmless(rows):
 
 
 def adds_up(rows, evenings, less=SECOND):
-    """The second set: what is said about each arm that holds several pieces, over the form without them. EQUALS have their own rule (../EQUALS.md): each is one piece, and has to bring something."""
+    """The second set: what is said about each arm that holds several pieces, over the form without them. EQUALS and TRUST have rules of their own (../EQUALS.md, ../MORE_TRUST.md): each has to bring something."""
     first = evenings <= 80
     for arm, tables in rows.items():
         each = {k: panel.mean([x[0] for x in t.values()]) for k, t in tables.items()}
-        D, behind = panel.together(list(each.values())), [k for k, (m, e) in each.items() if m < -2 * e]
-        least, yes, no = (0.5, "GOES INTO THE NEXT BOT", "DEAD") if arm in EQUALS else (0, "GOES INTO THE NEXT EXAM", "THE PIECES DON'T ADD UP")
+        D, behind = panel.together([x for k, x in each.items() if k != THINKER]), [k for k, (m, e) in each.items() if m < -2 * e]
+        least, yes, no = (0.5, "GOES INTO THE NEXT BOT", "DEAD") if arm in EQUALS + TRUST else (0, "GOES INTO THE NEXT EXAM", "THE PIECES DON'T ADD UP")
         if behind:
             word = ("80 evenings more there: " if first else f"{no}: ") + "2 errors behind at " + ", ".join(behind)
         elif D[0] >= (2.5 if first else 2.7) * D[1]:
@@ -74,6 +76,8 @@ def adds_up(rows, evenings, less=SECOND):
         else:
             word = no if D[0] + 2 * D[1] < least or not first else "NOT CLEAR: 80 evenings more at all four"
         yield f"{arm} less {less}: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + f"): {word}"
+        if THINKER in each:
+            yield f"at the strangers who think, who don't count in the sum: {each[THINKER][0]:+.2f} ± {each[THINKER][1]:.2f}" + (": less than what it was held against, which the owner hears whatever the error" if each[THINKER][0] < 0 else "")
     if set(EQUALS) <= set(rows):
         each, D = apart(rows["equals"], rows["equals-inside"])
         yield (f"equals less equals-inside, on the same evenings: {D[0]:+.2f} ± {D[1]:.2f} (" + ", ".join(f"{k} {m:+.2f} ± {e:.2f}" for k, (m, e) in each.items()) + "): if both may go on, "
@@ -92,7 +96,9 @@ def main(places):
     assert news or less == BASE and set(rows) <= set(SHARE) - {BASE}, sorted(rows)
     weak = {bool(set(t) & set(panel.WEAK)) for t in rows.values()}
     assert len(weak) == 1 and not any(set(t) & set(panel.WEAK) and set(t) & set(panel.TABLES) for t in rows.values()), "strong tables and weak ones are read one set at a time"
-    at = panel.WEAK if weak == {True} else tuple(panel.TABLES)
+    trust = bool(set(rows) & set(TRUST))
+    assert not trust or set(rows) <= set(TRUST), "the forms of MORE_TRUST.md are read by themselves"
+    at = panel.WEAK if weak == {True} else tuple(panel.TABLES) + ((THINKER,) if trust else ())
     equals = bool(set(rows) & set(EQUALS))
     assert not equals or set(rows) <= set(EQUALS), "equals is read by itself or with its other form: they have more evenings at one table"
     a_table = evenings // 2 if equals and weak == {False} else evenings      # ../EQUALS.md: twice as many at `think` as at the others
@@ -107,7 +113,7 @@ def main(places):
         each = {k: panel.mean([x[0] for x in tables[k].values()]) for k in at if len(tables.get(k, {})) > 1}
         if each:
             hours = sum(x for arms, t in took.items() if arm in arms for k in t.values() for x in k.values()) / 3600
-            print(f"{arm}: " + ", ".join(f"{k} " + (f"{m:+.2f} " if shown else "") + f"± {e:.2f}" for k, (m, e) in {**each, "all": panel.together(list(each.values()))}.items()) + f"; {hours:.1f} machine hours with those beside it")
+            print(f"{arm}: " + ", ".join(f"{k} " + (f"{m:+.2f} " if shown else "") + f"± {e:.2f}" for k, (m, e) in {**each, "all": panel.together([x for k, x in each.items() if k != THINKER] or list(each.values()))}.items()) + f"; {hours:.1f} machine hours with those beside it")
     if shown and weak == {True}:
         print("\n".join(harmless(rows)))
     elif shown and news:
