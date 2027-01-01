@@ -1,6 +1,14 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 14:20 UTC: p = 0.5 is BETWEEN ([below](#the-result-for-p--05)). p = 0.75 wins more, +1.70 ± 0.04, and at all four tables ([below](#the-other-two-p)); what somebody wins who knows it is being measured.**
+1 January 2027, $0. **Status, 15:55 UTC: done. By the rule p = 0.5 is BETWEEN ([below](#the-result-for-p--05)); of the three the pick is p = 0.75 ([below](#the-other-two-p)).**
+
+| bb/100 | Our file | Asking, everywhere | **Leaning, p = 0.75** | Leaning, p = 0.5 |
+| --- | --- | --- | --- | --- |
+| More than our file among strong strangers (W) | | +2.67 ± 0.05 | **+1.70 ± 0.04** | +1.06 ± 0.03 |
+| The same at the coarse stranger's | | +1.35 ± 0.06 | **+0.52 ± 0.06** | -0.10 ± 0.04 |
+| One of ours among four files and somebody who knows its play: more than our file there | | -3.41 ± 0.06 | **+0.55 ± 0.04** | +0.60 ± 0.03 |
+
+So a book that leans at p = 0.75 gets nearly two thirds of what asking gets, costs no time at the table, and still wins when somebody knows it. The asking then loses more than it ever wins.
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -100,7 +108,28 @@ Trained once each for an hour (seeds 983 and 984; 191 and 153 million rounds), t
 | Coarse stranger | -0.31 ± 0.04 | -0.10, -0.01 ± 0.04 | +0.52 ± 0.06 | +1.35 ± 0.06 |
 | **W** | +0.83 ± 0.03 | +1.06, +1.07 ± 0.03 | **+1.70 ± 0.04** | +2.67 ± 0.05 |
 
+**Who knows it** (read 15:45 UTC). He learns as for p = 0.5:
+
+| | p = 0.25 | p = 0.5 | p = 0.75 | Asking, everywhere |
+| --- | --- | --- | --- | --- |
+| **X**: more from five of it than from five of the file | +0.57 ± 0.09 | +0.84, +1.04 ± 0.10 | **+3.56 ± 0.16** | +33.50 ± 0.39 |
+| One of ours alone among the mates, more than our file there: nobody knows it | +0.54 ± 0.02 | +0.68 ± 0.02 | **+0.88 ± 0.03** | +1.17 ± 0.03 |
+| and one of the five knows its play and its chair | +0.45 ± 0.03 | +0.60 ± 0.03 | **+0.55 ± 0.04** | **-3.41 ± 0.06** |
+| What he costs our chair | -0.14 ± 0.03 | -0.13 ± 0.03 | -0.38 ± 0.04 | -4.62 ± 0.05 |
+
+**The pick, by the rule: p = 0.75.** It has the largest W, and its X is a ninth of the asking's (half was allowed).
+
+**When would the asking still be better?** My arithmetic from the table above, not a measurement: among the mates only if somebody who knows our play sits at fewer than about 7 of 100 tables ((1.17 - 0.88) / (4.62 - 0.38)). Among strong strangers, if he cost the same there, at fewer than about 23 of 100.
+
 The more of the others are files and not tricksters, the more it wins, and only p = 0.75 wins from the weak ones too. It has 0.64 of the asking's W; the rule's two thirds were for p = 0.5 and aren't asked here, where the pick is the largest W whose X is at most half of the asking's.
+
+### What isn't shown
+
+- **One training each for p = 0.25 and 0.75**, so the luck of a training isn't in their errors. The two of p = 0.5 differ by 0.01 in W and by 0.20 in X.
+- **The step from 0.5 to 0.75 is large in both directions** (W +0.64, X +2.6). What lies above 0.75 wasn't tried here.
+- **Lab files.** The real ones have practised far longer, so both the gains and the harm may be smaller.
+- **He learns before the flop only**, for 30 million rounds. BR6 and LBR have to play against such a book before it goes near our best bot.
+- **The book was measured with our plain file after the flop**, not with the thinking or the council.
 
 ## What this gives away (trade-offs)
 

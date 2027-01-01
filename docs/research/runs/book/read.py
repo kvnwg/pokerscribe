@@ -38,3 +38,25 @@ for a in ["lean-981", "lean-982"]:
     yes = m > 2.5 * e and m >= .5 and m >= 2 / 3 * w[best][0] and min(behind.values()) > -2 and (not harm or xl <= xa / 2)
     no = m + 2 * e < .5 or behind["coarse"] <= -2.5 or (harm and xa - xl < 2.5 * math.hypot(xe, ae))
     print(a, "YES" if yes else "NO" if no else "BETWEEN", {"W/asking": round(m / w[best][0], 2), "errors from the file": {t: round(v, 1) for t, v in behind.items()}, "is there harm": harm})
+
+# The other two p, on the same cards (read 14:16 and 15:45 UTC).
+print("\np = 0.25 and 0.75")
+P = ["lean-25", "lean-75"]
+second = {}
+for t in ["outside", "A", "B", "coarse"]:
+    f = {r["block"]: {name(k): v for k, v in r["won"].items()} for r in rows(f"table-{t}")}
+    r = [(f[x["block"]]["file"], {name(k): v for k, v in x["won"].items()}) for x in rows(f"table2-{t}")]
+    second[t] = {a: est([x[a] - base for base, x in r]) for a in P}
+    print(t, {a: "%+.2f ± %.2f" % v for a, v in second[t].items()})
+print("W", {a: "%+.3f ± %.3f" % (sum(W[t] * second[t][a][0] for t in W), math.sqrt(sum((W[t] * second[t][a][1]) ** 2 for t in W))) for a in P})
+def chairs(f):
+    by = {}
+    for r in rows(f): by.setdefault((name(r["from"]), r.get("chair", "his")), {})[r["block"]] = r["won"]
+    return by
+f, five = chairs("attack")["file", "his"], chairs("attack2")
+print("X", {a: "%+.2f ± %.2f" % est([five[a, "his"][b]["he"] - f[b]["he"] for b in f]) for a in P})
+alone = chairs("alone2")
+g = alone["file", "ours"]
+for a in ["ask-all", "lean-25", "lean-981", "lean-75"]:
+    o = alone[a, "ours"]
+    print("one of ours alone,", a, {k: "%+.2f ± %.2f" % est([o[b][k] - g[b][k] for b in g]) for k in ["with the file", "with him"]}, "he costs it %+.2f ± %.2f" % est([v["with him"] - v["with the file"] for v in o.values()]))
