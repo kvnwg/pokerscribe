@@ -1,7 +1,7 @@
 #!/bin/bash
 # README.md here, "What the mend costs": evenings at weak tables on the real file, one free machine (4 cores), $0.
-#   bash price.sh ROUNDS [AT_A_TIME]      rounds of four evenings of 300 hands (formula, amateur, learned, folk). The same line goes on after a stop
-# RULER: main with lock.patch and price.patch (the ruler writes only rows at which the two councils differ, and is much faster); cargo build --release -p exam --example more_price.
+#   bash price.sh ROUNDS [AT_A_TIME]      rounds of five evenings of 300 hands (formula, amateur, learned, folk, gut). The same line goes on after a stop
+# RULER: main with lock.patch and price.patch (the ruler knows `gut` too, and writes only rows at which the two councils differ, which is much faster); cargo build --release -p exam --example more_price.
 # Behind one chair: tonight's council without its plan (it plays on in the prices), tonight's council (it moves at the table), and the same with lock=both. Each goes its own way through the hands.
 set -uo pipefail
 export W=${W:-$HOME/friends/price} RULER=${RULER:-$HOME/friends/more_price-differs} CARDS=${CARDS:-1323284} FIRST=${FIRST:-0}; mkdir -p "$W"
@@ -12,6 +12,6 @@ one() { IFS=: read -r t people cards n <<< "$1"; o=$W/$t-$(printf %03d "$n"); [ 
 export -f one
 folk=(1317841 1317845 1317849 1317853 1317859)
 for ((r = FIRST; r < FIRST + $1; r++)); do
-  for x in formula:1316671:$CARDS amateur:1316671:$((CARDS + 1)) learned:1316671:$((CARDS + 2)) folk:${folk[r % 5]}:$((CARDS + 3)); do echo "$x:$r"; done
+  for x in formula:1316671:$CARDS amateur:1316671:$((CARDS + 1)) learned:1316671:$((CARDS + 2)) folk:${folk[r % 5]}:$((CARDS + 3)) gut:1317350:$((CARDS + 4)); do echo "$x:$r"; done
 done | xargs -P "${2:-4}" -I{} bash -c 'one {}'
 echo "$(date -u +%H:%M) $(ls "$W"/*.csv | wc -l) evenings"

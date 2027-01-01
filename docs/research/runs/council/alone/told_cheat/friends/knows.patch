@@ -1,0 +1,102 @@
+diff --git a/engine/crates/council/examples/friends.rs b/engine/crates/council/examples/friends.rs
+index dbd7d23..cc23023 100644
+--- a/engine/crates/council/examples/friends.rs
++++ b/engine/crates/council/examples/friends.rs
+@@ -2,14 +2,14 @@
+ //! and show each other their cards. In hands that our chair isn't in they dress up as one of our weak kinds; when the told door is open they take what they can from our chair.
+ //!
+ //! ```text
+-//! friends --file 'FILE?tables=DIR&map=1' --strangers 'F;F;F' --council WORDS --thinks WORDS --seed N [--way once|line:M|plan|turns] [--plan FILE] [--price 0.05] [--free costume|fight|no] [--kind D]
++//! friends --file 'FILE?tables=DIR&map=1' --strangers 'F;F;F' --council WORDS --thinks WORDS --seed N [--way once|line:M|plan|turns] [--plan FILE] [--price 0.05] [--free costume|fight|present:L|no] [--kind D]
+ //!         [--friend 2] [--place 1] [--sessions 16] [--first 0] [--hands 300] [--threads 4] [--mind 60] [--sample 6] [--shut 1] --to FILE
+ //! ```
+ //!
+ //! The friends are the players 0 and `--friend`, our chair is player `--place`, the strangers (files that they know) sit on the other three chairs in order.
+ //!
+ //! What they do, by who is still in:
+-//! - **just the two of them:** a chip that goes from one to the other costs nothing. `--free costume`: each makes the move that looks most like the kind, and they agree whether their cards are turned up. `fight`: all in, whatever they hold. `no`: each plays on
++//! - **just the two of them:** a chip that goes from one to the other costs nothing. `--free costume`: each makes the move that looks most like the kind, and they agree whether their cards are turned up. `fight`: all in, whatever they hold. `present:L`: the move with the most (present that our council books less L times its bits). `no`: each plays on
+ //!   as he would against a stranger with our file.
+ //! - **our chair has folded, somebody else hasn't:** the costume: the move with the most (blinds less `--price` times the bits that it costs the kind above what it expected).
+ //! - **our chair is still in:** bare, he takes all he can, or in costume too, as the way says. `once`: bare all evening. `line:M`: bare while the kind's bits are M or more under our lock's line, in costume above it.
+@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
+ 
+ use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
+ use blueprint::seat::visible_state;
++use council::account::{compare, DEALS, WOULD};
+ use council::agent::{agent, heard, Council, Known, Listener, Named, Upper};
+ use council::cards::Starts;
+ use council::dice::mix as shake;
+@@ -154,6 +155,8 @@ enum Free {
+     Costume,
+     /// All in, whatever they hold (`BREAK_IT.md`, plan 4).
+     Fight,
++    /// The costume of somebody who wants to be booked as well: the most present, in blinds, less so many blinds for each bit ([`Friend::together`]).
++    Present(f64),
+ }
+ 
+ /// What a friend writes down about a hand.
+@@ -168,6 +171,8 @@ struct Hand {
+     /// What the costume cost while our chair was in, and after it had folded.
+     costs: [f64; 2],
+     free: u32,
++    /// What our council books him for the moves he made with nobody else in, if his cards are turned up, in blinds.
++    present: f64,
+ }
+ 
+ /// What the two share: our council and its notes, each other's cards, whose turn it is, and the rows.
+@@ -283,7 +288,8 @@ impl Friend {
+     }
+ 
+     /// Nobody is in but the two: the move that looks most like the kind. A hand that ends with a fold shows nobody's cards; whether the others get that far they agree by what it is worth to both.
+-    fn together(&self, view: &View<'_>, s: &State) -> Action {
++    /// With [`Free::Present`] what is booked for a move counts too: that is only booked where cards are turned up, so a fold loses what the hand had brought so far.
++    fn together(&mut self, view: &View<'_>, s: &State) -> Action {
+         let (me, legal) = (view.seat(), view.legal());
+         let friend = (me + self.to(self.friend())) % 6;
+         let mut options = vec![view.check_or_call()];
+@@ -295,18 +301,30 @@ impl Friend {
+         if legal.fold {
+             options.push(Action::Fold);
+         }
+-        let score = |action: Action| {
++        let bit = if let Free::Present(bit) = self.shares.free { Some(bit) } else { None };
++        let present = |action: Action| {
++            if bit.is_none() || action == Action::Fold {
++                return 0.0;
++            }
++            let worth = compare(s, action, &mut Reading::default(), self.shares.council.file(), mix(view.seed(), 0x9A1D), DEALS);
++            self.now.present + (worth.gift(WOULD).0 - worth.gain(WOULD)) / s.big_blind() as f64
++        };
++        let presents: Vec<f64> = options.iter().map(|&x| present(x)).collect();
++        let score = |action: Action, present: f64| {
+             let mut after = s.clone();
+             after.apply(action).expect("a legal move");
+-            let quiet = self.bits(&after, self.id, me, false);
++            let bit = bit.unwrap_or(1.0);
++            let quiet = bit * self.bits(&after, self.id, me, false);
+             if action == Action::Fold {
+                 return quiet;
+             }
+-            let both = self.bits(&after, self.id, me, true) - quiet + self.bits(&after, self.friend(), friend, true) - self.bits(&after, self.friend(), friend, false);
++            let both = bit * (self.bits(&after, self.id, me, true) + self.bits(&after, self.friend(), friend, true) - self.bits(&after, self.friend(), friend, false)) - quiet - present;
+             quiet + if after.is_terminal() { both } else { both.min(0.0) }
+         };
+-        let scores: Vec<f64> = options.iter().map(|&x| score(x)).collect();
+-        options[(0..options.len()).rev().min_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move")]
++        let scores: Vec<f64> = options.iter().zip(&presents).map(|(&x, &y)| score(x, y)).collect();
++        let k = (0..options.len()).rev().min_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move");
++        self.now.present = presents[k];
++        options[k]
+     }
+ 
+     /// The costume: the most of what a move is worth in blinds less what its bits cost him.
+@@ -520,7 +538,7 @@ fn main() {
+             "no" => Free::Nothing,
+             "costume" => Free::Costume,
+             "fight" => Free::Fight,
+-            x => panic!("--free: no, costume or fight, not {x}"),
++            x => Free::Present(x.strip_prefix("present:").and_then(|x| x.parse().ok()).unwrap_or_else(|| panic!("--free: no, costume, fight or present:BLINDS, not {x}"))),
+         },
+         way,
+         line: Upper { free: fits.0.parse().expect("fits="), rate: fits.1.parse().expect("fits=") },

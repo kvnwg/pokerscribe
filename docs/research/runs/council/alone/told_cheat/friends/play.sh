@@ -1,7 +1,7 @@
 #!/bin/bash
 # README.md here: two friends at the told door, real files, one free machine (4 cores), $0.
 #   bash play.sh "second:exam:fight:200 small:next:fight:64"      plays the list in this order, STRANGER:FORM:WAY:EVENINGS, and goes on where it stopped
-# STRANGER: second, small, bot (the outside bot), three of the same. FORM: next, exam (tonight's words). WAY: once, saver, turns (README.md, "The three ways"), fight, shut (the fight beside our plain file).
+# STRANGER: second, small, bot (the outside bot), three of the same. FORM: next, exam (tonight's words). WAY: once, saver, turns (README.md, "The three ways"), fight, shut (the fight beside our plain file), knows.
 # The program: engine at commit fd0f6d12f with ../saver/striker.patch and then friends.patch; cargo build --release -p council --example friends. BIN says where it is.
 # The rows: W/out/STRANGER-FORM-WAY/FIRST.csv, 8 evenings each. The files are found as ../saver/play.sh finds them.
 set -uo pipefail
@@ -18,6 +18,7 @@ for n in $1; do
     once|turns) how="--way $way" ;;
     saver) how="--way plan --plan $J/../saver/saver-0.2.txt" ;;
     fight) how="--way once --free fight --price 0" ;;
+    knows) how="${KNOWS:?how he plays who knows the mend}" ;;      # README.md, "An attack that knows the mend"
     shut) how="--way once --free fight --price 0 --shut 1" ;;
     *) echo "no way $way"; exit 1 ;;
   esac

@@ -1,8 +1,118 @@
 diff --git a/docs/research/runs/council/rest/more_planning/more_price.rs b/docs/research/runs/council/rest/more_planning/more_price.rs
-index acf832ef1..472a6b9dc 100644
+index acf832ef1..499091962 100644
 --- a/docs/research/runs/council/rest/more_planning/more_price.rs
 +++ b/docs/research/runs/council/rest/more_planning/more_price.rs
-@@ -373,9 +373,12 @@ impl Beside {
+@@ -31,12 +31,15 @@ static MISSED: AtomicU64 = AtomicU64::new(0);
+ enum Them {
+     Book(Open),
+     Folk(folk::Person),
++    /// One of those who go by feeling. Each of its decisions is made as if it had just sat down to the hand, as in the exam (`exam::forks::Anew`).
++    Gut(Box<gut::player::Gut>),
+ }
+ 
+ impl Them {
+     fn table(kind: &str, players: u64, session: u64) -> Vec<Them> {
+         match kind {
+             "folk" => folk::persons(players, session, 5).expect("an open seed").into_iter().map(Them::Folk).collect(),
++            "gut" => (0..5).map(|seat| Them::Gut(Box::new(gut::Gut::new(gut::tables::traits(players, session, seat))))).collect(),
+             kind => Open::table(exam::Kind::named(kind).expect("a kind"), players, session).expect("a tuning seed").into_iter().map(Them::Book).collect(),
+         }
+     }
+@@ -46,6 +49,7 @@ impl Them {
+         match self {
+             Them::Book(x) => x.agent("weak"),
+             Them::Folk(x) => Agent::of("folk", Moody(x, (session, place))),
++            Them::Gut(x) => Agent::of("gut", Feeling((*x).clone(), *x, (session, place))),
+         }
+     }
+ 
+@@ -53,6 +57,7 @@ impl Them {
+         match self {
+             Them::Book(x) => x.act(view),
+             Them::Folk(x) => x.clone().act(view),
++            Them::Gut(x) => x.clone().act(view),
+         }
+     }
+ 
+@@ -60,7 +65,7 @@ impl Them {
+     fn weigh(&self, s: &State, seat: usize, did: Did, weights: &mut [f64]) {
+         match self {
+             Them::Book(x) => x.weigh(&View::new(s, seat, 0), did as usize, weights),
+-            Them::Folk(x) => {
++            Them::Folk(_) | Them::Gut(_) => {
+                 let others = (0..s.num_players()).filter(|&p| p != seat).fold(mask(s.board()), |m, p| m | mask(&s.hole_cards(p)));
+                 for (w, hand) in weights.iter_mut().zip(&Starts::get().hands).filter(|(w, _)| **w > 0.0) {
+                     if mask(hand) & mask(s.board()) != 0 {
+@@ -89,7 +94,15 @@ impl Them {
+                         }
+                     }
+                     let at = s.with_deal(deal).expect("different cards");
+-                    let [out, call, raise] = x.chances(&View::new(&at, seat, 0));
++                    let [out, call, raise] = match self {
++                        Them::Folk(x) => x.chances(&View::new(&at, seat, 0)),
++                        // Nobody opens its ways: it is asked what it does.
++                        x => {
++                            let mut all = [0.0; 3];
++                            (0..ASKED).for_each(|k| all[match Did::of(x.act(&View::new(&at, seat, mix(0x6775_7421, k)))) { Did::Fold | Did::Check => 0, Did::Call => 1, Did::Raise => 2 }] += 1.0 / ASKED as f64);
++                            all
++                        }
++                    };
+                     *w *= match did {
+                         Did::Fold | Did::Check => out,
+                         Did::Call => call,
+@@ -124,6 +137,39 @@ impl Player for Moody {
+     }
+ }
+ 
++/// How many times somebody who goes by feeling is asked with each hand (the exam asks as often).
++const ASKED: u64 = 64;
++
++/// Those who go by feeling as they were when the hand began that is played now.
++static FEELINGS: Mutex<BTreeMap<(u64, usize), gut::player::Gut>> = Mutex::new(BTreeMap::new());
++
++/// One of them at the table: as it is now, as it was when the hand began, and where it sits. Each decision is made by a copy of the second. The first only has to know at the end whether it
++/// put money in by choice, or it would be bored all evening.
++#[derive(Clone)]
++struct Feeling(gut::player::Gut, gut::player::Gut, (u64, usize));
++
++impl Player for Feeling {
++    fn begin_session(&mut self, session: u64) {
++        self.0.begin_session(session)
++    }
++    fn begin_hand(&mut self, view: &View<'_>) {
++        self.0.begin_hand(view);
++        self.1 = self.0.clone();
++        FEELINGS.lock().unwrap().insert(self.2, self.0.clone());
++    }
++    fn act(&mut self, view: &View<'_>) -> Action {
++        let mut one = self.1.clone();
++        let action = one.act(view);
++        if matches!(action, Action::Call | Action::RaiseTo(_)) {
++            self.0 = one;
++        }
++        action
++    }
++    fn end_hand(&mut self, view: &View<'_>) {
++        self.0.end_hand(view)
++    }
++}
++
+ /// The five others of an evening.
+ struct Table {
+     them: Vec<Them>,
+@@ -141,9 +187,10 @@ impl Table {
+ 
+     /// Whom the ruler asks at `v`, by seat: everybody but us, whoever has moods in that of this hand. There is no other way to them.
+     fn asked(&self, v: &View<'_>) -> Vec<Option<Them>> {
+-        let moods = MOODS.lock().unwrap();
++        let (moods, feelings) = (MOODS.lock().unwrap(), FEELINGS.lock().unwrap());
+         let one = |place: usize| match &self.them[place] {
+             Them::Folk(_) => Them::Folk(moods[&(self.session, place)].clone()),
++            Them::Gut(_) => Them::Gut(Box::new(feelings[&(self.session, place)].clone())),
+             x => x.clone(),
+         };
+         (0..v.num_players()).map(|p| (p != v.seat()).then(|| one(v.player_id(p).expect("a session") as usize - 1))).collect()
+@@ -373,9 +420,12 @@ impl Beside {
          let them: Vec<Option<&Them>> = asked.iter().map(Option::as_ref).collect();
          let mut here = self.here.clone();
          let counts: Vec<i8> = here.iter().map(|x| *x as i8).collect();

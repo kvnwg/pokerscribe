@@ -5,7 +5,7 @@ import csv, glob, io, math, os, re, sys, tarfile
 
 N, BASE, LOCK, HANDS = 3, 1, 2, 300            # the councils: without a plan, tonight's, and tonight's with lock=both
 WORTH, HERE, TABLE = 5 + N, 6 + 4 * N, 6 + 5 * N
-WEAK, TABLES = ("formula", "amateur", "learned"), ("formula", "amateur", "learned", "folk")
+WEAK, TABLES = ("formula", "amateur", "learned"), ("formula", "amateur", "learned", "folk", "gut")
 
 def gather(folder):
     got = {t: {} for t in TABLES}

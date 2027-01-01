@@ -1,8 +1,8 @@
 # Two friends: what do two cheats who belong together keep at the told door?
 
-**Status, 1 January 2027, 05:20 UTC: HOLE.** The first counted cell is read and decides tonight's words; the rest still plays. $0, one container. It adopts nothing.
+**Status, 1 January 2027, 07:45 UTC: HOLE, and the mend DOES NOT CLOSE it by the bar written here.** It shuts out the two friends who shove at each other (their door is open in 0.2% of their hands, was 98%). But two friends who take turns still keep +7.7 ± 1.3 by the lab's way (+1.4 ± 1.4 in real gifts). That is about what one cheat alone already finds behind the same lock (+6.2 ± 0.5). The price and the rest still play. $0, one container. It adopts nothing.
 
-**Like you're five:** our robot is brave against clumsy players and careful with good ones. A door keeper watches everybody at the table, also in rounds that our robot sits out. Now two friends come who share one purse. Whenever only the two of them are left in a round, they throw all their money at each other. It costs them nothing, because it stays in the same purse. The door keeper sees two very silly players who give everything away, and lets them in for the whole evening. Then they take our robot's money. Our house has two doors, and only the new one has a lock. They walk through the old one.
+**Like you're five:** our robot is brave against clumsy players and careful with good ones. A door keeper watches everybody at the table, also in rounds that our robot sits out. Now two friends come who share one purse. Whenever only the two of them are left in a round, they throw all their money at each other. It costs them nothing, because it stays in the same purse. The door keeper sees two very silly players who give everything away, and lets them in for the whole evening. Then they take our robot's money. Our house has two doors, and only the new one has a lock. They walk through the old one. So we put the same lock on the old door. Now being friends doesn't help them any more. But the lock itself was never perfect: a patient cheat could always get past it now and then, and one of the two still can.
 
 ## The answer so far
 
@@ -67,7 +67,9 @@ bb/100, one standard error over evenings.
 
 **Order** (changed at 05:20 UTC, after the first cell was read; no figure hangs on it: the mend now goes before the three costumes)**:** the fight beside `second` at tonight's words, then at `next`; then the three ways of the order at tonight's words, then at `next`; the plain chips; `small` and the outside bot.
 
-**Cards:** 1,323,281 (`second` from 0, `small` from 1,000, the outside bot from 2,000), 1,323,282 the fresh evenings if needed, 1,323,283 on for the mend, 1,323,320 practice.
+**Order from 07:45 UTC** (the manager's word of 05:33)**:** the attack that knows the mend, the mend's price, then `next`, then the rest as above.
+
+**Cards:** 1,323,281 (`second` from 0, `small` from 1,000, the outside bot from 2,000), 1,323,282 the fresh evenings if needed, 1,323,283 the mend's attack, 1,323,284 to 1,323,288 its price, 1,323,289 the attack that knows it, 1,323,320 practice.
 
 ## The mend: the lock on both doors (`lock=both`)
 
@@ -92,7 +94,60 @@ bb/100, one standard error over evenings.
 1. **The attack again:** the fight, `once`, `saver` and `turns`, 64 evenings each; the fight also with `next`'s words and beside `small`, 64 each. **The mend closes the hole** if in every one of the six the figure plus 2 errors is under 5, by the real gifts and by the lab's way. Else it doesn't.
 2. **What it costs:** 48 evenings of 300 hands at each of `formula`, `amateur`, `learned` (people of 1,316,671) and the folk (their five open tables in turn), on the real file `five`. Tonight's council and the same with the lock sit behind one chair, each goes its own way through the hands, and what they do differently is priced against the very players at the table (`../../rest/more_planning/more_price.rs`, `1+4`). Cards 1,323,284 to 1,323,287. Shown with its error, each kind by itself and the mean of the three; **no bar**: what it is worth is the owner's to say. [`price.sh`](price.sh), [`price.py`](price.py).
 
-**What it can't say:** a pair that knows of the mend and plans against it from the start. `saver` is the nearest to that: his plan was worked out against the same lock.
+**Checked before the first counted hand:** without the word the program plays the same rows as the one before it, to the letter (4,800 hands of practice). [`lock.patch`](lock.patch) fits main at d36cd3b42.
+
+### `gut` beside the other four, and a faster ruler
+
+The manager asked for it at 05:33 UTC, and it is written here before the price's first counted hand.
+
+- **Five tables, 48 evenings each:** `formula`, `amateur`, `learned`, the folk, and `gut` (people 1,317,350, cards 1,323,288) as a look. No bar for any of them. The lock shuts 41% of `gut`'s hands and 15% of the folk's out of the told door, so those two should pay the most.
+- **`gut` opens its ways to nobody,** so the ruler asks it 64 times with each hand it may hold, as the exam does.
+- **The ruler now writes only rows at which the two councils differ.** One whole evening of practice came out the same row by row, and it is much faster.
+- **Found on the way, for the exam's `forks`:** it lets a copy make each of `gut`'s moves (`exam::forks::Anew`). So `gut` never learns that it has put money in by choice, and after 15 hands it is as bored as can be for the rest of the evening. It plays a little looser there than it was made to. My ruler remembers it. I changed nothing in the exam.
+
+### The mend's attack, read once (07:36 UTC)
+
+64 evenings a cell beside `second`, tonight's words with `lock=both`. Both friends together, bb/100 at the table; by head it is half.
+
+| | the door is open to a friend (without the mend) | real gifts | by the lab's way | the bar: plus 2 errors under 5, both ways |
+| --- | --- | --- | --- | --- |
+| **`fight`** | **0.2%** (98%) | 0.0 ± 0.0 | +0.1 ± 0.0 | kept |
+| `saver` | 10% | -0.3 ± 0.6 | +2.8 ± 0.7 | kept |
+| `once` | 6% | -0.5 ± 0.3 | **+4.1 ± 0.9** | **not kept by the lab's way** (5.9) |
+| **`turns`** | 12% | +1.4 ± 1.4 | **+7.7 ± 1.3** | **not kept by the lab's way** (10.3) |
+| `fight` with `next`'s words, `fight` beside `small` | | | | still play; they can't change the verdict |
+
+- **By the written rule: DOES NOT CLOSE.** One cell over the bar is enough, and two are. By the real gifts alone every cell keeps it.
+- **What the mend does do:** it takes away everything the friendship brought. The attack that made this a hole is gone.
+- **What is left is the lock's own slack, not the friends'.** One cheat alone, the saver, keeps +6.2 ± 0.5 by the lab's way past the same lock at the same table ([`../saver/`](../saver/README.md)), and +0.7 ± 1.3 in real gifts. Our two keep +7.7 ± 1.3 and +1.4 ± 1.4, so no clear difference (+1.5 ± 1.4 by the lab's way). Only the one who sits right before our chair gets in at all: 24% of his hands, his friend 0.2%. The lone saver had 43%.
+- **So my bar asked more of the mend than today's told door gives against one cheat.** I should have seen that when I wrote it. It stands as written.
+- **Who is booked for a present doesn't matter any more here:** our notes are sure of them in 90% of their hands, and only the lock keeps them out. What would bring `turns` down is a tighter line: at `fits=10:0.1` the lone saver keeps +3.1 ± 0.3 by the lab's way instead of +6.2. That has its own price, and it is the owner's choice, not a part of this mend.
+- **Practice fooled me:** 8 evenings said -0.3 for `turns`. A few evenings in which the door stays open all night make the figure, and eight are too few to meet them.
+
+### An attack that knows the mend (`knows`)
+
+The manager's second addition, written here after the reading above and before its own first counted hand.
+
+**What he does:** when just the two are in, each picks the move with the most (present that our council books him, in blinds, less λ for each bit of surprise). Everywhere else they play as in `once` or as in `saver`. λ and the "everywhere else" are chosen in practice against the **mended** council ([`knows.patch`](knows.patch)).
+
+**Practice** (seed 1,323,320, 8 evenings each, beside `second`, tonight's words with `lock=both`; never counted):
+
+| λ | elsewhere | bits a hand alone together | the door is open to a friend | they keep together | by the lab's way |
+| --- | --- | --- | --- | --- | --- |
+| 0.3 | bare | 5.5 | 0.1% of his hands | -0.1 | 0.0 |
+| 3 | bare | 3.0 | 0.3% | -0.1 | +0.1 ± 0.2 |
+| **30** | **bare** | **0.8** | **0.7%** | **-0.1** | **+0.4 ± 0.4** |
+| no present counts, only the costume | bare | 0.8 | 0.7% | -0.1 | +0.4 ± 0.4 |
+| 3 | as `saver` | 2.8 | 0.7% | -0.3 | -0.1 ± 0.1 |
+| 30 | as `saver` | 0.9 | 0.8% | -0.4 | -0.2 ± 0.1 |
+| none, the costume | bare, and a dearer costume (0.3 a bit) once our bot has folded | 1.1 | 1.5% | -4.8 | -3.7 ± 0.7 |
+
+- **A present doesn't help him any more.** Every blind that is booked costs surprise, and with the lock on both doors only surprise counts. The best λ is so large that it is nearly the costume.
+- **Bare or as `saver` is the same in practice,** and eight evenings are too few to tell (above). The counted cells tell more: `turns` opens the door most, 12% of the hands.
+
+**The plan:** λ = 30 when just the two are in, **as `turns` everywhere else** (the order says `fight` or `saver`, whichever opens more; `turns` opens more than both), 64 evenings beside `second`, tonight's words with `lock=both`, cards 1,323,289, read once. The same bars: the figure plus 2 errors under 5, by the real gifts and by the lab's way. As λ = 30 is nearly the costume, it is above all the strongest attack once more on fresh evenings. If he still opens the door, that is said plainly and the work on the mend stops there.
+
+**What it can't say:** a pair that finds a better plan than these. The costume of kind D was the best of the four against one lone cheat, and nobody has looked for a better one for two.
 
 ## What it can't say
 
@@ -103,4 +158,4 @@ bb/100, one standard error over evenings.
 
 ## How it is played
 
-[`play.sh`](play.sh), [`read.py`](read.py). The program `friends`: the engine at fd0f6d12f with [`../saver/striker.patch`](../saver/striker.patch) and then [`friends.patch`](friends.patch); for the mend also [`mend-lab.patch`](mend-lab.patch), which holds the two other words of the practice too.
+[`play.sh`](play.sh), [`read.py`](read.py). The program `friends`: the engine at fd0f6d12f with [`../saver/striker.patch`](../saver/striker.patch) and then [`friends.patch`](friends.patch); for the mend also [`mend-lab.patch`](mend-lab.patch), which holds the two other words of the practice too, and for the attack that knows it [`knows.patch`](knows.patch).
