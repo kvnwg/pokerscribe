@@ -3,6 +3,7 @@ import importlib.util
 import json
 import pathlib
 import random
+import shutil
 
 import pytest
 
@@ -89,15 +90,15 @@ def test_the_rule_of_the_whole_evenings():
     assert any("MAY" in x for x in said) and said[-1] == "most-inside GOES ON"
 
 
-def evening_packs(folder, tables, arms, ahead, less="lean-half"):
+def evening_packs(folder, tables, arms, ahead, less="lean-half", n=4, there=None):
     """Packs as the kit writes them: each arm straight against tonight's form, `ahead[arm]` blinds a hand over it, a little more at every second evening."""
     folder.mkdir()
-    (folder / "set.jsonl").write_text(json.dumps({"set": "inside", "evenings": 4, "made": "no", **({"less": less} if less else {})}) + "\n")
+    (folder / "set.jsonl").write_text(json.dumps({"set": "inside", "evenings": n, "made": "no", **({"less": less} if less else {})}) + "\n")
     (folder / "arms.jsonl").write_text("".join(json.dumps({"arm": a, "how": "lean", "asks": "near=1"}) + "\n" for a in arms))
     for t in tables:
         own = t in E.panel.WEAK      # there our own hands alone are counted, and `all` reads 0
         row = lambda a, n: {"odd": 0, "ways": [0, 15000 * (ahead[a] + 0.001 * (n % 2)) if own else 7, 0 if own else 15000 * (ahead[a] + 0.001 * (n % 2))], "streets": [0, 0, 0, 0]}
-        (folder / f"{t}-1000.jsonl").write_text("".join(json.dumps({"number": n, "hands": 150, "seconds": 9, "arms": [row(a, n) for a in arms]}) + "\n" for n in range(1000, 1004)))
+        (folder / f"{t}-1000.jsonl").write_text("".join(json.dumps({"number": n, "hands": 150, "seconds": 9, "arms": [row(a, n) for a in arms]}) + "\n" for n in range(1000, 1000 + (there or n))))
     return str(folder)
 
 
@@ -126,6 +127,25 @@ def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
     assert "everything less half-free: +2.05 ± 0.01" in (said := capsys.readouterr().out) and "GOES INTO THE NEXT EXAM" in said
     E.main(["noise", pack])
     assert "+" not in (quiet := capsys.readouterr().out) and "EXAM" not in quiet
+    # The books choosing among our moves: twice as many evenings at `think` as at the others, and only together.
+    three = evening_packs(tmp_path / "three", [t for t in E.panel.TABLES if t != "think"], ["equals"], {"equals": 0.02})
+    for there, says in ((4, "NOT YET: equals lacks 4 at think"), (8, "GOES INTO THE NEXT BOT")):
+        E.main([three, evening_packs(tmp_path / f"think-{there}", ["think"], ["equals"], {"equals": 0.02}, n=8, there=there)])
+        said = capsys.readouterr().out
+        assert says in said and "each less lean-half" in said and "4 evenings a table are asked for, 8 at think" in said and ("EXAM" in said or "BOT" in said) == (there == 8)
+    # The same choice inside the solve, on the same evenings: by the same rule, and then straight against the other.
+    three_of = [t for t in E.panel.TABLES if t != "think"]
+    for share, says in ((0.019, "the play-outs are worth their time"), (0.02, "the one inside the solve goes on")):
+        ahead, at = {"equals-inside": share}, tmp_path / f"inside-{share}"
+        at.mkdir()
+        other = [evening_packs(at / "three", three_of, ["equals-inside"], ahead), evening_packs(at / "think", ["think"], ["equals-inside"], ahead, n=8)]
+        E.main([three, evening_packs(at / "its-think", ["think"], ["equals"], {"equals": 0.02}, n=8), *other])
+        said = capsys.readouterr().out
+        assert said.count("GOES INTO THE NEXT BOT") == 2 and f"equals less equals-inside, on the same evenings: {100 * (0.02 - share):+.2f} ± 0.00" in said and says in said
+    E.main(other)
+    assert "GOES INTO THE NEXT BOT" in (said := capsys.readouterr().out) and "on the same evenings" not in said
+    with pytest.raises(AssertionError, match="read by itself"):
+        E.main([three, evening_packs(tmp_path / "beside", E.panel.TABLES, ["everything"], {"everything": 0.02})])
     with pytest.raises(AssertionError):      # an arm of the first set isn't read by the second one's rule
         E.main([evening_packs(tmp_path / "wrong", E.panel.TABLES, ["most-free"], {"most-free": 0.02}, less="half-free")])
 
@@ -147,6 +167,27 @@ def test_the_second_set_asks_whether_the_pieces_add_up(tmp_path, capsys):
     assert word([2, 2, 2, -1]) == "80 evenings more there: 2 errors behind at think"
     assert word([0.25] * 4, n=160) == "THE PIECES DON'T ADD UP" and word([1.0] * 4, n=160) == "GOES INTO THE NEXT EXAM"
     assert word([2, 2, 2, -1], n=160) == "THE PIECES DON'T ADD UP: 2 errors behind at think"
+    # The books choosing among the thinking's moves are one piece, and have to bring half a blind (EQUALS.md).
+    for ahead, says in ((1.0, "GOES INTO THE NEXT BOT"), (0.3, "NOT CLEAR: 80 evenings more at all four"), (0.1, "DEAD")):
+        assert next(E.adds_up({"equals": own_luck([ahead] * 4, 3.0, 3, 80)}, 80)).split("): ")[1] == says
+
+
+def test_more_trust_is_read_at_a_fifth_table_too(tmp_path, capsys):
+    five = [*E.panel.TABLES, E.THINKER]
+    four = evening_packs(tmp_path / "four", E.panel.TABLES, ["trust-flop"], {"trust-flop": 0.02})
+    E.main([four])
+    assert "NOT YET: trust-flop lacks 4 at thinker" in (said := capsys.readouterr().out) and "+" not in said
+    for share, says in ((0.01, "+1."), (-0.01, "-")):
+        fifth = evening_packs(tmp_path / f"fifth-{share}", [E.THINKER], ["trust-flop"], {"trust-flop": share})
+        E.main([four, fifth])
+        said = capsys.readouterr().out
+        # The fifth table doesn't count in the sum, but nobody may be two errors behind there.
+        assert "trust-flop less lean-half: +2.05 ± 0.01" in said and ("GOES INTO THE NEXT BOT" in said) == (share > 0) and ("80 evenings more there: 2 errors behind at thinker" in said) == (share < 0)
+        assert f"who don't count in the sum: {says}" in said and ("the owner hears" in said) == (share < 0)
+        E.main(["noise", four, fifth])
+        assert "+" not in (quiet := capsys.readouterr().out) and "BOT" not in quiet and "thinker ± " in quiet
+    with pytest.raises(AssertionError, match="read by themselves"):
+        E.main([evening_packs(tmp_path / "beside", five, ["trust-flop", "equals"], {"trust-flop": 0.02, "equals": 0.02})])
 
 
 TURN = importlib.util.spec_from_file_location("turn_read", HERE.parent / "turn_read.py")
@@ -173,6 +214,9 @@ def test_the_rule_of_the_turn(tmp_path, capsys):
     assert "| a: half, today's brake | +2.00" in said and "| d: b, and he goes on from the end as the five files do | +4.00" in said and "| the round's end, the dear form: d less b | +2.00" in said
     assert "| files 0.5: the files' own move, lead at least 0.5 (a look) | +4.00" in said and "| files 1: the files' own move, lead at least 1 (a look) | +0.00" in said
     assert "Into the whole evenings on the turn: " in said
+    # Half of the time b makes the better move already, so the books choosing among its moves win the other half; d and e make it alone, and there is nothing left to choose.
+    assert "| equal 0.01: the books choose among b's moves from 1% on | +4.00" in said and "(EQUALS.md): equal 0.01 less b | +2.00" in said
+    assert T.equal({"leads": leads, "moves": ["x", "r300"], "behind": 90}, [0.995, 0.005], 0.01) == [0.995, 0.005] and T.equal({"leads": leads, "moves": ["x", "r300"], "behind": 3}, [0.5, 0.5], 0.01) == [0.5, 0.5]
     T.main(str(tmp_path), "1", "noise")
     assert "+" not in (said := capsys.readouterr().out) and "evenings" not in said
 
@@ -355,9 +399,9 @@ def test_the_rule_of_the_book(tmp_path, capsys):
     assert PAGES.can((0.9, 0.1), [(0.9, 0.2)] * 3, (0.0, 0.3)) == PAGES.can((1.2, 0.5), [(1.2, 0.9)] * 3, (0.0, 0.3)) == "NO: W"
     assert PAGES.pick({"lean90": (2.0, 0.1, 1.5), "lean75": (1.95, 0.1, 0.9), "lean50": (1.5, 0.1, 0.1)}) == "lean75"      # within one error the smaller price
     # Rows as `book` writes them, sums over a thousand hands in big blinds: every page wins a given figure more than the file, and he wins a given figure more from it.
-    wins = {"asked": 30, "raised": 25, "quarter": 20, "lean90": 22, "lean75": 21, "lean50": 15, "lean75b": 1}
-    price = {"asked": 60, "raised": 50, "quarter": 30, "lean90": 15, "lean75": 8, "lean50": 2, "lean75b": 8}
-    machines = [["asked", "raised", "quarter"], ["lean90"], ["lean75"], ["lean50"], ["lean75b"]]
+    wins = {"asked": 30, "raised": 25, "quarter": 20, "equal1": 24, "equal3": 23, "equal10": 18, "lean90": 22, "lean75": 21, "lean50": 15, "lean75b": 1}
+    price = {"asked": 60, "raised": 50, "quarter": 30, "equal1": 30, "equal3": 25, "equal10": 12, "lean90": 15, "lean75": 8, "lean50": 2, "lean75b": 8}
+    machines = [["asked", "raised", "quarter", "equal1", "equal3", "equal10"], ["lean90"], ["lean75"], ["lean50"], ["lean75b"]]
     for made in machines:
         job = tmp_path / f"book-{made[0]}"
         job.mkdir()
@@ -365,11 +409,12 @@ def test_the_rule_of_the_book(tmp_path, capsys):
         for t in PAGES.TABLES:
             rows = [{"others": t, "block": b, "won": {"file": swing(b), **{f"/home/x/queue/book/{p}.book": swing(b) + wins[p] + b % 3 for p in made}}} for b in range(12)]
             (job / f"table-{t}-rows.jsonl").write_text("\n".join(json.dumps(r) for r in reversed(rows)))
-        rows = [{"from": p, "alone": False, "block": b, "won": {"the file": 0.0, "he": swing(b) + price.get(p, 0) + (b % 3 if p != "file" else 0)}} for p in ("file", *made) for b in range(12)]
+        rows = [{"from": p, "alone": False, "block": b, "won": {"the file": 0.0, "he": swing(b) + price.get(p, 0) + (b % 3 if p != "file" else 0)}} for p in ("file", *(p for p in made if p not in PAGES.TRIED)) for b in range(12)]
         (job / "attack-rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     PAGES.main(str(tmp_path))
     said = capsys.readouterr().out
-    assert "| lean75 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.01 | +0.90 ± 0.02 | CAN GO ON |" in said and "| asked | +3.10 ± 0.02" in said and said.count("NO: X") == 3
+    assert "| lean75 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.01 | +0.90 ± 0.02 | CAN GO ON |" in said and "| asked | +3.10 ± 0.02" in said and said.count("NO: X") == 5
+    assert said.count("not asked, +41.4 ± 1.4 in the try") == 2 and "| equal10 | +1.90 ± 0.02 | +1.90 ± 0.02 | +1.90 ± 0.02 | +1.90 ± 0.01 | +1.30 ± 0.02 | CAN GO ON |" in said
     assert "GOES ON: lean90" in said and "lean75 trained once more: W -2.00 ± 0.02, MORE THAN 3 ERRORS LOWER" in said
     PAGES.main(str(tmp_path), "noise")
     quiet = capsys.readouterr().out
@@ -377,3 +422,74 @@ def test_the_rule_of_the_book(tmp_path, capsys):
     (tmp_path / "book-lean50" / "table-small-rows.jsonl").write_text(json.dumps({"others": "small", "block": 0, "won": {"file": 99.0, "/home/x/queue/book/lean50.book": 99.0}}))
     with pytest.raises(AssertionError, match="own rows differ"):
         PAGES.main(str(tmp_path))
+    # The page of the machine that began late: the others are read without it, but only if that is said.
+    shutil.rmtree(tmp_path / "book-lean50")
+    with pytest.raises(AssertionError, match="not all pages are there"):
+        PAGES.main(str(tmp_path))
+    capsys.readouterr()
+    PAGES.main(str(tmp_path), "without=lean50")
+    assert "GOES ON: lean90" in (said := capsys.readouterr().out) and "lean50" not in said
+
+
+def test_a_page_s_lead_is_split_by_sizes(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("real_sizes", HERE.parents[1] / "book/real_sizes.py")
+    sizes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sizes)
+    # He has opened to 2.5 blinds (250 chips). Ours: fold, call, a third bet of 3 times that, which everybody knows, one of 4 times, which the strangers never learned, and all in.
+    spot = {"moves": ["f", "c", "r750", "r1000", "r10000"], "line": "f f r250", "raises": 1, "b": [0.5, 0.5, 0.0, 0.0, 0.0], "paid": [[-0.1, 0.0], [0.1, 0.0], [0.4, 0.1], [0.9, 0.2], [-3.0, 0.5]], "k": 10, "came": 10}
+    assert [sizes.big(spot, m) for m in range(5)] == [False, False, False, True, False]
+    fourth = {**spot, "line": "r250 r750", "raises": 2, "moves": ["f", "c", "r1700", "r1800", "r10000"]}
+    assert [sizes.big(fourth, m) for m in range(5)] == [False, False, False, True, False] and not sizes.big({**spot, "raises": 0, "line": "f f"}, 3)
+    # A page that folds no more: a quarter of the time it bets 3 times, a quarter 4 times. What they win is counted over the fold that they take the place of.
+    (unknown, _), (known, _) = sizes.split(spot, [0.0, 0.5, 0.25, 0.25, 0.0])
+    assert abs(unknown - 0.25 * 1.0) < 1e-9 and abs(known - 0.25 * 0.5) < 1e-9 and sizes.split(spot, spot["b"]) == ((0.0, 0.0), (0.0, 0.0))
+    job = tmp_path / "book-equal-s"
+    job.mkdir()
+    (job / "sizes.txt").write_text("sizes asked equal1\n")
+    for t in sizes.TABLES:
+        rows = [{**spot, "c": [[0.0, 0.5, 0.25, 0.25, 0.0], [0.25, 0.5, 0.25, 0.0, 0.0]]}] * 10 + [{"done": True, "hands": 1000}]
+        (job / f"sizes-{t}.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    sizes.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| asked | big re-raises | +2.50 ± 0.16 |" in said and "| asked | the rest | +1.25 ± 0.08 |" in said and "| asked | **share of the big re-raises** | | | | 0.67 |" in said
+    assert "| equal1 | big re-raises | +0.00 ± 0.00 |" in said and "| equal1 | the rest | +1.25 ± 0.08 |" in said and "0.00 |" in said
+
+
+def test_what_somebody_wins_who_knows_the_rule(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("known_read", HERE.with_name("known_read.py"))
+    known = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(known)
+    assert [known.verdict(*x)[:12] for x in ((-3.0, 0.5), (0.9, 0.5), (1.1, 0.5), (6.0, 0.5), (6.1, 0.5))] == ["NO MORE OPEN", "NO MORE OPEN", "MORE OPEN TH", "MORE OPEN TH", "A HOLE: no e"]
+
+    # Rows as the two programs write them: of every table 400 hands a number, and on each round somebody who knows a way wins a given number of chips more from it.
+    def rows(street, more):
+        for n in range(3):
+            its = [[100.0 + (-1) ** k * 5 + m * (1 + 0.1 * (-1) ** k) for m in more] for k in range(4)]
+            if street == "river":
+                yield {"number": n, "hands": 400, "failed": 0, "seconds": 1.0, "rivers": [{"deal": k, "attack": [[7.0, 0, 0], [v[0], 0, 0], [3.0, 0, 0], *([x, 0, 0] for x in v[1:])], "values": [0.0, 50.0, 0.0, *(50.0 - 10 * w for w in range(1, len(v)))]} for k, v in enumerate(its)]}
+            else:
+                yield {"number": n, "hands": 400, "one_in": 5, "failed": 0, "seconds": 1.0, "spots": [{"deal": k, "pot": 500, "first": True, "level": 90.0, "knows": v, "costs": [0.0, *(2.0 * w for w in range(1, len(v)))], "other": v} for k, v in enumerate(its)]}
+
+    def put(street, more):
+        for t in known.TABLES + (("thinks",) if street == "river" else ()):
+            (tmp_path / (f"{t}-0.jsonl" if street == "river" else f"{street}-{t}-0.jsonl")).write_text("\n".join(json.dumps(r) for r in rows(street, more)))
+    # The river is read alone as soon as its tables are there. The fourth way wins him 900 chips more on each of 4 rivers in 400 hands: 9 blinds.
+    put("river", [0.0, -50.0, -800.0, 900.0, 300.0, 900.0, 300.0])
+    known.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| half, and the choice from 1 in 100 on | +9.00 ± 2.60 | +9.00 ± 2.60 | +9.00 ± 2.60 | +9.00 ± 2.60 | +9.00 ± 1.50 | +0.30 ± 0.05 |" in said
+    assert "On the river, half, and the choice from 1 in 100 on: OUT (+9.00 ± 1.50" in said and "from 1 in 10 on: not out by this line (+3.00" in said and "added up" not in said and "The flop" not in said
+    # A flop stands for five. More trust: the two rounds and the river of FREE.md.
+    put("flop", [0.0, -20.0, 100.0, 400.0, 200.0, 0.0])
+    known.main(str(tmp_path))
+    assert "On the flop, three quarters, and the choice from 1 in 100 on: OUT (+20.00" in (said := capsys.readouterr().out) and "added up" not in said
+    for more, says in ((10.0, "NO MORE OPEN THAN TODAY"), (100.0, "MORE OPEN THAN TODAY"), (400.0, "A HOLE")):
+        put("turn", [0.0, 0.0, 0.0, more, 0.0, 0.0, 0.0])
+        known.main(str(tmp_path))
+        assert f"the three rounds added up (the river from FREE.md): {-6.17 + 5 + more / 20:+.2f} ± " in (said := capsys.readouterr().out) and f": {says}" in said.splitlines()[-1]
+    known.main(str(tmp_path), noise=True)
+    quiet = capsys.readouterr().out
+    assert "+" not in quiet and "OUT" not in quiet and "OPEN" not in quiet and "± 2.60" in quiet
+    (tmp_path / "turn-small-0.jsonl").unlink()
+    with pytest.raises(AssertionError, match="the turn: not all tables are there"):
+        known.main(str(tmp_path))

@@ -56,6 +56,60 @@ impl<S: Strategy + ?Sized> Moves for Asked<'_, S> {
     }
 }
 
+/// A strategy's moves with every hand, asked move by move for all hands at once: the same as [`Asked`], and much faster for a file.
+pub struct AtOnce<'a, S: ?Sized>(pub &'a S);
+
+impl<S: Strategy + ?Sized> Moves for AtOnce<'_, S> {
+    fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
+        let (mut out, mut told): (Vec<(Action, Vec<f64>)>, _) = (Vec::new(), vec![0.0; hands.len()]);
+        let mut probs = ActionProbs::new();
+        for h in 0..hands.len() {
+            if weights[h] <= 0.0 || told[h] > 1.0 - 1e-9 {
+                continue;
+            }
+            // This hand makes a move that none before it made.
+            probs.clear();
+            self.0.action_probs(public, hands[h], &mut probs);
+            for &(action, p) in probs.as_slice() {
+                if p > 0.0 && out.iter().all(|m| m.0 != action) {
+                    let mut all = vec![0.0; hands.len()];
+                    self.0.action_prob_for_range(public, action, hands, &mut all);
+                    told.iter_mut().zip(&all).for_each(|(t, p)| *t += p);
+                    out.push((action, all));
+                }
+            }
+            if (told[h] - 1.0).abs() >= 1e-6 {
+                // What it says about one hand isn't what it says about all of them: hand by hand, then.
+                return Asked(self.0).moves(public, hands, weights);
+            }
+        }
+        out
+    }
+}
+
+/// What the seat `me` wins from `state` on, a river of two, with each of `hands` that `ours` gives any chance: summed over the hands of the other, `theirs`, that it can meet, less what it had put in, chips.
+/// It plays on as `file` does, the other as `them`. No dice.
+pub fn plays_on(hands: &Hands, state: &State, me: usize, file: &dyn Moves, them: &dyn Moves, theirs: &[f64], ours: &[f64]) -> Vec<f64> {
+    let Some(seat) = state.current_player() else { return hands.end(state, me, theirs) };
+    let public = PublicState::new(state);
+    let mut sum = vec![0.0; hands.list.len()];
+    for (action, p) in if seat == me { file.moves(&public, &hands.list, ours) } else { them.moves(&public, &hands.list, theirs) } {
+        let on = times(if seat == me { ours } else { theirs }, &p);
+        if on.iter().all(|&x| x <= 0.0) {
+            continue;
+        }
+        let mut next = state.clone();
+        next.apply(action).expect("a legal move");
+        if seat == me {
+            let won = plays_on(hands, &next, me, file, them, theirs, &on);
+            sum.iter_mut().zip(p.iter().zip(won)).for_each(|(s, (p, w))| *s += p * w);
+        } else {
+            sum.iter_mut().zip(plays_on(hands, &next, me, file, them, &on, ours)).for_each(|(s, w)| *s += w);
+        }
+    }
+    sum
+}
+
 /// The hands a full board leaves, by strength.
 pub struct Hands {
     pub list: Vec<[Card; 2]>,
@@ -117,6 +171,23 @@ impl Hands {
             from = to;
         }
         (wins, ties)
+    }
+
+    /// At the end of a hand of two: what each hand of the seat `me` wins against `theirs`, summed over those it can meet, less what it had put in.
+    pub fn end(&self, state: &State, me: usize, theirs: &[f64]) -> Vec<f64> {
+        let (pot, paid) = (state.pot() as f64, state.committed()[me] as f64);
+        let meets = self.meets(theirs);
+        if state.is_folded(me) {
+            return meets.iter().map(|m| -paid * m).collect();
+        }
+        if (0..state.num_players()).all(|s| s == me || state.is_folded(s)) {
+            return meets.iter().map(|m| (pot - paid) * m).collect();
+        }
+        let (wins, ties) = self.against(theirs);
+        let his = (0..state.num_players()).find(|&s| s != me && !state.is_folded(s)).map_or(paid, |him| state.committed()[him] as f64);
+        // Where one of them was all in for less, the other gets back what wasn't called.
+        let (pot, paid) = if his == paid { (pot, paid) } else { (pot - (his - paid).abs(), paid.min(his)) };
+        (0..meets.len()).map(|h| pot * (wins[h] + 0.5 * ties[h]) - paid * meets[h]).collect()
     }
 }
 
@@ -472,16 +543,6 @@ impl Walk<'_> {
 
     /// What each hand of the seat wins at the end of the hand.
     fn end(&self, state: &State, theirs: &[f64]) -> Vec<f64> {
-        let (hands, me) = (self.rest.hands, self.rest.me);
-        let (pot, paid) = (state.pot() as f64, state.committed()[me] as f64);
-        let meets = hands.meets(theirs);
-        if state.is_folded(me) {
-            return meets.iter().map(|m| -paid * m).collect();
-        }
-        if (0..state.num_players()).all(|s| s == me || state.is_folded(s)) {
-            return meets.iter().map(|m| (pot - paid) * m).collect();
-        }
-        let (wins, ties) = hands.against(theirs);
-        (0..meets.len()).map(|h| pot * (wins[h] + 0.5 * ties[h]) - paid * meets[h]).collect()
+        self.rest.hands.end(state, self.rest.me, theirs)
     }
 }

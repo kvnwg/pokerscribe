@@ -18,6 +18,7 @@
 
 pub mod decisions;
 pub mod hands;
+pub mod open;
 pub mod page;
 pub mod reading;
 pub mod rest;

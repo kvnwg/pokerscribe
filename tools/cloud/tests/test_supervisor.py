@@ -1020,7 +1020,8 @@ def test_a_last_step_that_comes_to_nothing_changes_nothing(tmp_path, monkeypatch
     kept = {x[len(sup.ARTIFACTS):] for x, _size in store.list(sup.ARTIFACTS)}
     assert "new-30.bps" in kept and "new-extra.bps" not in kept and not (mdir / "checkpoints" / "new-extra.bps").exists()
     assert ("new-word.json" in kept) == ("trainer_gone" not in over)                            # its small record says what became of it
-    assert not subprocess.run(["pgrep", "-f", "sleep 61.75"], capture_output=True).stdout      # what it started went with it
+    if "61.75" in then:      # only this one starts a sleeper; the others may run beside it in another worker of the tests and would find its
+        assert not subprocess.run(["pgrep", "-f", "sleep 61.75"], capture_output=True).stdout      # what it started went with it
 
 
 def test_a_last_step_whose_file_the_bucket_refuses_doesnt_keep_the_machine(tmp_path, monkeypatch):
