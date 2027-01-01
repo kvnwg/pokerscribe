@@ -2125,6 +2125,14 @@
       "use": "The books choose among our own moves (docs/research/runs/lean_on_several/EQUALS.md), $0. Cards: 1,323,641 to 644 whole evenings at the four strong tables (bot, second, small, think), 1,323,645 to 647 the weak kinds with the council (people 1,316,691, as in inside-evenings). The rest is held for a repeat and for practice.",
       "registered_in": "docs/research/runs/lean_on_several/EQUALS.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "library-helps",
+      "milestone": "later",
+      "seeds": [1323241, 1323280],
+      "use": "Does our bot win more when it leans on the six files of the library too (docs/research/runs/strong_map/library/HELPS.md), $0: 1,323,241 to 243 the river at three strong tables, 244 to 246 before the flop, 247 to 249 what an enemy who knows everything wins, 251 to 256 a second go, 259 how far the files are from each other, 271 to 279 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/strong_map/library/HELPS.md",
+      "date": "2027-01-01"
     }
   ]
 }

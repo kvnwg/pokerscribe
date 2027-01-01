@@ -1,5 +1,5 @@
 #!/bin/bash
-# The rows of BRAKE.md, or with SET=inside those of INSIDE.md, with SET=more those of MORE_LEAN.md, with SET=free, thinker or weak those of FREE.md, with SET=equal those of EQUALS.md; the strong tables of all sets on the same rivers: brake.sh TRUTH OUT [HANDS FIRST TABLES]. The files in the usual places (~/bots/NAME/small.bps, ~/abstraction/GROUPS). A block of 5,000 hands that is there isn't played again.
+# The rows of BRAKE.md, or with SET=inside those of INSIDE.md, with SET=more those of MORE_LEAN.md, with SET=free, thinker or weak those of FREE.md, with SET=equal those of KNOWN.md; the strong tables of all sets on the same rivers: brake.sh TRUTH OUT [HANDS FIRST TABLES]. The files in the usual places (~/bots/NAME/small.bps, ~/abstraction/GROUPS). A block of 5,000 hands that is there isn't played again.
 set -u
 M=$1 O=$2 HANDS=${3:-20000} FIRST=${4:-0} TABLES=${5:-"outside second small"} A=$HOME/abstraction B=$HOME/bots SHIFT=${SHIFT:-0}; mkdir -p "$O"
 T="read=never-all-in+near-all-in+tiny-first&map=1" S="read=never-all-in+near-all-in&map=1"
@@ -13,7 +13,8 @@ case ${SET:-brake} in
   free) ALSO=("over:$THINKS&lean=0.65&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.85&lean-known=0$FOUR@$FIVE" "over:$THINKS&inside=river&lean=0.75$FOUR@$FIVE");;      # FREE.md, 1
   thinker) ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.65&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.75&lean-known=0$FOUR@$FIVE");;      # 2
   weak) ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.75&lean-known=0$FOUR@$FIVE" "over:$THINKS&inside=river&lean=0.75$FOUR@$FIVE");;      # 3
-  equal) for p in '' 0.01 0.1; do ALSO+=("over:$THINKS&lean=0.5&lean-known=0$FOUR${p:+$ASK&adviser-form=mean&adviser-streets=river&adviser-among=$p&adviser-exact=on}@$FIVE"); done;;      # EQUALS.md: the books choose among the thinking's moves
+  equal) BY="$ASK&adviser-form=mean&adviser-streets=river&adviser-exact=on&adviser-among="      # KNOWN.md: the form with the brake, without it, and the books choosing among the moves of each
+    ALSO=("over:$THINKS&lean=0.5$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR${BY}0.01@$FIVE" "over:$THINKS&lean=0.5&lean-known=0$FOUR${BY}0.1@$FIVE" "over:$THINKS&lean=0.5$FOUR${BY}0.01@$FIVE");;
   *) echo "SET is brake, inside, more, free, thinker, weak or equal"; exit 2;;
 esac
 for ((h = FIRST; h < FIRST + HANDS; h += ${BLOCK:-5000})); do for table in $TABLES; do
