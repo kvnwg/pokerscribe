@@ -3,23 +3,18 @@
     python3 -B -I turn_read.py FOLDER [noise] [BLOCKS]
 
 bb/100 over all hands, one turn decision at a time, paid by whoever really sits there; the three tables count the same. In a row `b` is today's mix of moves, `c` the forms' in the order
-of FORMS, `v` what each move pays. `noise`: errors and counts alone, never a mean."""
+of FORMS, `v` what each move pays, `leads` how far each of the five files puts every move ahead of today's mix, with the error. `noise`: errors and counts alone, never a mean."""
 import json
+import os
 import sys
-from math import sqrt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from flop_read import LEADS, figure, outright, together  # noqa: E402
 
 TABLES = ["outside", "second", "small"]
-FORMS = {"a": "half, today's brake", "b": "a, and he goes on from the end as our file does", "c": "half, no brake", "d": "three quarters, no brake", "e": "d, and he goes on as our file does", "f": "three quarters, brake inside"}
-ASKED = [("b", "a", "the round's end"), ("c", "a", "no brake"), ("d", "c", "more trust"), ("e", "d", "the round's end at more trust"), ("d", "a", "no brake and more trust"), ("e", "a", "all together"), ("f", "d", "the brake inside in place of none")]
-
-
-def figure(by, hands):
-    m = sum(by) / hands
-    return 100 * m, 100 * sqrt(max(sum(v * v for v in by) / hands - m * m, 0) / hands)
-
-
-def together(each):
-    return sum(f[0] for f in each) / len(each), sqrt(sum(f[1] ** 2 for f in each)) / len(each)
+FORMS = {"a": "half, today's brake", "b": "half, no brake", "c": "b, and he goes on from the end as our file does", "d": "b, and he goes on from the end as the five files do", "e": "all, and he goes on as the five files do (a look)"}
+ASKED = [("b", "a", "no brake"), ("c", "b", "the round's end, the cheap form"), ("d", "b", "the round's end, the dear form"), ("d", "c", "the dear form less the cheap one")]
+OWN = {f"files {x}": f"the files' own move, lead at least {x} (a look)" for x in LEADS}
 
 
 def table(folder, name, blocks):
@@ -32,9 +27,12 @@ def table(folder, name, blocks):
         for x in lines:
             if x.get("done"):
                 continue
-            assert x["street"] == 2 and None not in x["v"] and len(x["c"]) == len(FORMS), "rows of another kind"
+            assert x["street"] == 2 and None not in x["v"] and len(x["c"]) == len(FORMS) and len(x["leads"]) == 5, "rows of another kind"
             asked += 1
-            now, its = sum(p * v for p, v in zip(x["b"], x["v"])), won.setdefault((k, x["hand"]), dict.fromkeys(FORMS, 0.0))
+            now, its = sum(p * v for p, v in zip(x["b"], x["v"])), won.setdefault((k, x["hand"]), dict.fromkeys([*FORMS, *OWN], 0.0))
+            for least, key in zip(LEADS, OWN):
+                m = outright(x, least, range(5))
+                its[key] += 0.0 if m is None else x["v"][m] - now
             for f, mix in zip(FORMS, x["c"]):
                 its[f] += sum(p * v for p, v in zip(mix, x["v"])) - now
     return hands, asked, list(won.values())
@@ -62,14 +60,19 @@ def main(folder, *rest):
     print("; ".join(f"{t}: {n} hands, {asked} turn decisions" for t, (n, asked, _) in tables.items()))
     cell = (lambda f: f"± {f[1]:.2f}") if noise else (lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}")
     print("\n| less today's thinking | " + " | ".join(TABLES) + " | together |\n| --- |" + " ---: |" * 4)
-    for f, name in FORMS.items():
+    for f, name in {**FORMS, **OWN}.items():
         each = [figure([w[f] for w in won], n) for n, _, won in tables.values()]
         print(f"| {f}: {name} | " + " | ".join(map(cell, each)) + f" | {cell(together(each))} |")
+    said = {}
     print("\n| question | " + " | ".join(TABLES) + " | together | answer |\n| --- |" + " ---: |" * 4 + " --- |")
     for x, y, what in ASKED:
         each = [figure([w[x] - w[y] for w in won], n) for n, _, won in tables.values()]
-        answer = "" if noise else brake(together(each), each) if x == "c" else yes(together(each), each)
+        said[x, y] = together(each), yes(together(each), each)
+        answer = "" if noise else brake(together(each), each) if x == "b" else said[x, y][1]
         print(f"| {what}: {x} less {y} | " + " | ".join(map(cell, each)) + f" | {cell(together(each))} | {answer} |")
+    if not noise:
+        good = [x for x in "cd" if said[x, "b"][1] == "YES"]
+        print(f"\nInto the whole evenings on the turn: {max(good, key=lambda x: said[x, 'b'][0][0], default='b')}")
 
 
 if __name__ == "__main__":

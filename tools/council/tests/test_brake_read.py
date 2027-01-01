@@ -131,15 +131,19 @@ def test_the_rule_of_the_turn(tmp_path, capsys):
     assert T.brake((0.0, 0.05), [(0.0, 0.09)] * 3) == "IT COSTS NOTHING"
     assert T.brake((-0.5, 0.1), [(-0.5, 0.17)] * 3) == "IT COSTS"
     assert T.brake((-0.2, 0.1), [(-0.2, 0.17)] * 3) == "NOT SURE"
-    # Rows as strong_map writes them: two hands of 100 with a turn decision, where the second move pays 2 blinds more; today never makes it, a half of the time, b always.
+    # Rows as strong_map writes them: two hands of 100 with a turn decision, where the second move pays 2 blinds more; today never makes it, a and b a half of the time, c and d three quarters and always.
+    leads = [[[0, 0], [0.6, 0.1]]] * 5
     for t in T.TABLES:
-        rows = [{"hand": h, "street": 2, "b": [1, 0], "v": [0, 2], "c": [[0.5, 0.5], [0, 1], [0.5, 0.5], [0, 1], [0, 1], [0, 1]]} for h in (3, 7)] + [{"done": True, "hands": 100, "seconds": 1}]
+        rows = [{"hand": h, "street": 2, "b": [1, 0], "v": [0, 2], "moves": ["x", "r300"], "behind": 90, "leads": leads,
+                 "c": [[0.5, 0.5], [0.5, 0.5], [0.25, 0.75], [0, 1], [0, 1]]} for h in (3, 7)] + [{"done": True, "hands": 100, "seconds": 1}]
         (tmp_path / f"{t}-0.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     T.main(str(tmp_path), "1")
     said = capsys.readouterr().out
-    assert "| a: half, today's brake | +2.00" in said and "| b: a, and he goes on from the end as our file does | +4.00" in said and "| the round's end: b less a | +2.00" in said
+    assert "| a: half, today's brake | +2.00" in said and "| d: b, and he goes on from the end as the five files do | +4.00" in said and "| the round's end, the dear form: d less b | +2.00" in said
+    assert "| files 0.5: the files' own move, lead at least 0.5 (a look) | +4.00" in said and "| files 1: the files' own move, lead at least 1 (a look) | +0.00" in said
+    assert "Into the whole evenings on the turn: " in said
     T.main(str(tmp_path), "1", "noise")
-    assert "+2.00" not in capsys.readouterr().out
+    assert "+" not in (said := capsys.readouterr().out) and "evenings" not in said
 
 
 BEFORE = importlib.util.spec_from_file_location("before_read", HERE.parents[1] / "strong_map/before_read.py")
