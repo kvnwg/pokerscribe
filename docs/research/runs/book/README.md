@@ -1,6 +1,6 @@
 # A book before the flop that leans
 
-1 January 2027, $0. **Status, 02:42 UTC: the plan and its rule are written; the learner runs on practice cards. Nothing is played yet that counts.**
+1 January 2027, $0. **Status, 05:35 UTC: the plan and its rule are written, and the program is ready for the real files ([below](#the-program-for-the-real-files)). Nothing is played yet that counts.**
 
 **Like you're five.** Before the first shared cards come, our bot plays from a list it learned by heart. When it asks its friends (our other files) "what would you do?", it wins more. But it then always does the one thing that the friends like best, so somebody who watches could learn to trick it. So we write a new list. We let our bot practise at a table where about half of the others are the friends and the rest are tricksters who try hard to beat it. The list should win from the friends and still be hard to trick.
 
@@ -47,6 +47,35 @@ Figures in bb/100. **W** is what a play wins more than the file at the three tab
 | The one who knows it changes nothing after the flop | He would need a full training for each play | He could win more than the figure from all three | Not here. Before a book goes near our best bot, BR6 and LBR have to play against it |
 | Lab files, not the real ones | They are here, and it costs nothing | The real files have practised far longer; I expect half | A yes here is a yes to trying it on the real files |
 | One more file to keep with the bot | About 10 to 50 MB | Nothing in play | |
+
+## The program, for the real files
+
+The manager's order of 04:03 UTC: the real files' leads hold one move at a time, so the book is to be made from them as well, on machines with 15 GB. The program is `engine/crates/search/examples/book.rs`; its head lists every word.
+
+| Asked for | What there is |
+| --- | --- |
+| **Less memory** | A place gets lists of its own only from its 10th visit on (`--often`); until then the file plays there. It costs nothing: two books from the same 46.7 million practice rounds, one without this, differ by -0.007 ± 0.007 |
+| **The same cards on every machine** | `--rows FILE` for `table`, `value` and `attack`: a line for every 1,000 hands with what each play won in them, in big blinds. `--first N` starts at a later hand |
+| **The asking in shares** | `ask --leads SHARE` keeps the sums; `join --leads 'SHARE;SHARE'` makes the books. A mate is known by its play, not by its path, and the same cards twice are refused. `--keep N`: only places tried so often are written |
+| **A bar for the lead** | `ask --lead X` and `join --lead X`: another move only where the mean lead is at least X big blinds |
+| **Nobody free** | `lean --p 1` |
+
+**Time and memory here, on 4 cores with the lab's five files** (the program's own memory; every line gives it as `memory`):
+
+| | Rounds | Memory for the files | For the learning |
+| --- | --- | --- | --- |
+| `lean`, 13 minutes (measured) | 46.7 million | 8.0 GB | 0.9 GB, and 0.1 GB more for every 3 minutes |
+| `lean`, an hour (worked out from it) | about 210 million | 8.0 GB | 2 to 2.5 GB at most |
+| `ask`, 3 minutes a mate (measured) | 13 to 14 million a mate with our tree, 5.4 million for one with another tree | 8.0 GB | 0.1 to 0.2 GB a mate |
+| `ask`, an hour for one mate (worked out) | about 270 million, and 110 million with another tree | 8.0 GB | under 1 GB |
+
+Loading takes 2 minutes. A share takes 5 kB a place: the five of 3 minutes each, with the places tried 30 times, 189 MB together. A book takes 3 to 5 MB.
+
+## Seen in practice (practice cards, a quarter of an hour of learning; decides nothing)
+
+- **Somebody who knows it wins a great deal from the asking.** After 15 million rounds he wins 35.0 ± 0.4 bb/100 more from five who play the asking book than from five who play the file, and 29.5 ± 0.3 from five who ask only after a raise. From five leaning books it is 1.0 ± 0.1. One of ours alone among four others, which is how we really sit, isn't measured yet.
+- **The asking wins more among the five mates:** +1.13 ± 0.03 over the file, after a raise only +0.95 ± 0.02, the leaning book +0.50 ± 0.02.
+- **How much the learner trusts the file at the beginning matters:** `--trust 10000` gives +0.50, `--trust 1000` +0.25, from the same rounds.
 
 ## Seeds
 
