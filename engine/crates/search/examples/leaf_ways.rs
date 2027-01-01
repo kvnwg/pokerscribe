@@ -171,6 +171,7 @@ impl Flop {
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
+            barred: Vec::new(),
         }
     }
 

@@ -213,6 +213,7 @@ fn main() {
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
+            barred: Vec::new(),
         };
         let mut ms = Vec::new();
         let mut print = String::new();

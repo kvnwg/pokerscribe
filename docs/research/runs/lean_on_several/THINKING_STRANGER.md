@@ -1,0 +1,22 @@
+# Does leaning also beat a strong player who thinks?
+
+**Plan, 1 January 2027, committed before the first counted hand** (test E5 of the review of 31 December, `../review_2026_12_31/REPORT.md`). $0, free machines. It adopts nothing.
+
+**Like you're five.** Our new trick wins from strong players by guessing that they play a bit like our books. Until now almost all of them just read from a book and never stopped to think. A really strong player thinks. Does the trick still win from him?
+
+**What is played.** Real rivers as in [BRAKE.md](BRAKE.md) and [INSIDE.md](INSIDE.md): our best bot's file with its mend, and around it five of the stranger `second`, who now works out every river before he moves, with our own thinking and without our brake (`over:streets=river&stop=0.004&iters=1000/1000/1000&blind=0.2@...`). His cards are sorted otherwise than ours, and he doesn't know ours. The table `thinks` of `brake.sh`, 20,000 hands, seed 1,322,924 (practice: 1,322,960).
+
+| Way | |
+| --- | --- |
+| today | today's thinking |
+| a | lean 0.5 on our own file and the four advisers: the river of the pieces' exam |
+| g, h | the same with the brake inside (INSIDE.md), for all moves, for bets and raises alone |
+| i | today's thinking with the brake inside |
+
+**The rule.** W is what way a wins more than today's thinking from the one who really sits there, e its error. **Yes** if W is over 2e. Otherwise **no**, and then every page that gives leaning's gain has to say "against bots that don't think". No more hands after that. The other ways are shown and decide nothing.
+
+**What I expect (the manager):** less than from the `second` that doesn't think (+1.12 ± 0.15 on other hands, `../strong_map/OWN_LEAN.md`), but ahead: +0.3 to +1, with an error of about 0.15.
+
+**Beside it, known already:** in whole evenings against five of our own bot that thinks, the panel was +0.95 ± 0.37 ahead (`../strong_map/panel/RESULTS.md`).
+
+**Who plays what.** Four blocks of 5,000 hands in the queue after tonight's exam (`../queue/jobs.txt`), about 1 hour each on 4 cores. Read once, when all four are there: `brake_read.py DIR thinks`.

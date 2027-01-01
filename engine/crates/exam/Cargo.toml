@@ -46,3 +46,4 @@ path = "src/bin/exam.rs"
 [[example]]
 name = "more_price"
 path = "../../../docs/research/runs/council/rest/more_planning/more_price.rs"
+test = true
