@@ -149,19 +149,6 @@ hand-turn-small-2 | 4 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers small
 hand-turn-outside-3 | 15 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers outside 3 2a75c9bac6fdb4429e8663677265cb6db0f2db107320287695a7bb71103e5eea hand turn
 hand-turn-second-3 | 11 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers second 3 2a75c9bac6fdb4429e8663677265cb6db0f2db107320287695a7bb71103e5eea hand turn
 hand-turn-small-3 | 12 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers small 3 2a75c9bac6fdb4429e8663677265cb6db0f2db107320287695a7bb71103e5eea hand turn
-# 2b6. What does somebody win who knows the by-hand forms by heart? (../lean_on_several/BY_HAND.md, point 4): the flop, six blocks of 1,600 hands, the turn, six of 3,200; half an hour each
-heart-flop-outside-4 | 1 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 4 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
-heart-flop-second-4 | 14 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 4 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
-heart-flop-small-4 | 13 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 4 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
-heart-flop-outside-8 | 2 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 8 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
-heart-flop-second-8 | 9 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 8 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
-heart-flop-small-8 | 7 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 8 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
-heart-turn-outside-4 | 10 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 4 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
-heart-turn-second-4 | 14 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 4 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
-heart-turn-small-4 | 13 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 4 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
-heart-turn-outside-12 | 15 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 12 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
-heart-turn-second-12 | 5 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 12 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
-heart-turn-small-12 | 8 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 12 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
 # 2b7. The river without the brake: do its rare moves cost anything? (the same page): twelve blocks of 5,000 hands, a quarter of an hour each
 mend-outside-100000 | 10 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers outside 100000 d478744e4f5f35511f582fc7b6c5013eab6ad30c5dc279403bf7f320801481cf mend
 mend-second-100000 | 3 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers second 100000 d478744e4f5f35511f582fc7b6c5013eab6ad30c5dc279403bf7f320801481cf mend
@@ -175,6 +162,21 @@ mend-small-110000 | 13 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers smal
 mend-outside-115000 | 16 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers outside 115000 d478744e4f5f35511f582fc7b6c5013eab6ad30c5dc279403bf7f320801481cf mend
 mend-second-115000 | 14 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers second 115000 d478744e4f5f35511f582fc7b6c5013eab6ad30c5dc279403bf7f320801481cf mend
 mend-small-115000 | 6 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | @rivers small 115000 d478744e4f5f35511f582fc7b6c5013eab6ad30c5dc279403bf7f320801481cf mend
+# 7. Asking the helper files with three or more in the pot (../strong_map/big_pots/README.md on claude/mixed-pots-1): whole evenings, about an hour a machine
+big-pots | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=7,8,11~~think=6,9,12,13,14,15,16,17 kit docs/research/runs/strong_map/big_pots/play.sh
+# 2b6. What does somebody win who knows the by-hand forms by heart? (../lean_on_several/BY_HAND.md, point 4): the flop, six blocks of 1,600 hands, the turn, six of 3,200; half an hour each
+heart-flop-outside-4 | 1 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 4 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
+heart-flop-second-4 | 14 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 4 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
+heart-flop-small-4 | 13 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 4 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
+heart-flop-outside-8 | 2 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 8 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
+heart-flop-second-8 | 9 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 8 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
+heart-flop-small-8 | 7 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 8 23f581aec8b8d0a7a13cd8c1d08e2796bad17c52887618904ffab30606e17a66 known flop 4
+heart-turn-outside-4 | 10 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 4 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
+heart-turn-second-4 | 14 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 4 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
+heart-turn-small-4 | 13 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 4 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
+heart-turn-outside-12 | 15 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers outside 12 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
+heart-turn-second-12 | 5 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers second 12 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
+heart-turn-small-12 | 8 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @rivers small 12 af1ae6e6d4e9eeccb515cb2e36080111d94ed51d376b4b8ecd76817b45207da3 known turn 8
 # 2e, first the two short ones: how much of a page's lead is big re-raises (../book/REAL.md)
 book-lean75-s | 16 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean75
 book-lean90-s | 10 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean90
@@ -287,8 +289,6 @@ whom-small-2 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 2 a
 whom-outside-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside 3 a7acc784452a0cff8f571437755a26753f721c034e6a6cb4c60aa300dea9b9d6 whom
 whom-second-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 3 a7acc784452a0cff8f571437755a26753f721c034e6a6cb4c60aa300dea9b9d6 whom
 whom-small-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 3 a7acc784452a0cff8f571437755a26753f721c034e6a6cb4c60aa300dea9b9d6 whom
-# 7. Asking the helper files with three or more in the pot (../strong_map/big_pots/README.md on claude/mixed-pots-1): whole evenings, about an hour a machine
-big-pots | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=7,8,11~~think=6,9,12,13,14,15,16,17 kit docs/research/runs/strong_map/big_pots/play.sh
 # 8. Somebody who can look up our coin for strange raises (../public_coin/README.md on claude/mixed-pots-1): 60 blocks, half an hour a machine
 public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
 # 9. What is today's bot worth against people nobody made up, without relatives among its models, and beside a strong one it has never met? (../review_2026_12_31/night/PLAN.md on claude/fresh-eyes-1): 202 core hours, 3.3 hours of 17 machines

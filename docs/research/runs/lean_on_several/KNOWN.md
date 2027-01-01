@@ -92,3 +92,20 @@ D is what he wins more from a way than from today's thinking, in bb/100 over all
 
 - **The choice is out on the turn too, in every form.**
 - **Three quarters of the trust without the brake gives him less than today's thinking, on the turn as on the river** (-2.64 ± 1.23 and -6.17 ± 0.41), and it costs 0.20 ± 0.14 against somebody who plays as our thinking expects. Practice had said +6.1 ± 4.5 on ten turns; it was luck. These forms still had the hole of [BY_HAND.md](BY_HAND.md) inside (where no file ever comes, they made every move alike).
+
+## What came out on the flop, and the three rounds together
+
+**Read once on 1 January 2027 at 13:56:36 UTC:** 1,600 hands at each of the three tables, every fifth two-player flop of them, 151 flops, none that couldn't be worked out. The columns are those of the turn. (From today's thinking he takes 73.03 ± 9.26 out of the pots from the flop on.)
+
+| Form | Outside bot | `second` | `small` | The three alike | It costs where nobody knows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| half the trust without the brake, he goes on from the end as our file does ([FLOP.md](FLOP.md)'s b) | -4.25 ± 0.90 | -7.49 ± 2.32 | -6.69 ± 1.71 | **-6.15 ± 1.01** | +0.01 ± 0.07 |
+| three quarters, the same ([MORE_TRUST.md](MORE_TRUST.md)) | -2.14 ± 0.58 | -3.90 ± 2.14 | -4.32 ± 1.42 | **-3.45 ± 0.88** | +0.29 ± 0.09 |
+| three quarters, and the choice from 1 in 100 on | +40.90 ± 7.28 | +68.62 ± 12.22 | +51.49 ± 9.00 | **+53.67 ± 5.61** | +0.82 ± 0.13 |
+| three quarters, and the choice from 1 in 10 on | +25.05 ± 4.52 | +34.64 ± 6.11 | +28.71 ± 4.93 | **+29.47 ± 3.02** | +0.33 ± 0.10 |
+| half, the choice from 1 in 100 on, he goes on as the file does that he is | +35.69 ± 6.60 | +53.62 ± 9.26 | +41.83 ± 7.42 | **+43.71 ± 4.53** | +0.32 ± 0.11 |
+
+- **The choice is out on all three rounds, in every form.** It is asked nowhere any more.
+- **MORE_TRUST.md's form, the three rounds added up: -12.26 ± 1.57 (the flop -3.45, the turn -2.64, the river -6.17): no more open than today's thinking,** by the line of this page, and a good deal less. Half the trust without the brake would be less open still: -6.15, -4.58 and -15.63.
+- **What it costs.** Against somebody who plays just as our own thinking expects, three quarters cost 0.29 ± 0.09 on the flop and 0.20 ± 0.14 on the turn; half costs nothing on either. That is the price at a strong one who thinks as we do, and it fits what [FREE.md](FREE.md) found on the river (0.31 ± 0.12 less from the stranger who thinks).
+- **What it can't say:** each round is asked by itself, in pots of two, with our bets in the tree. Somebody who knows us wins on all rounds together, perhaps more than the sum, and nobody outside has our files. The attacker of [ATTACKER.md](ATTACKER.md) is asked about whole hands.

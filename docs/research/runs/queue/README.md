@@ -5,6 +5,7 @@
 - **The list** is [`jobs.txt`](jobs.txt) on the manager's branch. Every machine reads it anew before every job, so a job that is added at night is played at night.
 - **The program** is [`queue.sh`](queue.sh); how a line of the list is written stands at its head. It works in a folder of its own (`~/queue`) and never touches the machine's checkout.
 - **A job** is a script at one exact commit, a small script from [`jobs/`](jobs) beside the list, or a whole kit that starts by itself and pushes its own rows.
+- **A page before the flop** ([`../book/REAL.md`](../book/REAL.md)) may leave the machine that made it only as a locked copy and only with the owner's yes: [`jobs/page.sh`](jobs/page.sh) refuses without the line in `../book/STORED.md`. No key is sent: every machine makes it from the bytes of our own strategy file, which only our machines hold. Test: `tools/council/tests/test_page.py`.
 - **Nobody reads rows here.** They go to the machine's own branch, unread (`rows/ID-N.tar.xz`), and are read once by whoever the job's plan names.
 - **What goes wrong** is tried once more after the others. Then the machine's branch says `FAILED TWICE` and it goes on.
 - **Test:** `tools/council/tests/test_queue.py`, a little repository with good jobs, a broken one, one that works the second time, a kit, a stop in the middle and the end of the list.
