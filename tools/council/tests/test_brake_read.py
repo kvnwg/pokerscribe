@@ -219,3 +219,31 @@ def test_the_rows_without_the_brake_are_read_together(tmp_path, capsys):
     assert "YES" not in (quiet := capsys.readouterr().out) and "+" not in quiet
     with pytest.raises(AssertionError, match="40000 are asked for"):
         F.main("-", "-", free_rows(tmp_path / "short", ["thinks"], F.THINKER, {}, each=40_000 // 7), "-")
+
+
+def test_the_attacker_is_asked_before_the_exam(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("attacker_read", HERE.with_name("attacker_read.py"))
+    a = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(a)
+    assert a.verdict(8.1, 1.5, 100_000).startswith("OUT: a hole") and a.verdict(7.9, 1.5, 100_000).startswith("OUT as it is") and a.verdict(2.5, 0.1, 100_000).startswith("OUT as it is")
+    assert a.hands_for(-3, 1.5, 100_000) == 100_000 and a.hands_for(1, 1.52, 100_000) == 130_000 and a.hands_for(2, 1.52, 100_000) == 220_000
+    e = 1.52 * (100_000 / 220_000) ** 0.5
+    assert 0.84 <= (a.LIMIT - a.AT * e - 2) / e < 0.9                                        # four times in five with a figure of 2
+
+    def rows(more, folder):                                                                 # more: what he wins more from each form in a session, by turns, bb/100
+        folder.mkdir()
+        (folder / "forms.txt").write_text("today " + " ".join(more) + "\n")
+        arm = lambda x: {"ways": [0, 0, 20 * x], "streets": [0, 0, 20 * x, 0], "chips": 0}    # noqa: E731
+        for first in (0, 250):
+            lines = [{"number": n, "hands": 20, "arms": [arm(7.0), *(arm(7.0 + m[n % len(m)]) for m in more.values())]} for n in range(first, first + 250)]
+            (folder / f"fcpa6-{first}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+        return str(folder)
+    both = rows({"0.5": [-3, 1], "0.75": [2, 4]}, tmp_path / "both")
+    got = a.main(both, 10_000)
+    said = capsys.readouterr().out
+    assert got["0.5"][0] == pytest.approx(-1) and got["0.5"][1] == pytest.approx(2 / 499 ** 0.5) and got["0.75"][0] == pytest.approx(3)
+    assert "0.5: -1.00 ± 0.09   (flop +0.00 ± 0.00, turn -1.00 ± 0.09, river +0.00 ± 0.00)   GOES ON, and the exam gives him 100,000 hands" in said and "+3.00 ± 0.04" in said and "OUT as it is" in said
+    a.main(both, noise=True)
+    assert "GOES" not in (quiet := capsys.readouterr().out) and "+" not in quiet and "-" not in quiet
+    with pytest.raises(AssertionError, match="100000 are asked for"):
+        a.main(both)

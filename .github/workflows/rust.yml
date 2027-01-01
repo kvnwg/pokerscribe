@@ -22,16 +22,16 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
 
-# Building and testing keep all 4 cores busy, so they run in five parts on five machines
+# Building and testing keep all 4 cores busy, so they run in six parts on six machines
 # (tools/ci/cargo_tests.py says what is in each). "cargo test --release" is green only if all are.
 jobs:
   part:
-    name: cargo test, part ${{ matrix.part }} of 5
+    name: cargo test, part ${{ matrix.part }} of 6
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6]
     # The limit stops a hung job, not a slow one. Tests are never skipped to fit it.
     timeout-minutes: 50
     defaults:
@@ -58,7 +58,7 @@ jobs:
       # merge that changes the engine, and a pull request starts from main's newest. Each part has
       # its own cache and never starts from another's, or from one of an older cut: cargo deletes
       # nothing, so the programs of that one would be carried along for ever. When the cut
-      # changes, change "cut5" too; the first run after that builds everything once.
+      # changes, change "cut6" too; the first run after that builds everything once.
       - name: Restore the cargo cache
         id: cache
         uses: actions/cache/restore@v6
@@ -68,9 +68,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             engine/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut5-part${{ matrix.part }}-${{ steps.deps.outputs.sources }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut6-part${{ matrix.part }}-${{ steps.deps.outputs.sources }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut5-part${{ matrix.part }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut6-part${{ matrix.part }}-
 
       # The tests of the scripts used here and in python.yml. Then: files that are as the cached
       # build had them are dated back, so cargo rebuilds only the crates that changed, and the
@@ -80,7 +80,7 @@ jobs:
           python3 -m unittest discover -s ../tools/ci/tests -p 'test_cargo_*.py'
           python3 ../tools/ci/cargo_freshness.py restore
 
-      # The five parts together are what cargo test --release runs, all of it.
+      # The six parts together are what cargo test --release runs, all of it.
       - name: cargo test --release, this part
         run: python3 ../tools/ci/cargo_tests.py --part ${{ matrix.part }} --jobs 3
 

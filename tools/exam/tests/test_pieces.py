@@ -231,7 +231,8 @@ def test_a_part_names_every_file_that_it_needs(cfg):
 
 # --- the page ------------------------------------------------------------------------------------------
 
-def test_a_made_up_win_passes(cfg):
+def test_a_made_up_win_passes(cfg, monkeypatch, tmp_path):
+    monkeypatch.setattr(X, "HERE", str(tmp_path))      # the played exam's own clocks lie in rows/
     text = page(cfg, WIN)
     assert word(text) == PASSES and "- a clear win among strong players, in both tests" in text
     assert re.search(r"\| \*\*Strong players, four tables\*\* \| 12,000 \| \+2\.00 ± 0\.0\d \| \+2\.00 ± 0\.0\d \| \*\*\+2\.00 ± 0\.0\d\*\* \|", text)
@@ -345,6 +346,74 @@ def test_leaning_on_files_and_a_tighter_door(raw):
     for line, says in (("lean-on=near", "no lean="), ("lean-streets=river", "no lean="), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
         with pytest.raises(SystemExit, match=says):
             X.right_pieces({**raw, "pieces": line})
+
+
+def test_a_line_that_opens_other_files_is_cut_into_longer_pieces(raw):
+    words = "deals=2 margin=0.7 lean=0.5 {}lean-streets=turn+river lean-when=shut"
+    own, four = (X.chosen({**raw, "pieces": words.format(x)}) for x in ("", "lean-on=near lean-on=elder "))
+    for cfg, longer in ((own, False), (four, True)):
+        p = X.parts(cfg)["amateur-1"]
+        cut = X.T.in_pieces(cfg, p, 4)
+        assert X.K.in_pieces(cfg, p, 4) == cut and sum(n for _, n in cut) == p["sessions"] and [i for i, _ in cut] == [sum(n for _, n in cut[:k]) for k in range(len(cut))]
+        size = cut[0][1]
+        assert size % 4 == 0 and (size >= 8 if longer else size == 4), cut
+        assert X.T.in_pieces(cfg, X.parts(cfg)["check-dice-amateur"], 4)[0][1] == 4
+
+
+THREE = ("deals=2 margin=0.7 lean=0.5 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=turn+river lean-when=shut", "deals=2 margin=0.7", "lean=0.5 lean-streets=turn+river lean-when=shut")
+
+
+def settings_as_closed():
+    with open(os.path.join(AT, "settings.json"), encoding="utf-8") as f:
+        said = json.load(f)
+    return [X.chosen({**said, "pieces": words}) for words in dict.fromkeys((said["pieces"] or THREE[0], *THREE))]
+
+
+def test_nobody_opens_the_books_of_a_counted_weak_table():
+    # The guard in open_book.rs refuses it on judging seeds, so such a part can't be played at all.
+    assert {X.case_of(c) for c in settings_as_closed()} == {"both", "a", "b"}
+    for c in settings_as_closed():
+        weak = [p for p in X.parts(c).values() if p.get("weak") or p["table"] in c["weak"] or p.get("of")]
+        assert {"check-bad", "check-mixed", "formula-1", "amateur-2-small-1"} <= {p["name"] for p in weak}
+        for p in weak:
+            said = X.command(c, p, 0, 4, c["judging"], "forks", 4)
+            assert "all" not in said[said.index("--ways") + 1].split(",") and X.best_way(c, p) == X.K.WAYS.index("own"), p["name"]
+
+
+def test_the_mend_changes_the_two_checks_with_weak_ones_and_nothing_else(monkeypatch):
+    # The rule as it stood in the closed kit, 5f581d948.
+    closed = lambda c, p: c["ways"][{"check": "strong"}.get(p["kind"], "weak" if p.get("priced") else p["kind"])]
+    for c in settings_as_closed():
+        now = {n: (X.command(c, p, 0, 4, c["judging"], "forks", 4), X.best_way(c, p)) for n, p in X.parts(c).items()}
+        with monkeypatch.context() as m:
+            m.setattr(X, "ways", closed)
+            was = {n: (X.command(c, p, 0, 4, c["judging"], "forks", 4), X.best_way(c, p)) for n, p in X.parts(c).items()}
+        assert {n for n in now if now[n] != was[n]} == set(X.MENDED) == {"check-bad", "check-mixed"}
+        for n in X.MENDED:
+            assert [(a, b) for a, b in zip(was[n][0], now[n][0]) if a != b] == [("own,all", "own")]
+
+
+def test_only_the_two_mended_checks_may_come_from_the_mended_commit(cfg, monkeypatch):
+    other = "the rows were made with different settings or engines"
+
+    def by(commit, *names):
+        def change(got):
+            for n in names:
+                got[n] = ([{**h, "commit": commit} for h in got[n][0]], got[n][1])
+        return change
+    monkeypatch.setattr(X, "mended_commit", lambda: "d" * 40)
+    assert word(page(cfg, WIN, by("d" * 40, *X.MENDED))) == PASSES and word(page(cfg, WIN)) == PASSES
+    assert other in page(cfg, WIN, by("e" * 40, "check-bad")) and other in page(cfg, WIN, by("d" * 40, "small-1")) and other in page(cfg, WIN, by("d" * 40, "check-strong"))
+    monkeypatch.setattr(X, "mended_commit", lambda: None)
+    assert other in page(cfg, WIN, by("d" * 40, "check-bad"))
+
+
+def test_the_start_text_names_the_files_that_somebody_needs(raw, monkeypatch):
+    monkeypatch.setattr(X.B, "checked", lambda cfg: cfg)        # whether these words were tried is another test's question
+    alone = X.start_text(X.chosen({**raw, "open": [], "pieces": "deals=2 margin=0.7 fits=10:0.1 lean=0.5 lean-streets=turn+river lean-when=shut"}), "c" * 40, [f"claude/m{i}" for i in range(17)])
+    assert "| `five` |" in alone and "| `bot` |" in alone and "`near`" not in alone and "17 of 17" in alone and "{" not in alone.split("git fetch")[1].split("\n")[0]
+    with_files = X.start_text(X.chosen({**raw, "open": [], "pieces": "lean=0.5 lean-on=near lean-streets=river lean-when=shut"}), "c" * 40, ["claude/a", "claude/b"])
+    assert "| `near` | `~/bots/near/strategy.bps` | 0.23 GB |" in with_files and "`elder`" not in with_files
 
 
 def test_where_the_council_changes_next_sits_at_the_weak_tables_too_and_new_deals_price_it(cfg):
