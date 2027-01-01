@@ -431,7 +431,7 @@ fn the_name_is_read_and_wrong_ones_refused() {
     let ends = |words: &str| named(words).unwrap().lean.unwrap().ends;
     assert_eq!([ends("&lean=0.5"), ends("&lean=0.5&lean-ends=on"), ends("&lean=0.5&lean-ends=files")], [Later::Free, Later::Ours, Later::Files].map(|x| [x; 2]));
     assert_eq!(ends("&lean=0.5&lean-ends=files:flop&lean-ends=on:turn"), [Later::Files, Later::Ours]);
-    assert!(named("&lean=0.5&lean-ends=theirs").is_err());
+    assert!(named("&lean=0.5&lean-ends=theirs").is_err() && named("&lean=0.5&lean-ends=files&lean-ends=on").is_err());
     // It goes with a brake and with an adviser, not with another way to stay near the file on the same street.
     assert!(named("&lean=0.5&adviser=a?tables=b").is_ok());
     for wrong in ["&lean=0", "&lean=2", "&lean-on=a?tables=b", "&lean=0.5&lean=0.5", "&lean=0.5&lean-on=a", "&lean=0.5&lean-streets=river+flop", "&lean=0.5&lean-what=1", "&lean=0.5&menu=six-lean"] {
