@@ -393,6 +393,12 @@ def test_the_attacker_is_asked_before_the_exam(tmp_path, capsys):
     assert "GOES" not in (quiet := capsys.readouterr().out) and "+" not in quiet and "-" not in quiet
     with pytest.raises(AssertionError, match="100000 are asked for"):
         a.main(both)
+    gap = rows({"0.5": [-3, 1]}, tmp_path / "gap")                                           # a block that was taken off the list: it has to be named, and only it may be missing
+    (tmp_path / "gap/fcpa6-0.jsonl").unlink()
+    assert a.main(gap, 5_000, without=set(range(250)))["0.5"][0] == pytest.approx(-1)
+    for other in ((), range(249), range(1, 251), range(251)):
+        with pytest.raises(AssertionError, match="a session is missing"):
+            a.main(gap, 5_000, without=set(other))
 
 
 BOOK = importlib.util.spec_from_file_location("real_read", HERE.parents[1] / "book/real_read.py")

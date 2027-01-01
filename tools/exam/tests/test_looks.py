@@ -371,6 +371,120 @@ def test_hands_without_a_lead_stay_the_plans():
         assert new["tables"]["a-1"]["once"] == new["tables"]["a-2"]["once"] == 200 and new["tables"]["b-1"]["once"] < 200
 
 
+# --- a candidate that is exactly as good as the base ------------------------------------------------------------------
+
+def fair(hours=500.0, **more):
+    """The design with a fourth kind of limit, "not two errors behind", and the manager's two numbers (1 January 2027)."""
+    d = design(**more)
+    d["limits"].append({"name": "not two errors behind", "tables": even("s-1"), "above": 0.0, "errors": -2.0, "lead": 2})
+    return {**d, "level": {"each": 0.15, "together": 0.25, "hours": hours}}
+
+
+def test_a_limits_chance_to_refuse_an_equal_is_what_made_up_exams_show():
+    """The formula against the program that reads the exam: every limit by itself, and any of them together, which is never more than what is said."""
+    d = fair()
+    attacker = next(c for c in d["limits"] if "below" in c)
+    d["limits"].append({**attacker, "name": "the attacker, by way of what is known", "below": attacker["below"] - 6, "known": [[-8.0, 2.2], [2.0, 1.73]]})
+    some, any_ = S.refusals(d)
+    dice, tries, counted, one = random.Random(4), 4000, dict.fromkeys((n for n, _, _ in some), 0), 0
+    for _ in range(tries):
+        state = L.State(d)
+        rows_ = S.Made(d, lambda t: 0.0, dice)
+        for j in range(1, L.ROUNDS + 1):
+            L.look(state, rows_, j)
+        one += bool(state.refused())
+        for name in state.refused():
+            counted[name] += 1
+    for name, _, p in some:
+        assert abs(counted[name] / tries - p) < 3 * math.sqrt(p * (1 - p) / tries) + 0.002, name
+    assert dict((n, p) for n, _, p in some)["not two errors behind"] == pytest.approx(B.above(2)) and one / tries < any_ + 0.01
+
+
+def test_no_limit_refuses_an_equal_too_often():
+    before, d = S.refusals(fair()), fair(5000)
+    assert max(p for _, _, p in before[0]) > 0.5 and before[1] > 0.9                  # as the plan gave the hands
+    new, page, words = S.closing(d)
+    some, any_ = S.refusals(new)
+    assert max(p for _, _, p in some) <= 0.15 and any_ <= 0.25 + 1e-9 and words.startswith(f"a candidate exactly as good as the base is refused {any_:.0%} of the time at most")
+    assert page.count("| A candidate exactly as good as the base is refused |") == 1 and all(f"| {name} |" in page for name, _, _ in some)
+    L.checked(new)
+
+
+def test_an_attacker_gets_the_hands_that_he_needs_and_never_fewer_than_the_plans():
+    loud, quiet = fair(5000), fair(5000)
+    loud["kinds"]["x"]["noise"], quiet["kinds"]["x"]["noise"] = 4.0, 0.01
+    more, _, _ = S.closing(loud)
+    assert more["tables"]["x"]["once"] > 40 and dict((n, p) for n, _, p in S.refusals(more)[0])["the attacker"] <= 0.15
+    assert S.closing(quiet)[0]["tables"]["x"]["once"] == 40
+
+
+def test_the_hours_for_an_equal_are_the_fewest():
+    """No other way to share out the chances to refuse him costs less: a little more here and a little less there never pays."""
+    d = S.level(fair(5000))
+    free = [c for c in d["limits"] if "level error" in c]
+    price = lambda errors: sum(S.sessions_hours(d, t, n) for c, e in zip(free, errors) for t, n in S.split(d, c, e).items())
+    all_ = lambda errors: 1 - math.prod(1 - S.refuses(c, e) for c, e in zip(free, errors))
+    mine = [c["level error"] for c in free]
+    for i in range(len(free)):
+        for k in range(len(free)):
+            if i != k:
+                other = list(mine)
+                other[i] *= 1.1
+                lo, hi = 0.5 * mine[k], mine[k]
+                for _ in range(40):
+                    other[k] = (lo + hi) / 2
+                    lo, hi = (other[k], hi) if all_(other) < all_(mine) else (lo, other[k])
+                other[k] = lo
+                assert all_(other) > all_(mine) + 1e-6 or price(other) > 0.99 * price(mine), (i, k)
+
+
+def test_who_costs_most_may_refuse_him_most():
+    """Every limit the same chance would be simple and dear."""
+    d = fair(50_000)
+    d["kinds"]["a"]["seconds"] *= 50
+    d = S.level(d)
+    free = {c["name"]: c for c in d["limits"] if "level error" in c}
+    chances = {n: S.refuses(c, c["level error"]) for n, c in free.items()}
+    assert max(chances, key=chances.get) == "five of a" and chances["five of a"] > 1.5 * max(p for n, p in chances.items() if n != "five of a")
+
+
+def test_it_doesnt_close_without_the_hours_and_says_who_needs_them(monkeypatch):
+    closed = S.hours(S.closing(fair(5000))[0])
+    need = sum(closed.values())
+    assert S.closing(fair(need + 1))[0]
+    assert S.closing(fair(need - 0.5 * closed["x"]))[0] is None          # the attacker's hours are hours too
+    new, page, words = S.closing(fair(0.5 * need))
+    assert new is None and re.search(r"that takes \d+ core hours; [\d.]+ are allowed\. Most of them: five of a [\d,]+ hands \(\d+ core hours\)$", words) and all(x in page for x in ("five of a ", "five of b ", "the strangers' limit ", "the attacker "))
+    never = fair()
+    never["limits"][0]["known"] = [[-2.5, 0.1]]
+    assert S.closing(never)[0] is None and "five of a: a candidate that is exactly as good as the base is refused, however many hands" in S.closing(never)[2]
+    many = fair()
+    many["limits"] += [{**many["limits"][-1], "name": f"another {i}"} for i in range(14)]           # fifteen times 2.3%
+    assert S.closing(many)[0] is None and "more than 25% of the time, however many hands" in S.closing(many)[2]
+    monkeypatch.setattr(S, "level", lambda d: json.loads(json.dumps(d)))             # whoever made the sizes: they are held against the rule once more
+    new, page, words = S.closing(fair(5000))
+    assert new is None and "at most 15% by one limit and 25% by any is the rule" in page and "| **any of them,** at most |" in page and "core hours" not in words
+
+
+def test_what_an_equal_asks_for_outlives_the_look_at_the_noise():
+    """It was louder than the practice said: the hours grow for him, up to the line, and for nobody else; and a design without the two numbers is sized as before."""
+    d = S.closing(fair(5000, **{"noise look": True}))[0]
+    for factor in (1.0, 1.3, 0.7):
+        new, page = S.noise_look(d, timed(rows(d, seed=5, noise=factor)))
+        some, any_ = S.refusals(new)
+        assert any_ < 0.26 and "| **any of them,** at most |" in page
+        assert all(k["plain"] <= k["noise"] and k["plain"] >= S.LEAST * d["kinds"][n]["noise"] for n, k in new["kinds"].items() if "plain" in k) and "plain" in new["kinds"]["a"]
+    calm = S.noise_look(d, timed(rows(d, seed=5, noise=0.01)))[0]
+    assert calm["kinds"]["a"]["plain"] == S.LEAST * d["kinds"]["a"]["noise"]              # a round may have seen no huge pot
+    half = {**d, "kinds": {n: {**k, "plain": 0.5 * k["noise"]} for n, k in d["kinds"].items()}}         # he is judged by the noise as it is, the wins by one error more
+    for (t, _, n, _), (t2, _, n2, _) in zip(S.wishes(d, False)["level"], S.wishes(half, False)["level"]):
+        assert t == t2 and n2 == pytest.approx(n / 4)
+    few, page = S.noise_look({**d, "level": {**d["level"], "hours": 0.9 * sum(S.hours(d).values())}}, timed(rows(d, seed=5, noise=1.5)))
+    assert "a level candidate: every wanted error is 1." in page and sum(S.hours(few, lambda x: not x.get("fixed")).values()) <= 0.9 * sum(S.hours(d).values()) + 1
+    plain = design(**{"noise look": True})
+    assert "level" not in S.noise_look(plain, timed(rows(plain, seed=5)))[1] and S.within(plain, 200) == S.within({k: v for k, v in plain.items() if k != "level"}, 200)
+
+
 # --- the look at the noise ----------------------------------------------------------------------------------------
 
 def timed(x, seconds=2.0):

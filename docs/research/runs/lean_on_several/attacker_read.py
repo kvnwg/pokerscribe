@@ -1,6 +1,7 @@
-"""Reads the rows of ATTACKER.md once, when every block is there: python3 -B -I attacker_read.py FOLDER [HANDS] [noise]
+"""Reads the rows of ATTACKER.md once, when every block is there: python3 -B -I attacker_read.py FOLDER [HANDS] [without=FIRST-LAST,..] [noise]
 
 FOLDER: the blocks fcpa6-FIRST.jsonl and forms.txt (`today` and the forms in the order of the bots). HANDS: how many there have to be (100,000). `noise` prints errors alone, never a mean.
+`without`: the sessions that were taken off the list before a row was read; exactly these may be missing.
 bb/100: what fcpa6 wins more from a form than from today's best bot, on the same cards."""
 import json
 import math
@@ -11,14 +12,14 @@ LIMIT, AT = 5.0, 2.054      # the exam's limit, and how many errors it adds (1 i
 MOST, FOUR_IN_FIVE = 2.4, 0.842
 
 
-def rows_of(folder):
+def rows_of(folder, without=()):
     rows, forms = {}, open(os.path.join(folder, "forms.txt")).read().split()
     for f in sorted(os.listdir(folder)):
         if f.startswith("fcpa6-") and f.endswith(".jsonl"):
             for r in map(json.loads, open(os.path.join(folder, f))):
                 assert r["number"] not in rows and len(r["arms"]) == len(forms) and r["hands"] == 20, (f, r["number"], "twice, or other bots")
                 rows[r["number"]] = r
-    assert sorted(rows) == list(range(len(rows))), "a session is missing"
+    assert sorted(rows) == [n for n in range(len(rows) + len(without)) if n not in without], "a session is missing"
     return forms, [rows[n] for n in sorted(rows)]
 
 
@@ -41,8 +42,8 @@ def verdict(d, e, hands):
     return f"GOES ON, and the exam gives him {hands_for(d, e, hands):,} hands"
 
 
-def main(folder, want=100_000, noise=False):
-    forms, rows = rows_of(folder)
+def main(folder, want=100_000, noise=False, without=()):
+    forms, rows = rows_of(folder, without)
     hands = 20 * len(rows)
     assert noise or hands == want, f"{hands} hands, {want} are asked for"
     print(f"{hands} hands; he wins more than from today's best bot, bb/100:")
@@ -57,5 +58,6 @@ def main(folder, want=100_000, noise=False):
 
 
 if __name__ == "__main__":
-    words = [a for a in sys.argv[2:] if a != "noise"]
-    main(sys.argv[1], int(words[0]) if words else 100_000, "noise" in sys.argv[2:])
+    words = [a for a in sys.argv[2:] if a != "noise" and not a.startswith("without=")]
+    gaps = [tuple(map(int, g.split("-"))) for a in sys.argv[2:] if a.startswith("without=") for g in a[8:].split(",")]
+    main(sys.argv[1], int(words[0]) if words else 100_000, "noise" in sys.argv[2:], {n for a, b in gaps for n in range(a, b + 1)})

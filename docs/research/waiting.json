@@ -200,6 +200,10 @@
   "free-read": {
    "what": "FREE.md is read: how much trust without the brake, also at a stranger who thinks and at weak players (runs/lean_on_several/FREE.md)",
    "happened": "2027-01-01"
+  },
+  "the-next-exam-is-read": {
+   "what": "The exam of `everything` against `next` (docs/research/runs/exam/kit/README.md) is read",
+   "happened": null
   }
  },
  "items": [
@@ -810,12 +814,14 @@
    "name": "strong-guess",
    "worth": "big",
    "what": "A better guess of the others' hands among strong strangers, for search",
-   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers). **Asked once more since 1 January 2027, 15:51 UTC** (runs/real_strong/LEANING.md): real strong players' turn moves are foretold best with 0.69 ± 0.03 of our five books and 0.31 of our own solve, so the hands of whoever is none of our books are read by our own solve of the turn, in chips, at the stranger who thinks",
+   "figure": "nine ideas tried until 26 December, 10:35 UTC. Beside the rule against rare moves the others' real hands would still win +2.43 ± 0.30 at the outside bot's table (lab file). A twin of the stranger wins 60% of that in the lab, a library of other files 47%, and neither works against the outside bot (+0.38 ± 0.15). A blind share of 5% instead of 20% wins +0.20 ± 0.09 there, but loses 0.23 ± 0.04 at learned under the council, so it stays out. No new idea is left on the page. More doubt wins nothing either (26 December, 21:32 UTC: -0.17 ± 0.03 for `C` and -0.13 ± 0.06 for `D` at our two strangers). **Asked once more since 1 January 2027, 15:51 UTC** (runs/real_strong/LEANING.md): real strong players' turn moves are foretold best with 0.69 ± 0.03 of our five books and 0.31 of our own solve, so the hands of whoever is none of our books are read by our own solve of the turn, in chips, at the stranger who thinks **1 January 2027: worth little now. Beside the files the solve is a quarter of the trust, and on real strong players' moves it adds about 0.02 to a mark of 0.66 (../real_strong/LEANING.md).**",
    "where": "docs/research/runs/strong_guess/README.md",
-   "state": "running",
-   "waits_for": [],
-   "look_again": "2027-01-02",
-   "who": "the manager: the word for the searcher and the ruler at the stranger who thinks, after BY_HAND.md is read"
+   "state": "waiting",
+   "waits_for": [
+    "the-next-exam-is-read"
+   ],
+   "look_again": "2027-01-05",
+   "who": "nobody yet: behind the exam of `everything`"
   },
   {
    "name": "safe-thinking",
@@ -1498,10 +1504,10 @@
    "name": "lean-on-the-turn-to-its-end",
    "worth": "big",
    "what": "On the turn leaning brings a third of what it brings on the river. Does it bring more without the brake, with more trust, and if the other player also goes on from the round's end as our file does?",
-   "figure": "unknown; 48 core hours",
+   "figure": "not read: by hand took its place (BY_HAND.md, 1 January 2027: three quarters by hand on the turn +1.46 ± 0.26). Its blocks are off the list",
    "where": "docs/research/runs/lean_on_several/ENDS.md",
-   "state": "running",
-   "who": "the queue of the free machines, after FREE.md's blocks on 1 January",
+   "state": "dropped",
+   "who": "nobody; closed on 1 January 2027",
    "waits_for": [],
    "look_again": "2027-01-01"
   },
@@ -1661,11 +1667,11 @@
    "name": "a-shorter-exam",
    "worth": "big",
    "what": "The next exam's program: the win questions in four looks, vetoes sized by what they must hold, a look at the noise after a quarter",
-   "figure": "built and proven on old rows (1 January, 01:31 UTC): three old exams say word for word the same, the last two would have taken 417 instead of 645 core hours; with the limits in looks too 187, which is the owner's word",
+   "figure": "built and proven on old rows (1 January, 01:31 UTC): three old exams say word for word the same, the last two would have taken 417 instead of 645 core hours; with the limits in looks too 187, which is the owner's word **The kit is built (docs/research/runs/exam/kit/README.md, READY at 20:23 UTC on 1 January 2027); the limits are still read once.**",
    "where": "docs/research/runs/exam/next_program/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/trainer-average-1: the kit that plays it on the machines (until 3 January, 12:00 UTC)",
+   "who": "claude/trainer-average-1 built it; the manager starts it",
    "look_again": "2027-01-03"
   },
   {
@@ -1766,11 +1772,11 @@
    "name": "he-goes-on-as-the-files-do",
    "worth": "big",
    "what": "In the flop's and the turn's thinking the other player turns into a perfect enemy when the round ends. `lean-ends=files`: with the lean's chance he goes on as the helper file does that he is, by its own cards",
-   "figure": "unknown; what is lost today is at most the gap between leaning on the flop (+0.25 to +0.57) and the files' own move (+3.49 +- 0.31). Goes on by rule 4 of FLOP.md",
+   "figure": "not read: by hand took its place (BY_HAND.md, 1 January 2027: three quarters by hand on the flop +1.94 ± 0.19 over today's thinking, which goes to the end of the street as the files do, for the one hand that we hold). Its blocks are off the list",
    "where": "docs/research/runs/lean_on_several/FLOP.md",
-   "state": "running",
+   "state": "dropped",
    "waits_for": [],
-   "who": "built and tested by the manager; eighteen short jobs on the queue at the flop's own hands",
+   "who": "nobody; closed on 1 January 2027",
    "look_again": "2027-01-01"
   },
   {
@@ -1834,7 +1840,9 @@
    "figure": "one move at a time nine tenths win 0.52 ± 0.14 more on the flop than three quarters; real strong players' flops are foretold best with 0.81 ± 0.02 of the books; who knows us by heart wins 7.8 more on the flop from nine tenths",
    "where": "docs/research/runs/real_strong/LEANING.md",
    "state": "waiting",
-   "waits_for": [],
+   "waits_for": [
+    "the-next-exam-is-read"
+   ],
    "who": "the manager, whole evenings straight against `everything` after the next exam",
    "look_again": "2027-01-04"
   }

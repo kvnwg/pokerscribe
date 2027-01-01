@@ -50,6 +50,8 @@ The exam asks him again on its own cards, with its own limit. Nothing here count
 
 **What I expect:** about 0 ± 2 for 0.5 and up to +1 for more trust. On the river the know-all says it gets better, on the turn the exam's rows look a little worse, but that form had the brake laid over the plan, which is the very thing that opened the river.
 
+**20:45 UTC on 1 January 2027, before a row of it was read: the form for the exam, `everything`, is asked here with 31 packs of 150 sessions, 93,000 hands.** 34 packs stood on the list (`fcpa6-*`, 102,000 hands, cards 1,323,521, two a machine). Three hadn't begun by then (19, 24 and 27, each behind another one on a machine that had lost time), and the exam would have waited forty minutes for them, so they are off the list. Pack 25 is played on the manager's own machine. The lines of the rule stay. Read with `attacker_read.py FOLDER 93000 without=2700-2849,3450-3599,3900-4049`: the reader takes exactly these sessions as missing and no others.
+
 ## What it can't say
 
 - fcpa6 knows our file by heart. He doesn't know whom we lean on or how much. He folds, calls, bets the pot or shoves, and looks one street ahead. A cleverer one is [BRAKE.md](BRAKE.md)'s know-all, and him we can ask on the river alone.

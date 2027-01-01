@@ -2157,6 +2157,14 @@
       "use": "Whoever is one of our files pays every hand of ours by itself (docs/research/runs/lean_on_several/BY_HAND.md), $0: 1,323,721 to 723 the flop against the outside bot, second and small, 724 to 726 the turn; 30 more is practice, never counted. The rest is held for a repeat.",
       "registered_in": "docs/research/runs/lean_on_several/BY_HAND.md",
       "date": "2027-01-01"
+    },
+    {
+      "name": "next-exam",
+      "milestone": "later",
+      "seeds": [1323481, 1323520],
+      "use": "The next exam's kit (docs/research/runs/exam/kit/README.md), $0, whoever its candidate is: the counted deals, from 1,323,481 on a seed for each kind of table and each part that isn't a table, the rest held. Practice and tries deal from 1,321,009 to 1,321,012, which are never counted. The weak players' people are 1,316,756 (test 1) and 1,316,757 (test 2) of exam-judging, 1,316,758 to 1,316,760 held.",
+      "registered_in": "docs/research/runs/exam/kit/README.md",
+      "date": "2027-01-01"
     }
   ]
 }
