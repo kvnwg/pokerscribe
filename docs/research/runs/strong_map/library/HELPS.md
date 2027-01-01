@@ -1,6 +1,6 @@
 # Does the library help?
 
-**Plan and rule, 1 January 2027, 03:18 UTC, before the first counted hand.** $0, one container of four cores. It adopts nothing.
+**Status, 1 January 2027, 06:01 UTC: on the river the answer is NO** ([below](#what-came-out-on-the-river)). Before the flop is still being played. Plan and rule were written at 03:17 UTC, before the first counted hand. $0, one container of four cores. It adopts nothing.
 
 **Like you're five:** our robot thinks better on the last card when it half believes that the other one plays like one of its playbooks. It has five of them. Last night we made six more, each with a habit of its own ([README.md](README.md)). Does it win more when it may look into all eleven? Or are five enough, and the rest only takes up room?
 
@@ -57,6 +57,34 @@ Each figure is a form less **a** on the same decisions, bb/100 over all hands, t
 
 **What I expect:** hardly anything on the river. In the lab the right family of files was worth far more than a wrong one, but the bot counts all files alike, and among eleven the right one has a smaller voice than among five. Before the flop perhaps +0.1 to +0.3 from calmer means.
 
+## What came out on the river
+
+Read once on 1 January 2027 at 06:00 UTC, all 60,000 hands with 5,119 rivers, none of them left out. bb/100, over today's thinking on the same rivers:
+
+| Leans on | `small` | `second` | `big-tree` | **all alike** |
+| --- | ---: | ---: | ---: | ---: |
+| **a: `five` and the four** | +3.60 ± 0.41 | +2.90 ± 0.37 | +6.70 ± 0.45 | **+4.40 ± 0.24** |
+| b: the four and the six | +3.61 ± 0.39 | +3.43 ± 0.33 | +5.18 ± 0.40 | +4.08 ± 0.22 |
+| c: only the six | +2.06 ± 0.34 | +3.18 ± 0.36 | +4.79 ± 0.38 | +3.34 ± 0.21 |
+| d: only `drip` and `hammer` | -0.04 ± 0.44 | +2.98 ± 0.49 | +5.59 ± 0.46 | +2.85 ± 0.27 |
+| | | | | |
+| **b less a** | +0.01 ± 0.16 | +0.53 ± 0.21 | **-1.52 ± 0.18** | **-0.33 ± 0.11** |
+| **c less a** | -1.55 ± 0.30 | +0.29 ± 0.32 | -1.91 ± 0.27 | **-1.06 ± 0.17** |
+| **d less a** | -3.64 ± 0.35 | +0.09 ± 0.43 | -1.11 ± 0.34 | **-1.55 ± 0.22** |
+
+**By the rule: NO for b, c and d. On the river the four stay.** It isn't a tie: with more files the bot wins a little less, and with the six in the place of the four clearly less.
+
+- **Shown:** counted all alike, files that differ on purpose don't help against these three. At `big-tree` six more voices cost 1.5 bb/100.
+- **Why, as far as the tables show:** it pays to lean on files that are like him. `elder` has the very menu of `big-tree`, and `near`, `coarse` and `five` play much as `elder` does (0.18 to 0.27 apart in the table above). Six more voices, four of them from far away, make these smaller. This is a reading, not a test of its own. At `second`, who sorts his cards as none of the four does, the six are worth +0.53 ± 0.21, and at nobody else. That is one of nine figures in the table above and no proof.
+- **The two furthest files by themselves (d) are the worst choice,** and at `small` leaning on them wins nothing at all. Far from everybody is also far from him.
+- **What an enemy who knows everything wins** was only to be asked after a yes, so it is left out.
+- **It fits what was known:** way a is way d of BRAKE.md on other hands, +3.60 and +2.90 here at `small` and `second`, +4.26 ± 0.45 and +3.64 ± 0.43 there.
+- **What I had expected:** hardly anything. It is a little worse than that.
+
+What it costs: with all eleven files one program needs 13 GB of memory, and 9 GB with five (the manager's figure).
+
+The rows, one line for every 1,000 hands, are in [`rows/`](rows): `python3 helps_read.py rows river`.
+
 ## What it can't say
 
 - Before the flop it is one decision at a time: everything after the changed move is played by the file. On the river it is the whole river. Nothing about the flop, the turn, three or more in, or whole evenings.
@@ -68,4 +96,5 @@ Each figure is a form less **a** on the same decisions, bb/100 over all hands, t
 
 - **All files are here** and are the right ones by their sha256, and all card groups are the same as the manager's.
 - **The programs:** [`helps.sh`](helps.sh) plays the rows, [`helps_read.py`](helps_read.py) reads them by the rule above. On made-up rows it finds a lead that was put in, and on rows of five files it says the same as the manager's `before_read.py` to the last digit.
-- **04:44 UTC: the river begins.** One program needs 13 GB of memory with all eleven files, and four minutes to open them. About 20 minutes a table, `second`, `big-tree`, `small`. Nobody reads before all three are there.
+- **The river is played and read,** 04:45 to 06:00 UTC.
+- **Before the flop:** its practice runs, then the counted hands.
