@@ -19,7 +19,7 @@ You are one of 17 free machines that play the review's night kit, for $0: four q
    git fetch -q origin COMMITHASH && git checkout -q --detach COMMITHASH && COMMIT=COMMITHASH MACHINE=NUMBER/17 BRANCH=BRANCHNAME bash docs/research/runs/review_2026_12_31/night/play.sh
    ```
 
-   It comes back at once and goes on by itself: about 10 minutes for the engine, the week bot and two hands of every part, then about HOURS hours of play. Nothing else may run on the machine. After any stop, a new container too, the same line goes on where it was: what lies in `~/night-kit` or was pushed isn't played again. If it says `NOT STARTED`, it says why in the same line.
+   It comes back at once and goes on by itself: about 15 minutes for the engine, the week bot and two hands of every part, then about 3.3 hours of play. Nothing else may run on the machine. After any stop, a new container too, the same line goes on where it was: what lies in `~/night-kit` or was pushed isn't played again. If it says `NOT STARTED`, it says why in the same line.
 
 3. **It pushes by itself,** every 15 minutes, one file: `docs/research/runs/review_2026_12_31/night/rows/machine-NUMBER-of-17.tar.xz`. Keep a background wait open so that the container stays awake (`sleep 3000`, again and again), and look every 50 minutes: `bash docs/research/runs/review_2026_12_31/night/play.sh look`. If it says IT DOESN'T RUN and the last line isn't its end, give the start line again. If that fails twice, push a commit with the headline `NIGHT KIT, MACHINE NUMBER: STOPPED` and the last five lines.
 

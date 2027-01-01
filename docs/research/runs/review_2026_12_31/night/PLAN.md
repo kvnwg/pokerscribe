@@ -1,6 +1,6 @@
 # The night kit: four questions of an outside reader
 
-31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed at CLOSED UTC. Nothing here adopts anything.**
+31 December 2026, $0. **Status: the plan stood at 22:56 UTC, before any counted hand; the kit was closed on 1 January 2027, 00:39 UTC. Nothing here adopts anything.**
 
 **Like you're five.** Our newest robot wins a lot from weak players. But who are these weak players? We made most of them ourselves, and our robot's helper learned from cousins of theirs. That is like winning at hide and seek in your own house. So tonight the robot plays in other houses: with pretend people made out of real people's habits, with our own weak players after the helper has forgotten their cousins, and with a strong stranger whom it has never met.
 
@@ -61,7 +61,7 @@ Players who leave and new ones who sit down: a kit of its own, from another sess
 
 ## How long, how sure
 
-Core seconds for an evening of 300 hands, measured on practice files on 4 cores (the real files cost about the same: in the exam of `next` its thinking took 0.85 to 1.05 core seconds a hand among weak players, here 0.7 to 0.9). `night.py sizes 17` adds them up.
+Core seconds for an evening of 300 hands, measured on practice files on 4 cores (the real files cost about the same: in the exam of `next` its thinking took 0.85 to 1.05 core seconds a hand among weak players, here 0.7 to 0.9). Most come from evenings of 150 hands, doubled; four whole evenings at the folk took 446 s each by the ruler, and 234 s for `next` in plain chips. `night.py sizes 17` adds them up.
 
 | Part | An evening costs | Core hours | The error to expect |
 | --- | --- | ---: | --- |
@@ -88,6 +88,12 @@ Core seconds for an evening of 300 hands, measured on practice files on 4 cores 
 - **Nobody reads a row before all are there.** `night.py read` refuses to start before that, and it reads once.
 - **Seeds** 1,322,841 to 1,322,880 (`docs/research/seeds.json`): 41 the cards of part 1's ruler at the folk, 48 `gut`'s people and the cards of its plain chips (42 was meant for them and is set aside: while the reader was tried in the lab, at 23:12 UTC, it showed the mean of four of the 200 evenings that `B0` had played there. So there are new people, and `B0` played anew, unread), 43 the cards of the ruler there, 44 part 3, 45 to 47 part 2, 80 what is only tried. The plain chips at the folk use the cards of the older rows.
 - **Before it counts,** each machine lets two old bots that need no file play tables 0 to 19 of the folk, and holds them against the rows of 25 December, to the last digit. Then every part plays two hands of practice.
+
+## What was tried
+
+On practice files and practice cards, 31 December, none of it counted: both shares of two machines play every block once; stopped on purpose, the start line goes on; a third machine takes over a share whose machine is gone; a missing file stops it with a headline that names the file; the week bot comes out of the history and its card groups are built to the byte; the reader refuses rows that aren't whole, and reads made-up rows rightly on both sides of every rule. Old rows are the same to the digit with the changed ruler (the exam's three kinds by prices and in plain chips, a mixed table, the folk by the old ruler). Suites of `exam`, `folk`, `gut`, `search` and `council`: 839 passed, 0 failed, 19 left out as always.
+
+**Not tried:** the real strategy file and its card groups, which aren't in the container where the kit was made. Each machine's first quarter of an hour is that try.
 
 ## What is new in the programs
 
