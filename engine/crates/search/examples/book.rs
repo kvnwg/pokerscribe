@@ -46,6 +46,8 @@ fn main() -> Result<(), String> {
     let began = Instant::now();
     let room = Room::named(ours, &names)?;
     let n = room.places.len();
+    let rows = args.get("--rows") != Some(&"no") && what != "table";
+    let room = if rows { room.with_rows(number("--threads", Some(4.0))? as usize) } else { room };
     eprintln!("{n} places before the flop, mates with our tree: {:?}, after {:.0} s", room.alike(), began.elapsed().as_secs_f64());
     let (seed, threads) = (number("--seed", None)? as u64, number("--threads", Some(4.0))? as usize);
     let trust = number("--trust", Some(1000.0))? as f32;

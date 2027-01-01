@@ -15,11 +15,11 @@
 
 use std::cell::{Cell, OnceCell};
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::time::{Duration, Instant};
 
-use abstract_game::{preflop_class, Bucketer, TableNext};
+use abstract_game::{preflop_class, BoardRows, Bucketer, TableNext};
 use arena::mix;
 use blueprint::{Book, Buckets, TableBlueprint};
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -95,16 +95,30 @@ pub enum After<B> {
 
 /// What one player learns.
 pub struct Learned {
-    spots: Vec<OnceLock<Box<Mutex<Spot>>>>,
+    spots: Vec<OnceLock<Box<Spot>>>,
     /// It begins as our file, each move regretted by its chance times so many big blinds: where little is tried, the file's play stays.
     trust: f32,
 }
 
+/// Written by several threads at once without waiting for each other: now and then one's figure is lost under another's, which is a little noise. One thread learns the same again.
 struct Spot {
-    regrets: Vec<f32>,
-    sums: Vec<f32>,
+    regrets: Vec<Number>,
+    sums: Vec<Number>,
     /// How often the moves were tried here.
-    visits: u32,
+    visits: AtomicU32,
+}
+
+/// An `f32` that several threads may read and write.
+struct Number(AtomicU32);
+
+impl Number {
+    fn get(&self) -> f32 {
+        f32::from_bits(self.0.load(Relaxed))
+    }
+
+    fn add(&self, x: f32) {
+        self.0.store((self.get() + x).to_bits(), Relaxed);
+    }
 }
 
 /// What each move was worth more than the file's own mix, among others who are all one file.
@@ -154,8 +168,8 @@ struct Dealt {
     left: Row,
     strength: [u16; CLASSES],
     others: [u16; SEATS],
-    /// Ours by street and class, worked out when they are asked for.
-    buckets: [[Cell<u64>; CLASSES]; 3],
+    /// Ours by street and class, looked up when they are asked for.
+    buckets: [OnceCell<[u64; CLASSES]>; 3],
     /// The others' by file (0 ours), street and seat.
     theirs: Vec<[[Cell<u64>; SEATS]; 3]>,
 }
@@ -180,6 +194,8 @@ pub struct Room<B = Arc<Buckets>> {
     pub file: Arc<Fixed>,
     pub mates: Vec<Mate<B>>,
     config: Config,
+    /// Our file's buckets of every hand on every board ([`Room::with_rows`]).
+    boards: Option<BoardRows>,
     /// Flops played out.
     pub played: AtomicU64,
 }
@@ -204,11 +220,10 @@ fn drawn(chances: impl Iterator<Item = f32> + Clone, u: f64) -> usize {
 }
 
 /// Each move in proportion to how much it is regretted, all alike when none is.
-fn matched(regrets: &[f32], out: &mut [f32]) {
-    let all: f32 = regrets.iter().map(|r| r.max(0.0)).sum();
-    for (o, r) in out.iter_mut().zip(regrets) {
-        *o = if all > 0.0 { r.max(0.0) / all } else { 1.0 / regrets.len() as f32 };
-    }
+fn matched(regrets: &[Number], out: &mut [f32]) {
+    out.iter_mut().zip(regrets).for_each(|(o, r)| *o = r.get().max(0.0));
+    let all: f32 = out.iter().sum();
+    out.iter_mut().for_each(|o| *o = if all > 0.0 { *o / all } else { 1.0 / regrets.len() as f32 });
 }
 
 /// The move on a list that is nearest to this one: an all-in stays one where it can.
@@ -256,17 +271,17 @@ impl Learned {
         Learned { spots: (0..places).map(|_| OnceLock::new()).collect(), trust }
     }
 
-    fn at<B: Bucketer + Send + Sync + 'static>(&self, room: &Room<B>, place: u32) -> &Mutex<Spot> {
+    fn at<B: Bucketer + Send + Sync + 'static>(&self, room: &Room<B>, place: u32) -> &Spot {
         self.spots[place as usize].get_or_init(|| {
             let file = room.chances(&room.file, place);
-            let times = |x: f32| file.iter().map(|p| p * x).collect();
-            Box::new(Mutex::new(Spot { regrets: times(self.trust), sums: times(START), visits: 0 }))
+            let times = |x: f32| file.iter().map(|p| Number(AtomicU32::new((p * x).to_bits()))).collect();
+            Box::new(Spot { regrets: times(self.trust), sums: times(START), visits: AtomicU32::new(0) })
         })
     }
 
     /// The places where something was tried, and where at least `least` times.
     pub fn places(&self, least: u32) -> [usize; 2] {
-        let visits = || self.spots.iter().filter_map(|s| s.get()).map(|s| s.lock().unwrap().visits);
+        let visits = || self.spots.iter().filter_map(|s| s.get()).map(|s| s.visits.load(Relaxed));
         [visits().count(), visits().filter(|&v| v >= least).count()]
     }
 
@@ -274,8 +289,8 @@ impl Learned {
     pub fn average(&self, least: u32, other: &Arc<Fixed>) -> Fixed {
         let rows = self.spots.iter().map(|spot| {
             let cell = OnceLock::new();
-            if let Some(spot) = spot.get().map(|s| s.lock().unwrap()).filter(|s| s.visits >= least.max(1)) {
-                let mut row = spot.sums.clone();
+            if let Some(spot) = spot.get().filter(|s| s.visits.load(Relaxed) >= least.max(1)) {
+                let mut row: Vec<f32> = spot.sums.iter().map(Number::get).collect();
                 let k = row.len() / CLASSES;
                 row.chunks_exact_mut(k).for_each(|r| {
                     let all: f32 = r.iter().sum();
@@ -292,9 +307,8 @@ impl Learned {
     pub fn regret(&self, rounds: f64) -> f64 {
         let combos = &class_tables().combos;
         let all: f64 = self.spots.iter().filter_map(|s| s.get()).map(|spot| {
-            let spot = spot.lock().unwrap();
             let k = spot.regrets.len() / CLASSES;
-            let best = |row: &[f32]| f64::from(row.iter().fold(0f32, |m, &r| m.max(r)));
+            let best = |row: &[Number]| f64::from(row.iter().fold(0f32, |m, r| m.max(r.get())));
             spot.regrets.chunks_exact(k).zip(combos).map(|(row, n)| n / 1326.0 * best(row)).sum::<f64>()
         }).sum();
         100.0 * all / rounds.max(1.0)
@@ -422,7 +436,30 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         }).collect();
         let stack = root.starting_stacks()[0];
         let config = Config::new(&[stack; SEATS], root.small_blind(), root.big_blind(), 0, 0).map_err(|e| format!("{e:?}"))?;
-        Ok(Room { file: fixed(reads(&ours, &hands)), places, flops, buckets, hands, mates, config, played: AtomicU64::new(0), ours })
+        Ok(Room { file: fixed(reads(&ours, &hands)), places, flops, buckets, hands, mates, config, boards: None, played: AtomicU64::new(0), ours })
+    }
+
+    /// Works out our file's buckets of every hand on every board beforehand: some 400 MB, and all hands on one board are then looked up in a moment.
+    pub fn with_rows(mut self, threads: usize) -> Room<B> {
+        self.boards = Some(BoardRows::build(self.ours.game().bucketer(), threads));
+        self
+    }
+
+    /// Our buckets on a street of every starting hand that the board leaves, looked up together when the first is asked for.
+    fn own<'a>(&self, d: &'a Dealt, street: usize) -> &'a [u64; CLASSES] {
+        d.buckets[street].get_or_init(|| {
+            let (board, mut out) = (&d.board[..3 + street], [UNKNOWN; CLASSES]);
+            let there = || (0..CLASSES).filter(|&c| d.left[c] > 0.0);
+            match &self.boards {
+                Some(rows) => {
+                    let mut at = [0usize; CLASSES];
+                    there().enumerate().for_each(|(i, c)| at[i] = c);
+                    rows.buckets(there().map(|c| d.hands[c]), board, |i, b| out[at[i]] = b);
+                }
+                None => there().for_each(|c| out[c] = self.ours.game().bucketer().bucket(d.hands[c], board)),
+            }
+            out
+        })
     }
 
     /// Which of them have our own tree.
@@ -744,7 +781,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                 Who::Plays(f) => drawn(self.chances(f, place)[c * k..][..k].iter().copied(), u),
                 Who::Learns(l) => {
                     let mut now = [0f32; 16];
-                    matched(&l.at(self, place).lock().unwrap().regrets[c * k..][..k], &mut now[..k]);
+                    matched(&l.at(self, place).regrets[c * k..][..k], &mut now[..k]);
                     drawn(now[..k].iter().copied(), u)
                 }
             };
@@ -756,7 +793,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
             Who::Plays(f) => self.chances(f, place).chunks_exact(k).enumerate().for_each(|(c, row)| (0..k).for_each(|i| chances[i][c] = row[i])),
             Who::Learns(l) => {
                 let mut now = [0f32; 16];
-                for (c, regrets) in l.at(self, place).lock().unwrap().regrets.chunks_exact(k).enumerate() {
+                for (c, regrets) in l.at(self, place).regrets.chunks_exact(k).enumerate() {
                     matched(regrets, &mut now[..k]);
                     (0..k).for_each(|i| chances[i][c] = now[i]);
                 }
@@ -773,14 +810,13 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
         }
         match (goal, seats.chairs[at.seat]) {
             (Goal::Learn, Who::Learns(l)) => {
-                let mut spot = l.at(self, place).lock().unwrap();
-                spot.visits += 1;
-                let spot = &mut *spot;
-                for (c, (regrets, sums)) in spot.regrets.chunks_exact_mut(k).zip(spot.sums.chunks_exact_mut(k)).enumerate() {
+                let spot = l.at(self, place);
+                spot.visits.fetch_add(1, Relaxed);
+                for (c, (regrets, sums)) in spot.regrets.chunks_exact(k).zip(spot.sums.chunks_exact(k)).enumerate() {
                     let (g, s) = (r.ways[c], way[c]);
                     for i in 0..k {
-                        regrets[i] += g * (values[i][c] - mean[c]);
-                        sums[i] += s * chances[i][c];
+                        regrets[i].add(g * (values[i][c] - mean[c]));
+                        sums[i].add(s * chances[i][c]);
                     }
                 }
             }
@@ -815,13 +851,14 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
             Go::End(e) => {
                 let end = &self.ours.game().tree().endings()[e as usize];
                 let (paid, pot) = (end.committed[r.who] as f32, (end.committed.iter().sum::<u32>() - end.rake) as f32);
-                let others: Vec<usize> = (0..SEATS).filter(|&s| s != r.who && end.contenders >> s & 1 == 1).collect();
                 if end.contenders >> r.who & 1 == 0 {
                     return [-paid / BIG; CLASSES];
                 }
-                match others[..] {
-                    [] => [(pot - paid) / BIG; CLASSES],
-                    [other] => {
+                let others = end.contenders & !(1 << r.who);
+                match others.count_ones() {
+                    0 => [(pot - paid) / BIG; CLASSES],
+                    1 => {
+                        let other = others.trailing_zeros() as usize;
                         let equity = &class_tables().equity;
                         std::array::from_fn(|c| (equity[c * CLASSES + r.classes[other]] as f32 * pot - paid) / BIG)
                     }
@@ -883,26 +920,28 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                 Some(After::Same(t)) => t.strategy_into(id, bucket(t), &mut probs[..k]),
                 Some(After::Other(s)) => {
                     let state = state.as_ref().expect("kept for him");
-                    let (actions, mut said) = (tree.actions(id).collect::<Vec<_>>(), ActionProbs::new());
+                    let (mut actions, mut said) = ([Action::Fold; 16], ActionProbs::new());
+                    tree.actions(id).enumerate().for_each(|(i, a)| actions[i] = a);
                     s.action_probs(&PublicState::new(state), r.hole[seat], &mut said);
                     let all = state.bets()[seat] + state.stacks()[seat];
-                    said.as_slice().iter().for_each(|&(a, p)| probs[nearest(&actions, a, all)] += p);
+                    said.as_slice().iter().for_each(|&(a, p)| probs[nearest(&actions[..k], a, all)] += p);
                 }
             }
             let i = drawn(probs[..k].iter().map(|&p| p as f32), die(r.dice, 10 + seat, moves));
             return go(i, come, state);
         }
         let (mut next, mut any, u) = ([[0f32; CLASSES]; 16], [false; 16], die(r.dice, 10 + seat, moves));
+        // One move for each hand, all by the same number: following every move with its chance costs many times as much, and the noise is in the cards. So hands that our file
+        // takes for the same make the same move.
+        let (own, mut chosen) = (self.own(d, street), [(UNKNOWN, 0usize); 256]);
         for c in (0..CLASSES).filter(|&c| come[c] > 0.0) {
-            let cell = &d.buckets[street][c];
-            if cell.get() == UNKNOWN {
-                cell.set(self.ours.game().bucketer().bucket(d.hands[c], &d.board[..3 + street]));
+            let seen = &mut chosen[own[c] as usize % 256];
+            if seen.0 != own[c] {
+                self.ours.strategy_into(id, own[c], &mut probs[..k]);
+                *seen = (own[c], drawn(probs[..k].iter().map(|&p| p as f32), u));
             }
-            self.ours.strategy_into(id, cell.get(), &mut probs[..k]);
-            // One move for each hand, all by the same number: following every move with its chance costs many times as much, and the noise is in the cards.
-            let i = drawn(probs[..k].iter().map(|&p| p as f32), u);
-            next[i][c] = come[c];
-            any[i] = true;
+            next[seen.1][c] = come[c];
+            any[seen.1] = true;
         }
         for i in (0..k).filter(|&i| any[i]) {
             go(i, &next[i], state.clone());
@@ -948,7 +987,7 @@ impl<B: Bucketer + Send + Sync + 'static> Room<B> {
                 left: [0.0; CLASSES],
                 strength: [0; CLASSES],
                 others: std::array::from_fn(|s| if s == r.who { 0 } else { strength(r.hole[s]) }),
-                buckets: std::array::from_fn(|_| std::array::from_fn(|_| Cell::new(UNKNOWN))),
+                buckets: Default::default(),
                 theirs: (0..=self.mates.len()).map(|_| std::array::from_fn(|_| std::array::from_fn(|_| Cell::new(UNKNOWN)))).collect(),
             };
             board.iter().for_each(|&c| out[c as usize] = true);
