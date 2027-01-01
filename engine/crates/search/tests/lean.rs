@@ -8,7 +8,7 @@ use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver as _};
 use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Config, State};
-use search::adviser::Them;
+use search::adviser::{all_in, Them};
 use search::cards::{blocked, card_mask, combo_cards, eval_card};
 use search::lean::{Later, Lean, Words};
 use search::live::GoesOn;
@@ -195,6 +195,37 @@ fn he_goes_on_from_the_rounds_end_as_the_file_does_that_he_is() {
     assert_eq!(same.counts(), own.counts());
     assert!([&files, &on].iter().all(|bot| bot.counts().searched > 10 && bot.counts().left <= 2), "{:?} {:?}", files.counts(), on.counts());
     assert!(farthest < 1e-6 && streets.iter().all(|&n| n > 3) && apart[0] * 2 > streets[0] && apart[1] * 2 > streets[1], "{farthest} {streets:?} {apart:?}");
+}
+
+/// `lean-pick=`: one of the moves is made that the leaning solve mixes, never all in, and later in the hand the bot knows its own hands as without the word.
+#[test]
+fn of_the_moves_that_it_mixes_it_makes_one() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let bot = |pick: &[(&str, &str)]| {
+        let words = [&[("streets", "flop+turn+river"), ("known", "0"), ("ends", "on:flop")], pick].concat();
+        searcher(&ours, THINKS).leaning(leaning(&ours, &[&second, &third], 0.5, &words))
+    };
+    let (mixes, picks, turn_only) = (bot(&[]), bot(&[("pick", "0.1")]), bot(&[("pick", "0.1:turn")]));
+    let (mut streets, mut picked) = ([0; 3], [0; 3]);
+    play(&mixes, 5_900, DEALS / 2, |state, hand, two| {
+        if !two {
+            return;
+        }
+        let (public, at) = (PublicState::new(state), state.street().index() - 1);
+        let [mix, p, late] = [&mixes, &picks, &turn_only].map(|bot| ask(bot, &public, hand));
+        streets[at] += 1;
+        assert_eq!(&late, if state.street() == Street::Turn { &p } else { &mix });
+        if p != mix {
+            picked[at] += 1;
+            let &[(action, sure)] = p.as_slice() else { panic!("one move alone: {p:?}") };
+            assert!(sure == 1.0 && mix.prob(action) > 0.0999 && !all_in(&public, action), "{action:?} of {mix:?}");
+        }
+    });
+    println!("flop, turn and river {streets:?}, one of several moves was made {picked:?}");
+    assert!((0..3).all(|at| streets[at] > 3 && picked[at] * 4 > streets[at]), "{streets:?} {picked:?}");
+    // A solve that fails would leave the round to the file, and nobody would hear of it. What is left to it are the few hands that a solve hasn't, the same ones for both.
+    let (a, b) = (mixes.counts(), picks.counts());
+    assert!(a.solves == b.solves && b.searched > 10 && a.left == 2 * b.left && b.left * 10 < b.searched, "{a:?} {b:?}");
 }
 
 /// Somebody who knows what the others hold on the river, or is only sure of something there.
@@ -432,6 +463,14 @@ fn the_name_is_read_and_wrong_ones_refused() {
     assert_eq!([ends("&lean=0.5"), ends("&lean=0.5&lean-ends=on"), ends("&lean=0.5&lean-ends=files")], [Later::Free, Later::Ours, Later::Files].map(|x| [x; 2]));
     assert_eq!(ends("&lean=0.5&lean-ends=files:flop&lean-ends=on:turn"), [Later::Files, Later::Ours]);
     assert!(named("&lean=0.5&lean-ends=theirs").is_err() && named("&lean=0.5&lean-ends=files&lean-ends=on").is_err());
+    // The choice among the mixed moves: in a round that leans, without a brake, for all of them or once for each.
+    let picks = |words: &str| named(&format!("&lean=0.5{words}")).map(|n| n.lean.unwrap().pick);
+    assert_eq!(picks("&lean-streets=turn+river&lean-known=0&lean-pick=0.01"), Ok([Some(0.01); 3]));
+    assert_eq!(picks("&lean-streets=flop+turn&lean-known=0&lean-pick=0.01:flop&lean-pick=0.1:turn"), Ok([Some(0.01), Some(0.1), None]));
+    assert!(picks("&lean-known=0&lean-pick=0.01").is_ok());
+    for wrong in ["&lean-known=0&lean-pick=0.01:flop+turn", "&lean-streets=turn+river&lean-pick=0.01", "&lean-streets=turn+river&lean-known=0&lean-pick=0.01:flop", "&lean-streets=turn&lean-known=0&lean-pick=0.1&lean-pick=0.01"] {
+        assert!(picks(wrong).is_err(), "{wrong}");
+    }
     // It goes with a brake and with an adviser, not with another way to stay near the file on the same street.
     assert!(named("&lean=0.5&adviser=a?tables=b").is_ok());
     for wrong in ["&lean=0", "&lean=2", "&lean-on=a?tables=b", "&lean=0.5&lean=0.5", "&lean=0.5&lean-on=a", "&lean=0.5&lean-streets=river+flop", "&lean=0.5&lean-what=1", "&lean=0.5&menu=six-lean"] {

@@ -240,6 +240,13 @@ fn mix_in(p: f64, fixed: &[f64], rows: &mut [f64]) {
     }
 }
 
+/// What [`Solver::choose`] was asked, and what came out of it so far.
+struct Chooser {
+    may: Vec<Vec<bool>>,
+    least: f64,
+    took: Vec<Vec<Option<usize>>>,
+}
+
 /// A value network at the leaves, and what it needs besides the reaches.
 pub struct NetSource<'a> {
     pub net: &'a dyn LeafNet,
@@ -284,6 +291,8 @@ pub struct Solver<'a> {
     turned_equity: Vec<f32>,
     /// The strategies the next iteration starts from, when there was one before.
     now: Option<Sigma>,
+    /// While it is there, a walk by best response takes its player's moves as it says ([`Solver::choose`]).
+    chooser: Option<Chooser>,
     /// Regrets and strategy sums for decision nodes (the actor's combos).
     data: Vec<Data>,
     /// Each player's picks at the table leaves (its combos, `choices` actions), when it has
@@ -576,6 +585,7 @@ impl<'a> Solver<'a> {
             turned: Vec::new(),
             turned_equity: Vec::new(),
             now: None,
+            chooser: None,
             data,
             leaf,
             total: 0.0,
@@ -1320,7 +1330,17 @@ impl<'a> Solver<'a> {
                             _ => None,
                         };
                         let barred = p.barred_at(id);
+                        let mut chooser = self.chooser.as_mut().filter(|c| !c.may[id].is_empty());
                         for (h, x) in v.iter_mut().enumerate() {
+                            if let Some(c) = &mut chooser {
+                                let (mix, worth) = (&s[h * k..(h + 1) * k], |a: usize| values[children[a]][h]);
+                                let now = (0..k).map(|a| mix[a] * worth(a)).sum();
+                                let best = (0..k).filter(|&a| c.may[id][a] && mix[a] >= c.least).max_by(|&a, &b| worth(a).total_cmp(&worth(b)));
+                                let best = best.filter(|&a| worth(a) > now);
+                                *x = best.map_or(now, worth);
+                                c.took[id].push(best);
+                                continue;
+                            }
                             *x = match (mode, held) {
                                 (Mode::Held, Some((q, fixed))) => {
                                     let best = children
@@ -1467,6 +1487,16 @@ impl<'a> Solver<'a> {
     /// its picks at the leaves included.
     pub fn held_response_to(&mut self, player: usize, sigma: &Sigma) -> f64 {
         self.value_against(player, sigma, Mode::Held)
+    }
+
+    /// Of the moves that `player` makes in `sigma` at least `least` of the time with a hand, and that `may` holds at the node, the one that is worth the most against the other player's
+    /// `sigma`, if it is worth more than the mix; `None` where the mix stays, by node and hand. What a move is worth counts that the player goes on choosing so after it, and takes the best pick at the
+    /// leaves. `may` is empty at every node where the player keeps to `sigma`.
+    pub fn choose(&mut self, player: usize, sigma: &Sigma, may: Vec<Vec<bool>>, least: f64) -> Vec<Vec<Option<usize>>> {
+        let took = vec![Vec::new(); may.len()];
+        self.chooser = Some(Chooser { may, least, took });
+        self.walk(player, sigma, Mode::Best, 1.0);
+        self.chooser.take().expect("it was put there").took
     }
 
     /// What `player` gets per deal when both players follow `sigma`.

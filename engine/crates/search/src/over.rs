@@ -64,7 +64,7 @@
 //!   `both:` alone: only while the council there isn't open. `adviser-many=on`, `only`: also, or only, on a street that began with three or more in, where this searcher plays the
 //!   strategy ([`crate::adviser::Many`]); not beside `many=`. `adviser-before=on`, `raised`: also before the flop, or there only where somebody has raised ([`crate::adviser::Before`]);
 //! - `lean=SHARE`: a river (or a turn) solve in which the other player, with this chance, holds and plays what our file would, and else plays as he likes ([`crate::lean`]).
-//!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=`, `lean-when=`, `lean-lost=` and `lean-ends=` (again for each round that it names, as in `lean-ends=files:flop`) go with it. Not with `step=`, `anchor=`
+//!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=`, `lean-when=`, `lean-lost=`, `lean-ends=` and `lean-pick=` (the last two again for each round that they name, as in `lean-ends=files:flop`) go with it. Not with `step=`, `anchor=`
 //!   or `safe=` on the same street, nor with `told=` or `menu=`;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
@@ -93,7 +93,7 @@ use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
 use crate::sizes::{Sizes, Wider};
 use crate::live::{How, LeafWorker};
-use crate::solve::{solve_late_street, solve_street_with, Ends, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
+use crate::solve::{solve_late_street, solve_street_with, Choose, Ends, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
 use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
 use crate::table::{ActionModel, RoundRoot, TableRanges};
 
@@ -202,8 +202,8 @@ impl Named {
         let (mut lean, mut about_lean, mut nowhere) = (None::<lean::Words>, Vec::new(), false);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
-            // `adviser-and=` and `lean-on=` may come again, once for each file, and `lean-ends=` once for each round that it names.
-            if seen.contains(&key) && !["adviser-and", "lean-on"].contains(&key) && !(key == "lean-ends" && value.contains(':')) {
+            // `adviser-and=` and `lean-on=` may come again, once for each file, and `lean-ends=` and `lean-pick=` once for each round that they name.
+            if seen.contains(&key) && !["adviser-and", "lean-on"].contains(&key) && !(["lean-ends", "lean-pick"].contains(&key) && value.contains(':')) {
                 return Err(format!("{key}= is given twice"));
             }
             seen.push(key);
@@ -366,6 +366,16 @@ impl Named {
             }
             if (on_flop || on_turn) && holds(near) || on_river && holds(near_river.or(near)) {
                 return Err("lean= doesn't go with step=, anchor= or safe= on the same street".into());
+            }
+            let picks = words.pick.iter().any(Option::is_some);
+            if picks && !words.pick.iter().zip(words.streets).any(|(pick, leans)| pick.is_some() && leans) {
+                return Err("lean-pick= is for rounds that lean: see lean-streets=".into());
+            }
+            if on_turn && words.pick[1].is_some() && settings.live_turn.is_none() {
+                return Err("lean-pick= on the turn goes with live-turn=".into());
+            }
+            if picks && !(words.known == Some(0.0) || words.known.is_none() && near.is_none()) {
+                return Err("lean-pick= goes with lean-known=0: a brake would cut moves after the choice".into());
             }
         }
         if told.is_some() && (settings.guesses() || guess != Guess::default()) {
@@ -1147,6 +1157,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         Some((lean.words().share, rows[id].clone()))
                     };
                     let later = lean.as_ref().map(|l| l.0.later()).unwrap_or_default();
+                    let alone = lean.as_ref().filter(|l| l.0.words().picks_at(street).is_some()).map(|(l, hands)| l.alone(hands)).unwrap_or_default();
                     let by_end = |t: &StreetTree, id: usize, c: &[usize]| {
                         let (lean, hands) = lean.as_ref().expect("only a solve that leans asks");
                         let rows: &Vec<Vec<f64>> = theirs.get_or_init(|| lean.rows(t, &inputs.extras, 1 - player, c, hands));
@@ -1157,6 +1168,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let ends = lean.words().ends_at(street);
                         let files = (ends == Later::Files).then_some((&later[..], &by_end as _));
                         bounded.ends = Some(Ends { player: 1 - player, chance: lean.words().share, files }).filter(|_| ends != Later::Free);
+                        bounded.choose = lean.words().picks_at(street).map(|least| Choose { player, least, all_in: false, hands: &alone });
                     }
                     // The brake inside the solve ([`Rule::inside`]).
                     let known = self.near_at(street, lost).filter(|n| n.way == Way::Known && n.rule.is_inside(street));
