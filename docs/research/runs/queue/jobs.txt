@@ -180,6 +180,7 @@ heart-turn-small-12 | 8 | c4db02548c8f1b59b00359fff6bb1e78017a87e8 | SET=hand @r
 # 2e, first the two short ones: how much of a page's lead is big re-raises (../book/REAL.md)
 book-lean75-s | 16 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean75
 book-lean90-s | 10 | 15ff52ac7f1fb250fdb5b5525f9efdce2951a0a1 | @book sizes lean90
+# Lines that begin with #held# wait behind the next exam (1 January, 20:43 UTC): whoever is through with fcpa6 stays free, so that the exam can begin on all machines at once. They come back when it is over.
 # 2g. The second set (../lean_on_several/evenings/README.md): everything that passed in one bot, whole evenings straight against f, 80 a table; the strangers who think in packs half as big
 everything-bot-1 | 1 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=bot EVENINGS=80 MACHINE=1/5 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 everything-bot-2 | 2 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=bot EVENINGS=80 MACHINE=2/5 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
@@ -236,7 +237,7 @@ fcpa6-21 | 4 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=wor
 fcpa6-22 | 5 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 3150 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 fcpa6-23 | 6 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 3300 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 fcpa6-24 | 7 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 3450 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
-fcpa6-25 | 8 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 3600 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+# (fcpa6-25 is played on the manager's own machine since 20:43 UTC on 1 January, because machine 8 is the slowest of those that had two to go)
 fcpa6-26 | 9 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 3750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 fcpa6-27 | 10 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 3900 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 fcpa6-28 | 11 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 4050 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
@@ -247,22 +248,22 @@ fcpa6-32 | 15 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=wo
 fcpa6-33 | 16 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 4800 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 fcpa6-34 | 17 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SESSIONS=150 FORMS=words:0.75:flop+turn+river:lean-known=0&lean-blank=today&lean-lost=out&lean-least=0.1&lean-ends=hand&three=mean @rivers fcpa6 4950 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 # 2h. The same bot at the three weak kinds with the council in front, 52 evenings a kind: is it harmless there?
-everything-weak-1 | 17 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=1/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-2 | 2 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=2/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-3 | 10 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=3/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-4 | 1 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=4/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-5 | 4 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=5/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-6 | 6 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=6/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-7 | 7 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=7/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-8 | 11 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=8/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-9 | 12 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=9/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-10 | 13 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=10/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-11 | 14 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=11/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-12 | 3 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=12/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-everything-weak-13 | 5 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=13/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-1 | 17 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=1/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-2 | 2 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=2/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-3 | 10 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=3/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-4 | 1 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=4/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-5 | 4 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=5/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-6 | 6 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=6/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-7 | 7 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=7/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-8 | 11 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=8/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-9 | 12 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=9/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-10 | 13 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=10/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-11 | 14 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=11/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-12 | 3 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=12/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+#held# everything-weak-13 | 5 | c2cc3d30f3f466d98f4df498874461cb955a55a6 | SET=inside TURN=yes ARMS=everything SEED_AT=1323051 TABLES=formula~~amateur~~learned EVENINGS=52 MACHINE=13/14 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 # (share 14 of 14 is played on the manager's own machine, because machine 9 has the longest way to go: 1 January, 18:02 UTC)
 # 2f. All small dials of the council behind one chair at the weak tables (../council/rest/dials/README.md on claude/fresh-eyes-1): an hour each
-dials | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | b655d59b9d669a588ac5f2fd78226a8aae5ad0d7 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/council/rest/dials/play.sh
+#held# dials | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | b655d59b9d669a588ac5f2fd78226a8aae5ad0d7 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/council/rest/dials/play.sh
 # 2d. The attacker who knows our file by heart is asked before the next exam (../lean_on_several/ATTACKER.md): today's best bot and three quarters of the trust without the brake (../lean_on_several/MORE_TRUST.md), 100,000 hands, a quarter of an hour each (1 January, 13:01 UTC: thirteen of the twenty are off the list, the form has a hole that is mended now, and he is asked about the mended one)
 attacker-3 | 4 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 attacker-5 | 6 | 91cc6c7ed0d088192cca5ffc05792eb6867891c9 | FORMS=trust @rivers fcpa6 1250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
@@ -333,10 +334,10 @@ files-second-0 | 3 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 0
 files-outside-3 | 2 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers outside 3 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files claude/search-road-1:17
 files-second-1 | 4 | 2f97e3711b98c34d27d7d3bb4e0dcbd2ac8d3dcf | @rivers second 1 d65e49bf4a04857722daf4c5423268e9d9775852240cbc83ced9021bba3c186e files
 # 3. Our players made of real people, asked in the mood of their evening (../council/rest/more_planning/MOODS.md)
-folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
-folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4
-folk-3 | 14 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 3/4
-folk-4 | 15 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 4/4
+#held# folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
+#held# folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4
+#held# folk-3 | 14 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 3/4
+#held# folk-4 | 15 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 4/4
 # 5. Asking the helper files before the flop too, with our best bot's own file (../strong_map/BEFORE.md): a whole table each, two hours or so (1 January, 17:47 UTC: off the list, since ../book/REAL.md has measured the same in whole hands with the page `asked`)
 # 5b. A book before the flop with the real files: how fast and how big is the program there? (../book/README.md on claude/mixed-pots-1): practice seeds, an hour, nothing counts
 book-try | 18 | 2c2d778f717129c30536191ecdd99fd329413527 | @book try
@@ -354,10 +355,10 @@ whom-outside-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers outside
 whom-second-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers second 3 a7acc784452a0cff8f571437755a26753f721c034e6a6cb4c60aa300dea9b9d6 whom
 whom-small-3 | 18 | d6d3fa856d7f7233727a8baf3f37afe7619c7a8f | @rivers small 3 a7acc784452a0cff8f571437755a26753f721c034e6a6cb4c60aa300dea9b9d6 whom
 # 8. Somebody who can look up our coin for strange raises (../public_coin/README.md on claude/mixed-pots-1): 60 blocks, half an hour a machine
-public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
+#held# public-coin | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d7020e37d8e56726b80f3f86462e313b80113194 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/public_coin/play.sh
 # 9. What is today's bot worth against people nobody made up, without relatives among its models, and beside a strong one it has never met? (../review_2026_12_31/night/PLAN.md on claude/fresh-eyes-1): 202 core hours, 3.3 hours of 17 machines
-night-kit | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | edf3e7483026459cbe6451560895f90e0b749736 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
+#held# night-kit | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | edf3e7483026459cbe6451560895f90e0b749736 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/review_2026_12_31/night/play.sh
 # 10. Our bot at tables where people come and go (../council/latecomers/README.md on claude/council-judge-1): 134 core hours
-latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-05T00:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
+#held# latecomers | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | 5d3c95d77ff8aef249cfca7aa56bcb3630f74008 | UNTIL=2027-01-05T00:00Z MACHINE={N}/17 COMMIT={COMMIT} WHERE=bot=1,2,10~~second=3,4,5~~small=5,6,7~~big-tree=7,8 kit docs/research/runs/council/latecomers/play.sh
 # 11. A crowd remembered from earlier evenings (../council/crowd/README.md): 17 packs of every line and table, nearly four hours each
-crowd | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d51f8edf1cf83b4b46efbd7242b2428015b5240c | @crowd {N}/17
+#held# crowd | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | d51f8edf1cf83b4b46efbd7242b2428015b5240c | @crowd {N}/17
