@@ -109,3 +109,12 @@ def test_the_errors_are_right():
     for k, known in ((0, 0), (1, R["OFF"]), (2, R["OFF"] * 5 / 11)):
         told = sum(x[k][1] for x in ran) / len(ran)
         assert abs((told ** 2 - known ** 2) ** 0.5 / spread([x[k][0] for x in ran]) - 1) < 0.2
+
+
+def test_the_start_text_names_a_commit_that_holds_this_very_kit():
+    text = (HOME / "START.md").read_text()
+    commit, = set(re.findall(r"\b[0-9a-f]{40}\b", text))
+    assert f'WHERE="{WHERE}"' in text and "MACHINE=NUMBER/17" in text
+    for name in ("play.sh", "share.py", "read.py"):
+        there = subprocess.run(["git", "show", f"{commit}:{(HOME / name).relative_to(ROOT)}"], capture_output=True, text=True, cwd=ROOT)
+        assert there.returncode or there.stdout == (HOME / name).read_text()       # a shallow checkout doesn't have the commit
