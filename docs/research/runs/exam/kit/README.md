@@ -27,6 +27,16 @@ On one machine that has the files, in a tree of the newest commit. **On a machin
 5. **One line for the machines' list** ([`../../queue/`](../../queue/README.md)): `python3 kit.py line COMMIT BRANCH BRANCH ..` prints it, with all machines' own branches in the order of their numbers. `WHERE="bot=1,2 second=3,4"` in front says who has which stranger's file; without it the kit finds out by itself in the
    first minutes.
 
+**The line for `everything`,** printed by that command on 1 January 2027, 20:23 UTC. Numbers and branches are those of the list's machines, taken from the headlines of their own finished jobs, and so is who has which file: a machine stands under `bot` or `small` if it has finished a job with that very file, and all 17 have
+finished one with `second`. 42 of 42 parts are dealt, each to a machine that has its files.
+
+```
+exam-everything | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | b9ab61f6b27c6f9b82c6644608aafa5aa63ace49 | MACHINE={N}/17 COMMIT={COMMIT} BRANCHES=claude/exam-four-1~~claude/shared-tree-1~~claude/cheaper-safety-1~~claude/next-tree-lines-2~~claude/big-pots-1~~claude/exam-thinker-lines-6~~claude/one-bot-lines-amateur~~claude/better-reading-1~~claude/exam-thinker-review-1~~claude/quick-bot-1~~claude/search-road-lines-1~~claude/search-road-lines-2~~claude/week-bot-1~~claude/anchored-1~~claude/shared-tree-lines-2~~claude/shared-tree-lines-4~~claude/search-road-1 WHERE=bot=1,2,10,15,16,17~~small=4,5,6,7,8,11,12,13 kit docs/research/runs/exam/kit/play.sh
+```
+
+**If fcpa6 is read before the start and wins more from the candidate** ([`ATTACKER.md`](../../lean_on_several/ATTACKER.md)): the 165,680 hands that he gets are enough up to about +1.4 bb/100, by that page's own two examples (**estimated**). Over that, up to its bar of +2.4, `sessions`, `fcpa6` goes up (+2: 11,000), and with it come
+`ready-to-go`, one commit and this line with that commit: minutes, and no new try.
+
 Afterwards, once: `python3 kit.py last BRANCH BRANCH ..` is the page with the verdict. Before the exam is over and every row is on a branch it refuses. If the practice didn't close the exam, it says that and why.
 
 **The candidate is filled in** (the manager, 1 January 2027, 17:35 UTC: "final, unless tonight's whole evenings refuse it"): `everything`, which is `next` with the words in `settings.json`. They are letter S of [`arms.txt`](../../lean_on_several/evenings/arms.txt), compared word for word with the program that plays its evenings. `lock=both` and a page
