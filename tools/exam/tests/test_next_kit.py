@@ -204,6 +204,16 @@ def test_a_bot_that_reads_our_file_otherwise(said):
             X.right(on(said, candidate=who(said, A, reads=reads)))
 
 
+def test_a_program_that_builds_a_bot_wrongly_is_found_out(said, monkeypatch):
+    """A name from which its words are taken out again has to be the frozen bot, letter for letter: here somebody has broken the function that puts them in."""
+    cfg = on(said, candidate=who(said, A, reads="small-folds"))
+    X.right(cfg)
+    built = X.P.with_pieces
+    monkeypatch.setattr(X.P, "with_pieces", lambda name, words: built(name, words).replace("&lent=1&", "&", 1) if words else built(name, words))
+    with pytest.raises(SystemExit, match="without its words the candidate isn't next any more"):
+        X.right(cfg)
+
+
 def test_the_shown_table(said):
     """Five of `second` who think: in no line of the rule, as many evenings as its error asks for, and its noise is measured in the practice like everybody's."""
     cfg = on(said)
