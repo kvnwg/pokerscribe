@@ -76,8 +76,8 @@ evenings-v-think-3 | 12 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside 
 evenings-v-think-4 | 13 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=4/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-think-5 | 14 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=5/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-think-6 | 15 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=6/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-think-7 | 16 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=7/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-evenings-v-think-8 | 17 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=8/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-think-7 | 13 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=7/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
+evenings-v-think-8 | 14 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=think MACHINE=8/8 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-bot-1 | 1 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=bot MACHINE=1/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-bot-2 | 2 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=bot MACHINE=2/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-bot-3 | 10 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=bot MACHINE=3/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
@@ -87,19 +87,10 @@ evenings-v-second-3 | 5 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside 
 evenings-v-small-1 | 7 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=1/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-2 | 8 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=2/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-small-3 | 11 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=small MACHINE=3/3 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
-# 4. The turn without the brake, played on to its end, and how much trust there? (../lean_on_several/ENDS.md): twelve blocks of 9,000 hands, two hours and a half or so each
-turn-outside-0 | 1 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers outside 0 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-outside-1 | 2 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers outside 1 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-outside-2 | 10 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers outside 2 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-outside-3 | 17 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers outside 3 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-second-0 | 3 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers second 0 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-second-1 | 4 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers second 1 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-second-2 | 5 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers second 2 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-second-3 | 6 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers second 3 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-small-0 | 7 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers small 0 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-small-1 | 8 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers small 1 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-small-2 | 11 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers small 2 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
-turn-small-3 | 12 | 74fb40963920684192b3dfbf84bff4c8f87e4655 | @rivers small 3 fb7fe75b341ed6f8c4de8720a0197acafd7122fd604835749bc64b0ffaae9af6 turn
+# 2e. The book before the flop with the real files (../book/REAL.md): first the pages that ask; the leans follow as soon as their words are known
+book-asked | 18 | 291d74fbde25ad26e2418311d833cfed7b58e963 | @book asked 100 1323601
+book-asked-w | 18 | 291d74fbde25ad26e2418311d833cfed7b58e963 | @book tables asked raised quarter
+book-asked-x | 18 | 291d74fbde25ad26e2418311d833cfed7b58e963 | @book attack asked raised quarter
 # 2c, the weak tables
 evenings-v-weak-1 | 1 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=1/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
 evenings-v-weak-2 | 2 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | SET=inside TURN=yes ARMS=v TABLES=formula,amateur,learned EVENINGS=100 MACHINE=2/17 COMMIT={COMMIT} kit docs/research/runs/strong_map/panel/play.sh
@@ -139,6 +130,8 @@ attacker-16 | 17 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | FORMS=0.5 @rivers 
 attacker-17 | 1 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | FORMS=0.5 @rivers fcpa6 4250 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 attacker-18 | 2 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | FORMS=0.5 @rivers fcpa6 4500 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
 attacker-19 | 3 | e25bdd9053ee1bdbbff0398ce5026729903ca73e | FORMS=0.5 @rivers fcpa6 4750 66c736090eac0042378c16c7e6726841ef61b3b8e82de225098a1da98f4898f3 attacker
+# 2f. All small dials of the council behind one chair at the weak tables (../council/rest/dials/README.md on claude/fresh-eyes-1): an hour each
+dials | 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 | b655d59b9d669a588ac5f2fd78226a8aae5ad0d7 | MACHINE={N}/17 COMMIT={COMMIT} kit docs/research/runs/council/rest/dials/play.sh
 # 3. Our players made of real people, asked in the mood of their evening (../council/rest/more_planning/MOODS.md)
 folk-1 | 9 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 1/4
 folk-2 | 13 | 3553ebe4dbabffdca506133fd1dc766401f5f945 | @folk 2/4

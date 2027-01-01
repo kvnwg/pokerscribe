@@ -2,7 +2,7 @@
 # A book before the flop with the REAL files (../../book/REAL.md), in a tree whose engine has the example `book`:
 #   @book try                          how fast and how big is it? Practice seeds, nothing counts
 #   @book asked MINUTES SEED           the three pages that ask: asked, raised, quarter
-#   @book lean NAME P SEED MINUTES     a page that leans with chance P, kept every hour; what each of them wins among the five files themselves (a look)
+#   @book lean NAME P SEED MINUTES [WORDS]   a page that leans with chance P (WORDS: the program's own, such as --trust 10000), kept every hour; what each of them wins among the five files themselves (a look)
 #   @book attack NAME...               X: what somebody who learns to beat five of ours wins from the plain file and from each of these pages
 #   @book tables NAME...               W: whole hands at the three strangers' tables, the plain file and these pages on the same cards
 # The last two go to the machine that made the pages: no page leaves it. TRY_ROUNDS and TRY_HANDS: other sizes, for a try of the script.
@@ -58,7 +58,7 @@ case $WHAT in
     if [ ! -e "$K/$NAME.made" ]; then
       rm -f "$K/$NAME".book "$K/$NAME"-after-*.book; main=$$
       (sleep 330; for hour in 1 2 3 4 5 6 7 8 9; do sleep 3600; kill -0 $main 2> /dev/null && [ ! -e "$K/$NAME.made" ] && cp "$K/$NAME.book" "$K/$NAME-after-$hour.book" || exit 0; done) & copies=$!      # between two savings, which come every ten minutes
-      does lean lean --p "$P" --seed "$SEED" --minutes "$MINUTES" --report 10 --out "$K/$NAME.book"; a=$?; kill $copies 2> /dev/null; [ $a = 0 ] || exit 1; touch "$K/$NAME.made"
+      does lean lean --p "$P" --seed "$SEED" --minutes "$MINUTES" --report 10 --out "$K/$NAME.book" "${@:6}"; a=$?; kill $copies 2> /dev/null; [ $a = 0 ] || exit 1; touch "$K/$NAME.made"
     fi
     does value value --plays "$(plays $(cd "$K" && ls "$NAME"-after-*.book | sed 's/.book$//') "$NAME")" --seed 1323614 --hands "${TRY_HANDS:-200000}";;
   attack) P=$(plays "${@:2}") || exit 1; does attack attack --plays "$P" --seed 1323610 --rounds "${TRY_ROUNDS:-40000000}" --hands "${TRY_HANDS:-2000000}" --rows "$OUT/attack-rows.jsonl";;

@@ -1564,12 +1564,12 @@
    "name": "all-small-dials-behind-one-chair",
    "worth": "middle",
    "what": "The council has some twenty small settings that were chosen one by one. One program that prices many of them on the same evenings, so that each costs a tenth",
-   "figure": "a tool; at most 85 core hours for all (the review of 31 December, A3)",
-   "where": "docs/research/runs/review_2026_12_31/REPORT.md",
+   "figure": "in the lab less care (margin=0.35) +7 and no fear of our own file (hedge=0) +14 at the weak kinds, errors 1 to 2.5, the best of sixteen; the real file is asked now. Both loosen the safety: the owner's word",
+   "where": "docs/research/runs/council/rest/dials/README.md on claude/fresh-eyes-1",
    "state": "running",
    "waits_for": [],
-   "who": "claude/fresh-eyes-1",
-   "look_again": "2027-01-04"
+   "who": "the queue (57 core hours); claude/fresh-eyes-1 reads it once",
+   "look_again": "2027-01-02"
   },
   {
    "name": "several-files-before-the-flop",
@@ -1585,10 +1585,10 @@
    "name": "the-real-book-before-the-flop",
    "worth": "big",
    "what": "The helper files' advice before the flop as a list beside our best bot's own file, asked once and for all, or practised so that it can't be turned against us: what does it win in whole hands, and what does somebody win who knows it?",
-   "figure": "one move at a time +3.18 ± 0.14; whole hands and the price unknown. First a try of its speed on machine 18",
-   "where": "docs/research/runs/strong_map/BEFORE.md, 'What follows now'",
+   "figure": "one move at a time +3.18 +- 0.14; a page made in 15 minutes +1.71 +- 0.23 in whole hands among its own teachers. Strangers' tables and the price come from four machines today",
+   "where": "docs/research/runs/book/REAL.md",
    "state": "running",
-   "who": "the manager, machine 18 first; the program is claude/mixed-pots-1's",
+   "who": "the queue, machines 18, 16, 17 and 10; the manager reads it once",
    "waits_for": [],
    "look_again": "2027-01-01"
   },
@@ -1660,11 +1660,10 @@
    "name": "a-strong-stranger-who-thinks",
    "worth": "middle",
    "what": "Leaning was only ever tried against strong files that don't think. The same rivers with `second` thinking on top",
-   "figure": "unknown; 8 blocks of an hour (FREE.md, part 2). Accept if lean 0.5 is still 2 errors ahead of today's river, else the pages say \"against bots that don't think\". Real strong players sit beside this table, not beside the ones that don't think (real_strong/LEANING.md)",
+   "figure": "leaning at half the trust with the old brake +0.26 +- 0.05 over today's river at a strong player who thinks, without the brake -0.03 +- 0.09: a sixth of what the files that don't think give (FREE.md, 1 January 2027)",
    "where": "docs/research/runs/lean_on_several/THINKING_STRANGER.md",
-   "state": "running",
-   "who": "the queue (docs/research/runs/queue), after tonight's exam; the manager reads it once",
-   "look_again": "2027-01-01"
+   "state": "done",
+   "who": "the queue (docs/research/runs/queue), after tonight's exam; the manager reads it once"
   },
   {
    "name": "do-real-strong-players-play-like-our-books",
@@ -1722,24 +1721,24 @@
   },
   {
    "name": "two-friends",
-   "worth": "middle",
+   "worth": "big",
    "what": "Two players who pay each other, one of them dressed up as weak in cheap pots, at the told door. At the old door no price stopped them; at the new one nobody has tried",
-   "figure": "unknown; 10 to 15 core hours (a guess). A hole if they keep over 5 bb/100 after their costs, by 2.5 errors",
-   "where": "docs/research/runs/review_2026_12_31/readers/attack.md",
+   "figure": "HOLE (1 January 2027, 05:13 UTC): two who shove at each other keep +25.0 +- 1.7 bb/100 together through the old door, which has no lock. The mend `lock=both` is built and off; in practice it leaves them nothing. Next: its test, its price at weak tables, an attack that knows it",
+   "where": "docs/research/runs/council/alone/told_cheat/friends/README.md on claude/one-bot-1",
    "state": "running",
    "waits_for": [],
    "who": "claude/one-bot-1",
-   "look_again": "2027-01-02"
+   "look_again": "2027-01-01"
   },
   {
    "name": "he-goes-on-as-the-files-do",
    "worth": "big",
    "what": "In the flop's and the turn's thinking the other player turns into a perfect enemy when the round ends. `lean-ends=files`: with the lean's chance he goes on as the helper file does that he is, by its own cards",
-   "figure": "unknown; what is lost today is at most the gap between leaning on the flop (+0.25 to +0.57) and the files' own move (+3.49 +- 0.31)",
+   "figure": "unknown; what is lost today is at most the gap between leaning on the flop (+0.25 to +0.57) and the files' own move (+3.49 +- 0.31). Goes on by rule 4 of FLOP.md",
    "where": "docs/research/runs/lean_on_several/FLOP.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager builds and tests it",
+   "who": "built and tested by the manager; eighteen short jobs on the queue at the flop's own hands",
    "look_again": "2027-01-01"
   },
   {

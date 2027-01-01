@@ -262,3 +262,39 @@ def test_the_attacker_is_asked_before_the_exam(tmp_path, capsys):
     assert "GOES" not in (quiet := capsys.readouterr().out) and "+" not in quiet and "-" not in quiet
     with pytest.raises(AssertionError, match="100000 are asked for"):
         a.main(both)
+
+
+BOOK = importlib.util.spec_from_file_location("real_read", HERE.parents[1] / "book/real_read.py")
+PAGES = importlib.util.module_from_spec(BOOK)
+BOOK.loader.exec_module(PAGES)
+
+
+def test_the_rule_of_the_book(tmp_path, capsys):
+    assert PAGES.can((2.0, 0.1), [(2.0, 0.2)] * 3, (1.0, 0.3)) == "CAN GO ON"
+    assert PAGES.can((2.0, 0.1), [(2.0, 0.2)] * 3, (2.0, 0.3)) == "NO: X"                   # 2.6 with two errors
+    assert PAGES.can((2.0, 0.1), [(4.0, 0.2), (3.0, 0.2), (-1.0, 0.2)], (1.0, 0.3)) == "NO: behind at a table"
+    assert PAGES.can((0.9, 0.1), [(0.9, 0.2)] * 3, (0.0, 0.3)) == PAGES.can((1.2, 0.5), [(1.2, 0.9)] * 3, (0.0, 0.3)) == "NO: W"
+    assert PAGES.pick({"lean90": (2.0, 0.1, 1.5), "lean75": (1.95, 0.1, 0.9), "lean50": (1.5, 0.1, 0.1)}) == "lean75"      # within one error the smaller price
+    # Rows as `book` writes them, sums over a thousand hands in big blinds: every page wins a given figure more than the file, and he wins a given figure more from it.
+    wins = {"asked": 30, "raised": 25, "quarter": 20, "lean90": 22, "lean75": 21, "lean50": 15, "lean75b": 1}
+    price = {"asked": 60, "raised": 50, "quarter": 30, "lean90": 15, "lean75": 8, "lean50": 2, "lean75b": 8}
+    machines = [["asked", "raised", "quarter"], ["lean90"], ["lean75"], ["lean50"], ["lean75b"]]
+    for made in machines:
+        job = tmp_path / f"book-{made[0]}"
+        job.mkdir()
+        swing = lambda b: 10 * (-1) ** b
+        for t in PAGES.TABLES:
+            rows = [{"others": t, "block": b, "won": {"file": swing(b), **{f"/home/x/queue/book/{p}.book": swing(b) + wins[p] + b % 3 for p in made}}} for b in range(12)]
+            (job / f"table-{t}-rows.jsonl").write_text("\n".join(json.dumps(r) for r in reversed(rows)))
+        rows = [{"from": p, "alone": False, "block": b, "won": {"the file": 0.0, "he": swing(b) + price.get(p, 0) + (b % 3 if p != "file" else 0)}} for p in ("file", *made) for b in range(12)]
+        (job / "attack-rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    PAGES.main(str(tmp_path))
+    said = capsys.readouterr().out
+    assert "| lean75 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.02 | +2.20 ± 0.01 | +0.90 ± 0.02 | CAN GO ON |" in said and "| asked | +3.10 ± 0.02" in said and said.count("NO: X") == 3
+    assert "GOES ON: lean90" in said and "lean75 trained once more: W -2.00 ± 0.02, MORE THAN 3 ERRORS LOWER" in said
+    PAGES.main(str(tmp_path), "noise")
+    quiet = capsys.readouterr().out
+    assert "+" not in quiet and "GO" not in quiet
+    (tmp_path / "book-lean50" / "table-small-rows.jsonl").write_text(json.dumps({"others": "small", "block": 0, "won": {"file": 99.0, "/home/x/queue/book/lean50.book": 99.0}}))
+    with pytest.raises(AssertionError, match="own rows differ"):
+        PAGES.main(str(tmp_path))

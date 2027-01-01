@@ -6,6 +6,8 @@
 
 **And at 02:39 UTC, before the first hand: every arm is held straight against f,** in one chair and on the same hands, no longer each of them against the bot without leaning. That is calmer and costs an arm less; what f wins more than today's best bot is tonight's exam to say. Both have the council of tonight's exam (`deals=2&margin=0.7`). **w and x start at once,** right behind FREE.md's blocks and without waiting for its answer: BRAKE.md has let x go on already, and w is the next smaller share. Their rows stay unread until FREE.md is read. If FREE.md stops lower, v is played beside them, if it goes to 0.85, y; the arm with the round's end comes after ENDS.md. All are read together, once, by the rule below. So f isn't named among the arms, and the kit takes the three weak kinds too (`TABLES=formula,amateur,learned`: evenings of 300 hands, each move priced as in the exam, players from 1,316,691, the range for trying things out).
 
+**And at 05:33 UTC, before any row was read:** [FREE.md](../FREE.md) stopped at half the trust. So v plays too, held against f as all arms are, and by the rule only v can take f's place. w and x were on their way before that answer came; they are read together with v, as looks.
+
 **Like you're five.** Two tests ask about the last card alone: does our new safety rule work, and may we trust our books more with it? If they say yes, the whole bot plays whole evenings that way against strong players. Only then does it go into an exam.
 
 ## What is played

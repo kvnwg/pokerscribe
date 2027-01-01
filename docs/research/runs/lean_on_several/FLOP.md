@@ -36,6 +36,8 @@ Seeds 1,323,561 (the outside bot), 562 (`second`), 563 (`small`), practice 36 ab
 
 ## The rule (read once, when all eighteen blocks are there: [`flop_read.py`](flop_read.py))
 
+**05:33 UTC, before a row was read:** [FREE.md](FREE.md) lets the trust go to a half and no further. So of a to d only a and b can go on, and g beside them; c to f and h are looks.
+
 1. **The form for the whole evenings:** of a to d, as far as [FREE.md](FREE.md) lets the trust go, the one that wins the most over today's thinking, if it is ahead by 2.5 errors at the three tables together, by at least 0.3, and at none 2 errors behind. If none is, nothing leans on the flop.
 2. **The round's end** (b less a, d less c): yes if 2.5 errors over 0 together and at no table 2 errors behind; no if the figure plus 2 errors is under 0.3.
 3. **What is left on the table:** if the files' own move with a lead of half a blind is ahead of the best of a to d by 2.5 errors, and nowhere 2 errors behind today, the files know more than the thinking uses. Then two things follow: the other player goes on from the flop's end as the **five** files do, each by its own cards (the dear form: new engine work, asked on these same hands), and the files' own move sits in the whole evenings as an arm of its own. Before an exam the attacker that reads our playbook is asked about whichever goes on ([ATTACKER.md](ATTACKER.md)).
