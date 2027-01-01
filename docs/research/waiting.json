@@ -1754,7 +1754,7 @@
    "name": "two-friends",
    "worth": "big",
    "what": "Two players who pay each other, one of them dressed up as weak in cheap pots, at the told door. At the old door no price stopped them; at the new one nobody has tried",
-   "figure": "HOLE (1 January 2027, 05:13 UTC): two who shove at each other keep +25.0 ± 1.7 bb/100 together through the old door, which has no lock. The mend `lock=both` shuts them out (the door open in 0.15% of their hands, 98% before). Two who take turns still keep +7.7 ± 1.3 by the lab's way, about what one patient cheat finds (real gifts +1.4 ± 1.4). It goes into the next version; its price at weak tables goes to the owner",
+   "figure": "HOLE (1 January 2027, 05:13 UTC): two who shove at each other keep +25.0 ± 1.7 bb/100 together through the old door, which has no lock. The mend `lock=both` shuts them out (the door open in 0.15% of their hands, 98% before). Two who take turns still keep +7.7 ± 1.3 by the lab's way (real gifts +1.4 ± 1.4), and a pair that knows the mend +5.9 ± 1.1 (+0.2 ± 0.7): about what one patient cheat finds (+6.2 ± 0.5), so the work on the mend stops. It goes into the next version; its price at weak tables goes to the owner",
    "where": "docs/research/runs/council/alone/told_cheat/friends/README.md on claude/one-bot-1",
    "state": "running",
    "waits_for": [],
