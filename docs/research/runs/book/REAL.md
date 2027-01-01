@@ -56,4 +56,6 @@ After the flop our file plays on as it is. The mend for very big raises stays in
 
 Every machine plays the plain file too, in the attack and at the tables, on the same cards. Its rows have to be the same on all machines at the tables (nothing is learned there), and what somebody wins from five of the plain file has to agree within 3 errors; else nothing is read until somebody knows why.
 
+**How the leans learn (06:19 UTC, before their first hand):** `--trust 10000 --late 1`, the program of claude/mixed-pots-1 at e002d5dc9. Somebody's mean at a place counts against 10,000 made-up rounds of the file, and later rounds weigh more in the average. Chosen there with lab files up to 24 million rounds: `--late 1` was better in all six pairs (+0.46, +0.51, +0.47 against +0.33, +0.42, +0.41 among the five mates, for a trust of 3,000, 10,000 and 30,000). Two guesses are in it: that 10,000 is still right at 500 million rounds (the trend speaks against more), and that later weights don't make a page more open to somebody who knows it. The second is what X measures.
+
 The jobs are [`../queue/jobs/book.sh`](../queue/jobs/book.sh), the program is `book` of claude/mixed-pots-1. Read once, when all four machines are through: `real_read.py` beside this page.
