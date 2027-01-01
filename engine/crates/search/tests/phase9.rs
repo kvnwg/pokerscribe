@@ -583,6 +583,7 @@ fn a_depth_limited_solve_with_exact_values_at_its_leaves_reaches_the_full_solves
         }),
         rake: subgame::Rake::NONE,
         ip_tables: Vec::new(),
+        beside: None,
         barred: Vec::new(),
         plays_on: [0.0; 2],
         goes_on: Vec::new(),

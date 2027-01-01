@@ -88,6 +88,18 @@ impl Leaf {
     }
 }
 
+/// The other one of `player` is somebody else for the whole round with the chance `share` (`crate::lean`, `lean-ends=hand`): somebody whose play is known, in the round and after it. With the rest of
+/// the chance he is the free player whom the solve looks for. Unlike [`Problem::restricted`] it is one throw for the whole round and not one for each decision, so he brings his own hands, and all that he
+/// pays at an end is a number for each hand of `player`, the same in every iteration.
+pub struct Beside {
+    pub player: usize,
+    pub share: f64,
+    /// By node: how often each combo of the other one gets there as him, as [`Problem::weights`] counts hands (at node 0 his hands at the start; empty where nobody asks).
+    pub there: Vec<Vec<f64>>,
+    /// By table leaf: what part of the pot there each combo of `player` gets from his hands on average, by way to go on and combo (`[way][combo]`). Empty elsewhere.
+    pub gets: Vec<Vec<f32>>,
+}
+
 /// A flop to solve.
 pub struct Problem<'a> {
     pub tree: &'a StreetTree,
@@ -137,6 +149,8 @@ pub struct Problem<'a> {
     /// up to 1 less the rake's share, so neither player's follows from the other's. Without
     /// a rake it is empty and the in-position player's share is 1 less the other's.
     pub ip_tables: Vec<Vec<f32>>,
+    /// Somebody with a known play in the other player's place, with some chance. No rake, no network leaves and no restrictions beside him.
+    pub beside: Option<Beside>,
 }
 
 impl Problem<'_> {
@@ -293,6 +307,10 @@ pub struct Solver<'a> {
     now: Option<Sigma>,
     /// While it is there, a walk by best response takes its player's moves as it says ([`Solver::choose`]).
     chooser: Option<Chooser>,
+    /// With [`Problem::beside`]: what each of its player's combos wins from him at every end, in chips and times the chance to meet him there (`[way][combo]` at a table leaf), by node.
+    paid: Vec<Vec<f64>>,
+    /// And how often the two meet at all, as [`Solver::total`] counts it for the free one.
+    meets_him: f64,
     /// Regrets and strategy sums for decision nodes (the actor's combos).
     data: Vec<Data>,
     /// Each player's picks at the table leaves (its combos, `choices` actions), when it has
@@ -586,6 +604,8 @@ impl<'a> Solver<'a> {
             turned_equity: Vec::new(),
             now: None,
             chooser: None,
+            paid: Vec::new(),
+            meets_him: 0.0,
             data,
             leaf,
             total: 0.0,
@@ -617,7 +637,48 @@ impl<'a> Solver<'a> {
         let mut met = vec![0.0; p.combos[0].len()];
         s.meets(0, &p.weights[1], &mut met);
         s.total = met.iter().zip(&p.weights[0]).map(|(m, w)| m * w).sum();
+        if let Some(beside) = &p.beside {
+            s.paid = s.paid_by(beside);
+            let mut met = vec![0.0; p.combos[beside.player].len()];
+            s.meets(beside.player, &beside.there[0], &mut met);
+            s.meets_him = met.iter().zip(&p.weights[beside.player]).map(|(m, w)| m * w).sum();
+        }
         s
+    }
+
+    /// What each combo of `beside.player` wins from him at every end ([`Solver::paid`]).
+    fn paid_by(&self, beside: &Beside) -> Vec<Vec<f64>> {
+        let (p, me) = (self.p, beside.player);
+        assert!(p.rake.is_none() && p.net.is_none() && !p.has_restriction(), "somebody beside the free player goes with no rake, no network and no restrictions");
+        assert!((0.0..=1.0).contains(&beside.share) && beside.there.len() == p.tree.nodes.len() && beside.gets.len() == p.tree.nodes.len());
+        let n = p.combos[me].len();
+        let met = |id: usize| {
+            let mut met = vec![0.0; n];
+            self.meets(me, &beside.there[id], &mut met);
+            met
+        };
+        p.tree.nodes.iter().enumerate().map(|(id, node)| {
+            let (x, mut out) = (node.put[0].min(node.put[1]), vec![0.0; n]);
+            match self.eval_kind(id) {
+                None => return Vec::new(),
+                Some(Eval::Net) => unreachable!("no network"),
+                Some(Eval::Fold) => {
+                    let Kind::Fold { folder } = node.kind else { unreachable!("a fold") };
+                    let wins = if folder == me { -node.put[me] } else { p.pot + node.put[folder] };
+                    out = met(id).into_iter().map(|m| m * wins).collect();
+                }
+                Some(Eval::Equity) => {
+                    let sums = self.equity_sums(me, &[&beside.there[id]]);
+                    self.shared(me, x, p.pot + 2.0 * x, false, &met(id), &sums[0], &mut out);
+                }
+                Some(Eval::Table) => {
+                    let (met, gets) = (met(id), &beside.gets[id]);
+                    assert_eq!(gets.len(), n * p.choices[me], "a share for each way and combo at a table leaf");
+                    return gets.chunks_exact(n).flat_map(|way| way.iter().zip(&met).map(|(&share, m)| m * (share as f64 * (p.pot + 2.0 * x) - x))).collect();
+                }
+            }
+            out
+        }).collect()
     }
 
     /// [`Solver::turned`] at one node.
@@ -1154,6 +1215,12 @@ impl<'a> Solver<'a> {
             values[id] = v;
             lane_values[id] = lv;
         }
+        if let Some(beside) = p.beside.as_ref().filter(|b| b.player == player) {
+            for (id, paid) in self.paid.iter().enumerate().filter(|x| !x.1.is_empty()) {
+                let to = if lane_values[id].is_empty() { &mut values[id] } else { &mut lane_values[id] };
+                to.iter_mut().zip(paid).for_each(|(v, x)| *v = (1.0 - beside.share) * *v + beside.share * x);
+            }
+        }
         (values, lane_values)
     }
 
@@ -1631,7 +1698,44 @@ impl<'a> Solver<'a> {
         self.measure(sigma, Mode::Best)
     }
 
+    /// What `beside.player` wins by `sigma` from him alone, his chance to be there not yet counted in.
+    fn won_from_him(&self, beside: &Beside, sigma: &Sigma) -> f64 {
+        let (p, me) = (self.p, beside.player);
+        let n = p.combos[me].len();
+        let mut values: Vec<Vec<f64>> = vec![Vec::new(); p.tree.nodes.len()];
+        for (id, node) in p.tree.nodes.iter().enumerate().rev() {
+            let mut v = vec![0.0; n];
+            match &node.kind {
+                Kind::Decision { player, children, .. } => {
+                    for (a, &child) in children.iter().enumerate() {
+                        let below = std::mem::take(&mut values[child]);
+                        for (h, x) in v.iter_mut().enumerate() {
+                            *x += below[h] * if *player == me { sigma.node[id][h * children.len() + a] } else { 1.0 };
+                        }
+                    }
+                }
+                _ if self.paid[id].len() == n => v.clone_from(&self.paid[id]),
+                _ => {
+                    let k = p.choices[me];
+                    for (h, x) in v.iter_mut().enumerate() {
+                        *x = (0..k).map(|way| sigma.leaf[me][id][h * k + way] * self.paid[id][way * n + h]).sum();
+                    }
+                }
+            }
+            values[id] = v;
+        }
+        values[0].iter().zip(&p.weights[me]).map(|(v, w)| v * w).sum()
+    }
+
     fn measure(&mut self, sigma: &Sigma, best: Mode) -> f64 {
+        if let Some(beside) = &self.p.beside {
+            // How much more the two could win, each by its best answer to `sigma`, in the game in which one of them meets both the free player and him.
+            let (p, me, free) = (self.p, beside.player, 1.0 - beside.share);
+            let from_him = beside.share * self.won_from_him(beside, sigma);
+            let [ours, his] = [me, 1 - me].map(|q| self.walk(q, sigma, Mode::Best, 1.0).iter().zip(&p.weights[q]).map(|(v, w)| v * w).sum::<f64>());
+            let more = ours - from_him - free * (p.pot * self.total - his);
+            return more / 2.0 / p.pot / (free * self.total + beside.share * self.meets_him);
+        }
         let b0 = self.value_against(0, sigma, best);
         let b1 = self.value_against(1, sigma, best);
         if self.p.rake.is_none() {
@@ -1871,6 +1975,7 @@ mod tests {
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
+            beside: None,
             barred: Vec::new(),
             plays_on: [0.0; 2],
             goes_on: Vec::new(),
@@ -2028,6 +2133,7 @@ mod tests {
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
+            beside: None,
             barred: Vec::new(),
             plays_on: [0.0; 2],
             goes_on: Vec::new(),
@@ -2320,6 +2426,7 @@ mod tests {
             let tables = Problem {
                 leaves: raked_equity_leaves(&s, choices, false),
                 ip_tables,
+                beside: None,
                 rake: RAKE,
                 ..problem(&s, choices, None)
             };
@@ -3004,6 +3111,82 @@ mod tests {
         assert!((both.0 - leaned.0).abs() < 0.004 && both.1 < 0.004, "{} and {}, {}", both.0, leaned.0, both.1);
         let rows: Vec<&[f64]> = leaned.2.leaf[1].iter().filter(|x| !x.is_empty()).flat_map(|x| x.chunks_exact(WAYS)).collect();
         assert!(!rows.is_empty() && rows.iter().all(|r| r[0] >= 0.25 - 1e-12 && r[5] >= 0.25 - 1e-12 && (r.iter().sum::<f64>() - 1.0).abs() < 1e-9));
+    }
+
+    /// Somebody with a known play in the other player's place for the whole round ([`Beside`]): the model's rows at his decisions, and from the ends on the first way.
+    #[test]
+    fn a_known_player_in_the_other_ones_place_for_the_whole_round() {
+        let s = setup();
+        let table = equity_table(&s, |c0, c1| 0.03 * (c0 as f64 - c1 as f64));
+        for me in [0, 1] {
+            let him = 1 - me;
+            let put = |p: &mut Problem<'_>, share: f64| {
+                let (mut there, n) = (vec![Vec::new(); p.tree.nodes.len()], p.combos[me].len());
+                // His hands are others than the free player's.
+                there[0] = p.weights[him].iter().enumerate().map(|(h, w)| w * [1.0, 0.4, 0.7][h % 3]).collect::<Vec<f64>>();
+                for (id, node) in p.tree.nodes.iter().enumerate() {
+                    let Kind::Decision { player, children, .. } = &node.kind else { continue };
+                    let rows = (*player == him).then(|| model_rows(p, id));
+                    for (a, &child) in children.iter().enumerate() {
+                        there[child] = there[id].iter().enumerate().map(|(h, x)| x * rows.as_ref().map_or(1.0, |r| r[h * children.len() + a])).collect();
+                    }
+                }
+                let cards = [0, 1].map(|q: usize| p.combos[q].iter().map(|&c| combo_cards(c)).collect::<Vec<_>>());
+                let gets = (0..p.tree.nodes.len()).map(|id| {
+                    let Leaf::Table(q) = &p.leaves[id] else { return Vec::new() };
+                    (0..p.choices[me]).flat_map(|way| (0..n).map(move |h| (way, h))).map(|(way, h)| {
+                        let (mut met, mut got) = (0.0, 0.0);
+                        for (j, c) in cards[him].iter().enumerate().filter(|x| !x.1.iter().any(|c| cards[me][h].contains(c))) {
+                            let _ = c;
+                            let ([b0, b1], [c0, c1]) = if me == 0 { ([h, j], [way, 0]) } else { ([j, h], [0, way]) };
+                            let cell = p.buckets[0][b0] as usize * p.num_buckets[1] + p.buckets[1][b1] as usize;
+                            let share = q[cell * p.choices[0] * p.choices[1] + c0 * p.choices[1] + c1] as f64;
+                            met += there[id][j];
+                            got += there[id][j] * if me == 0 { share } else { 1.0 - share };
+                        }
+                        if met > 0.0 { (got / met) as f32 } else { 0.0 }
+                    }).collect()
+                }).collect();
+                p.beside = Some(Beside { player: me, share, there, gets });
+            };
+            let both = [LANES; 2];
+            let alone = |share: f64| {
+                let mut p = problem(&s, both, Some(&table as Table<'_>));
+                put(&mut p, share);
+                let sol = solve(&p, 0.0, 400, false);
+                let sigma = sigma_of(&sol);
+                let solver = Solver::new(&p);
+                let won = solver.won_from_him(p.beside.as_ref().unwrap(), &sigma) / solver.meets_him;
+                // What a free best answer takes from us, whoever else was expected.
+                let plain = problem(&s, both, Some(&table as Table<'_>));
+                let taken = Solver::new(&plain).best_response_to(him, &sigma);
+                (won, taken, sol.exploitability, sigma)
+            };
+            // With no chance to be there he changes nothing.
+            let plain = solve(&problem(&s, both, Some(&table as Table<'_>)), 0.0, 400, false);
+            let never = alone(0.0);
+            assert!((never.2 - plain.exploitability).abs() < 1e-9, "{} and {}", never.2, plain.exploitability);
+            assert!(never.3.node.iter().flatten().zip(plain.strategy.iter().flatten()).all(|(a, b)| (a - b).abs() < 1e-9));
+            // Surely there: our best answer to the game in which he plays like that and has no other way, with his hands.
+            let mut choices = [LANES; 2];
+            choices[him] = 1;
+            let mut fixed = problem(&s, choices, Some(&table as Table<'_>));
+            put(&mut fixed, 1.0);
+            fixed.weights[him] = fixed.beside.take().unwrap().there.swap_remove(0);
+            fixed.frozen = vec![None; fixed.tree.nodes.len()];
+            for id in nodes_of(&fixed, him) {
+                fixed.frozen[id] = Some(model_rows(&fixed, id));
+            }
+            let mut answers = Solver::new(&fixed);
+            let rows = answers.average();
+            let (surely, best) = (alone(1.0), answers.best_response_to(me, &rows));
+            assert!(surely.0 <= best + 1e-6 && surely.0 > best - 0.02 && surely.2 < 1e-3, "player {me}: {} of {best}, {}", surely.0, surely.2);
+            // In between: more won from him with more trust, and more given to somebody free who knows us.
+            let some: Vec<_> = [0.3, 0.7].map(alone).into_iter().collect();
+            let all = [&never, &some[0], &some[1], &surely];
+            assert!(all.windows(2).all(|x| x[0].0 < x[1].0 && x[0].1 < x[1].1 + 1e-3), "player {me}: {:?}", all.map(|x| (x.0, x.1)));
+            assert!(all.iter().all(|x| x.2 > -1e-9 && x.2 < 0.004), "player {me}: {:?}", all.map(|x| x.2));
+        }
     }
 
     /// Frozen and restricted nodes in one flop: OOP's first decision frozen, IP's

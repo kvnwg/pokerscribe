@@ -14,6 +14,10 @@ case $STREET in      # today's thinking comes first, by itself. The ways stand i
     ALSO=("over:$THINKS&lean=0.5$FOUR&lean-streets=turn+river@$FIVE" "over:$(free 0.5 "")@$FIVE" "over:$(free 0.75 "")@$FIVE" "over:$(free 0.75 "&lean-pick=0.01")@$FIVE" "over:$(free 0.75 "&lean-pick=0.1")@$FIVE" "over:$(free 0.5 "&lean-pick=0.01")@$FIVE");;      # first the form of the refused exam, which stays
   *) echo "flop or turn"; exit 2;;
 esac
+if [ "${SET:-}" = hand ]; then      # the forms of BY_HAND.md instead: MORE_TRUST.md's with the mend first, then half, three quarters and nine tenths by hand
+  HAND="&lean-ends=hand:$STREET&lean-blank=today"
+  ALSO=("over:$(free 0.75 "${ON:-}&lean-blank=today")@$FIVE" "over:$(free 0.5 "$HAND")@$FIVE" "over:$(free 0.75 "$HAND")@$FIVE" "over:$(free 0.9 "$HAND")@$FIVE")
+fi
 for table in ${TABLES:-small second outside}; do
   case $table in
     outside) others="plcp:$(readlink -f "$B/outside")/B-small.plcp?tables=$(readlink -f "$B/outside")/buckets-200" seed=$((1323680 + NUMBER + SHIFT));;

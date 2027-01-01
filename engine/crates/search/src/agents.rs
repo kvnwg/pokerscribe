@@ -390,9 +390,9 @@ fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Resu
 /// The same for the files that its solves lean on ([`crate::lean`]).
 fn lean_on(words: crate::lean::Words, base: &str, opened: &Opened) -> Result<crate::lean::Lean, String> {
     let (ours, others, _) = files_beside(&words.on, base, opened).map_err(|e| format!("lean= {e}"))?;
-    let (by_files, (others, tables)) = (words.ends.contains(&crate::lean::Later::Files), others.into_iter().unzip::<_, _, Vec<_>, Vec<Table>>());
+    let (by_files, (others, tables)) = (words.ends.iter().any(|x| matches!(x, crate::lean::Later::Files | crate::lean::Later::Hand)), others.into_iter().unzip::<_, _, Vec<_>, Vec<Table>>());
     if by_files && !(1..=crate::leaf::CHOICES).contains(&tables.len()) {
-        return Err(format!("lean-ends=files needs lean-on= beside it, and has room for {} files", crate::leaf::CHOICES));
+        return Err(format!("lean-ends=files and lean-ends=hand need lean-on= beside them, and have room for {} files", crate::leaf::CHOICES));
     }
     let lean = crate::lean::Lean::new(words, ours, others);
     Ok(if by_files { lean.going_on_by(tables.into_iter().map(|t| t as _).collect()) } else { lean })

@@ -2151,6 +2151,14 @@
       "date": "2027-01-01"
     },
     {
+      "name": "by-hand",
+      "milestone": "later",
+      "seeds": [1323721, 1323780],
+      "use": "Whoever is one of our files pays every hand of ours by itself (docs/research/runs/lean_on_several/BY_HAND.md), $0: 1,323,721 to 723 the flop against the outside bot, second and small, 724 to 726 the turn; 30 more is practice, never counted. The rest is held for a repeat.",
+      "registered_in": "docs/research/runs/lean_on_several/BY_HAND.md",
+      "date": "2027-01-01"
+    },
+    {
       "name": "next-exam",
       "milestone": "later",
       "seeds": [1323481, 1323520],

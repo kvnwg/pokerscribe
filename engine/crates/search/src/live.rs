@@ -44,6 +44,9 @@ pub struct Draw {
     pub seed: u64,
 }
 
+#[path = "by_hand.rs"]
+mod by_hand;
+
 const LANES: usize = CHOICES * CHOICES;
 const NONE: u16 = u16::MAX;
 
@@ -368,6 +371,21 @@ impl Move {
     }
 }
 
+/// Somebody who goes on from the ends of a round as one of several files does ([`LeafWorker::values_by_hand`]).
+pub struct AsFiles<'a> {
+    /// Which player he is, 0 out of position.
+    pub him: usize,
+    /// The files beside our own, up to [`CHOICES`].
+    pub files: &'a [&'a dyn GoesOn],
+    /// By end and file, our own file first: how often each of his combos is there as that file.
+    pub there: &'a [Vec<Vec<f64>>],
+    /// The showdown share of every pair of hands over all the cards to come.
+    pub equity: &'a crate::equity::Equity,
+}
+
+/// By end what every hand of the other player gets from him, by way to go on and combo; `None` where the file has no start of the next round.
+pub type ByHand = Vec<Option<Vec<f32>>>;
+
 /// What works a flop solve's leaf values out: `ends` are the hands at the ends of the flop, `choices` the
 /// versions each player picks from.
 pub trait LeafWorker: Sync {
@@ -377,6 +395,12 @@ pub trait LeafWorker: Sync {
     /// first way over again where there is no such file, or where it can't follow the hand there. `None`: this file doesn't know how.
     #[allow(clippy::too_many_arguments)]
     fn values_beside(&self, _how: &How, _flop: &[Card], _combos: [&[usize]; 2], _ends: &[&State], _choices: [usize; 2], _him: usize, _files: &[&dyn GoesOn]) -> Option<Values> {
+        None
+    }
+
+    /// [`LeafWorker::values`], and on the same cards what part of the pot every hand of the one who isn't `him` gets from somebody who goes on as his files do, each hand by itself and against the
+    /// very hands that he has there as them. A file that can't follow the hand to an end goes on as our own does. `None`: this file doesn't know how.
+    fn values_by_hand(&self, _how: &How, _flop: &[Card], _combos: [&[usize]; 2], _ends: &[&State], _choices: [usize; 2], _his: &AsFiles<'_>) -> Option<(Values, ByHand)> {
         None
     }
 
@@ -428,6 +452,23 @@ impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
         let tables: Vec<Option<Vec<f32>>> = ends.par_iter().enumerate().map(|(i, state)| one(i, state)).collect();
         count_worked(&tables);
         Some(Values { classes, sizes, tables })
+    }
+
+    fn values_by_hand(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2], his: &AsFiles<'_>) -> Option<(Values, ByHand)> {
+        assert!(his.files.len() <= CHOICES && his.there.len() == ends.len(), "{CHOICES} files at most beside our own, and his hands at each end");
+        let (draw, on) = drawn(self.game().bucketer(), how, flop, combos);
+        let (classes, sizes) = classes_of(self.game().bucketer(), how, flop, combos, &on);
+        let keys = on.in_groups_of(his.him, flop, his.files);
+        let meeting = by_hand::Meeting::new(&on, his.him, choices[1 - his.him], &keys);
+        let one = |(i, state): (usize, &&State)| {
+            let (node, at, _) = self.walk(&lbr::PublicState::new(state));
+            let (rest, files) = Rest::beside(self, node?, &at, state, his.him, his.files)?;
+            let table = pick(rest.table(&on, [&classes[0], &classes[1]], sizes, &draw, i as u64), choices);
+            Some((table, rest.by_hand(&files, &meeting, &his.there[i], his.equity)))
+        };
+        let (tables, by_hand): (Vec<_>, Vec<_>) = ends.par_iter().enumerate().map(one).map(|x| x.map_or((None, None), |(table, hands)| (Some(table), Some(hands)))).unzip();
+        count_worked(&tables);
+        Some((Values { classes, sizes, tables }, by_hand))
     }
 
     fn follows(&self, public: &lbr::PublicState<'_>) -> bool {
@@ -1269,7 +1310,7 @@ mod tests {
     use super::*;
 
     /// Card groups out of thin air: by the sum of the cards, `turn` and `river` of them.
-    struct Sums(u64, u64);
+    pub(super) struct Sums(pub u64, pub u64);
 
     impl Bucketer for Sums {
         fn num_buckets(&self, street: Street) -> u64 {
@@ -1283,7 +1324,7 @@ mod tests {
     }
 
     /// The rest of a hand with made-up chances, a good part of them 0, and ends that pay from under nothing to more than the pot.
-    fn rest(rng: &mut Rng, ends: usize, groups: [usize; 2], river: bool) -> Rest {
+    pub(super) fn rest(rng: &mut Rng, ends: usize, groups: [usize; 2], river: bool) -> Rest {
         let mut chances = |groups: usize, sure: bool| -> Vec<Vec<f32>> {
             (0..groups)
                 .map(|_| (0..ends).flat_map(|_| if sure { [1.0; CHOICES] } else { [(rng.next_f64() - 0.4).max(0.0); CHOICES].map(|x| (x * rng.next_f64()) as f32) }).collect())
